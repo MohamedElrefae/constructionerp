@@ -8,12 +8,17 @@
     "project",
     "project_name",
     "boq_type",
+    "contract_mode",
+    "employer_authority_name",
+    "contract_ref",
+    "rate_change_threshold_pct",
     "status",
     "version",
     "title",
     "total_contract_value",
     "total_estimated_value",
     "total_budgeted_cost",
+    "total_revised_budget_cost",
     "total_revised_value",
     "locked_by",
     "locked_date"
@@ -44,6 +49,30 @@
       "in_list_view": 1,
       "label": "BOQ Type",
       "options": "Tender\nContract\nVariation"
+    },
+    {
+      "default": "Private Fixed BOQ",
+      "fieldname": "contract_mode",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Contract Mode",
+      "options": "Private Fixed BOQ\nGovernment Direct (Indicative BOQ)"
+    },
+    {
+      "fieldname": "employer_authority_name",
+      "fieldtype": "Data",
+      "label": "Employer / Authority Name"
+    },
+    {
+      "fieldname": "contract_ref",
+      "fieldtype": "Data",
+      "label": "Contract Reference"
+    },
+    {
+      "default": "25",
+      "fieldname": "rate_change_threshold_pct",
+      "fieldtype": "Percent",
+      "label": "Rate Change Threshold %"
     },
     {
       "default": "Draft",
@@ -83,6 +112,12 @@
       "fieldname": "total_budgeted_cost",
       "fieldtype": "Currency",
       "label": "Total Budgeted Cost",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_revised_budget_cost",
+      "fieldtype": "Currency",
+      "label": "Total Revised Budgeted Cost",
       "read_only": 1
     },
     {

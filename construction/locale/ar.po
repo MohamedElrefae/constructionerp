@@ -5451,3 +5451,408 @@ msgstr "تُدار مواقع التنفيذ على مراحل بند جدول �
 #: construction/construction/doctype/boq_item/boq_item.js
 msgid "Applies while this BOQ Item has no Stages. Creating the first Stage inherits this location and clears the Item-level default so locations are managed per Stage."
 msgstr "ينطبق هذا الموقع طالما لا توجد مراحل على بند جدول الكميات. عند إنشاء المرحلة الأولى ترث هذا الموقع ويُزال الافتراضي من مستوى البند لتُدار المواقع على مستوى المراحل."
+
+
+#: construction/services/quantity_revisions.py
+msgid "BOQ Header Project '{0}' is outside your active Scope Context '{1}'."
+msgstr "مشروع رأس جدول الكميات '{0}' خارج نطاق العمل النشط '{1}'."
+
+#: construction/construction/doctype/variation_order/variation_order.py
+msgid "Duplicate BOQ Item '{0}' in Variation Order lines. Combine changes for one item into a single line."
+msgstr "بند جدول الكميات '{0}' مكرر في بنود أمر التغيير. اجمع التعديلات على نفس البند في سطر واحد."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Duplicate revision for source instruction '{0}' on BOQ Item {1} (existing: {2})."
+msgstr "توجد مراجعة مكررة لتعليمات المصدر '{0}' على بند جدول الكميات {1} (المراجعة الحالية: {2})."
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Items require Contract Mode 'Government Direct (Indicative BOQ)'."
+msgstr "تتطلب بنود أعمال اللوحات الجديدة أن يكون نمط العقد 'حكومي مباشر (جدول كميات استرشادي)'."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} '{1}' is not a registered File attachment."
+msgstr "{0} '{1}' ليس مرفق ملف مسجل."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} '{1}' is not attached to {2} {3}."
+msgstr "{0} '{1}' غير مرفق بالمستند {2} {3}."
+
+#: construction/services/quantity_revisions.py
+msgid "Approved drawing or instruction PDF"
+msgstr "ملف PDF للوحة أو التعليمات المعتمدة"
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Approved or scope-approved revisions cannot be deleted. Create a new revision for corrections."
+msgstr "لا يمكن حذف المراجعات المعتمدة أو المعتمدة نطاقاً. أنشئ مراجعة جديدة للتصحيحات."
+
+#: construction/services/quantity_revisions.py
+msgid "BOQ Header and Parent Structure are required."
+msgstr "رأس جدول الكميات والهيكل الأب مطلوبان."
+
+#: construction/construction/doctype/boq_header/boq_header.py
+msgid "Cannot change Contract Mode after BOQ Header is Locked."
+msgstr "لا يمكن تغيير نمط العقد بعد قفل رأس جدول الكميات."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Cannot commercially approve a revision while Pricing Status is Pending Pricing."
+msgstr "لا يمكن الاعتماد التجاري للمراجعة بينما حالة التسعير قيد التسعير."
+
+#: construction/services/boq_lifecycle.py
+msgid "Cannot delete BOQ Item Stage {0}: it is referenced by Progress Measurement Line."
+msgstr "لا يمكن حذف مرحلة بند جدول الكميات {0}: مرتبطة بسطر قياس تقدم الأعمال."
+
+#: construction/services/boq_lifecycle.py
+msgid "Cannot delete BOQ Item Stage {0}: measured executed quantity ({1}) must be preserved."
+msgstr "لا يمكن حذف مرحلة بند جدول الكميات {0}: يجب الحفاظ على الكمية المنفذة المقاسة ({1})."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Drawing or instruction revisions require a Drawing No or Authority Approval Ref."
+msgstr "تتطلب مراجعات اللوحات أو التعليمات رقم لوحة أو مرجع اعتماد الجهة."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Drawing or instruction revisions require an approval date or effective date."
+msgstr "تتطلب مراجعات اللوحات أو التعليمات تاريخ اعتماد أو تاريخ سريان."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Effective Date is required when Rate Application Basis is Prospective From Effective Qty."
+msgstr "تاريخ السريان مطلوب عندما يكون أساس تطبيق السعر مستقبلياً من كمية السريان."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Effective Qty is required when Rate Application Basis is Prospective From Effective Qty."
+msgstr "كمية السريان مطلوبة عندما يكون أساس تطبيق السعر مستقبلياً من كمية السريان."
+
+#: construction/services/quantity_revisions.py
+msgid "Initial execution location for New Drawing Work Item"
+msgstr "موقع التنفيذ المبدئي لبند أعمال اللوحة الجديد"
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Item registered pending commercial pricing."
+msgstr "تم تسجيل بند أعمال لوحة جديد بانتظار التسعير التجاري."
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Item requires a Drawing No or Authority Approval Ref."
+msgstr "يتطلب بند أعمال اللوحة الجديد رقم لوحة أو مرجع اعتماد الجهة."
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Item requires a positive quantity."
+msgstr "يتطلب بند أعمال اللوحة الجديد كمية موجبة."
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Item requires an Authority Approval Date or Effective Date."
+msgstr "يتطلب بند أعمال اللوحة الجديد تاريخ اعتماد الجهة أو تاريخ سريان."
+
+#: construction/services/quantity_revisions.py
+msgid "New Drawing Work Items can only be registered on a Locked BOQ Header."
+msgstr "لا يمكن تسجيل بنود أعمال اللوحات الجديدة إلا على رأس جدول كميات مقفل."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "New item revisions require a variation BOQ Item."
+msgstr "تتطلب مراجعات البنود الجديدة بند جدول كميات من نوع أمر تغيير."
+
+#: construction/services/quantity_revisions.py
+msgid "Only Project Manager or Construction Owner may register New Drawing Work Items."
+msgstr "يحق لمدير المشروع أو مالك الإنشاءات فقط تسجيل بنود أعمال اللوحات الجديدة."
+
+#: construction/services/quantity_revisions.py
+msgid "Parent Structure must be a group node belonging to the selected BOQ Header."
+msgstr "يجب أن يكون الهيكل الأب عقدة تجميعية تابعة لرأس جدول الكميات المحدد."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Previous quantity has changed. Create a new revision from current quantities."
+msgstr "تغيرت الكمية السابقة. أنشئ مراجعة جديدة بناءً على الكميات الحالية."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Scope approval attribution is managed by the approval service."
+msgstr "تتم إدارة بيانات اعتماد النطاق بواسطة خدمة الاعتماد."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Scope-approved revision field {0} cannot be changed. Create a superseding revision for a scope change."
+msgstr "لا يمكن تعديل حقل المراجعة المعتمدة نطاقاً ({0}). أنشئ مراجعة لاحقة لتغيير النطاق."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Supporting document"
+msgstr "المستند المؤيد"
+
+#: construction/services/quantity_revisions.py
+msgid "Title and Unit are required for New Drawing Work Item."
+msgstr "العنوان والوحدة مطلوبان لبند أعمال اللوحة الجديد."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} (private PDF) is required."
+msgstr "{0} (ملف PDF خاص) مطلوب."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} file content could not be found on the server."
+msgstr "تعذر العثور على محتوى الملف لـ {0} على الخادم."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} must be a PDF file (.pdf)."
+msgstr "يجب أن يكون {0} ملف PDF بامتداد (.pdf)."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} must be a private file. Mark the attachment private and retry."
+msgstr "يجب أن يكون {0} ملفاً خاصاً. حدد خيار ملف خاص للمرفق وأعد المحاولة."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "{0} requires previous quantity to be zero."
+msgstr "يتطلب {0} أن تكون الكمية السابقة مساوية للصفر."
+
+#: construction/services/quantity_revisions.py
+msgid "An active project Scope Context is required for drawing revisions."
+msgstr "يلزم وجود نطاق مشروع نشط لتسجيل مراجعات اللوحات."
+
+#: construction/services/quantity_revisions.py
+msgid "BOQ Header Project '{0}' is outside your active Company Scope '{1}'."
+msgstr "مشروع رأس جدول الكميات '{0}' خارج نطاق الشركة النشط '{1}'."
+
+#: construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py
+msgid "Cannot approve stale revision {0}: superseded by newer scope-approved revision {1}."
+msgstr "لا يمكن اعتماد المراجعة القديمة {0}: فقد تم استبدالها بالمراجعة المعتمدة نطاقاً الأحدث {1}."
+
+#: construction/services/quantity_revisions.py
+msgid "Conflicting payload for existing drawing instruction '{0}' (revision {1}): {2}."
+msgstr "بيانات متعارضة مع تعليمات اللوحة المسجلة مسبقاً '{0}' (المراجعة {1}): {2}."
+
+#: construction/services/quantity_revisions.py
+msgid "Drawing revisions and new drawing work items require Contract Mode 'Government Direct (Indicative BOQ)'."
+msgstr "تتطلب مراجعات اللوحات وبنود أعمال اللوحات الجديدة نمط التعاقد 'Government Direct (Indicative BOQ)'."
+
+#: construction/services/quantity_revisions.py
+msgid "Drawing revisions and new drawing work items require a Locked BOQ Header."
+msgstr "تتطلب مراجعات اللوحات وبنود أعمال اللوحات الجديدة رأس جدول كميات مقفول."
+
+#: construction/services/quantity_revisions.py
+msgid "Government drawing and stage plan revisions are disabled in Construction Settings."
+msgstr "مراجعات اللوحات الحكومية ومراجعات خطة المراحل معطلة في إعدادات المقاولات."
+
+#: construction/services/quantity_revisions.py
+msgid "Only Project Manager or Construction Owner may record government drawing revisions."
+msgstr "يقتصر تسجيل مراجعات اللوحات الحكومية على مدير المشروع أو مالك المقاولات."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} '{1}' is not attached to an authorized BOQ document."
+msgstr "المرفق {0} '{1}' غير مرفق بمستند جدول كميات مصرح به."
+
+#: construction/services/quantity_revisions.py
+msgid "{0} '{1}' must be attached to the target BOQ document."
+msgstr "يجب إرفاق {0} '{1}' بمستند جدول الكميات المستهدف."
+
+#: construction/services/quantity_revisions.py
+msgid "Supporting document file content could not be found on the server."
+msgstr "تعذر العثور على محتوى ملف المستند المؤيد على الخادم."
+
+#: construction/construction/page/execution_coverage/execution_coverage.js
+msgid "0 (Omitted)"
+msgstr "0 (ملغى)"
+
+#: construction/services/stage_plan_revisions.py
+msgid "An active project Scope Context is required for Stage Plan Revisions."
+msgstr "يلزم وجود نطاق مشروع نشط لتعديلات خطة المراحل."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Applied Stage Plan Revision {0} cannot be deleted."
+msgstr "لا يمكن حذف تعديل خطة المراحل المطبق {0}."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Applied Stage Plan Revision {0} cannot be rejected."
+msgstr "لا يمكن رفض تعديل خطة المراحل المطبق {0}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Apply Stage Plan Revision"
+msgstr "تطبيق تعديل خطة المراحل"
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Approval attribution is managed by the Stage Plan Revision service."
+msgstr "تتم إدارة بيانات الاعتماد بواسطة خدمة تعديل خطة المراحل."
+
+#: construction/services/stage_plan_revisions.py
+msgid "BOQ Header does not belong to the selected Project."
+msgstr "رأس جدول الكميات لا ينتمي إلى المشروع المحدد."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "BOQ Item does not belong to the selected BOQ Header."
+msgstr "بند جدول الكميات لا ينتمي إلى رأس جدول الكميات المحدد."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "BOQ Item is required."
+msgstr "بند جدول الكميات مطلوب."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Cannot modify field '{0}' on a {1} Stage Plan Revision."
+msgstr "لا يمكن تعديل الحقل '{0}' في تعديل خطة المراحل بحالة {1}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Cannot modify lines on a {0} Stage Plan Revision."
+msgstr "لا يمكن تعديل بنود تعديل خطة المراحل بحالة {0}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Duplicate BOQ Item Stage '{0}' in Stage Plan Revision lines."
+msgstr "تكرار مرحلة بند جدول الكميات '{0}' في سطور تعديل خطة المراحل."
+
+#: construction/construction/doctype/boq_item/boq_item.js
+msgid "Effective Planning Quantity"
+msgstr "كمية التخطيط الفعلية"
+
+#: construction/services/stage_plan_revisions.py
+msgid "Only Project Manager, Construction Owner, or System Manager may manage Stage Plan Revisions."
+msgstr "يقتصر إدارة تعديلات خطة المراحل على مدير المشروع أو مالك المقاولات أو مدير النظام."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Over-Plan Warning Qty"
+msgstr "كمية تجاوز الخطة"
+
+#: construction/construction/doctype/boq_item/boq_item.js
+msgid "Plan Variance"
+msgstr "انحراف الخطة"
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Please save your draft changes before applying."
+msgstr "يرجى حفظ تعديلات المسودة قبل التطبيق."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Proposed Allocated Qty"
+msgstr "الكمية المقترح توزيعها"
+
+#: construction/services/stage_plan_revisions.py
+msgid "Proposed active stage total ({0}) must equal effective planning quantity ({1}) before applying."
+msgstr "يجب أن يتساوى إجمالي المراحل النشطة المقترح ({0}) مع كمية التخطيط الفعلية ({1}) قبل التطبيق."
+
+#: construction/construction/doctype/boq_item/boq_item.js
+msgid "Reconcile Stage Plan"
+msgstr "تسوية خطة المراحل"
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Reject Stage Plan Revision"
+msgstr "رفض تعديل خطة المراحل"
+
+#: construction/services/stage_plan_revisions.py
+msgid "Rejected Stage Plan Revision {0} cannot be applied."
+msgstr "لا يمكن تطبيق تعديل خطة المراحل المرفوض {0}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Rejection Reason"
+msgstr "سبب الرفض"
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Row {0}: 'Add New Stage' cannot reference an existing BOQ Item Stage."
+msgstr "الصف {0}: لا يمكن لإجراء إضافة مرحلة جديدة الإشارة إلى مرحلة قائمة."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: 'Add New Stage' requires a positive New Planned Qty."
+msgstr "الصف {0}: يتطلب إجراء إضافة مرحلة جديدة كمية مخططة جديدة موجبة."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: Action 'Keep' requires New Planned Qty to match Previous Planned Qty."
+msgstr "الصف {0}: يتطلب إجراء الإبقاء تطابق الكمية المخططة الجديدة مع الكمية السابقة."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: Action 'Mark Omitted' requires New Planned Qty to be 0."
+msgstr "الصف {0}: يتطلب إجراء الإلغاء أن تكون الكمية المخططة الجديدة مساوية للصفر."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Row {0}: BOQ Item Stage '{1}' does not belong to BOQ Item {2}."
+msgstr "الصف {0}: مرحلة البند '{1}' لا تنتمي إلى بند جدول الكميات {2}."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: BOQ Item Stage '{1}' is not an Active stage (stale snapshot)."
+msgstr "الصف {0}: مرحلة البند '{1}' ليست مرحلة نشطة (نسخة قديمة)."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Row {0}: BOQ Item Stage is required for action '{1}'."
+msgstr "الصف {0}: مرحلة بند جدول الكميات مطلوبة للإجراء '{1}'."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: Duplicate Stage Code '{1}' for BOQ Item {2}."
+msgstr "الصف {0}: كود المرحلة '{1}' مكرر لبند جدول الكميات {2}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Row {0}: Invalid Stage Plan Revision action '{1}'."
+msgstr "الصف {0}: إجراء تعديل خطة المراحل '{1}' غير صالح."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Row {0}: New Planned Qty must be non-negative."
+msgstr "الصف {0}: يجب ألا تكون الكمية المخططة الجديدة سالبة."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Row {0}: Stage Name is required for a new stage."
+msgstr "الصف {0}: اسم المرحلة مطلوب للمرحلة الجديدة."
+
+#: construction/construction/doctype/boq_item/boq_item.js
+msgid "Scope Revision"
+msgstr "مراجعة النطاق"
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.js
+msgid "Stage Plan Revision applied atomically."
+msgstr "تم تطبيق تعديل خطة المراحل بشكل ذري."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revision context no longer matches the BOQ Item and Project."
+msgstr "لم يعد سياق تعديل خطة المراحل مطابقاً لبند جدول الكميات والمشروع."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revision is missing active stage(s) for BOQ Item {0}: {1}."
+msgstr "تعديل خطة المراحل ينقصه مراحل نشطة لبند جدول الكميات {0}: {1}."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Stage Plan Revision must contain at least one Stage line."
+msgstr "يجب أن يحتوي تعديل خطة المراحل على سطر مرحلة واحد على الأقل."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "Stage Plan Revision status '{0}' can only be set by the apply or reject action."
+msgstr "لا يمكن تعيين حالة تعديل خطة المراحل '{0}' إلا عبر إجراء التطبيق أو الرفض."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revision {0} does not exist."
+msgstr "تعديل خطة المراحل {0} غير موجود."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revisions are disabled in Construction Settings."
+msgstr "تعديلات خطة المراحل معطلة في إعدادات المقاولات."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revisions can only be applied on a Locked BOQ Header."
+msgstr "لا يمكن تطبيق تعديلات خطة المراحل إلا على رأس جدول كميات مقفول."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stage Plan Revisions can only be prepared or applied on a Locked BOQ Header."
+msgstr "لا يمكن تجهيز أو تطبيق تعديلات خطة المراحل إلا على رأس جدول كميات مقفول."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stale Stage Plan Revision snapshot for Stage '{0}': planned quantity changed from {1} to {2}. Refresh and retry."
+msgstr "نسخة قديمة لتعديل خطة المراحل للمرحلة '{0}': تغيرت الكمية المخططة من {1} إلى {2}. حدّث وأعد المحاولة."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stale Stage Plan Revision snapshot: authoritative revision changed from {0} to {1}. Prepare a fresh revision."
+msgstr "نسخة قديمة لتعديل خطة المراحل: تغيرت المراجعة المعتمدة من {0} إلى {1}. جهّز تعديلاً جديداً."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stale Stage Plan Revision snapshot: effective planning quantity changed from {0} to {1}. Prepare a fresh revision."
+msgstr "نسخة قديمة لتعديل خطة المراحل: تغيرت كمية التخطيط الفعلية من {0} إلى {1}. جهّز تعديلاً جديداً."
+
+#: construction/services/stage_plan_revisions.py
+msgid "Updated via Stage Plan Revision {0}"
+msgstr "تم التحديث عبر تعديل خطة المراحل {0}"
+
+#: construction/services/stage_plan_revisions.py
+msgid "Stale Stage Plan Revision snapshot for Stage '{0}': execution location changed from '{1}' to '{2}'. Refresh and retry."
+msgstr "نسخة قديمة لتعديل خطة المراحل للمرحلة '{0}': تغير موقع التنفيذ من '{1}' إلى '{2}'. حدّث وأعد المحاولة."
+
+#: construction/construction/doctype/stage_plan_revision/stage_plan_revision.py
+msgid "{0} Stage Plan Revision {1} cannot be deleted."
+msgstr "لا يمكن حذف تعديل خطة المراحل ({0}) رقم {1}."
+
+#: construction/construction/doctype/stage_plan_revision_line/stage_plan_revision_line.json
+msgid "Previous Execution Location"
+msgstr "موقع التنفيذ السابق"
+
+#: construction/construction/page/execution_coverage/execution_coverage.js
+msgid "Original Qty"
+msgstr "الكمية الأصلية"
+
+#: construction/services/execution_coverage.py
+msgid "Summary — Plan Variance"
+msgstr "الملخص — انحراف الخطة"
+
+#: construction/construction/page/execution_coverage/execution_coverage.js
+msgid "Suppressed (Partial Visibility)"
+msgstr "مخفي (صلاحية عرض جزئية)"

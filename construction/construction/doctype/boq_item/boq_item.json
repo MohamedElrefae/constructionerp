@@ -37,10 +37,18 @@
     "line_total",
     "sb_quantity_revisions",
     "original_qty",
+    "drawing_revised_qty",
+    "last_scope_revision",
     "current_revised_qty",
     "current_revised_unit_price",
+    "current_revised_value",
+    "current_rate_bands_json",
     "last_quantity_revision",
     "cb_quantity_revisions",
+    "pricing_status",
+    "budget_status",
+    "stage_plan_reconciliation_status",
+    "stage_plan_variance_qty",
     "sb_cost_estimation",
     "overhead_pct",
     "profit_pct",
@@ -259,6 +267,22 @@
       "description": "Contract baseline quantity captured at BOQ lock"
     },
     {
+      "fieldname": "drawing_revised_qty",
+      "fieldtype": "Float",
+      "label": "Drawing Revised Quantity",
+      "read_only": 1,
+      "description": "Latest scope-approved drawing or instruction quantity"
+    },
+    {
+      "fieldname": "last_scope_revision",
+      "fieldtype": "Link",
+      "label": "Last Scope Revision",
+      "no_copy": 1,
+      "options": "BOQ Quantity Revision",
+      "read_only": 1,
+      "description": "Authoritative scope-approved revision backing drawing_revised_qty"
+    },
+    {
       "fieldname": "current_revised_qty",
       "fieldtype": "Float",
       "label": "Current Revised Quantity",
@@ -273,6 +297,21 @@
       "description": "Latest approved unit price"
     },
     {
+      "fieldname": "current_revised_value",
+      "fieldtype": "Currency",
+      "label": "Current Revised Value",
+      "read_only": 1,
+      "description": "Authoritative revised line value from banded valuation"
+    },
+    {
+      "fieldname": "current_rate_bands_json",
+      "fieldtype": "Long Text",
+      "hidden": 1,
+      "label": "Current Rate Bands JSON",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
       "fieldname": "last_quantity_revision",
       "fieldtype": "Link",
       "label": "Last Quantity Revision",
@@ -282,6 +321,37 @@
     {
       "fieldname": "cb_quantity_revisions",
       "fieldtype": "Column Break"
+    },
+    {
+      "default": "Contract Priced",
+      "fieldname": "pricing_status",
+      "fieldtype": "Select",
+      "label": "Pricing Status",
+      "options": "Contract Priced\nPending Pricing\nProvisional Rate\nCommercially Approved",
+      "read_only": 1
+    },
+    {
+      "default": "Budgeted",
+      "fieldname": "budget_status",
+      "fieldtype": "Select",
+      "label": "Budget Status",
+      "options": "Budgeted\nBudget Pending",
+      "read_only": 1
+    },
+    {
+      "default": "Not Applicable (Un-Staged)",
+      "fieldname": "stage_plan_reconciliation_status",
+      "fieldtype": "Select",
+      "label": "Stage Plan Reconciliation Status",
+      "options": "Not Applicable (Un-Staged)\nBalanced\nUnallocated Surplus\nOver-Allocated",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "stage_plan_variance_qty",
+      "fieldtype": "Float",
+      "label": "Stage Plan Variance Qty",
+      "read_only": 1
     },
     {
       "fieldname": "sb_cost_estimation",

@@ -15,12 +15,17 @@
     "stage_code",
     "stage_name",
     "stage_status",
+    "stage_plan_status",
+    "plan_effective_date",
     "execution_node",
     "sb_quantities",
     "planned_qty",
     "measured_executed_qty",
+    "over_plan_qty",
     "certified_qty",
     "percent_complete",
+    "legacy_measured_qty",
+    "legacy_certified_qty",
     "sb_notes",
     "description"
   ],
@@ -101,6 +106,20 @@
       "reqd": 1
     },
     {
+      "default": "Active",
+      "fieldname": "stage_plan_status",
+      "fieldtype": "Select",
+      "label": "Stage Plan Status",
+      "options": "Active\nOmitted / Closed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "plan_effective_date",
+      "fieldtype": "Date",
+      "label": "Plan Effective Date",
+      "read_only": 1
+    },
+    {
       "fieldname": "execution_node",
       "fieldtype": "Link",
       "label": "Execution Location",
@@ -131,6 +150,14 @@
     },
     {
       "default": "0",
+      "description": "Measured executed quantity exceeding current planned quantity (P1-Q2 visibility)",
+      "fieldname": "over_plan_qty",
+      "fieldtype": "Float",
+      "label": "Over-Plan Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
       "fieldname": "certified_qty",
       "fieldtype": "Float",
       "label": "Certified Qty",
@@ -141,6 +168,22 @@
       "fieldname": "percent_complete",
       "fieldtype": "Percent",
       "label": "Percent Complete"
+    },
+    {
+      "default": "0",
+      "fieldname": "legacy_measured_qty",
+      "fieldtype": "Float",
+      "hidden": 1,
+      "label": "Legacy Measured Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "legacy_certified_qty",
+      "fieldtype": "Float",
+      "hidden": 1,
+      "label": "Legacy Certified Qty",
+      "read_only": 1
     },
     {
       "fieldname": "sb_notes",

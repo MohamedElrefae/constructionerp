@@ -14,6 +14,7 @@ BOQ_CHILD_DOCTYPES = (
     "BOQ Quantity Revision",
     "BOQ Cost Analysis",
     "Variation Order",
+    "Stage Plan Revision",
 )
 WRITE_TYPES = {"write", "create", "delete", "submit", "cancel", "amend"}
 

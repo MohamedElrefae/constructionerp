@@ -2,11 +2,11 @@
 
 > Generated from live DocType JSON by `scripts/schema_drift_checker.py --update`.
 > Do not hand-edit field tables. Update the DocType JSON, then regenerate this file.
-> Last verified: 2026-11-24
+> Last verified: 2026-12-01
 
 ## Summary
 
-- Schema-owning DocTypes: 24
+- Schema-owning DocTypes: 26
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
@@ -14,13 +14,13 @@
 |---|---|---|---:|---|
 | `boq_cost_analysis` | BOQ Cost Analysis | `boq_cost_analysis.json` | 33 |  |
 | `boq_cost_analysis_detail` | BOQ Cost Analysis Detail | `boq_cost_analysis_detail.json` | 11 | Child table |
-| `boq_header` | BOQ Header | `boq_header.json` | 12 |  |
+| `boq_header` | BOQ Header | `boq_header.json` | 17 |  |
 | `boq_import_batch` | BOQ Import Batch | `boq_import_batch.json` | 18 |  |
-| `boq_item` | BOQ Item | `boq_item.json` | 54 |  |
-| `boq_item_stage` | BOQ Item Stage | `boq_item_stage.json` | 17 |  |
-| `boq_quantity_revision` | BOQ Quantity Revision | `boq_quantity_revision.json` | 37 |  |
-| `boq_structure` | BOQ Structure | `boq_structure.json` | 31 |  |
-| `construction_settings` | Construction Settings | `construction_settings.json` | 30 |  |
+| `boq_item` | BOQ Item | `boq_item.json` | 62 |  |
+| `boq_item_stage` | BOQ Item Stage | `boq_item_stage.json` | 22 |  |
+| `boq_quantity_revision` | BOQ Quantity Revision | `boq_quantity_revision.json` | 61 |  |
+| `boq_structure` | BOQ Structure | `boq_structure.json` | 32 |  |
+| `construction_settings` | Construction Settings | `construction_settings.json` | 32 |  |
 | `construction_theme` | Construction Theme | `construction_theme.json` | 94 |  |
 | `costitem` | CostItem | `cost_item.json` | 9 |  |
 | `direct_labor_designation` | Direct Labor Designation | `direct_labor_designation.json` | 2 | Child table |
@@ -32,10 +32,12 @@
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
 | `resource_price_history` | Resource Price History | `resource_price_history.json` | 22 |  |
 | `scope_report_access_log` | Scope Report Access Log | `scope_report_access_log.json` | 12 |  |
+| `stage_plan_revision` | Stage Plan Revision | `stage_plan_revision.json` | 23 |  |
+| `stage_plan_revision_line` | Stage Plan Revision Line | `stage_plan_revision_line.json` | 12 | Child table |
 | `user_desk_theme` | User Desk Theme | `user_desk_theme.json` | 25 |  |
 | `user_scope_context` | User Scope Context | `user_scope_context.json` | 10 |  |
 | `variation_order` | Variation Order | `variation_order.json` | 22 |  |
-| `vo_line` | VO Line | `vo_line.json` | 31 | Child table |
+| `vo_line` | VO Line | `vo_line.json` | 35 | Child table |
 | `journal_entry` | Journal Entry | - | - | Override only; no local schema JSON |
 
 ## Critical Invariants
@@ -102,19 +104,24 @@
 | `supplier` | Link | Supplier |  |
 | `remarks` | Small Text |  |  |
 
-### BOQ Header (`boq_header/boq_header.json`) - 12 fields
+### BOQ Header (`boq_header/boq_header.json`) - 17 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
 | `project` | Link | Project | reqd, hidden, read_only |
 | `project_name` | Data |  | read_only |
 | `boq_type` | Select | Tender / Contract / Variation |  |
+| `contract_mode` | Select | Private Fixed BOQ / Government Direct (Indicative BOQ) |  |
+| `employer_authority_name` | Data |  |  |
+| `contract_ref` | Data |  |  |
+| `rate_change_threshold_pct` | Percent |  |  |
 | `status` | Select | Draft / Pricing / Frozen / Locked |  |
 | `version` | Int |  |  |
 | `title` | Data |  |  |
 | `total_contract_value` | Currency |  | read_only |
 | `total_estimated_value` | Currency |  | read_only |
 | `total_budgeted_cost` | Currency |  | read_only |
+| `total_revised_budget_cost` | Currency |  | read_only |
 | `total_revised_value` | Currency |  | read_only |
 | `locked_by` | Link | User | hidden, read_only |
 | `locked_date` | Datetime |  | hidden, read_only |
@@ -142,7 +149,7 @@
 | `warnings_json` | Long Text |  |  |
 | `preview_json` | Long Text |  |  |
 
-### BOQ Item (`boq_item/boq_item.json`) - 54 fields
+### BOQ Item (`boq_item/boq_item.json`) - 62 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -177,10 +184,18 @@
 | `line_total` | Currency |  | read_only |
 | `sb_quantity_revisions` | Section Break |  |  |
 | `original_qty` | Float |  | read_only |
+| `drawing_revised_qty` | Float |  | read_only |
+| `last_scope_revision` | Link | BOQ Quantity Revision | read_only |
 | `current_revised_qty` | Float |  | read_only |
 | `current_revised_unit_price` | Currency |  | read_only |
+| `current_revised_value` | Currency |  | read_only |
+| `current_rate_bands_json` | Long Text |  | hidden, read_only |
 | `last_quantity_revision` | Link | BOQ Quantity Revision | read_only |
 | `cb_quantity_revisions` | Column Break |  |  |
+| `pricing_status` | Select | Contract Priced / Pending Pricing / Provisional Rate / Commercially Approved | read_only |
+| `budget_status` | Select | Budgeted / Budget Pending | read_only |
+| `stage_plan_reconciliation_status` | Select | Not Applicable (Un-Staged) / Balanced / Unallocated Surplus / Over-Allocated | read_only |
+| `stage_plan_variance_qty` | Float |  | read_only |
 | `sb_cost_estimation` | Section Break |  |  |
 | `overhead_pct` | Percent |  |  |
 | `profit_pct` | Percent |  |  |
@@ -201,7 +216,7 @@
 | `active_cost_analysis` | Link | BOQ Cost Analysis | read_only |
 | `manual_cost_snapshot` | Long Text |  | hidden, read_only |
 
-### BOQ Item Stage (`boq_item_stage/boq_item_stage.json`) - 17 fields
+### BOQ Item Stage (`boq_item_stage/boq_item_stage.json`) - 22 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -214,16 +229,21 @@
 | `stage_code` | Data |  |  |
 | `stage_name` | Data |  | reqd |
 | `stage_status` | Select | Not Started / In Progress / Completed / Certified / On Hold | reqd |
+| `stage_plan_status` | Select | Active / Omitted / Closed | read_only |
+| `plan_effective_date` | Date |  | read_only |
 | `execution_node` | Link | Execution Breakdown Node | read_only |
 | `sb_quantities` | Section Break |  |  |
 | `planned_qty` | Float |  |  |
 | `measured_executed_qty` | Float |  |  |
+| `over_plan_qty` | Float |  | read_only |
 | `certified_qty` | Float |  |  |
 | `percent_complete` | Percent |  |  |
+| `legacy_measured_qty` | Float |  | hidden, read_only |
+| `legacy_certified_qty` | Float |  | hidden, read_only |
 | `sb_notes` | Section Break |  |  |
 | `description` | Small Text |  |  |
 
-### BOQ Quantity Revision (`boq_quantity_revision/boq_quantity_revision.json`) - 37 fields
+### BOQ Quantity Revision (`boq_quantity_revision/boq_quantity_revision.json`) - 61 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -232,10 +252,26 @@
 | `boq_structure` | Link | BOQ Structure | reqd |
 | `boq_item` | Link | BOQ Item | reqd |
 | `variation_order` | Link | Variation Order |  |
+| `revision_source_type` | Select | Original Lock / Variation Order / Drawing Revision / Consultant Instruction / Remeasurement / Rate Revision / Standalone Correction |  |
+| `source_instruction_key` | Data |  | hidden |
 | `cb_identity` | Column Break |  |  |
 | `revision_date` | Date |  | reqd |
-| `revision_type` | Select | Original Lock / New Variation Item / Increase Within 25% / Decrease Within 25% / Increase Above 25% / Decrease Above 25% / Omission | reqd |
+| `effective_date` | Date |  |  |
+| `revision_type` | Select | Original Lock / New Variation Item / New Drawing Work Item / Rate Change Only / Increase Within 25% / Decrease Within 25% / Increase Above 25% / Decrease Above 25% / Omission | reqd |
+| `scope_status` | Select | Draft / Scope Approved / Rejected |  |
+| `pricing_status` | Select | Not Required / Pending Pricing / Provisional Rate / Commercially Approved |  |
 | `status` | Select | Draft / Submitted / Approved / Rejected | reqd |
+| `sb_drawing_authority` | Section Break |  |  |
+| `drawing_no` | Data |  |  |
+| `drawing_revision` | Data |  |  |
+| `supersedes_drawing_revision` | Data |  |  |
+| `cb_drawing_authority` | Column Break |  |  |
+| `authority_name` | Data |  |  |
+| `authority_approval_ref` | Data |  |  |
+| `authority_approval_date` | Date |  |  |
+| `supporting_document` | Attach |  |  |
+| `supporting_document_sha256` | Data |  | hidden, read_only |
+| `planned_execution_node` | Link | Execution Breakdown Node | read_only |
 | `sb_quantity` | Section Break |  |  |
 | `previous_qty` | Float |  | reqd |
 | `revised_qty` | Float |  | reqd |
@@ -245,13 +281,19 @@
 | `change_pct` | Percent |  | read_only |
 | `change_pct_from_contract` | Percent |  | read_only |
 | `rate_change_triggered` | Check |  | read_only |
+| `executed_qty_at_revision` | Float |  | read_only |
+| `open_po_exposure_flag` | Check |  | read_only |
 | `sb_pricing` | Section Break |  |  |
+| `rate_application_basis` | Select | Contract Rate Unchanged / Whole Quantity (Retroactive) / Excess Above Tender Qty / Excess Above Threshold / Prospective From Effective Qty |  |
+| `rate_threshold_qty` | Float |  |  |
+| `effective_qty` | Float |  |  |
 | `contract_unit_price` | Currency |  |  |
 | `revised_unit_price` | Currency |  |  |
 | `cb_pricing` | Column Break |  |  |
 | `previous_value` | Currency |  | read_only |
 | `revised_value` | Currency |  | read_only |
 | `delta_value` | Currency |  | read_only |
+| `rate_bands_json` | Long Text |  | hidden, read_only |
 | `sb_reason` | Section Break |  |  |
 | `rate_change_justification` | Small Text |  |  |
 | `reason` | Small Text |  |  |
@@ -260,12 +302,14 @@
 | `owner_ref_no` | Data |  |  |
 | `owner_file_ref` | Data |  |  |
 | `sb_approval` | Section Break |  |  |
+| `scope_approved_by` | Link | User | read_only |
+| `scope_approved_on` | Datetime |  | read_only |
 | `approved_by` | Link | User | read_only |
 | `approved_on` | Datetime |  | read_only |
 | `pricing_factor` | Float |  | read_only |
 | `financial_rule_version` | Data |  | read_only |
 
-### BOQ Structure (`boq_structure/boq_structure.json`) - 31 fields
+### BOQ Structure (`boq_structure/boq_structure.json`) - 32 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -278,6 +322,7 @@
 | `project` | Link | Project | read_only |
 | `item_count` | Int |  | read_only |
 | `total_contract_value` | Currency |  | read_only |
+| `total_revised_value` | Currency |  | read_only |
 | `total_budgeted_cost` | Currency |  | read_only |
 | `cb0` | Column Break |  |  |
 | `is_group` | Check |  |  |
@@ -301,7 +346,7 @@
 | `rgt` | Int |  | hidden, read_only |
 | `old_parent` | Link | BOQ Structure | hidden |
 
-### Construction Settings (`construction_settings/construction_settings.json`) - 30 fields
+### Construction Settings (`construction_settings/construction_settings.json`) - 32 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -324,6 +369,8 @@
 | `enable_boq_scope_registry` | Check |  |  |
 | `enable_bilingual_boq_print` | Check |  |  |
 | `enable_variation_orders` | Check |  |  |
+| `enable_stage_plan_revisions` | Check |  |  |
+| `enable_progress_measurement_ledger` | Check |  |  |
 | `global_export_menu_section` | Section Break |  |  |
 | `enable_global_export_menu` | Check |  |  |
 | `vfc_form_config_section` | Section Break |  |  |
@@ -598,6 +645,51 @@
 | `request_path` | Data |  |  |
 | `timestamp` | Datetime |  |  |
 
+### Stage Plan Revision (`stage_plan_revision/stage_plan_revision.json`) - 23 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_context` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `boq_header` | Link | BOQ Header | reqd |
+| `boq_item` | Link | BOQ Item | reqd |
+| `triggering_revision` | Link | BOQ Quantity Revision | read_only |
+| `cb_context` | Column Break |  |  |
+| `plan_effective_date` | Date |  | reqd |
+| `target_basis` | Select | Current Revised Qty / Drawing Revised Qty | read_only |
+| `status` | Select | Draft / Applied / Rejected | reqd, read_only |
+| `sb_summary` | Section Break |  |  |
+| `target_total_qty` | Float |  | read_only |
+| `previous_allocated_qty` | Float |  | read_only |
+| `cb_summary` | Column Break |  |  |
+| `proposed_allocated_qty` | Float |  | read_only |
+| `variance_qty` | Float |  | read_only |
+| `over_plan_warning_qty` | Float |  | read_only |
+| `sb_lines` | Section Break |  |  |
+| `lines` | Table | Stage Plan Revision Line | reqd |
+| `sb_reason` | Section Break |  |  |
+| `reason` | Small Text |  | reqd |
+| `sb_approval` | Section Break |  |  |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+
+### Stage Plan Revision Line (`stage_plan_revision_line/stage_plan_revision_line.json`) - 12 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `action` | Select | Keep / Adjust Qty / Add New Stage / Mark Omitted | reqd |
+| `boq_item_stage` | Link | BOQ Item Stage |  |
+| `stage_code` | Data |  |  |
+| `stage_name` | Data |  | reqd |
+| `previous_execution_node` | Link | Execution Breakdown Node | read_only |
+| `execution_node` | Link | Execution Breakdown Node |  |
+| `cb_qty` | Column Break |  |  |
+| `previous_planned_qty` | Float |  | read_only |
+| `new_planned_qty` | Float |  | reqd |
+| `measured_qty_snapshot` | Float |  | read_only |
+| `certified_qty_snapshot` | Float |  | read_only |
+| `over_plan_qty` | Float |  | read_only |
+
 ### User Desk Theme (`user_desk_theme/user_desk_theme.json`) - 25 fields
 
 | Field | Type | Options | Flags |
@@ -670,7 +762,7 @@
 | `total_contract_delta` | Currency |  | read_only |
 | `notes` | Text Editor |  |  |
 
-### VO Line (`vo_line/vo_line.json`) - 31 fields
+### VO Line (`vo_line/vo_line.json`) - 35 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -688,6 +780,10 @@
 | `change_pct_from_contract` | Percent |  | read_only |
 | `abs_change_pct` | Percent |  | read_only |
 | `rate_change_triggered` | Check |  | read_only |
+| `rate_application_basis` | Select | Contract Rate Unchanged / Whole Quantity (Retroactive) / Excess Above Tender Qty / Excess Above Threshold / Prospective From Effective Qty |  |
+| `rate_threshold_qty` | Float |  |  |
+| `effective_qty` | Float |  |  |
+| `rate_bands_json` | Long Text |  | hidden, read_only |
 | `contract_unit_price` | Currency |  | read_only |
 | `revised_unit_price` | Currency |  |  |
 | `rate_change_justification` | Small Text |  |  |

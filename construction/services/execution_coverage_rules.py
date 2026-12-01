@@ -93,6 +93,8 @@ DEFAULT_LABELS = {
     "meta_summary_items_total": "Summary — BOQ Items in Scope",
     "meta_summary_items_no_stages": "Summary — Items Without Stages",
     "meta_summary_items_filtered_out": "Summary — Items With Zero Matching Stages",
+    "meta_summary_plan_variance": "Summary — Plan Variance",
+    "plan_variance_suppressed": "Suppressed (Partial Visibility)",
     "meta_notice": "Notice",
     # Export column headers
     "col_stage": "Stage",
@@ -121,7 +123,9 @@ DEFAULT_LABELS = {
     "col_needs_review": "Needs Review",
     "col_disabled_links": "Disabled Links",
     "col_integrity_issues": "Integrity Issues",
-    "col_item_qty": "Item Qty",
+    "col_item_qty": "Original Qty",
+    "col_revised_qty": "Revised Qty",
+    "col_plan_variance": "Plan Variance",
     "col_stage_planned_qty_sum": "Stage Planned Qty Sum (Single Item)",
     "col_status": "Status",
 }
@@ -595,6 +599,16 @@ def evaluate_coverage(
             continue
         planned_node = (str(raw_item.get("planned_execution_node") or "").strip()) or None
         p_code, p_title, p_path, p_display = format_node_display(all_nodes_index, planned_node)
+        raw_eff = raw_item.get("effective_planning_qty")
+        raw_rev = raw_item.get("current_revised_qty")
+        if raw_eff is not None and raw_eff != "":
+            revised_qty = float(raw_eff)
+        elif raw_rev is not None and raw_rev != "":
+            revised_qty = float(raw_rev)
+        else:
+            revised_qty = None
+        is_omitted = bool(raw_item.get("is_omitted"))
+        raw_var = raw_item.get("plan_variance_qty")
         items_by_name[item_name] = {
             "name": item_name,
             "boq_header": raw_item.get("boq_header") or "",
@@ -606,6 +620,10 @@ def evaluate_coverage(
             "item_title": raw_item.get("item_title") or item_name,
             "item_description": raw_item.get("item_description") or "",
             "item_quantity": _safe_float(raw_item.get("quantity")),
+            "revised_qty": revised_qty,
+            "is_omitted": is_omitted,
+            "plan_variance_qty": float(raw_var) if raw_var is not None and raw_var != "" else None,
+            "plan_reconciliation_status": raw_item.get("plan_reconciliation_status") or "",
             "uom": raw_item.get("unit") or raw_item.get("uom") or "",
             "planned_execution_node": planned_node,
             "planned_ebs_code": p_code,
@@ -614,10 +632,12 @@ def evaluate_coverage(
             "planned_node_display": p_display,
         }
 
-    # Classify every authorized Stage in the BOQ population (zero fallback to planned_execution_node!)
+    # Classify every authorized ACTIVE Stage in the BOQ population (zero fallback to planned_execution_node!)
     all_stages_by_item = {name: [] for name in items_by_name}
     all_classified_stages = []
     for raw_stage in stages or ():
+        if raw_stage.get("stage_plan_status") == "Omitted / Closed":
+            continue
         item_name = raw_stage.get("boq_item")
         parent_item = items_by_name.get(item_name)
         if parent_item is None:
@@ -745,6 +765,20 @@ def evaluate_coverage(
         item_stage_summary = compute_stage_summary(match_stages)
         # Single-item planned qty sum only (same Item, same UOM — never cross-item!)
         stage_planned_qty_sum = round(sum(s["planned_qty"] for s in match_stages), 6)
+        pop_planned_sum = round(sum(s["planned_qty"] for s in pop_stages), 6)
+        rev_qty = item_info["revised_qty"]
+        if partial_visibility:
+            # Suppress whole-item variance under partial visibility so hidden stage allocations are never disclosed
+            plan_variance_qty = None
+            plan_variance_suppressed = True
+        else:
+            plan_variance_suppressed = False
+            if total_item_stages > 0 and rev_qty is not None:
+                plan_variance_qty = round(rev_qty - pop_planned_sum, 6)
+            elif total_item_stages == 0:
+                plan_variance_qty = 0.0
+            else:
+                plan_variance_qty = None
 
         item_row = {
             "name": item_name,
@@ -756,6 +790,11 @@ def evaluate_coverage(
             "wbs_code": item_info["wbs_code"],
             "item_title": item_info["item_title"],
             "item_quantity": item_info["item_quantity"],
+            "revised_qty": rev_qty,
+            "is_omitted": item_info["is_omitted"],
+            "plan_variance_qty": plan_variance_qty,
+            "plan_variance_suppressed": plan_variance_suppressed,
+            "plan_reconciliation_status": "" if partial_visibility else item_info["plan_reconciliation_status"],
             "stage_planned_qty_sum": stage_planned_qty_sum,
             "uom": item_info["uom"],
             "planned_execution_node": item_info["planned_execution_node"],
@@ -932,7 +971,9 @@ def build_export_table(coverage_result, *, view_mode=None, max_rows=EXPORT_MAX, 
             resolved_labels["col_disabled_links"],
             resolved_labels["col_integrity_issues"],
             resolved_labels["col_item_qty"],
+            resolved_labels["col_revised_qty"],
             resolved_labels["col_stage_planned_qty_sum"],
+            resolved_labels["col_plan_variance"],
             resolved_labels["col_uom"],
             resolved_labels["col_item_planning_default"],
         ]
@@ -954,7 +995,9 @@ def build_export_table(coverage_result, *, view_mode=None, max_rows=EXPORT_MAX, 
                 row["disabled_links"],  # numeric int
                 row["integrity_issues"],  # numeric int
                 row["item_quantity"],  # numeric float
+                row["revised_qty"] if row.get("revised_qty") is not None else "",
                 row["stage_planned_qty_sum"],  # numeric float (single item only)
+                row["plan_variance_qty"] if row.get("plan_variance_qty") is not None else "",
                 row["uom"],
                 row["planned_node_display"],
             ]
@@ -1028,6 +1071,11 @@ def build_export_table(coverage_result, *, view_mode=None, max_rows=EXPORT_MAX, 
                 resolved_labels["meta_summary_items_filtered_out"],
                 pop["items_hidden_by_stage_filters"],
             ],
+            *(
+                [[resolved_labels["meta_summary_plan_variance"], resolved_labels["plan_variance_suppressed"]]]
+                if (pop.get("partial_visibility") and mode == "items")
+                else []
+            ),
             [resolved_labels["meta_notice"], coverage_result["disclaimer"]],
         ]
     )

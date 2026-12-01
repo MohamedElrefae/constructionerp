@@ -75,7 +75,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
+          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
         }
       ],
       "permission_record": {
@@ -177,14 +177,26 @@
             "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
           },
           "renewed_on": "2026-11-24",
+          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "reviewed_base_commit": "5b7ac588d4e15ca77e5135ba72c744af2a55733a",
           "reviewed_patch_scope": "construction/hooks.py client asset registration only; security hook chains unchanged",
           "reviewed_patch_sha256": "fd4f95d08e1621b64590dea298ce04ce69eafcd26b0275ac59117af3e96bcb28",
-          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
-        "reviewed_source_manifest_sha256": "9235c4912fb384f144ccea580b9ebf958ad1201d568f0945745a7a1cd64b7913"
+        "renewal_review_2026_12_01_stage_plan_revision": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against HEAD ebde1c2 and confirmed only Stage Plan Revision permission/translation registrations were added (broken doctype_js entry removed in favor of standard same-DocType script loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Phase 1A commit review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "ebde1c21e0b935097bc01a9c257f6924ea366a5c",
+          "reviewed_patch_scope": "construction/hooks.py Stage Plan Revision registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "8afc0a90aeaadfa4f81fe86ed44bc97e3ca8dca49d251f5b3d4e4c96de18a945"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -270,7 +282,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
+          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
         }
       ],
       "permission_record": {
@@ -372,14 +384,26 @@
             "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
           },
           "renewed_on": "2026-11-24",
+          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "reviewed_base_commit": "5b7ac588d4e15ca77e5135ba72c744af2a55733a",
           "reviewed_patch_scope": "construction/hooks.py client asset registration only; security hook chains unchanged",
           "reviewed_patch_sha256": "fd4f95d08e1621b64590dea298ce04ce69eafcd26b0275ac59117af3e96bcb28",
-          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
-        "reviewed_source_manifest_sha256": "9be8f83d0c7ee57897d587b9b7f6a09f0a02df9154184f49064a82faa66ea205"
+        "renewal_review_2026_12_01_stage_plan_revision": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against HEAD ebde1c2 and confirmed only Stage Plan Revision permission/translation registrations were added (broken doctype_js entry removed in favor of standard same-DocType script loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Phase 1A commit review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "ebde1c21e0b935097bc01a9c257f6924ea366a5c",
+          "reviewed_patch_scope": "construction/hooks.py Stage Plan Revision registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "ab94460147be214c75835f2167a5244998f75f6d4d2c6aa978f3e371cb491d64"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -417,7 +441,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
+          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -527,14 +551,26 @@
             "sha256": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766"
           },
           "renewed_on": "2026-11-24",
+          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "reviewed_base_commit": "5b7ac588d4e15ca77e5135ba72c744af2a55733a",
           "reviewed_patch_scope": "construction/hooks.py client asset registration only; security hook chains unchanged",
           "reviewed_patch_sha256": "fd4f95d08e1621b64590dea298ce04ce69eafcd26b0275ac59117af3e96bcb28",
-          "review_note": "Implementing session compared the hooks.py diff with the base and confirmed the only change is the ct_select_control.js cache-version registration and its comment. The owner coordinated this seal renewal after live reproduction and verification of the auto-open fix. No independent review or new native REST/business acceptance is claimed.",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
-        "reviewed_source_manifest_sha256": "a2c163b54b9f21df111b9b02ddca3b9309cc0d5d7188ce0f36d6e8273c30ec9c"
+        "renewal_review_2026_12_01_stage_plan_revision": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against HEAD ebde1c2 and confirmed only Stage Plan Revision permission/translation registrations were added (broken doctype_js entry removed in favor of standard same-DocType script loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Phase 1A commit review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "ebde1c21e0b935097bc01a9c257f6924ea366a5c",
+          "reviewed_patch_scope": "construction/hooks.py Stage Plan Revision registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "52e26a7e0c419505da3a2cd1d0ea1a96b57c3e3672592bca9d9fe0f0dbe57862"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

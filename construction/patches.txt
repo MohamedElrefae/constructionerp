@@ -1,3 +1,4 @@
+[pre_model_sync]
 construction.patches.v6_0.set_default_new_theme_fields
 construction.patches.v6_1.add_branch_company_field
 construction.patches.v6_1.rename_enable_scope_branch
@@ -40,3 +41,7 @@ construction.patches.v9_17.align_legacy_sidebar_title_case
 construction.patches.v9_18.enforce_translation_digest_unique_index
 construction.patches.v9_18.execution_tree_indexes
 execute:frappe.get_attr("construction.services.execution_mapping.clear_dual_mapped_boq_item_locations")()
+
+[post_model_sync]
+construction.patches.v9_19.backfill_phase1a1_revision_and_rollups
+construction.patches.v9_19.reconcile_phase1a1_planning_and_rollups

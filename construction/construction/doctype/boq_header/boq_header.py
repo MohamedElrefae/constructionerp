@@ -16,10 +16,25 @@ class BOQHeader(Document):
 
     def validate(self):
         self.validate_status_transition()
+        self.validate_contract_mode_immutability()
         self.sync_project_from_scope_context()
         self.sync_project_name()
         enforce_boq_header_project_change_guard(self)
         self.calculate_total_value()
+
+    def validate_contract_mode_immutability(self):
+        if self.is_new() or not frappe.db.has_column("BOQ Header", "contract_mode"):
+            return
+        old_doc = self.get_doc_before_save()
+        if not old_doc:
+            return
+        if old_doc.status == "Locked" and (old_doc.get("contract_mode") or "Private Fixed BOQ") != (
+            self.get("contract_mode") or "Private Fixed BOQ"
+        ):
+            frappe.throw(
+                _("Cannot change Contract Mode after BOQ Header is Locked."),
+                frappe.ValidationError,
+            )
 
     def sync_project_from_scope_context(self):
         try:
@@ -95,7 +110,7 @@ class BOQHeader(Document):
                 frappe.throw(_("Status can only move forward: Draft → Pricing → Frozen → Locked."))
 
     def calculate_total_value(self):
-        """Compute all Phase 1 roll-up totals including total_revised_value.
+        """Compute all Phase 1 roll-up totals including total_revised_value and total_revised_budget_cost.
 
         Variation items are excluded from contract totals but included in revised totals.
         """
@@ -104,6 +119,8 @@ class BOQHeader(Document):
             self.total_estimated_value = 0
             self.total_budgeted_cost = 0
             self.total_revised_value = 0
+            if frappe.db.has_column("BOQ Header", "total_revised_budget_cost"):
+                self.total_revised_budget_cost = 0
             return
         totals = read_boq_totals(self.name)
         (
@@ -111,57 +128,91 @@ class BOQHeader(Document):
             self.total_estimated_value,
             self.total_budgeted_cost,
             self.total_revised_value,
-        ) = totals
+        ) = totals[:4]
+        if frappe.db.has_column("BOQ Header", "total_revised_budget_cost") and len(totals) > 4:
+            self.total_revised_budget_cost = totals[4]
 
     def recalculate_phase1_totals(self):
         """Recalculate all Phase 1 roll-up totals from BOQ Items.
         Called by BOQ Item on_update and after_delete.
-        Uses a guarded current read with 4 SUMs and db_set to avoid
-        triggering a full save cycle.
+        Uses a guarded current read and db_set to avoid triggering a full save cycle.
 
         Variation items are excluded from contract totals but included in revised totals.
         """
         totals = read_boq_totals(self.name)
-        self.db_set(
-            dict(
-                zip(
-                    (
-                        "total_contract_value",
-                        "total_estimated_value",
-                        "total_budgeted_cost",
-                        "total_revised_value",
-                    ),
-                    totals,
-                    strict=True,
-                )
-            ),
-            update_modified=False,
+        updates = dict(
+            zip(
+                (
+                    "total_contract_value",
+                    "total_estimated_value",
+                    "total_budgeted_cost",
+                    "total_revised_value",
+                ),
+                totals[:4],
+                strict=True,
+            )
         )
+        if frappe.db.has_column("BOQ Header", "total_revised_budget_cost") and len(totals) > 4:
+            updates["total_revised_budget_cost"] = totals[4]
+        self.db_set(updates, update_modified=False)
         self.recalculate_structure_rollups()
 
     def recalculate_structure_rollups(self):
-        """Sync BOQ Structure row roll-up fields for list/tree display."""
+        """Sync BOQ Structure row roll-up fields for list/tree display.
+
+        Aligns BOQ Structure contract/budget totals with BOQ Header (excluding variation items)
+        and computes total_revised_value across all items using the unified banded valuation.
+        """
+        from construction.services.boq_valuation import item_revised_value_sql
+
         if not self.name:
             return
 
         lock_boq_header(self.name)
+        has_struct_revised = frappe.db.has_column("BOQ Structure", "total_revised_value")
+        has_bands = frappe.db.has_column("BOQ Item", "current_rate_bands_json")
+        has_val = frappe.db.has_column("BOQ Item", "current_revised_value")
+        revised_expr = (
+            item_revised_value_sql(alias="i")
+            if (has_bands and has_val)
+            else "COALESCE(i.current_revised_qty, i.quantity) * COALESCE(i.current_revised_unit_price, i.contract_unit_price) * COALESCE(i.factor, 1.0)"
+        )
+        set_revised = ", target.total_revised_value = agg.total_revised_value" if has_struct_revised else ""
         frappe.db.sql(
-            """
+            f"""
             UPDATE `tabBOQ Structure` target
             JOIN (
                 SELECT
                     s.name AS structure_name,
                     COUNT(DISTINCT i.name) AS item_count,
-                    COALESCE(SUM(CASE WHEN i.docstatus < 2 THEN i.line_total ELSE 0 END), 0) AS total_contract_value,
                     COALESCE(
                         SUM(
                             CASE
-                                WHEN i.docstatus < 2 THEN i.quantity * i.est_unit_cost * COALESCE(i.factor, 1.0)
+                                WHEN i.docstatus < 2 AND COALESCE(i.is_variation_item, 0) = 0 THEN i.line_total
                                 ELSE 0
                             END
                         ),
                         0
-                    ) AS total_budgeted_cost
+                    ) AS total_contract_value,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN i.docstatus < 2 AND COALESCE(i.is_variation_item, 0) = 0
+                                THEN i.quantity * i.est_unit_cost * COALESCE(i.factor, 1.0)
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS total_budgeted_cost,
+                    COALESCE(
+                        SUM(
+                            CASE
+                                WHEN i.docstatus < 2 THEN {revised_expr}
+                                ELSE 0
+                            END
+                        ),
+                        0
+                    ) AS total_revised_value
                 FROM `tabBOQ Structure` s
                 LEFT JOIN `tabBOQ Structure` d
                     ON d.boq_header = s.boq_header
@@ -178,6 +229,7 @@ class BOQHeader(Document):
             SET target.item_count = agg.item_count,
                 target.total_contract_value = agg.total_contract_value,
                 target.total_budgeted_cost = agg.total_budgeted_cost
+                {set_revised}
             """,
             {"header": self.name},
         )

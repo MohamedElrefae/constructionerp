@@ -106,11 +106,12 @@ class TestBOQRollupAudit(FrappeTestCase):
                 "item_count": 2,
                 "total_contract_value": 390,
                 "total_budgeted_cost": 140,
+                "total_revised_value": 390,
             },
         )
         self.assertEqual(group_result["mismatched_fields"], [])
         self.assertIn("do not filter item docstatus", result["aggregation_limit"])
-        self.assertIn("include variation items", result["aggregation_limit"])
+        self.assertIn("exclude variation items on both BOQ Header and BOQ Structure", result["aggregation_limit"])
 
     def test_audit_detects_legacy_drift_and_does_not_repair_it(self):
         first, second = self.items
@@ -159,15 +160,24 @@ class TestBOQRollupAudit(FrappeTestCase):
             group_result["computed"],
             {
                 "item_count": 2,
-                "total_contract_value": 390,
-                "total_budgeted_cost": 180,
+                "total_contract_value": 150,
+                "total_budgeted_cost": 60,
+                "total_revised_value": 870,
             },
         )
-        self.assertEqual(group_result["mismatched_fields"], ["total_budgeted_cost"])
+        self.assertEqual(
+            group_result["mismatched_fields"],
+            ["total_contract_value", "total_budgeted_cost", "total_revised_value"],
+        )
 
         leaf_result = next(row for row in result["structures"] if row["name"] == self.structures[1].name)
-        self.assertEqual(leaf_result["computed"]["total_budgeted_cost"], 120)
-        self.assertEqual(leaf_result["mismatched_fields"], ["total_budgeted_cost"])
+        self.assertEqual(leaf_result["computed"]["total_contract_value"], 0)
+        self.assertEqual(leaf_result["computed"]["total_budgeted_cost"], 0)
+        self.assertEqual(leaf_result["computed"]["total_revised_value"], 600)
+        self.assertEqual(
+            leaf_result["mismatched_fields"],
+            ["total_contract_value", "total_budgeted_cost", "total_revised_value"],
+        )
         self.assertEqual(self._stored_snapshot(), before)
 
     def test_header_docstatus_and_structure_docstatus_policy_is_reported(self):
@@ -183,10 +193,12 @@ class TestBOQRollupAudit(FrappeTestCase):
                 "item_count": 1,
                 "total_contract_value": 150,
                 "total_budgeted_cost": 60,
+                "total_revised_value": 150,
             },
         )
         self.assertEqual(
-            group_result["mismatched_fields"], ["item_count", "total_contract_value", "total_budgeted_cost"]
+            group_result["mismatched_fields"],
+            ["item_count", "total_contract_value", "total_budgeted_cost", "total_revised_value"],
         )
 
     def test_non_administrator_is_denied(self):

@@ -426,6 +426,7 @@ permission_query_conditions = {
             "BOQ Quantity Revision",
             "BOQ Cost Analysis",
             "Variation Order",
+            "Stage Plan Revision",
         )
     },
 }
@@ -448,6 +449,7 @@ has_permission = {
         "BOQ Quantity Revision",
         "BOQ Cost Analysis",
         "Variation Order",
+        "Stage Plan Revision",
     )
 }
 
@@ -551,6 +553,8 @@ translated_doctypes = {
     "User Scope Context": ["ar"],
     "Variation Order": ["ar"],
     "VO Line": ["ar"],
+    "Stage Plan Revision": ["ar"],
+    "Stage Plan Revision Line": ["ar"],
     "Execution Breakdown Node": ["ar"],
     "Execution Code Counter": ["ar"],
 }

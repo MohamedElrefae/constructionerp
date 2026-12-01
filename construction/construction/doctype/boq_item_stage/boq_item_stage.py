@@ -4,7 +4,10 @@ from frappe.model.document import Document
 from frappe.utils import cint, flt
 
 from construction.api.scope_context_api import get_user_scope_context
-from construction.services.boq_operational import validate_stage_quantities
+from construction.services.boq_operational import (
+    recompute_item_stage_reconciliation,
+    validate_stage_quantities,
+)
 from construction.services.execution_mapping import (
     enforce_boq_stage_mapping_guard,
     record_pending_mapping_audit,
@@ -21,6 +24,8 @@ class BOQItemStage(Document):
             "boq_item",
             "stage_code",
             "stage_name",
+            "stage_plan_status",
+            "plan_effective_date",
             "planned_qty",
             "execution_node",
         }
@@ -43,6 +48,16 @@ class BOQItemStage(Document):
         }
     )
 
+    STAGE_PLAN_APPLY_MUTABLE_FIELDS = frozenset(
+        {
+            "planned_qty",
+            "stage_plan_status",
+            "plan_effective_date",
+            "over_plan_qty",
+            "percent_complete",
+        }
+    )
+
     def validate(self):
         self.enforce_scope_context_project()
         self.validate_selection_chain()
@@ -51,7 +66,12 @@ class BOQItemStage(Document):
         enforce_boq_stage_mapping_guard(self)
         self.enforce_stage_edit_policy()
         self.enforce_measurement_field_policy()
+        self.sync_over_plan_qty()
         validate_stage_quantities(self)
+
+    def sync_over_plan_qty(self):
+        if self.meta.has_field("over_plan_qty"):
+            self.over_plan_qty = max(0.0, flt(self.measured_executed_qty) - flt(self.planned_qty))
 
     def enforce_scope_context_project(self):
         if not self.is_new():
@@ -91,14 +111,19 @@ class BOQItemStage(Document):
 
     def after_insert(self):
         record_pending_mapping_audit(self)
+        recompute_item_stage_reconciliation(self.boq_item)
 
     def on_update(self):
         record_pending_mapping_audit(self)
+        recompute_item_stage_reconciliation(self.boq_item)
 
     def on_trash(self):
         from construction.services.boq_lifecycle import before_delete_boq_item_stage
 
         before_delete_boq_item_stage(self)
+
+    def after_delete(self):
+        recompute_item_stage_reconciliation(self.boq_item)
 
     def assign_stage_code_if_missing(self):
         if (self.stage_code or "").strip():
@@ -155,8 +180,17 @@ class BOQItemStage(Document):
         if not old_doc:
             return
 
+        from construction.services.stage_plan_revisions import is_stage_plan_apply_guard
+
+        in_plan_apply = is_stage_plan_apply_guard(self.boq_item)
+
         if self._is_certified_state(old_doc):
-            changed = self._changed_fields(old_doc, self.CERTIFIED_IMMUTABLE_FIELDS)
+            restricted = (
+                self.CERTIFIED_IMMUTABLE_FIELDS - self.STAGE_PLAN_APPLY_MUTABLE_FIELDS
+                if in_plan_apply
+                else self.CERTIFIED_IMMUTABLE_FIELDS
+            )
+            changed = self._changed_fields(old_doc, restricted)
             if changed:
                 frappe.throw(
                     _(
@@ -167,7 +201,12 @@ class BOQItemStage(Document):
 
         header_status = frappe.db.get_value("BOQ Header", self.boq_header, "status")
         if header_status in ("Frozen", "Locked"):
-            changed = self._changed_fields(old_doc, self.FROZEN_LOCKED_IMMUTABLE_FIELDS)
+            restricted = (
+                self.FROZEN_LOCKED_IMMUTABLE_FIELDS - self.STAGE_PLAN_APPLY_MUTABLE_FIELDS
+                if (in_plan_apply and header_status == "Locked")
+                else self.FROZEN_LOCKED_IMMUTABLE_FIELDS
+            )
+            changed = self._changed_fields(old_doc, restricted)
             if changed:
                 frappe.throw(
                     _("Cannot modify planning fields on BOQ Item Stage when BOQ is {0}: {1}.").format(

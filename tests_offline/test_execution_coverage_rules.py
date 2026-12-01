@@ -386,9 +386,9 @@ def test_pagination_stability_and_export_table_metadata_numeric_and_truncation()
     assert all(isinstance(row[qty_col], float) and row[qty_col] == 12.5 for row in table["data_rows"])
     assert [row[0] for row in table["data_rows"]] == [f"STG-{i:03d}" for i in range(1, 6)]
 
-    # Items export keeps counts as int and quantities as float
+    # Items export keeps counts as int and quantities as float (with Original Qty label)
     item_table = rules.build_export_table(base, view_mode="items", max_rows=5)
-    iq_col = item_table["headers"].index("Item Qty")
+    iq_col = item_table["headers"].index("Original Qty")
     sq_col = item_table["headers"].index("Stage Planned Qty Sum (Single Item)")
     tot_col = item_table["headers"].index("Total Item Stages")
     assert isinstance(item_table["data_rows"][0][iq_col], float)
@@ -570,3 +570,65 @@ def test_structure_subtree_limit_fails_closed_when_item_structure_is_beyond_cuto
         svc.build_execution_coverage_export(
             project="PROJ-1", boq_structure="STR-ROOT", export_format="csv"
         )
+
+
+def test_omitted_stages_excluded_and_partial_visibility_suppresses_variance():
+    nodes = [
+        make_node("EBN-A", code="EBS-0001", title="Floor A"),
+        make_node("EBN-B", code="EBS-0002", title="Floor B"),
+    ]
+    items = [
+        {
+            **make_item("BOQI-1", quantity=100.0, unit="m3"),
+            "effective_planning_qty": 130.0,
+            "current_revised_qty": 130.0,
+            "is_omitted": False,
+        }
+    ]
+    stages_full = [
+        {**make_stage("STG-1", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=60.0), "stage_plan_status": "Active"},
+        {**make_stage("STG-2", boq_item="BOQI-1", execution_node="EBN-B", planned_qty=40.0), "stage_plan_status": "Active"},
+        {**make_stage("STG-OMIT", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=0.0), "stage_plan_status": "Omitted / Closed"},
+    ]
+
+    # Full visibility: omitted stage excluded from mapping counts; variance = 130 - (60 + 40) = +30
+    res_full = rules.evaluate_coverage(
+        project="PROJ-1",
+        items=items,
+        stages=stages_full,
+        project_nodes=nodes,
+        filters=rules.normalize_filters(project="PROJ-1", view_mode="items"),
+        partial_visibility=False,
+    )
+    assert res_full["summary"]["total_stages"] == 2
+    row_full = res_full["rows"][0]
+    assert row_full["total_item_stages"] == 2
+    assert row_full["healthy_linked"] == 2
+    assert row_full["stage_planned_qty_sum"] == 100.0
+    assert row_full["plan_variance_qty"] == 30.0
+    assert row_full["plan_variance_suppressed"] is False
+
+    # Partial visibility (only STG-1 + STG-OMIT visible; STG-2 hidden):
+    # Omitted stage still excluded; whole-item variance is suppressed (None) so hidden 40 is never disclosed!
+    res_partial = rules.evaluate_coverage(
+        project="PROJ-1",
+        items=items,
+        stages=[stages_full[0], stages_full[2]],
+        project_nodes=nodes,
+        filters=rules.normalize_filters(project="PROJ-1", view_mode="items"),
+        partial_visibility=True,
+    )
+    assert res_partial["summary"]["total_stages"] == 1
+    row_partial = res_partial["rows"][0]
+    assert row_partial["total_item_stages"] == 1
+    assert row_partial["stage_planned_qty_sum"] == 60.0
+    assert row_partial["plan_variance_qty"] is None
+    assert row_partial["plan_variance_suppressed"] is True
+
+    exp = rules.build_export_table(res_partial, view_mode="items")
+    assert "Original Qty" in exp["headers"]
+    assert "Item Qty" not in exp["headers"]
+    var_col = exp["headers"].index("Plan Variance")
+    assert exp["data_rows"][0][var_col] == ""
+    meta = {row[0]: row[1] for row in exp["metadata_rows"]}
+    assert meta["Summary — Plan Variance"] == "Suppressed (Partial Visibility)"

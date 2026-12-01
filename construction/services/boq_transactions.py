@@ -73,9 +73,11 @@ def read_boq_totals(boq_header):
     """Read authoritative totals, including our own writes and current committed rows.
 
     The header guard excludes cooperating writers. The locking range read also
-    protects the item set from phantoms until transaction end. SQL arithmetic and
-    the existing variation/docstatus policy are preserved; G04/G06 need owner rules.
+    protects the item set from phantoms until transaction end. Uses the unified
+    banded valuation expression for ``total_revised_value`` when ``v2`` bands are present.
     """
+    from construction.services.boq_valuation import item_revised_value_sql
+
     lock_boq_header(boq_header)
     invalid = current_boq_sql(
         "SELECT name FROM `tabBOQ Item` WHERE boq_header = %s AND factor <= 0 LIMIT 1 FOR UPDATE NOWAIT",
@@ -85,15 +87,32 @@ def read_boq_totals(boq_header):
         frappe.throw(
             _("Legacy BOQ factors must be reviewed and corrected to positive values before recalculation.")
         )
+
+    has_bands = frappe.db.has_column("BOQ Item", "current_rate_bands_json")
+    has_val = frappe.db.has_column("BOQ Item", "current_revised_value")
+    revised_expr = (
+        item_revised_value_sql(alias="")
+        if (has_bands and has_val)
+        else "COALESCE(current_revised_qty, quantity) * COALESCE(current_revised_unit_price, contract_unit_price) * COALESCE(factor, 1.0)"
+    )
+
+    has_budget_status = frappe.db.has_column("BOQ Item", "budget_status")
+    revised_budget_expr = (
+        "CASE WHEN COALESCE(budget_status, 'Budgeted') != 'Budget Pending' "
+        "THEN COALESCE(current_revised_qty, quantity) * est_unit_cost * COALESCE(factor, 1.0) ELSE 0 END"
+        if has_budget_status
+        else "COALESCE(current_revised_qty, quantity) * est_unit_cost * COALESCE(factor, 1.0)"
+    )
+
     return current_boq_sql(
-        """
+        f"""
         SELECT
             COALESCE(SUM(CASE WHEN is_variation_item = 0 THEN line_total ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN is_variation_item = 0 THEN est_line_total ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN is_variation_item = 0
                 THEN quantity * est_unit_cost * COALESCE(factor, 1.0) ELSE 0 END), 0),
-            COALESCE(SUM(COALESCE(current_revised_qty, quantity) *
-                COALESCE(current_revised_unit_price, contract_unit_price) * COALESCE(factor, 1.0)), 0)
+            COALESCE(SUM({revised_expr}), 0),
+            COALESCE(SUM({revised_budget_expr}), 0)
         FROM `tabBOQ Item`
         WHERE boq_header = %s
         FOR UPDATE NOWAIT

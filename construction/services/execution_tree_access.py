@@ -42,7 +42,7 @@ IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]*$")
 PINNED_HOOK_HASHES = {
     "frappe": "31eaac57b360a2f33d97bdaa2d30134d74d50fd532cab932d5b565d45b35d4fe",
     "erpnext": "28c286e338e7e28cdc8d23cc2168d52251da49c012c21de64d839d484be5c310",
-    "construction": "d9be9643fae1be421f2e95ae8d7d1d0e250c2d0a8d85d5c58e350ebe45c74766",
+    "construction": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a",
 }
 
 # The reader's reconnect behavior was reviewed against the installed mysqlclient

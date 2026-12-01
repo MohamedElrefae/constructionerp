@@ -10,6 +10,8 @@ IMPROVE_NOW_FLAGS = frozenset(
         "enable_boq_scope_registry",
         "enable_bilingual_boq_print",
         "enable_variation_orders",
+        "enable_stage_plan_revisions",
+        "enable_progress_measurement_ledger",
     }
 )
 

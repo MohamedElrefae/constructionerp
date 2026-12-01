@@ -27,14 +27,27 @@ def get_revised_qty(boq_item_name):
 def get_revised_boq_rows(boq_header, include_variation=False):
     """Return the current projection, including approved standalone corrections.
 
-    The legacy vo_* keys remain VO attribution, not the current total's basis.
+    Uses the unified banded valuation engine so revised_value matches BOQ Quantity Revision,
+    BOQ Structure, and BOQ Header totals identically.
     """
+    from construction.services.boq_operational import resolve_item_stage_reconciliation
+    from construction.services.boq_valuation import evaluate_item_revised_value
+
+    has_bands = frappe.db.has_column("BOQ Item", "current_rate_bands_json")
+    has_val = frappe.db.has_column("BOQ Item", "current_revised_value")
+    extra_cols = ""
+    if has_bands:
+        extra_cols += ", item.current_rate_bands_json"
+    if has_val:
+        extra_cols += ", item.current_revised_value"
+
     items = frappe.db.sql(
-        """
+        f"""
         select
             item.name as boq_item,
             item.structure,
             CASE WHEN item.is_variation_item = 1 THEN 0 ELSE item.quantity END as contract_qty,
+            item.quantity,
             item.contract_unit_price,
             item.line_total as contract_line_value,
             item.factor,
@@ -45,6 +58,7 @@ def get_revised_boq_rows(boq_header, include_variation=False):
             structure.is_group,
             structure.is_variation_item,
             item.unit
+            {extra_cols}
         from `tabBOQ Item` item
         inner join `tabBOQ Structure` structure on structure.name = item.structure
         where item.boq_header = %(boq_header)s
@@ -71,11 +85,8 @@ def get_revised_boq_rows(boq_header, include_variation=False):
         revised_qty = flt(
             row.current_revised_qty if row.current_revised_qty is not None else row.contract_qty
         )
-        revised_rate = flt(
-            row.current_revised_unit_price
-            if row.current_revised_unit_price is not None
-            else row.contract_unit_price
-        )
+        revised_value = float(evaluate_item_revised_value(row))
+        planning = resolve_item_stage_reconciliation(row.boq_item) or {}
         rows.append(
             {
                 "boq_item": row.boq_item,
@@ -88,10 +99,14 @@ def get_revised_boq_rows(boq_header, include_variation=False):
                 "contract_qty": flt(row.contract_qty),
                 "vo_qty_delta": vo_qty_delta,
                 "revised_qty": revised_qty,
+                "planning_qty": flt(planning.get("target_qty", revised_qty)),
+                "last_scope_revision": planning.get("last_scope_revision"),
+                "stage_plan_reconciliation_status": planning.get("status"),
+                "stage_plan_variance_qty": flt(planning.get("variance")),
                 "contract_unit_price": flt(row.contract_unit_price),
                 "contract_line_value": flt(row.contract_qty) * flt(row.contract_unit_price) * factor,
                 "vo_value_delta": vo_value_delta,
-                "revised_value": revised_qty * revised_rate * factor,
+                "revised_value": revised_value,
                 "measured_qty": flt(stage.get("measured_qty")),
                 "certified_qty": flt(stage.get("certified_qty")),
             }
@@ -121,12 +136,27 @@ def _get_approved_line_deltas(item_names):
 
 
 def get_revised_variation_rows(boq_header):
-    """Return variation items created by approved New Item VOs."""
+    """Return variation items created by approved New Item VOs / New Drawing Work Items."""
+    from construction.services.boq_operational import resolve_item_stage_reconciliation
+    from construction.services.boq_valuation import evaluate_item_revised_value
+
+    has_bands = frappe.db.has_column("BOQ Item", "current_rate_bands_json")
+    has_val = frappe.db.has_column("BOQ Item", "current_revised_value")
+    extra_cols = ""
+    if has_bands:
+        extra_cols += ", item.current_rate_bands_json"
+    if has_val:
+        extra_cols += ", item.current_revised_value"
+
     rows = frappe.db.sql(
-        """
+        f"""
         select
             item.name as boq_item,
             item.structure,
+            item.quantity,
+            item.current_revised_qty,
+            item.contract_unit_price,
+            item.current_revised_unit_price,
             COALESCE(item.current_revised_qty, item.quantity) as delta_qty,
             COALESCE(item.current_revised_unit_price, item.contract_unit_price) as revised_unit_price,
             item.factor,
@@ -134,6 +164,7 @@ def get_revised_variation_rows(boq_header):
             structure.title,
             structure.variation_order,
             item.unit
+            {extra_cols}
         from `tabBOQ Item` item
         inner join `tabBOQ Structure` structure on structure.name = item.structure
         where item.boq_header = %(boq_header)s
@@ -144,9 +175,12 @@ def get_revised_variation_rows(boq_header):
         as_dict=True,
     )
     for row in rows:
-        row.revised_line_value = (
-            flt(row.delta_qty) * flt(row.revised_unit_price) * positive_factor(row.factor)
-        )
+        row.revised_line_value = float(evaluate_item_revised_value(row))
+        planning = resolve_item_stage_reconciliation(row.boq_item) or {}
+        row.planning_qty = flt(planning.get("target_qty"))
+        row.last_scope_revision = planning.get("last_scope_revision")
+        row.stage_plan_reconciliation_status = planning.get("status")
+        row.stage_plan_variance_qty = flt(planning.get("variance"))
     return rows
 
 

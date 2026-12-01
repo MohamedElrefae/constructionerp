@@ -1,0 +1,121 @@
+{
+  "actions": [],
+  "creation": "2026-12-01 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "action",
+    "boq_item_stage",
+    "stage_code",
+    "stage_name",
+    "previous_execution_node",
+    "execution_node",
+    "cb_qty",
+    "previous_planned_qty",
+    "new_planned_qty",
+    "measured_qty_snapshot",
+    "certified_qty_snapshot",
+    "over_plan_qty"
+  ],
+  "fields": [
+    {
+      "default": "Keep",
+      "fieldname": "action",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Action",
+      "options": "Keep\nAdjust Qty\nAdd New Stage\nMark Omitted",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_item_stage",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item Stage",
+      "options": "BOQ Item Stage"
+    },
+    {
+      "fieldname": "stage_code",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Stage Code"
+    },
+    {
+      "fieldname": "stage_name",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Stage Name",
+      "reqd": 1
+    },
+    {
+      "fieldname": "previous_execution_node",
+      "fieldtype": "Link",
+      "label": "Previous Execution Location",
+      "options": "Execution Breakdown Node",
+      "read_only": 1
+    },
+    {
+      "fieldname": "execution_node",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Execution Location",
+      "options": "Execution Breakdown Node"
+    },
+    {
+      "fieldname": "cb_qty",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "previous_planned_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Previous Planned Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "new_planned_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "New Planned Qty",
+      "non_negative": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "measured_qty_snapshot",
+      "fieldtype": "Float",
+      "label": "Measured Qty Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "certified_qty_snapshot",
+      "fieldtype": "Float",
+      "label": "Certified Qty Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "over_plan_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Over-Plan Qty",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-01 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Stage Plan Revision Line",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

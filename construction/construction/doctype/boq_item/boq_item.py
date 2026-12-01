@@ -3,7 +3,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt
 
-from construction.services.boq_operational import validate_boq_item_stage_distribution
+from construction.services.boq_operational import (
+    resolve_item_stage_reconciliation,
+    validate_boq_item_stage_distribution,
+)
 from construction.services.boq_pricing import (
     PERCENT_FIELDS,
     PRICING_RULE,
@@ -47,6 +50,33 @@ class BOQItem(Document):
         "calculate_line_total",
         "validate_output_guards",
     ]
+
+    def onload(self):
+        """Present live effective-date planning state on form load without mutating DB."""
+        if not self.name:
+            return
+        resolved = resolve_item_stage_reconciliation(self.name)
+        if not resolved:
+            return
+        from construction.services.feature_flags import is_enabled
+
+        header_status = (
+            frappe.db.get_value("BOQ Header", self.boq_header, "status") if self.boq_header else None
+        )
+        planning_payload = dict(resolved)
+        planning_payload["header_status"] = header_status
+        planning_payload["stage_plan_revisions_enabled"] = bool(
+            is_enabled("enable_stage_plan_revisions")
+        )
+        if self.meta.has_field("last_scope_revision"):
+            self.last_scope_revision = resolved["last_scope_revision"]
+        if self.meta.has_field("drawing_revised_qty"):
+            self.drawing_revised_qty = resolved["drawing_revised_qty"]
+        if self.meta.has_field("stage_plan_reconciliation_status"):
+            self.stage_plan_reconciliation_status = resolved["status"]
+        if self.meta.has_field("stage_plan_variance_qty"):
+            self.stage_plan_variance_qty = resolved["variance"]
+        self.set_onload("planning_state", planning_payload)
 
     def validate(self):
         if self.is_new():

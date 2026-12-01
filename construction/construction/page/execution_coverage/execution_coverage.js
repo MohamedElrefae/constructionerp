@@ -638,8 +638,10 @@ frappe.pages["execution-coverage"].on_page_load = function (wrapper) {
 				{ label: __("Healthy Linked"), numeric: true },
 				{ label: __("Unmapped"), numeric: true },
 				{ label: __("Needs Review"), numeric: true },
-				{ label: __("Item Qty"), numeric: true },
+				{ label: __("Original Qty"), numeric: true },
+				{ label: __("Revised Qty"), numeric: true },
 				{ label: __("Stage Planned Qty Sum (Single Item)"), numeric: true },
+				{ label: __("Plan Variance"), numeric: true },
 				{ label: __("Item Planning Default") },
 				{ label: __("Actions") },
 			];
@@ -648,7 +650,7 @@ frappe.pages["execution-coverage"].on_page_load = function (wrapper) {
 			columns = [
 				{ label: __("BOQ Item"), isRowHeader: true },
 				{ label: __("BOQ Header") },
-				{ label: __("Item Qty"), numeric: true },
+				{ label: __("Original Qty"), numeric: true },
 				{ label: __("Item Planning Default") },
 				{ label: __("Status") },
 			];
@@ -786,8 +788,29 @@ frappe.pages["execution-coverage"].on_page_load = function (wrapper) {
 				addCell(5, row.unlinked, true);
 				addCell(6, row.link_issues, true);
 				addCell(7, formatQty(row.item_quantity, row.uom), true);
-				addCell(8, formatQty(row.stage_planned_qty_sum, row.uom), true);
-				addCell(9, row.planned_node_display || "—");
+				if (row.is_omitted) {
+					const omitWrap = document.createElement("div");
+					omitWrap.appendChild(makeBadge(__("0 (Omitted)"), "gray"));
+					addCell(8, omitWrap, true);
+				} else if (row.revised_qty === null || row.revised_qty === undefined) {
+					addCell(8, "—", true);
+				} else {
+					addCell(8, formatQty(row.revised_qty, row.uom), true);
+				}
+				addCell(9, formatQty(row.stage_planned_qty_sum, row.uom), true);
+				if (row.plan_variance_suppressed || pop.partial_visibility) {
+					const supWrap = document.createElement("div");
+					supWrap.setAttribute("title", __("Suppressed (Partial Visibility)"));
+					supWrap.appendChild(makeBadge(__("Suppressed (Partial Visibility)"), "gray"));
+					addCell(10, supWrap, true);
+				} else if (row.plan_variance_qty === null || row.plan_variance_qty === undefined) {
+					addCell(10, "—", true);
+				} else {
+					const vNum = Number(row.plan_variance_qty);
+					const vPrefix = vNum > 0 ? "+" : "";
+					addCell(10, `${vPrefix}${formatQty(vNum, row.uom)}`, true);
+				}
+				addCell(11, row.planned_node_display || "—");
 
 				const drillBtn = document.createElement("button");
 				drillBtn.type = "button";
@@ -800,7 +823,7 @@ frappe.pages["execution-coverage"].on_page_load = function (wrapper) {
 					updateTabSelectionUI();
 					loadCoverage();
 				});
-				addCell(10, drillBtn);
+				addCell(12, drillBtn);
 			} else {
 				const itemWrap = document.createElement("div");
 				const itemLabel =

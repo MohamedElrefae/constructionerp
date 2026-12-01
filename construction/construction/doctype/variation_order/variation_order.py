@@ -421,8 +421,18 @@ class VariationOrder(Document):
             if (self.status or DRAFT_STATUS) != DRAFT_STATUS:
                 frappe.throw(_("At least one VO Line is required."))
             return
+        seen_items = set()
         for line in self.lines:
             line.validate_against_parent(self)
+            if line.line_type in ("Quantity Change", "Omission") and line.boq_item:
+                if line.boq_item in seen_items:
+                    frappe.throw(
+                        _(
+                            "Duplicate BOQ Item '{0}' in Variation Order lines. Combine changes for one item into a single line."
+                        ).format(line.boq_item),
+                        frappe.ValidationError,
+                    )
+                seen_items.add(line.boq_item)
 
         # P0-1: Block line edits after Engineer Approval
         if self.status in (ENGINEER_APPROVED_STATUS, CLIENT_APPROVED_STATUS, REJECTED_STATUS):
@@ -457,6 +467,9 @@ class VariationOrder(Document):
                 or flt(old_line.revised_unit_price) != flt(new_line.revised_unit_price)
                 or old_line.line_type != new_line.line_type
                 or old_line.boq_item != new_line.boq_item
+                or (old_line.get("rate_application_basis") or "") != (new_line.get("rate_application_basis") or "")
+                or flt(old_line.get("rate_threshold_qty")) != flt(new_line.get("rate_threshold_qty"))
+                or flt(old_line.get("effective_qty")) != flt(new_line.get("effective_qty"))
             ):
                 frappe.throw(
                     _("Cannot modify VO lines after Engineer Approval. Return to Submitted status to edit.")

@@ -14,6 +14,7 @@
     "project",
     "item_count",
     "total_contract_value",
+    "total_revised_value",
     "total_budgeted_cost",
     "cb0",
     "is_group",
@@ -103,6 +104,13 @@
       "fieldtype": "Currency",
       "in_list_view": 1,
       "label": "Total Contract Value",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_revised_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Total Revised Value",
       "read_only": 1
     },
     {

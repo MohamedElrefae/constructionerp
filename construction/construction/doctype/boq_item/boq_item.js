@@ -747,6 +747,196 @@
 		});
 	}
 
+	function formatPlanningNumber(val, opts) {
+		const num = Number(val || 0);
+		if (!Number.isFinite(num)) return "0";
+		const rounded = Math.abs(num) < 1e-6 ? 0 : Number(num.toFixed(4));
+		const text = String(rounded);
+		if (opts && opts.signed && rounded > 0) {
+			return `+${text}`;
+		}
+		return text;
+	}
+
+	function canReconcileStagePlan(frm, planningState) {
+		if (frm.is_new() || !planningState) return false;
+		if (!canManageItemMapping(frm)) return false;
+		if (!planningState.stage_plan_revisions_enabled) return false;
+		return planningState.header_status === "Locked";
+	}
+
+	function openReconcileStagePlan(frm) {
+		if (!ensureCleanFormBeforeMapping(frm)) return;
+		frappe.call({
+			method: "construction.api.stage_plan_revision_api.prepare_stage_plan_revision",
+			type: "GET",
+			freeze: true,
+			args: { boq_item: frm.doc.name },
+			callback(r) {
+				const payload = r && r.message;
+				if (!payload) return;
+				frappe.model.with_doctype("Stage Plan Revision", () => {
+					const doc = frappe.model.get_new_doc("Stage Plan Revision");
+					[
+						"project",
+						"boq_header",
+						"boq_item",
+						"triggering_revision",
+						"plan_effective_date",
+						"target_basis",
+						"target_total_qty",
+						"previous_allocated_qty",
+						"proposed_allocated_qty",
+						"variance_qty",
+						"over_plan_warning_qty",
+						"status",
+					].forEach((field) => {
+						if (payload[field] !== undefined) {
+							doc[field] = payload[field];
+						}
+					});
+					doc.lines = [];
+					(payload.lines || []).forEach((line) => {
+						const row = frappe.model.add_child(doc, "Stage Plan Revision Line", "lines");
+						Object.keys(line).forEach((key) => {
+							row[key] = line[key];
+						});
+					});
+					frappe.set_route("Form", "Stage Plan Revision", doc.name);
+				});
+			},
+		});
+	}
+
+	function planningStatusPalette(status) {
+		if (status === "Balanced") {
+			return {
+				bg: "var(--bg-green, rgba(22, 163, 74, 0.14))",
+				fg: "var(--text-on-green, #15803d)",
+			};
+		}
+		if (status === "Unallocated Surplus") {
+			return {
+				bg: "var(--bg-orange, rgba(245, 158, 11, 0.16))",
+				fg: "var(--text-on-orange, #92400e)",
+			};
+		}
+		if (status === "Over-Allocated") {
+			return {
+				bg: "var(--bg-red, rgba(220, 38, 38, 0.14))",
+				fg: "var(--text-on-red, #b91c1c)",
+			};
+		}
+		return {
+			bg: "var(--bg-light-gray, rgba(100, 116, 139, 0.16))",
+			fg: "var(--text-muted, #475569)",
+		};
+	}
+
+	function renderPlanningSummaryPanel(frm) {
+		const host =
+			getFieldContainer(frm, "quantity") || getFieldContainer(frm, "planned_execution_node");
+		if (!host) return;
+		const parent = host.parentNode;
+		if (parent) {
+			parent.querySelectorAll(".ct-stage-plan-summary").forEach((el) => el.remove());
+		}
+		host.querySelectorAll(".ct-stage-plan-summary").forEach((el) => el.remove());
+
+		const ps = frm.doc && frm.doc.__onload && frm.doc.__onload.planning_state;
+		if (frm.is_new() || !ps) return;
+
+		const panel = document.createElement("div");
+		panel.className = "ct-stage-plan-summary";
+		panel.setAttribute("role", "status");
+		panel.setAttribute("aria-live", "polite");
+		panel.style.display = "flex";
+		panel.style.flexWrap = "wrap";
+		panel.style.alignItems = "center";
+		panel.style.justifyContent = "space-between";
+		panel.style.gap = "12px";
+		panel.style.marginBlock = "8px";
+		panel.style.padding = "10px 12px";
+		panel.style.borderRadius = "6px";
+		panel.style.border = "1px solid var(--border-color, #d1d8dd)";
+		panel.style.background = "var(--subtle-fg, rgba(148, 163, 184, 0.08))";
+		panel.style.fontSize = "12.5px";
+		panel.style.textAlign = "start";
+
+		const metricsGroup = document.createElement("div");
+		metricsGroup.style.display = "flex";
+		metricsGroup.style.flexWrap = "wrap";
+		metricsGroup.style.alignItems = "center";
+		metricsGroup.style.gap = "16px";
+
+		const uomSuffix = frm.doc.unit ? ` ${frm.doc.unit}` : "";
+
+		// Effective Planning Quantity
+		const targetBox = document.createElement("div");
+		targetBox.setAttribute("data-ct-metric", "effective_planning_qty");
+		const targetLabel = document.createElement("span");
+		targetLabel.className = "text-muted";
+		targetLabel.style.marginInlineEnd = "6px";
+		targetLabel.textContent = `${__("Effective Planning Quantity")}:`;
+		const targetVal = document.createElement("strong");
+		targetVal.className = "ct-effective-planning-qty-value";
+		targetVal.textContent = `${formatPlanningNumber(ps.target_qty)}${uomSuffix}`;
+		targetBox.appendChild(targetLabel);
+		targetBox.appendChild(targetVal);
+		metricsGroup.appendChild(targetBox);
+
+		// Plan Variance (beside Effective Planning Quantity)
+		const varianceBox = document.createElement("div");
+		varianceBox.setAttribute("data-ct-metric", "plan_variance");
+		const varianceLabel = document.createElement("span");
+		varianceLabel.className = "text-muted";
+		varianceLabel.style.marginInlineEnd = "6px";
+		varianceLabel.textContent = `${__("Plan Variance")}:`;
+		const varianceVal = document.createElement("strong");
+		varianceVal.className = "ct-plan-variance-value";
+		varianceVal.style.marginInlineEnd = "6px";
+		varianceVal.textContent = `${formatPlanningNumber(ps.variance, { signed: true })}${uomSuffix}`;
+		varianceBox.appendChild(varianceLabel);
+		varianceBox.appendChild(varianceVal);
+
+		const palette = planningStatusPalette(ps.status);
+		varianceBox.appendChild(createBadge(__(ps.status || "Balanced"), palette.bg, palette.fg));
+		metricsGroup.appendChild(varianceBox);
+
+		if (ps.last_scope_revision) {
+			const revBox = document.createElement("div");
+			revBox.setAttribute("data-ct-metric", "scope_revision");
+			const revLabel = document.createElement("span");
+			revLabel.className = "text-muted";
+			revLabel.style.marginInlineEnd = "4px";
+			revLabel.textContent = `${__("Scope Revision")}:`;
+			const revVal = document.createElement("span");
+			revVal.className = "ct-scope-revision-value";
+			revVal.textContent = ps.last_scope_revision;
+			revBox.appendChild(revLabel);
+			revBox.appendChild(revVal);
+			metricsGroup.appendChild(revBox);
+		}
+
+		panel.appendChild(metricsGroup);
+
+		if (canReconcileStagePlan(frm, ps)) {
+			const reconcileBtn = document.createElement("button");
+			reconcileBtn.type = "button";
+			reconcileBtn.className = "btn btn-xs btn-primary ct-reconcile-stage-plan-btn";
+			reconcileBtn.style.minBlockSize = "28px";
+			reconcileBtn.textContent = __("Reconcile Stage Plan");
+			reconcileBtn.addEventListener("click", () => openReconcileStagePlan(frm));
+			panel.appendChild(reconcileBtn);
+		}
+
+		if (parent) {
+			parent.insertBefore(panel, host.nextSibling || null);
+		} else {
+			host.appendChild(panel);
+		}
+	}
+
 	frappe.ui.form.on("BOQ Item", {
 		setup(frm) {
 			bindBoqItemQueries(frm);
@@ -756,6 +946,7 @@
 			bindBoqItemQueries(frm);
 			updateBoqGuidance(frm);
 			refreshItemExecutionLocationUI(frm);
+			renderPlanningSummaryPanel(frm);
 
 			if (frm.is_new()) {
 				return;
@@ -797,6 +988,15 @@
 				},
 				__("Stages")
 			);
+
+			const ps = frm.doc && frm.doc.__onload && frm.doc.__onload.planning_state;
+			if (canReconcileStagePlan(frm, ps)) {
+				frm.add_custom_button(
+					__("Reconcile Stage Plan"),
+					() => openReconcileStagePlan(frm),
+					__("Stages")
+				);
+			}
 
 			if (frm.doc.boq_header && !frm.doc.structure) {
 				frm.add_custom_button(

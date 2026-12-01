@@ -25,6 +25,8 @@
     "enable_boq_scope_registry",
     "enable_bilingual_boq_print",
     "enable_variation_orders",
+    "enable_stage_plan_revisions",
+    "enable_progress_measurement_ledger",
     "global_export_menu_section",
     "enable_global_export_menu",
     "vfc_form_config_section",
@@ -167,6 +169,20 @@
       "fieldname": "enable_variation_orders",
       "fieldtype": "Check",
       "label": "Enable Variation Orders"
+    },
+    {
+      "default": "0",
+      "description": "Allows Government Direct mode revision extensions and atomic Stage Plan Revisions.",
+      "fieldname": "enable_stage_plan_revisions",
+      "fieldtype": "Check",
+      "label": "Enable Stage Plan Revisions"
+    },
+    {
+      "default": "0",
+      "description": "Allows the dated Progress Measurement ledger and read-only Stage/Item progress rollups.",
+      "fieldname": "enable_progress_measurement_ledger",
+      "fieldtype": "Check",
+      "label": "Enable Progress Measurement Ledger"
     },
     {
       "fieldname": "global_export_menu_section",

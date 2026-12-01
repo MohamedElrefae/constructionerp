@@ -18,6 +18,10 @@
     "delta_from_contract_qty",
     "change_pct_from_contract",
     "rate_change_triggered",
+    "rate_application_basis",
+    "rate_threshold_qty",
+    "effective_qty",
+    "rate_bands_json",
     "pricing_factor",
     "financial_rule_version",
     "previous_unit_price",
@@ -126,6 +130,32 @@
       "fieldname": "rate_change_triggered",
       "fieldtype": "Check",
       "label": "Rate Change Triggered",
+      "read_only": 1
+    },
+    {
+      "default": "Contract Rate Unchanged",
+      "fieldname": "rate_application_basis",
+      "fieldtype": "Select",
+      "label": "Rate Application Basis",
+      "options": "Contract Rate Unchanged\nWhole Quantity (Retroactive)\nExcess Above Tender Qty\nExcess Above Threshold\nProspective From Effective Qty"
+    },
+    {
+      "default": "0",
+      "fieldname": "rate_threshold_qty",
+      "fieldtype": "Float",
+      "label": "Rate Threshold Qty"
+    },
+    {
+      "fieldname": "effective_qty",
+      "fieldtype": "Float",
+      "label": "Effective Qty"
+    },
+    {
+      "fieldname": "rate_bands_json",
+      "fieldtype": "Long Text",
+      "hidden": 1,
+      "label": "Rate Bands JSON",
+      "no_copy": 1,
       "read_only": 1
     },
     {

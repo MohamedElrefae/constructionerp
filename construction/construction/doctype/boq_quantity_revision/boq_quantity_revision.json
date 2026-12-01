@@ -9,10 +9,26 @@
     "boq_structure",
     "boq_item",
     "variation_order",
+    "revision_source_type",
+    "source_instruction_key",
     "cb_identity",
     "revision_date",
+    "effective_date",
     "revision_type",
+    "scope_status",
+    "pricing_status",
     "status",
+    "sb_drawing_authority",
+    "drawing_no",
+    "drawing_revision",
+    "supersedes_drawing_revision",
+    "cb_drawing_authority",
+    "authority_name",
+    "authority_approval_ref",
+    "authority_approval_date",
+    "supporting_document",
+    "supporting_document_sha256",
+    "planned_execution_node",
     "sb_quantity",
     "previous_qty",
     "revised_qty",
@@ -22,15 +38,21 @@
     "change_pct",
     "change_pct_from_contract",
     "rate_change_triggered",
+    "executed_qty_at_revision",
+    "open_po_exposure_flag",
     "sb_pricing",
     "pricing_factor",
     "financial_rule_version",
+    "rate_application_basis",
+    "rate_threshold_qty",
+    "effective_qty",
     "contract_unit_price",
     "revised_unit_price",
     "cb_pricing",
     "previous_value",
     "revised_value",
     "delta_value",
+    "rate_bands_json",
     "sb_reason",
     "rate_change_justification",
     "reason",
@@ -39,6 +61,8 @@
     "owner_ref_no",
     "owner_file_ref",
     "sb_approval",
+    "scope_approved_by",
+    "scope_approved_on",
     "approved_by",
     "approved_on"
   ],
@@ -76,6 +100,21 @@
       "options": "Variation Order"
     },
     {
+      "default": "Standalone Correction",
+      "fieldname": "revision_source_type",
+      "fieldtype": "Select",
+      "label": "Revision Source Type",
+      "options": "Original Lock\nVariation Order\nDrawing Revision\nConsultant Instruction\nRemeasurement\nRate Revision\nStandalone Correction"
+    },
+    {
+      "fieldname": "source_instruction_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Source Instruction Key",
+      "no_copy": 1,
+      "search_index": 1
+    },
+    {
       "fieldname": "cb_identity",
       "fieldtype": "Column Break"
     },
@@ -86,11 +125,30 @@
       "reqd": 1
     },
     {
+      "fieldname": "effective_date",
+      "fieldtype": "Date",
+      "label": "Effective Date"
+    },
+    {
       "fieldname": "revision_type",
       "fieldtype": "Select",
       "label": "Revision Type",
-      "options": "Original Lock\nNew Variation Item\nIncrease Within 25%\nDecrease Within 25%\nIncrease Above 25%\nDecrease Above 25%\nOmission",
+      "options": "Original Lock\nNew Variation Item\nNew Drawing Work Item\nRate Change Only\nIncrease Within 25%\nDecrease Within 25%\nIncrease Above 25%\nDecrease Above 25%\nOmission",
       "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "scope_status",
+      "fieldtype": "Select",
+      "label": "Scope Status",
+      "options": "Draft\nScope Approved\nRejected"
+    },
+    {
+      "default": "Not Required",
+      "fieldname": "pricing_status",
+      "fieldtype": "Select",
+      "label": "Pricing Status",
+      "options": "Not Required\nPending Pricing\nProvisional Rate\nCommercially Approved"
     },
     {
       "fieldname": "status",
@@ -98,6 +156,67 @@
       "label": "Status",
       "options": "Draft\nSubmitted\nApproved\nRejected",
       "reqd": 1
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "sb_drawing_authority",
+      "fieldtype": "Section Break",
+      "label": "Drawing and Authority Evidence"
+    },
+    {
+      "fieldname": "drawing_no",
+      "fieldtype": "Data",
+      "label": "Drawing No"
+    },
+    {
+      "fieldname": "drawing_revision",
+      "fieldtype": "Data",
+      "label": "Drawing Revision"
+    },
+    {
+      "fieldname": "supersedes_drawing_revision",
+      "fieldtype": "Data",
+      "label": "Supersedes Drawing Revision"
+    },
+    {
+      "fieldname": "cb_drawing_authority",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "authority_name",
+      "fieldtype": "Data",
+      "label": "Approving Authority"
+    },
+    {
+      "fieldname": "authority_approval_ref",
+      "fieldtype": "Data",
+      "label": "Authority Approval Ref"
+    },
+    {
+      "fieldname": "authority_approval_date",
+      "fieldtype": "Date",
+      "label": "Authority Approval Date"
+    },
+    {
+      "fieldname": "supporting_document",
+      "fieldtype": "Attach",
+      "label": "Supporting Document"
+    },
+    {
+      "fieldname": "supporting_document_sha256",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Supporting Document SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "planned_execution_node",
+      "fieldtype": "Link",
+      "label": "Planned Execution Location",
+      "no_copy": 1,
+      "options": "Execution Breakdown Node",
+      "read_only": 1
     },
     {
       "fieldname": "sb_quantity",
@@ -152,9 +271,41 @@
       "read_only": 1
     },
     {
+      "default": "0",
+      "fieldname": "executed_qty_at_revision",
+      "fieldtype": "Float",
+      "label": "Executed Qty at Revision",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "open_po_exposure_flag",
+      "fieldtype": "Check",
+      "label": "Open PO Exposure",
+      "read_only": 1
+    },
+    {
       "fieldname": "sb_pricing",
       "fieldtype": "Section Break",
       "label": "Pricing"
+    },
+    {
+      "default": "Contract Rate Unchanged",
+      "fieldname": "rate_application_basis",
+      "fieldtype": "Select",
+      "label": "Rate Application Basis",
+      "options": "Contract Rate Unchanged\nWhole Quantity (Retroactive)\nExcess Above Tender Qty\nExcess Above Threshold\nProspective From Effective Qty"
+    },
+    {
+      "default": "0",
+      "fieldname": "rate_threshold_qty",
+      "fieldtype": "Float",
+      "label": "Rate Threshold Qty"
+    },
+    {
+      "fieldname": "effective_qty",
+      "fieldtype": "Float",
+      "label": "Effective Qty"
     },
     {
       "fieldname": "contract_unit_price",
@@ -186,6 +337,14 @@
       "fieldname": "delta_value",
       "fieldtype": "Currency",
       "label": "Delta Value",
+      "read_only": 1
+    },
+    {
+      "fieldname": "rate_bands_json",
+      "fieldtype": "Long Text",
+      "hidden": 1,
+      "label": "Rate Bands JSON",
+      "no_copy": 1,
       "read_only": 1
     },
     {
@@ -226,6 +385,19 @@
       "fieldname": "sb_approval",
       "fieldtype": "Section Break",
       "label": "Approval"
+    },
+    {
+      "fieldname": "scope_approved_by",
+      "fieldtype": "Link",
+      "label": "Scope Approved By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "scope_approved_on",
+      "fieldtype": "Datetime",
+      "label": "Scope Approved On",
+      "read_only": 1
     },
     {
       "fieldname": "approved_by",

@@ -1,0 +1,260 @@
+{
+  "actions": [],
+  "autoname": "format:SPR-{boq_item}-{####}",
+  "creation": "2026-12-01 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "sb_context",
+    "project",
+    "boq_header",
+    "boq_item",
+    "triggering_revision",
+    "cb_context",
+    "plan_effective_date",
+    "target_basis",
+    "status",
+    "sb_summary",
+    "target_total_qty",
+    "previous_allocated_qty",
+    "cb_summary",
+    "proposed_allocated_qty",
+    "variance_qty",
+    "over_plan_warning_qty",
+    "sb_lines",
+    "lines",
+    "sb_reason",
+    "reason",
+    "sb_approval",
+    "approved_by",
+    "approved_on"
+  ],
+  "fields": [
+    {
+      "fieldname": "sb_context",
+      "fieldtype": "Section Break",
+      "label": "Scope Context"
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "label": "Project",
+      "options": "Project",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_standard_filter": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_item",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "BOQ Item",
+      "options": "BOQ Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "triggering_revision",
+      "fieldtype": "Link",
+      "label": "Triggering Revision",
+      "options": "BOQ Quantity Revision",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_context",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "Today",
+      "fieldname": "plan_effective_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Plan Effective Date",
+      "reqd": 1
+    },
+    {
+      "default": "Current Revised Qty",
+      "fieldname": "target_basis",
+      "fieldtype": "Select",
+      "label": "Target Basis",
+      "options": "Current Revised Qty\nDrawing Revised Qty",
+      "read_only": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Draft\nApplied\nRejected",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_summary",
+      "fieldtype": "Section Break",
+      "label": "Plan Balance Summary"
+    },
+    {
+      "default": "0",
+      "fieldname": "target_total_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Effective Planning Quantity",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "previous_allocated_qty",
+      "fieldtype": "Float",
+      "label": "Previous Allocated Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_summary",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "proposed_allocated_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Proposed Allocated Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "variance_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Plan Variance",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "over_plan_warning_qty",
+      "fieldtype": "Float",
+      "label": "Over-Plan Warning Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_lines",
+      "fieldtype": "Section Break",
+      "label": "Stage Distribution Lines"
+    },
+    {
+      "fieldname": "lines",
+      "fieldtype": "Table",
+      "label": "Stage Plan Lines",
+      "options": "Stage Plan Revision Line",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_reason",
+      "fieldtype": "Section Break",
+      "label": "Justification"
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason",
+      "reqd": 1
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "sb_approval",
+      "fieldtype": "Section Break",
+      "label": "Approval Audit"
+    },
+    {
+      "fieldname": "approved_by",
+      "fieldtype": "Link",
+      "label": "Approved By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_on",
+      "fieldtype": "Datetime",
+      "label": "Approved On",
+      "no_copy": 1,
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-01 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Stage Plan Revision",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Site Engineer"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

@@ -39,7 +39,9 @@ MAX_POPULATION_ITEMS = coverage_rules.MAX_POPULATION_ITEMS
 MAX_POPULATION_STAGES = coverage_rules.MAX_POPULATION_STAGES
 EXPORT_MAX = coverage_rules.EXPORT_MAX
 
-_BOQ_VISIBILITY_DOCTYPES = frozenset({"BOQ Header", "BOQ Structure", "BOQ Item", "BOQ Item Stage"})
+_BOQ_VISIBILITY_DOCTYPES = frozenset(
+    {"BOQ Header", "BOQ Structure", "BOQ Item", "BOQ Item Stage", "Execution Breakdown Node"}
+)
 
 
 def _raise_rule_violation(error):
@@ -120,6 +122,8 @@ def _localized_labels():
         "meta_summary_items_total": _("Summary — BOQ Items in Scope"),
         "meta_summary_items_no_stages": _("Summary — Items Without Stages"),
         "meta_summary_items_filtered_out": _("Summary — Items With Zero Matching Stages"),
+        "meta_summary_plan_variance": _("Summary — Plan Variance"),
+        "plan_variance_suppressed": _("Suppressed (Partial Visibility)"),
         "meta_notice": _("Notice"),
         "col_stage": _("Stage"),
         "col_stage_code": _("Stage Code"),
@@ -147,7 +151,9 @@ def _localized_labels():
         "col_needs_review": _("Needs Review"),
         "col_disabled_links": _("Disabled Links"),
         "col_integrity_issues": _("Integrity Issues"),
-        "col_item_qty": _("Item Qty"),
+        "col_item_qty": _("Original Qty"),
+        "col_revised_qty": _("Revised Qty"),
+        "col_plan_variance": _("Plan Variance"),
         "col_stage_planned_qty_sum": _("Stage Planned Qty Sum (Single Item)"),
         "col_status": _("Status"),
     }
@@ -479,10 +485,19 @@ def _compute_authorized_coverage(norm_filters, *, include_filter_options=False):
         if allowed_structure_names is not None:
             item_filters["structure"] = ["in", allowed_structure_names]
 
+        item_fields = ["name", "boq_header", "structure", "quantity", "unit", "planned_execution_node"]
+        for opt_col in (
+            "current_revised_qty",
+            "last_quantity_revision",
+            "stage_plan_reconciliation_status",
+            "stage_plan_variance_qty",
+        ):
+            if frappe.db.has_column("BOQ Item", opt_col):
+                item_fields.append(opt_col)
         raw_items = frappe.get_list(
             "BOQ Item",
             filters=item_filters,
-            fields=["name", "boq_header", "structure", "quantity", "unit", "planned_execution_node"],
+            fields=item_fields,
             order_by="name asc",
             limit_page_length=MAX_POPULATION_ITEMS + 1,
         )
@@ -516,35 +531,46 @@ def _compute_authorized_coverage(norm_filters, *, include_filter_options=False):
             if srow.get("name") and srow.get("boq_header") in headers_by_name:
                 structures_by_name[srow["name"]] = srow
 
-    # 4. Authorized BOQ Item Stages within authorized Header -> Item chain
+    # 4. Authorized ACTIVE BOQ Item Stages within authorized Header -> Item chain
+    # Omitted / Closed stages are historical records and are excluded from current mapping counts.
     authorized_stages = []
     if authorized_items_by_name:
         stage_filters = {
             "boq_header": ["in", sorted(headers_by_name)],
             "boq_item": ["in", sorted(authorized_items_by_name)],
         }
-        raw_stages = frappe.get_list(
-            "BOQ Item Stage",
-            filters=stage_filters,
-            fields=[
-                "name",
-                "project",
-                "boq_header",
-                "boq_structure",
-                "boq_item",
-                "stage_code",
-                "stage_name",
-                "stage_status",
-                "execution_node",
-                "planned_qty",
-            ],
-            order_by="name asc",
-            limit_page_length=MAX_POPULATION_STAGES + 1,
-        )
+        stage_fields = [
+            "name",
+            "project",
+            "boq_header",
+            "boq_structure",
+            "boq_item",
+            "stage_code",
+            "stage_name",
+            "stage_status",
+            "execution_node",
+            "planned_qty",
+        ]
+        has_stage_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
+        stage_query_kwargs = {
+            "filters": stage_filters,
+            "fields": stage_fields,
+            "order_by": "name asc",
+            "limit_page_length": MAX_POPULATION_STAGES + 1,
+        }
+        if has_stage_plan_status:
+            stage_fields.append("stage_plan_status")
+            stage_query_kwargs["or_filters"] = [
+                ["stage_plan_status", "is", "not set"],
+                ["stage_plan_status", "!=", "Omitted / Closed"],
+            ]
+        raw_stages = frappe.get_list("BOQ Item Stage", **stage_query_kwargs)
         if len(raw_stages) > MAX_POPULATION_STAGES:
             return _limit_exceeded_payload("stages", MAX_POPULATION_STAGES, norm_filters, labels)
 
         for row in raw_stages:
+            if row.get("stage_plan_status") == "Omitted / Closed":
+                continue
             name = row.get("name")
             item_name = row.get("boq_item")
             parent_item = authorized_items_by_name.get(item_name)
@@ -559,7 +585,12 @@ def _compute_authorized_coverage(norm_filters, *, include_filter_options=False):
             else:
                 rejected_by_has_permission = True
 
-    # Build enriched Item dicts for pure evaluation
+    # Build enriched Item dicts for pure evaluation (strictly item/revision level; NEVER reads unfiltered stages)
+    from construction.services.boq_operational import (
+        get_effective_planning_qty,
+        get_latest_effective_scope_revision,
+    )
+
     enriched_items = []
     referenced_external_nodes = set()
     for item_name, row in authorized_items_by_name.items():
@@ -568,6 +599,10 @@ def _compute_authorized_coverage(norm_filters, *, include_filter_options=False):
         planned_node = (str(row.get("planned_execution_node") or "").strip()) or None
         if planned_node and planned_node not in project_nodes_by_name:
             referenced_external_nodes.add(planned_node)
+        scope_rev = get_latest_effective_scope_revision(item_name)
+        eff_target = get_effective_planning_qty(item_name)
+        has_revision = bool(scope_rev or row.get("last_quantity_revision"))
+        is_omitted = bool(has_revision and eff_target is not None and abs(float(eff_target)) <= 0.001)
         enriched_items.append(
             {
                 "name": item_name,
@@ -580,6 +615,9 @@ def _compute_authorized_coverage(norm_filters, *, include_filter_options=False):
                 "item_title": struct.get("title") or item_name,
                 "item_description": struct.get("description") or "",
                 "quantity": row.get("quantity"),
+                "current_revised_qty": row.get("current_revised_qty"),
+                "effective_planning_qty": eff_target,
+                "is_omitted": is_omitted,
                 "unit": row.get("unit") or "",
                 "planned_execution_node": planned_node,
             }

@@ -1175,3 +1175,64 @@ test("F-P4-01: Execution Breakdown keeps tree visible and shows server validatio
 	assert.equal(statusEl.textValue, "Not permitted.");
 	assert.equal(treeEl.htmlValue, "");
 });
+
+test("Items Summary renders Original Qty header and suppresses Plan Variance under partial visibility", () => {
+	const h = createCoverageHarness({
+		routeOptions: { project: "PROJ-1", view_mode: "items" },
+		callResponder(opts) {
+			if (opts.method === "construction.api.execution_tree_api.get_tree") {
+				return { message: { nodes: [] } };
+			}
+			if (opts.method === "construction.api.execution_coverage_api.get_execution_coverage") {
+				return sampleResponse({
+					view_mode: "items",
+					population_summary: {
+						total_items: 1,
+						total_stages: 1,
+						items_with_stages: 1,
+						items_without_stages: 0,
+						items_with_matching_stages: 1,
+						items_hidden_by_stage_filters: 0,
+						partial_visibility: true,
+						no_stages_label: "No visible Stages",
+					},
+					rows: [
+						{
+							name: "BOQI-1",
+							boq_header: "BOQ-H1",
+							header_title: "Contract BOQ",
+							header_type: "Contract",
+							header_status: "Locked",
+							wbs_code: "1.1",
+							item_title: "Slab",
+							filtered_group: "full",
+							filtered_group_label: "Full",
+							total_item_stages: 1,
+							matching_stages: 1,
+							healthy_linked: 1,
+							unlinked: 0,
+							link_issues: 0,
+							item_quantity: 100,
+							revised_qty: 130,
+							is_omitted: false,
+							stage_planned_qty_sum: 60,
+							plan_variance_qty: null,
+							plan_variance_suppressed: true,
+							uom: "m3",
+							planned_node_display: "",
+						},
+					],
+				});
+			}
+		},
+	});
+
+	const headers = h.rootEl
+		.findAll((el) => el.tagName === "TH" && el.getAttribute("scope") === "col")
+		.map((el) => el.textContent);
+	assert.ok(headers.includes("Original Qty"));
+	assert.ok(!headers.includes("Item Qty"));
+	assert.ok(headers.includes("Revised Qty"));
+	assert.ok(headers.includes("Plan Variance"));
+	assert.match(h.rootEl.allText(), /Suppressed \(Partial Visibility\)/);
+});
