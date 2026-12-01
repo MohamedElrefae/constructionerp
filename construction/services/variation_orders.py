@@ -53,6 +53,8 @@ def get_revised_boq_rows(boq_header, include_variation=False):
             item.factor,
             item.current_revised_qty,
             item.current_revised_unit_price,
+            item.has_stages,
+            item.quantity_executed,
             structure.wbs_code,
             structure.title,
             structure.is_group,
@@ -74,6 +76,9 @@ def get_revised_boq_rows(boq_header, include_variation=False):
     item_names = [row.boq_item for row in items]
     deltas = _get_approved_line_deltas(item_names)
     stages = _get_stage_totals(item_names)
+    from construction.services.progress_measurement import is_scalar_measurement_locked
+
+    ledger_active = is_scalar_measurement_locked(boq_header)
 
     rows = []
     for row in items:
@@ -87,6 +92,10 @@ def get_revised_boq_rows(boq_header, include_variation=False):
         )
         revised_value = float(evaluate_item_revised_value(row))
         planning = resolve_item_stage_reconciliation(row.boq_item) or {}
+        if ledger_active or not row.has_stages:
+            measured_qty = flt(row.quantity_executed)
+        else:
+            measured_qty = flt(stage.get("measured_qty"))
         rows.append(
             {
                 "boq_item": row.boq_item,
@@ -107,7 +116,7 @@ def get_revised_boq_rows(boq_header, include_variation=False):
                 "contract_line_value": flt(row.contract_qty) * flt(row.contract_unit_price) * factor,
                 "vo_value_delta": vo_value_delta,
                 "revised_value": revised_value,
-                "measured_qty": flt(stage.get("measured_qty")),
+                "measured_qty": measured_qty,
                 "certified_qty": flt(stage.get("certified_qty")),
             }
         )

@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Schema-owning DocTypes: 26
+- Schema-owning DocTypes: 28
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
@@ -30,6 +30,8 @@
 | `form_layout_profile` | Form Layout Profile | `form_layout_profile.json` | 13 |  |
 | `modern_theme_settings` | Modern Theme Settings | `modern_theme_settings.json` | 10 |  |
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
+| `progress_measurement` | Progress Measurement | `progress_measurement.json` | 27 |  |
+| `progress_measurement_line` | Progress Measurement Line | `progress_measurement_line.json` | 22 | Child table |
 | `resource_price_history` | Resource Price History | `resource_price_history.json` | 22 |  |
 | `scope_report_access_log` | Scope Report Access Log | `scope_report_access_log.json` | 12 |  |
 | `stage_plan_revision` | Stage Plan Revision | `stage_plan_revision.json` | 23 |  |
@@ -204,7 +206,7 @@
 | `profit_amount` | Currency |  | read_only |
 | `calculated_sell_price` | Currency |  | read_only |
 | `est_line_total` | Currency |  | read_only |
-| `quantity_executed` | Float |  | hidden, read_only |
+| `quantity_executed` | Float |  | read_only |
 | `quantity_certified` | Float |  | hidden, read_only |
 | `sb_future_bidding` | Section Break |  | hidden |
 | `sb_future_cost_control` | Section Break |  | hidden |
@@ -600,6 +602,65 @@
 | `ownership_cost_hourly` | Currency |  |  |
 | `operating_cost_hourly` | Currency |  |  |
 | `mobilization_cost` | Currency |  |  |
+
+### Progress Measurement (`progress_measurement/progress_measurement.json`) - 27 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_context` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `boq_header` | Link | BOQ Header | reqd |
+| `measurement_type` | Select | Opening Measurement / Regular Period / Dated Adjustment / Correction | reqd |
+| `execution_node_filter` | Link | Execution Breakdown Node |  |
+| `cb_context` | Column Break |  |  |
+| `measurement_date` | Date |  | reqd |
+| `period_cutoff_date` | Date |  | reqd |
+| `status` | Select | Draft / Submitted / Accepted / Rejected | reqd, read_only |
+| `cutover_key` | Data |  | hidden, read_only |
+| `sb_lines` | Section Break |  |  |
+| `lines` | Table | Progress Measurement Line | reqd |
+| `sb_evidence` | Section Break |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `notes` | Small Text |  |  |
+| `sb_audit` | Section Break |  |  |
+| `is_system_opening` | Check |  | read_only |
+| `imported_by` | Link | User | read_only |
+| `imported_on` | Datetime |  | read_only |
+| `submitted_by` | Link | User | read_only |
+| `submitted_on` | Datetime |  | read_only |
+| `cb_audit` | Column Break |  |  |
+| `qs_reviewed_by` | Link | User | read_only |
+| `qs_reviewed_on` | Datetime |  | read_only |
+| `qs_accepted_by` | Link | User | read_only |
+| `qs_accepted_on` | Datetime |  | read_only |
+| `rejection_reason` | Small Text |  | read_only |
+
+### Progress Measurement Line (`progress_measurement_line/progress_measurement_line.json`) - 22 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_structure` | Link | BOQ Structure | read_only |
+| `boq_item_stage` | Link | BOQ Item Stage |  |
+| `execution_node` | Link | Execution Breakdown Node | read_only |
+| `uom` | Link | UOM | read_only |
+| `cb_entry` | Column Break |  |  |
+| `entry_mode` | Select | Incremental / Cumulative / Percent of Stage Planned | reqd |
+| `entered_value` | Float |  | reqd |
+| `previous_accepted_qty` | Float |  | read_only |
+| `period_qty_delta` | Float |  | read_only |
+| `resulting_cumulative_qty` | Float |  | read_only |
+| `sb_snapshots` | Section Break |  |  |
+| `stage_planned_qty_snapshot` | Float |  | read_only |
+| `source_drawing_revision` | Link | BOQ Quantity Revision | read_only |
+| `pricing_revision_snapshot` | Link | BOQ Quantity Revision | read_only |
+| `exceeds_approved_scope` | Check |  | read_only |
+| `cb_adjustment` | Column Break |  |  |
+| `reference_measurement` | Link | Progress Measurement |  |
+| `reference_measurement_line` | Data |  |  |
+| `adjustment_reason` | Small Text |  |  |
+| `opening_target_key` | Data |  | hidden, read_only |
+| `remarks` | Data |  |  |
 
 ### Resource Price History (`resource_price_history/resource_price_history.json`) - 22 fields
 

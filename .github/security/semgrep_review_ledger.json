@@ -75,7 +75,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
         }
       ],
       "permission_record": {
@@ -184,6 +184,18 @@
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
+        "renewal_review_2026_12_01_progress_measurement": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against Phase 1A baseline 0e9fa99 and confirmed only Progress Measurement permission/translation registrations were added (using standard same-DocType JS loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Slice 1B-1 review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "0e9fa9926fe30851c745f52f04da3077167bcf6d",
+          "reviewed_patch_scope": "construction/hooks.py Progress Measurement registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "aa744eb883bd7bc743d992aecc7d3dd6766c66e25acdc0c839a1747755a4bfa8",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
         "renewal_review_2026_12_01_stage_plan_revision": {
           "renewed_guard": {
             "path": "construction/hooks.py",
@@ -196,7 +208,7 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "8afc0a90aeaadfa4f81fe86ed44bc97e3ca8dca49d251f5b3d4e4c96de18a945"
+        "reviewed_source_manifest_sha256": "3f4727672e68be46e72cb41cadaa9f1bfa055bb113d731fb5957962ffae2ba7c"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -282,7 +294,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
         }
       ],
       "permission_record": {
@@ -391,6 +403,18 @@
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
+        "renewal_review_2026_12_01_progress_measurement": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against Phase 1A baseline 0e9fa99 and confirmed only Progress Measurement permission/translation registrations were added (using standard same-DocType JS loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Slice 1B-1 review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "0e9fa9926fe30851c745f52f04da3077167bcf6d",
+          "reviewed_patch_scope": "construction/hooks.py Progress Measurement registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "aa744eb883bd7bc743d992aecc7d3dd6766c66e25acdc0c839a1747755a4bfa8",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
         "renewal_review_2026_12_01_stage_plan_revision": {
           "renewed_guard": {
             "path": "construction/hooks.py",
@@ -403,7 +427,7 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "ab94460147be214c75835f2167a5244998f75f6d4d2c6aa978f3e371cb491d64"
+        "reviewed_source_manifest_sha256": "d4a56fd9d954e3cb13aa4df9b4a170b3df4d51c02af40d7ae0df93d8587ab981"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -441,7 +465,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "cc919ef5311a7769797dda8897818e7895cf0a894c7dcbc376723ab92634c11a"
+          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -558,6 +582,18 @@
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged.",
           "verification": "wbs-p1-lab.localhost served ct_select_control.js v=4; zero menus open on form load; click and Enter activation verified; 183 JavaScript regression checks passed."
         },
+        "renewal_review_2026_12_01_progress_measurement": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          },
+          "renewed_on": "2026-12-01",
+          "review_note": "Implementing session compared the hooks.py diff against Phase 1A baseline 0e9fa99 and confirmed only Progress Measurement permission/translation registrations were added (using standard same-DocType JS loading); Form Layout Profile, User Desk Theme, and User Scope Context hook chains are unchanged. Pending HoE Slice 1B-1 review; no independent review or new native REST/business acceptance is claimed.",
+          "reviewed_base_commit": "0e9fa9926fe30851c745f52f04da3077167bcf6d",
+          "reviewed_patch_scope": "construction/hooks.py Progress Measurement registration only (permission_query_conditions, has_permission, translated_doctypes); standard same-DocType JS loading used; Form Layout Profile, User Desk Theme, and User Scope Context security hook chains unchanged",
+          "reviewed_patch_sha256": "aa744eb883bd7bc743d992aecc7d3dd6766c66e25acdc0c839a1747755a4bfa8",
+          "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
+        },
         "renewal_review_2026_12_01_stage_plan_revision": {
           "renewed_guard": {
             "path": "construction/hooks.py",
@@ -570,7 +606,7 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "52e26a7e0c419505da3a2cd1d0ea1a96b57c3e3672592bca9d9fe0f0dbe57862"
+        "reviewed_source_manifest_sha256": "b1040dd41b0c31b37f533fd589978b0e01626ef4e3d865db99183132200fc474"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

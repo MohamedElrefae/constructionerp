@@ -1665,6 +1665,10 @@ CONSTRUCTION_ROLES = (
     ("Project Manager", "Manages projects; can create/submit analyses and certify stages."),
     ("Site Engineer", "Field execution role; read-only access to cost data."),
     (
+        "QS Engineer",
+        "Quantity Surveying role; reviews, accepts, or rejects field Progress Measurements for assigned projects.",
+    ),
+    (
         "Cost Database Maintainer",
         "Cost-library operator; access requires explicit reviewed permission setup.",
     ),

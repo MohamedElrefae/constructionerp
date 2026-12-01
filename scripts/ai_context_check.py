@@ -157,6 +157,8 @@ def _registry(root: Path) -> tuple[bool, list[str]]:
         "journal_entry",
         "modern_theme_settings",
         "plantresource",
+        "progress_measurement",
+        "progress_measurement_line",
         "resource_price_history",
         "scope_report_access_log",
         "stage_plan_revision",

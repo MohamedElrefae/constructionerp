@@ -277,7 +277,9 @@ RELEVANT_HOOKS = (
 # by their pinned full-blob hook hashes.
 RELEVANT_DISPATCH_DOCTYPES = frozenset({"*", "DocShare"} | AUTHORITY_DOCTYPES)
 
-BROWSE_ROLES = frozenset({"Site Engineer", "Project Manager", "Construction Owner", "System Manager"})
+BROWSE_ROLES = frozenset(
+    {"Site Engineer", "QS Engineer", "Project Manager", "Construction Owner", "System Manager"}
+)
 WRITE_ROLES = frozenset({"Project Manager", "System Manager"})
 DELETE_ROLES = frozenset({"System Manager"})
 MAPPING_PLANNER_ROLES = frozenset({"System Manager", "Construction Owner", "Project Manager"})

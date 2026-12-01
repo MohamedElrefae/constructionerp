@@ -1,0 +1,305 @@
+{
+  "actions": [],
+  "autoname": "format:PM-{boq_header}-{#####}",
+  "creation": "2026-12-01 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "sb_context",
+    "project",
+    "boq_header",
+    "measurement_type",
+    "execution_node_filter",
+    "cb_context",
+    "measurement_date",
+    "period_cutoff_date",
+    "status",
+    "cutover_key",
+    "sb_lines",
+    "lines",
+    "sb_evidence",
+    "supporting_evidence",
+    "notes",
+    "sb_audit",
+    "is_system_opening",
+    "imported_by",
+    "imported_on",
+    "submitted_by",
+    "submitted_on",
+    "cb_audit",
+    "qs_reviewed_by",
+    "qs_reviewed_on",
+    "qs_accepted_by",
+    "qs_accepted_on",
+    "rejection_reason"
+  ],
+  "fields": [
+    {
+      "fieldname": "sb_context",
+      "fieldtype": "Section Break",
+      "label": "Measurement Context"
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "label": "Project",
+      "options": "Project",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "default": "Regular Period",
+      "fieldname": "measurement_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Measurement Type",
+      "options": "Opening Measurement\nRegular Period\nDated Adjustment / Correction",
+      "reqd": 1
+    },
+    {
+      "fieldname": "execution_node_filter",
+      "fieldtype": "Link",
+      "label": "Execution Location Filter",
+      "options": "Execution Breakdown Node"
+    },
+    {
+      "fieldname": "cb_context",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "Today",
+      "fieldname": "measurement_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Measurement Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "period_cutoff_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Period Cutoff Date",
+      "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Draft\nSubmitted\nAccepted\nRejected",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "cutover_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Cutover Key",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_lines",
+      "fieldtype": "Section Break",
+      "label": "Measurement Lines"
+    },
+    {
+      "fieldname": "lines",
+      "fieldtype": "Table",
+      "label": "Measurement Lines",
+      "options": "Progress Measurement Line",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_evidence",
+      "fieldtype": "Section Break",
+      "label": "Supporting Evidence & Notes"
+    },
+    {
+      "fieldname": "supporting_evidence",
+      "fieldtype": "Attach",
+      "label": "Supporting Evidence"
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Notes"
+    },
+    {
+      "collapsible": 1,
+      "fieldname": "sb_audit",
+      "fieldtype": "Section Break",
+      "label": "Workflow & QS Review Audit"
+    },
+    {
+      "default": "0",
+      "fieldname": "is_system_opening",
+      "fieldtype": "Check",
+      "label": "System Opening Balance",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "imported_by",
+      "fieldtype": "Link",
+      "label": "Imported By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "imported_on",
+      "fieldtype": "Datetime",
+      "label": "Imported On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "submitted_by",
+      "fieldtype": "Link",
+      "label": "Submitted By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "submitted_on",
+      "fieldtype": "Datetime",
+      "label": "Submitted On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_audit",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "qs_reviewed_by",
+      "fieldtype": "Link",
+      "label": "QS Reviewed By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "qs_reviewed_on",
+      "fieldtype": "Datetime",
+      "label": "QS Reviewed On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "qs_accepted_by",
+      "fieldtype": "Link",
+      "label": "QS Accepted By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "qs_accepted_on",
+      "fieldtype": "Datetime",
+      "label": "QS Accepted On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "rejection_reason",
+      "fieldtype": "Small Text",
+      "label": "Rejection Reason",
+      "no_copy": 1,
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-01 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Progress Measurement",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Site Engineer",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer",
+      "write": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

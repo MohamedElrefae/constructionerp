@@ -5856,3 +5856,371 @@ msgstr "الملخص — انحراف الخطة"
 #: construction/construction/page/execution_coverage/execution_coverage.js
 msgid "Suppressed (Partial Visibility)"
 msgstr "مخفي (صلاحية عرض جزئية)"
+
+#: construction/services/progress_measurement.py
+msgid "Cannot complete Progress Measurement cutover for BOQ Header '{0}': {1} unexplained item/stage measurement discrepancy(ies) found. Reconcile before activating."
+msgstr "لا يمكن إكمال ترحيل قياس الإنجاز لرأس جدول الكميات '{0}': تم العثور على {1} فروقات غير مفسرة بين قياسات البنود والمراحل. يرجى التسوية قبل التفعيل."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Cannot modify field '{0}' on a Submitted Progress Measurement. Use QS Accept or Reject."
+msgstr "لا يمكن تعديل الحقل '{0}' على قياس إنجاز مُرسَل. استخدم إجراء القبول أو الرفض من مهندس حصر الكميات."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Cannot modify field '{0}' on a {1} Progress Measurement."
+msgstr "لا يمكن تعديل الحقل '{0}' على قياس إنجاز بحالة {1}."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Execution Location Filter '{0}' does not belong to Project '{1}'."
+msgstr "مرشّح موقع التنفيذ '{0}' لا يتبع المشروع '{1}'."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Invalid Measurement Type '{0}'."
+msgstr "نوع القياس '{0}' غير صالح."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Progress Measurement status '{0}' can only be set by the governed workflow action."
+msgstr "لا يمكن تعيين حالة قياس الإنجاز '{0}' إلا عبر إجراء سير العمل المعتمد."
+
+#: construction/services/progress_measurement.py
+msgid "Project '{0}' belongs to a company outside your active Scope Context."
+msgstr "المشروع '{0}' يتبع شركة خارج سياق النطاق النشط الخاص بك."
+
+#: construction/services/progress_measurement.py
+msgid "Project '{0}' is outside your active Scope Context '{1}'."
+msgstr "المشروع '{0}' يقع خارج سياق النطاق النشط '{1}'."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: 'Percent of Stage Planned' is only allowed when a BOQ Item Stage is selected."
+msgstr "الصف {0}: وضع 'نسبة من مخطط المرحلة' مسموح فقط عند اختيار مرحلة لبند جدول الكميات."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: 'Percent of Stage Planned' requires a Stage with positive planned quantity."
+msgstr "الصف {0}: وضع 'نسبة من مخطط المرحلة' يتطلب مرحلة بكمية مخططة موجبة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item '{1}' does not belong to BOQ Header '{2}'."
+msgstr "الصف {0}: بند جدول الكميات '{1}' لا يتبع رأس جدول الكميات '{2}'."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item '{1}' does not exist."
+msgstr "الصف {0}: بند جدول الكميات '{1}' غير موجود."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item '{1}' has active stages — select a BOQ Item Stage."
+msgstr "الصف {0}: بند جدول الكميات '{1}' يحتوي على مراحل نشطة — يرجى اختيار مرحلة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item '{1}' is un-staged — leave BOQ Item Stage blank."
+msgstr "الصف {0}: بند جدول الكميات '{1}' غير مُقسّم لمراحل — اترك حقل المرحلة فارغاً."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item Stage '{1}' does not belong to BOQ Item '{2}'."
+msgstr "الصف {0}: مرحلة بند جدول الكميات '{1}' لا تتبع بند جدول الكميات '{2}'."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item Stage '{1}' is Omitted / Closed."
+msgstr "الصف {0}: مرحلة بند جدول الكميات '{1}' محذوفة / مغلقة."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Could not uniquely resolve the original Accepted line on '{1}'. Specify Reference Measurement Line explicitly."
+msgstr "الصف {0}: تعذر تحديد السطر الأصلي المقبول بشكل فريد في '{1}'. يرجى تحديد سطر القياس المرجعي صراحةً."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Cumulative reversals ({1}) exceed the remaining quantity ({2}) of referenced line '{3}'."
+msgstr "الصف {0}: تتجاوز التعديلات العكسية التراكمية ({1}) الكمية المتبقية ({2}) للسطر المرجعي '{3}'."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Invalid Entry Mode '{1}'."
+msgstr "الصف {0}: وضع الإدخال '{1}' غير صالح."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Period quantity delta must be positive for '{1}'."
+msgstr "الصف {0}: يجب أن يكون التغير الكمي للفترة موجباً لنوع '{1}'."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Reference Measurement '{1}' does not belong to BOQ Header '{2}'."
+msgstr "الصف {0}: القياس المرجعي '{1}' لا يتبع رأس جدول الكميات '{2}'."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Reference Measurement '{1}' does not exist."
+msgstr "الصف {0}: القياس المرجعي '{1}' غير موجود."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Reference Measurement '{1}' must be Accepted before it can be corrected."
+msgstr "الصف {0}: يجب أن يكون القياس المرجعي '{1}' مقبولاً قبل تصحيحه."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Reference Measurement Line '{1}' does not belong to '{2}'."
+msgstr "الصف {0}: سطر القياس المرجعي '{1}' لا يتبع '{2}'."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Stage '{1}' is Omitted / Closed and cannot accept new regular measurements."
+msgstr "الصف {0}: المرحلة '{1}' محذوفة / مغلقة ولا يمكن تسجيل قياسات دورية جديدة عليها."
+
+#: construction/services/progress_measurement.py
+msgid "Supporting Evidence file '{0}' does not exist."
+msgstr "ملف المستند الداعم '{0}' غير موجود."
+
+#: construction/services/progress_measurement.py
+msgid "User '{0}' is not assigned QS review authority for Project '{1}'."
+msgstr "المستخدم '{0}' غير مُعيّن بصلاحية مراجعة حصر الكميات للمشروع '{1}'."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Workflow audit field '{0}' is managed by the Progress Measurement service."
+msgstr "حقل تدقيق سير العمل '{0}' يُدار بواسطة خدمة قياس الإنجاز."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Accept Measurement"
+msgstr "قبول القياس"
+
+#: construction/services/progress_measurement.py
+msgid "Accepted Progress Measurement {0} cannot be rejected. Create a Dated Adjustment / Correction instead."
+msgstr "لا يمكن رفض قياس الإنجاز المقبول {0}. أنشئ تسوية / تصحيحاً مؤرخاً بدلاً من ذلك."
+
+#: construction/services/progress_measurement.py
+msgid "An active project Scope Context is required for Progress Measurements."
+msgstr "يلزم تحديد سياق نطاق مشروع نشط لقياسات الإنجاز."
+
+#: construction/services/progress_measurement.py
+msgid "Authentication is required to review Progress Measurements."
+msgstr "يلزم تسجيل الدخول لمراجعة قياسات الإنجاز."
+
+#: construction/construction/doctype/construction_settings/construction_settings.py
+msgid "Cannot disable Progress Measurement Ledger while accepted postings exist. Reconcile accepted evidence and cached totals before changing ledger mode."
+msgstr "لا يمكن تعطيل سجل قياسات الإنجاز مع وجود قيود مقبولة. قم بتسوية الأدلة المقبولة والإجماليات المخزنة قبل تغيير وضع السجل."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Cannot modify lines on a Submitted Progress Measurement. Use QS Accept or Reject."
+msgstr "لا يمكن تعديل السطور على قياس إنجاز مُرسَل. استخدم القبول أو الرفض من مهندس حصر الكميات."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Cannot modify lines on a {0} Progress Measurement."
+msgstr "لا يمكن تعديل السطور على قياس إنجاز بحالة {0}."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Direct Item"
+msgstr "بند مباشر"
+
+#: construction/construction/doctype/boq_item_stage/boq_item_stage.py
+msgid "Direct scalar edits to {0} are locked while the Progress Measurement Ledger is active or has accepted postings. Record a Progress Measurement instead."
+msgstr "التعديل المباشر للحقل {0} مقفول أثناء تفعيل سجل قياس الإنجاز أو وجود قيود مقبولة. سجّل قياس إنجاز بدلاً من ذلك."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Duplicate target ({0}, {1}) in Progress Measurement."
+msgstr "هدف مكرر ({0}، {1}) في قياس الإنجاز."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Measurement Date ({0}) cannot be after Period Cutoff Date ({1})."
+msgstr "لا يمكن أن يكون تاريخ القياس ({0}) بعد تاريخ إقفال الفترة ({1})."
+
+#: construction/services/progress_measurement.py
+msgid "Only a Draft Progress Measurement can be submitted (current status: {0})."
+msgstr "يمكن إرسال قياس الإنجاز وهو في حالة مسودة فقط (الحالة الحالية: {0})."
+
+#: construction/services/progress_measurement.py
+msgid "Only a Submitted Progress Measurement can be rejected."
+msgstr "يمكن رفض قياس الإنجاز المُرسَل فقط."
+
+#: construction/services/progress_measurement.py
+msgid "Only a project-authorized QS Engineer may accept or reject Progress Measurements."
+msgstr "يُسمح فقط لمهندس حصر كميات معتمد للمشروع بقبول أو رفض قياسات الإنجاز."
+
+#: construction/services/progress_measurement.py
+msgid "Opening balance cutover"
+msgstr "ترحيل الرصيد الافتتاحي"
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Please save your draft changes before submitting."
+msgstr "يرجى حفظ تعديلات المسودة قبل الإرسال."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurement Ledger is disabled in Construction Settings."
+msgstr "سجل قياسات الإنجاز معطّل في إعدادات المقاولات."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Progress Measurement accepted and rollups updated."
+msgstr "تم قبول قياس الإنجاز وتحديث الإجماليات."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Progress Measurement must contain at least one measurement line."
+msgstr "يجب أن يحتوي قياس الإنجاز على سطر قياس واحد على الأقل."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurement must have a recorded submitter before QS review."
+msgstr "يجب أن يحتوي قياس الإنجاز على مُرسِل مسجّل قبل مراجعة حصر الكميات."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Progress Measurement submitted for QS review."
+msgstr "تم إرسال قياس الإنجاز لمراجعة حصر الكميات."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurement {0} does not exist."
+msgstr "قياس الإنجاز {0} غير موجود."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurement {0} must be Submitted before QS acceptance."
+msgstr "يجب إرسال قياس الإنجاز {0} قبل قبول حصر الكميات."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurements can only be accepted on a Locked BOQ Header."
+msgstr "لا يمكن قبول قياسات الإنجاز إلا على رأس جدول كميات مقفول."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurements can only be recorded on a Locked BOQ Header."
+msgstr "لا يمكن تسجيل قياسات الإنجاز إلا على رأس جدول كميات مقفول."
+
+#: construction/services/progress_measurement.py
+msgid "Progress Measurements can only be reviewed on a Locked BOQ Header."
+msgstr "لا يمكن مراجعة قياسات الإنجاز إلا على رأس جدول كميات مقفول."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Reject Measurement"
+msgstr "رفض القياس"
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Reject Progress Measurement"
+msgstr "رفض قياس الإنجاز"
+
+#: construction/services/progress_measurement.py
+msgid "Rejected Progress Measurement {0} cannot be accepted."
+msgstr "لا يمكن قبول قياس الإنجاز المرفوض {0}."
+
+#: construction/services/progress_measurement.py
+msgid "Rejection Reason is required."
+msgstr "سبب الرفض مطلوب."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Adjustment Reason is required for Dated Adjustment / Correction."
+msgstr "الصف {0}: سبب التسوية مطلوب للتسوية / التصحيح المؤرخ."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: BOQ Item Stage does not match the referenced Accepted line."
+msgstr "الصف {0}: مرحلة بند جدول الكميات لا تطابق السطر المقبول المرجعي."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: BOQ Item does not match the referenced Accepted line."
+msgstr "الصف {0}: بند جدول الكميات لا يطابق السطر المقبول المرجعي."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: BOQ Item is required."
+msgstr "الصف {0}: بند جدول الكميات مطلوب."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Corrections must reference an Accepted line with positive quantity."
+msgstr "الصف {0}: يجب أن تشير التصحيحات إلى سطر مقبول بكمية موجبة."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Cumulative entered value cannot be negative."
+msgstr "الصف {0}: لا يمكن أن تكون القيمة التراكمية المُدخلة سالبة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Dated Adjustment / Correction must have a negative quantity delta."
+msgstr "الصف {0}: يجب أن يكون للتسوية / التصحيح المؤرخ تغير كمي سالب."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Opening Target Key is managed by the cutover service."
+msgstr "الصف {0}: مفتاح هدف الرصيد الافتتاحي يُدار بواسطة خدمة الترحيل."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Percentage entered value cannot be negative."
+msgstr "الصف {0}: لا يمكن أن تكون النسبة المئوية المُدخلة سالبة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Reference Measurement is only allowed on Dated Adjustment / Correction sheets."
+msgstr "الصف {0}: القياس المرجعي مسموح فقط في كشوف التسوية / التصحيح المؤرخ."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Reference Measurement is required for Dated Adjustment / Correction."
+msgstr "الصف {0}: القياس المرجعي مطلوب للتسوية / التصحيح المؤرخ."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Resulting cumulative quantity ({1}) cannot be negative."
+msgstr "الصف {0}: لا يمكن أن تكون الكمية التراكمية الناتجة ({1}) سالبة."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Stale percentage measurement basis — stage planned quantity changed from {1} to {2}. Reject and re-submit for fresh review."
+msgstr "الصف {0}: أساس قياس النسبة المئوية قديم — تغيرت الكمية المخططة للمرحلة من {1} إلى {2}. يرجى الرفض وإعادة الإرسال لمراجعة جديدة."
+
+#: construction/services/progress_measurement.py
+msgid "Row {0}: Stale {1} measurement basis — accepted balance changed from {2} to {3}. Reject and re-submit for fresh review."
+msgstr "الصف {0}: أساس قياس ({1}) قديم — تغير الرصيد المقبول من {2} إلى {3}. يرجى الرفض وإعادة الإرسال لمراجعة جديدة."
+
+#: construction/services/progress_measurement.py
+msgid "Segregation of Duties: the submitter ({0}) cannot {1} their own Progress Measurement."
+msgstr "فصل المهام: لا يجوز للمُرسِل ({0}) تنفيذ إجراء ({1}) على قياس الإنجاز الخاص به."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Submit for QS Review"
+msgstr "إرسال لمراجعة حصر الكميات"
+
+#: construction/services/progress_measurement.py
+msgid "Supporting Evidence file belongs to another document and cannot be linked here."
+msgstr "ملف المستند الداعم يتبع مستنداً آخر ولا يمكن ربطه هنا."
+
+#: construction/services/progress_measurement.py
+msgid "Supporting Evidence must be uploaded as a private file."
+msgstr "يجب رفع المستند الداعم كملف خاص."
+
+#: construction/services/progress_measurement.py
+msgid "System opening balance cutover from legacy BOQ measurements."
+msgstr "ترحيل الرصيد الافتتاحي للنظام من قياسات جدول الكميات السابقة."
+
+#: construction/services/progress_measurement.py
+msgid "Unattached private Supporting Evidence file belongs to another user."
+msgstr "ملف المستند الداعم الخاص غير المرفق يتبع مستخدماً آخر."
+
+#: construction/services/progress_measurement.py
+msgid "User account is disabled."
+msgstr "حساب المستخدم معطّل."
+
+#: construction/services/progress_measurement.py
+msgid "You do not have a role permitted to record Progress Measurements."
+msgstr "ليست لديك صلاحية لتسجيل قياسات الإنجاز."
+
+#: construction/services/progress_measurement.py
+msgid "You do not have permission to access the attached Supporting Evidence file."
+msgstr "ليست لديك صلاحية للوصول إلى ملف المستند الداعم المرفق."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "{0} Progress Measurement {1} cannot be deleted."
+msgstr "لا يمكن حذف قياس الإنجاز ({0}) رقم {1}."
+
+#: construction/services/progress_measurement.py
+msgid "Another Progress Measurement cutover is currently running. Retry after it completes."
+msgstr "يوجد ترحيل آخر لقياس الإنجاز قيد التنفيذ حالياً. أعد المحاولة بعد اكتماله."
+
+#: construction/services/progress_measurement.py
+msgid "Authentication is required."
+msgstr "يلزم تسجيل الدخول."
+
+#: construction/services/progress_measurement.py
+msgid "Cannot complete Progress Measurement cutover: {0} unexplained item/stage measurement discrepancy(ies) found across BOQ Header(s) {1}. Reconcile before activating."
+msgstr "لا يمكن إكمال ترحيل قياس الإنجاز: تم العثور على {0} فروقات غير مفسرة بين قياسات البنود والمراحل في رؤوس جداول الكميات {1}. يرجى التسوية قبل التفعيل."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to run Progress Measurement maintenance for this BOQ Header."
+msgstr "غير مصرّح لك بتشغيل صيانة قياس الإنجاز لرأس جدول الكميات هذا."
+
+#: construction/services/progress_measurement.py
+msgid "Opening balance cutover (zero balance)"
+msgstr "ترحيل الرصيد الافتتاحي (رصيد صفري)"
+
+#: construction/services/progress_measurement.py
+msgid "Opening cutover can only run on a Locked BOQ Header."
+msgstr "لا يمكن تشغيل ترحيل الرصيد الافتتاحي إلا على رأس جدول كميات مقفول."
+
+#: construction/services/progress_measurement.py
+msgid "Site-wide Progress Measurement cutover and recovery require Administrator or System Manager."
+msgstr "يتطلب ترحيل واستعادة قياسات الإنجاز على مستوى الموقع صلاحية مدير النظام أو المسؤول."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.json
+msgid "System Opening Balance"
+msgstr "رصيد افتتاحي للنظام"
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.json
+msgid "Imported By"
+msgstr "تم الاستيراد بواسطة"
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.json
+msgid "Imported On"
+msgstr "تاريخ الاستيراد"

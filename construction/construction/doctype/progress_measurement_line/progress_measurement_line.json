@@ -1,0 +1,195 @@
+{
+  "actions": [],
+  "creation": "2026-12-01 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_item",
+    "boq_structure",
+    "boq_item_stage",
+    "execution_node",
+    "uom",
+    "cb_entry",
+    "entry_mode",
+    "entered_value",
+    "previous_accepted_qty",
+    "period_qty_delta",
+    "resulting_cumulative_qty",
+    "sb_snapshots",
+    "stage_planned_qty_snapshot",
+    "source_drawing_revision",
+    "pricing_revision_snapshot",
+    "exceeds_approved_scope",
+    "cb_adjustment",
+    "reference_measurement",
+    "reference_measurement_line",
+    "adjustment_reason",
+    "opening_target_key",
+    "remarks"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_item",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item",
+      "options": "BOQ Item",
+      "reqd": 1
+    },
+    {
+      "fetch_from": "boq_item.structure",
+      "fieldname": "boq_structure",
+      "fieldtype": "Link",
+      "label": "BOQ Structure",
+      "options": "BOQ Structure",
+      "read_only": 1
+    },
+    {
+      "fieldname": "boq_item_stage",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item Stage",
+      "options": "BOQ Item Stage"
+    },
+    {
+      "fieldname": "execution_node",
+      "fieldtype": "Link",
+      "label": "Execution Location",
+      "options": "Execution Breakdown Node",
+      "read_only": 1
+    },
+    {
+      "fetch_from": "boq_item.unit",
+      "fieldname": "uom",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "UOM",
+      "options": "UOM",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_entry",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "Incremental",
+      "fieldname": "entry_mode",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Entry Mode",
+      "options": "Incremental\nCumulative\nPercent of Stage Planned",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "entered_value",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Entered Value",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "previous_accepted_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Previous Accepted Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "period_qty_delta",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Period Qty Delta",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "resulting_cumulative_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Resulting Cumulative Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_snapshots",
+      "fieldtype": "Section Break",
+      "label": "Basis Snapshots & Traceability"
+    },
+    {
+      "default": "0",
+      "fieldname": "stage_planned_qty_snapshot",
+      "fieldtype": "Float",
+      "label": "Stage Planned Qty Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_drawing_revision",
+      "fieldtype": "Link",
+      "label": "Source Drawing Revision",
+      "options": "BOQ Quantity Revision",
+      "read_only": 1
+    },
+    {
+      "fieldname": "pricing_revision_snapshot",
+      "fieldtype": "Link",
+      "label": "Pricing Revision Snapshot",
+      "options": "BOQ Quantity Revision",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "exceeds_approved_scope",
+      "fieldtype": "Check",
+      "label": "Exceeds Approved Scope",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_adjustment",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "reference_measurement",
+      "fieldtype": "Link",
+      "label": "Reference Measurement",
+      "options": "Progress Measurement"
+    },
+    {
+      "fieldname": "reference_measurement_line",
+      "fieldtype": "Data",
+      "label": "Reference Measurement Line"
+    },
+    {
+      "fieldname": "adjustment_reason",
+      "fieldtype": "Small Text",
+      "label": "Adjustment Reason"
+    },
+    {
+      "fieldname": "opening_target_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Opening Target Key",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "remarks",
+      "fieldtype": "Data",
+      "label": "Remarks"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-01 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Progress Measurement Line",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

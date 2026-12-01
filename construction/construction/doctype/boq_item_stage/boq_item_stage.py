@@ -58,6 +58,15 @@ class BOQItemStage(Document):
         }
     )
 
+    PROGRESS_ROLLUP_MUTABLE_FIELDS = frozenset(
+        {
+            "measured_executed_qty",
+            "percent_complete",
+            "over_plan_qty",
+            "stage_status",
+        }
+    )
+
     def validate(self):
         self.enforce_scope_context_project()
         self.validate_selection_chain()
@@ -180,16 +189,35 @@ class BOQItemStage(Document):
         if not old_doc:
             return
 
+        from construction.services.progress_measurement import (
+            is_progress_rollup_guard,
+            is_scalar_measurement_locked,
+        )
         from construction.services.stage_plan_revisions import is_stage_plan_apply_guard
 
         in_plan_apply = is_stage_plan_apply_guard(self.boq_item)
+        in_progress_rollup = is_progress_rollup_guard(self.boq_header)
+
+        if not in_progress_rollup and is_scalar_measurement_locked(self.boq_header):
+            scalar_locked = {"measured_executed_qty"}
+            if not in_plan_apply:
+                scalar_locked.add("percent_complete")
+            changed_scalar = self._changed_fields(old_doc, scalar_locked)
+            if changed_scalar:
+                frappe.throw(
+                    _(
+                        "Direct scalar edits to {0} are locked while the Progress Measurement Ledger is active or has accepted postings. Record a Progress Measurement instead."
+                    ).format(", ".join(changed_scalar)),
+                    frappe.ValidationError,
+                )
 
         if self._is_certified_state(old_doc):
-            restricted = (
-                self.CERTIFIED_IMMUTABLE_FIELDS - self.STAGE_PLAN_APPLY_MUTABLE_FIELDS
-                if in_plan_apply
-                else self.CERTIFIED_IMMUTABLE_FIELDS
-            )
+            allowed = set()
+            if in_plan_apply:
+                allowed |= self.STAGE_PLAN_APPLY_MUTABLE_FIELDS
+            if in_progress_rollup:
+                allowed |= self.PROGRESS_ROLLUP_MUTABLE_FIELDS
+            restricted = self.CERTIFIED_IMMUTABLE_FIELDS - allowed
             changed = self._changed_fields(old_doc, restricted)
             if changed:
                 frappe.throw(

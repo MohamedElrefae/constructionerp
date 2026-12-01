@@ -15,6 +15,7 @@ BOQ_CHILD_DOCTYPES = (
     "BOQ Cost Analysis",
     "Variation Order",
     "Stage Plan Revision",
+    "Progress Measurement",
 )
 WRITE_TYPES = {"write", "create", "delete", "submit", "cancel", "amend"}
 
@@ -74,6 +75,14 @@ def has_boq_parent_permission(doc, ptype, user=None, **kwargs):
         # Draft-only mutation, submit/cancel gates, manual/provenance rules
         # and the additive pricing rule all run in the analysis controller.
         # Deletion and submitted-history rewrites stay header-write guarded.
+        parent_type = "read"
+    if doc.doctype == "Progress Measurement" and ptype in ("write", "create"):
+        # Phase 1B-1 reconciliation: Site Engineers submit field measurements
+        # and project-authorized QS Engineers accept/reject them without
+        # holding BOQ Header write. Parent READ suffices here because workflow
+        # transitions, P1-Q1 QS authority, Segregation of Duties, evidence
+        # checks, and terminal immutability run in the controller/service.
+        # Deletion remains header-write guarded (and terminal sheets are undeletable).
         parent_type = "read"
     if not _scope_allows(headers, user):
         return False
