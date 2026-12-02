@@ -78,6 +78,7 @@ jobs:
           python construction/tests/test_timesheet_project_scope.py -v
           python construction/tests/test_boq_journal_project.py -v
           python -m unittest discover -s tests_offline -p 'test_semgrep_review_ledger.py' -v
+          python -m unittest discover -s tests_offline -p 'test_sql_suppression_register.py' -v
           python -m unittest discover -s tests_offline -p 'test_distribution_packaging.py' -v
           python -m unittest discover -s tests_offline -p 'test_customer_artifact_probe.py' -v
 
@@ -249,6 +250,7 @@ jobs:
               construction.tests.test_government_revisions
               construction.tests.test_stage_plan_revisions
               construction.tests.test_progress_measurement
+              construction.tests.test_progress_measurement_transport_authorization
               construction.tests.test_cost_analysis_engine
               construction.tests.test_cost_database_api
               construction.tests.test_customer_release_financial_guards

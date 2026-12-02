@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "rule": "frappe-sql-format-injection",
+  "purpose": "Fail-closed review register for every '# nosemgrep: frappe-sql-format-injection' suppression. Each entry pins one suppressed call by path, enclosing function and canonical statement digest so a new or edited suppression cannot pass silently. owner_signoff stays null until the owner/HoE decision is actually taken; this register records review, not approval, and does not replace the Semgrep ledger.",
+  "entries": [
+    {
+      "id": "sql-suppression-01",
+      "path": "construction/construction/doctype/boq_header/boq_header.py",
+      "function": "recalculate_structure_rollups",
+      "statement_sha256": "0f40b1c02b15cf501a537b1207ab5ede65b32e338814a1fb7df284df17b06072",
+      "statement_preview": "frappe.db.sql(f'\\n UPDATE `tabBOQ Structure` target\\n JOIN (\\n SELECT\\n s.name A",
+      "fragment_source": "revised_expr from construction.services.boq_valuation.item_revised_value_sql(alias='i') (fixed CASE/COALESCE text) or a literal fallback expression; set_revised is a literal 'SET' clause",
+      "bound_values": [
+        "header"
+      ],
+      "guard": "alias 'i' is a hard-coded literal; every interpolated piece is selected by has_column on BOQ Item current_rate_bands_json/current_revised_value and BOQ Structure total_revised_value",
+      "rationale": "Only schema-dependent fixed SQL text is interpolated, and the BOQ Header name is a bound parameter. No caller-controlled text can reach this statement.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-02",
+      "path": "construction/install.py",
+      "function": "_ensure_unique_index_or_fail",
+      "statement_sha256": "e74030274b30c78b6cf69553eeea2250337a3539ed602c40f922638326c44f45",
+      "statement_preview": "frappe.db.sql(f'ALTER TABLE `tabMaterial Request` DROP INDEX `{idx_name}`')",
+      "fragment_source": "idx_name ('uniq_mr_one_active_vo'); the CREATE variant also uses stored_col ('custom_variation_order_active')",
+      "bound_values": [],
+      "guard": "both identifiers are string literals assigned at the top of the same function; MariaDB DDL cannot bind identifiers",
+      "rationale": "Identifier interpolation uses two fixed literals defined immediately above the statement, so no request data reaches the DDL.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "repository-baseline",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-03",
+      "path": "construction/install.py",
+      "function": "_ensure_unique_index_or_fail",
+      "statement_sha256": "a8695dd03fe0133c563d1f47dd79cb059d507fb85f31e0f19b7ff0cf8dc03aec",
+      "statement_preview": "frappe.db.sql(f'CREATE UNIQUE INDEX `{idx_name}` ON `tabMaterial Request` (`{sto",
+      "fragment_source": "idx_name ('uniq_mr_one_active_vo'); the CREATE variant also uses stored_col ('custom_variation_order_active')",
+      "bound_values": [],
+      "guard": "both identifiers are string literals assigned at the top of the same function; MariaDB DDL cannot bind identifiers",
+      "rationale": "Identifier interpolation uses two fixed literals defined immediately above the statement, so no request data reaches the DDL.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "repository-baseline",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-04",
+      "path": "construction/patches/v8_1/deprecate_costitem_plantresource.py",
+      "function": "_table_row_count",
+      "statement_sha256": "12505f720b3f89dce2f9db8607655667c6c115edad2f00cd2cb10454df750d35",
+      "statement_preview": "frappe.db.sql(f'SELECT COUNT(*) as cnt FROM `{table_name}`', as_dict=True)",
+      "fragment_source": "table_name parameter",
+      "bound_values": [],
+      "guard": "private helper with exactly two callers, both passing fixed literals ('tabCostItem', 'tabPlantResource'); frappe.db.table_exists() is checked first",
+      "rationale": "The only values ever passed are the two fixed legacy table names in this patch, and existence is verified before building the statement.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "repository-baseline",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-05",
+      "path": "construction/services/boq_operational.py",
+      "function": "_validate_planned_distribution",
+      "statement_sha256": "2650d07d9a09a889e327494d637f2c000167ba825b83dc99cd38be98cf4746db",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT name, planned_qty\\n FROM `tabBOQ Item Stage`\\n WHERE b",
+      "fragment_source": "active_clause",
+      "bound_values": [
+        "boq_item",
+        "name"
+      ],
+      "guard": "active_clause is a literal chosen by frappe.db.has_column(...) schema guard on BOQ Item Stage stage_plan_status",
+      "rationale": "Fixed schema-dependent clause only; the item and excluded stage names are bound parameters.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-06",
+      "path": "construction/services/boq_operational.py",
+      "function": "get_latest_effective_scope_revision",
+      "statement_sha256": "2a694069c102a524609138d4a276554e583a0d0fb7a165f60d53077eb58769d9",
+      "statement_preview": "frappe.db.sql(f\"\\n SELECT name, revised_qty, {eff_expr} AS effective_date, statu",
+      "fragment_source": "eff_expr, order_ts",
+      "bound_values": [
+        "boq_item",
+        "cutoff"
+      ],
+      "guard": "eff_expr is COALESCE(effective_date, revision_date) or revision_date, and order_ts is one of two literal COALESCE expressions, each chosen by has_column",
+      "rationale": "Every interpolated expression is one of two hard-coded literal alternatives; the item and cutoff date are bound.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-07",
+      "path": "construction/services/boq_operational.py",
+      "function": "_get_prior_effective_planning_qty",
+      "statement_sha256": "680b5161dc8ca39951627d2d102a03cd8344df5ead813bfb7f72ea963b8e3272",
+      "statement_preview": "frappe.db.sql(f\"\\n SELECT name\\n FROM `tabBOQ Quantity Revision`\\n WHERE boq_ite",
+      "fragment_source": "eff_expr",
+      "bound_values": [
+        "boq_item",
+        "cutoff"
+      ],
+      "guard": "eff_expr is one of two literal COALESCE expressions chosen by has_column('BOQ Quantity Revision', 'effective_date')",
+      "rationale": "Fixed literal date expression only; both values are bound.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-08",
+      "path": "construction/services/boq_rollup_audit.py",
+      "function": "audit_boq_rollups",
+      "statement_sha256": "2595432adebc19d6ae4d20e223b0b73641631a72098ce1a5211596e36ca7f4e3",
+      "statement_preview": "frappe.db.sql(f\"SELECT {', '.join(item_cols)} FROM `tabBOQ Item` WHERE boq_heade",
+      "fragment_source": "', '.join(item_cols)",
+      "bound_values": [
+        "boq_header"
+      ],
+      "guard": "item_cols is twelve literal column names plus two has_column-gated literals; struct_rev_col is a ternary between two literal projections gated by has_column('BOQ Structure', 'total_revised_value')",
+      "rationale": "item_cols is twelve literal column names plus two has_column-gated literals; the header is bound",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-09",
+      "path": "construction/services/boq_rollup_audit.py",
+      "function": "audit_boq_rollups",
+      "statement_sha256": "0b84f5e3f3c5e5b2fa03ef744e8083d9f8faf0c8bcd406b6dd797c8b317cca66",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT\\n s.name,\\n s.lft,\\n s.rgt,\\n s.item_count AS stored_i",
+      "fragment_source": "struct_rev_col",
+      "bound_values": [
+        "boq_header"
+      ],
+      "guard": "item_cols is twelve literal column names plus two has_column-gated literals; struct_rev_col is a ternary between two literal projections gated by has_column('BOQ Structure', 'total_revised_value')",
+      "rationale": "struct_rev_col is a ternary between two literal projections gated by has_column('BOQ Structure', 'total_revised_value'); the BOQ Header name is bound",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-10",
+      "path": "construction/services/boq_wbs_health.py",
+      "function": "ensure_wbs_unique_constraint",
+      "statement_sha256": "afa4ed936fbbda969087d36ccc3756b7b3293999d1b6d4667267780f0ebca0eb",
+      "statement_preview": "frappe.db.sql(f'\\n ALTER TABLE `tabBOQ Structure`\\n ADD UNIQUE KEY `{WBS_UNIQUE_",
+      "fragment_source": "WBS_UNIQUE_CONSTRAINT_NAME ('unique_boq_header_wbs_code')",
+      "bound_values": [],
+      "guard": "module-level string constant; the column list (boq_header, wbs_code) is literal",
+      "rationale": "The interpolated identifier is a single module constant; nothing user-supplied is interpolated and the statement is DDL only.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "repository-baseline",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-11",
+      "path": "construction/services/progress_measurement.py",
+      "function": "get_stages_for_execution_location",
+      "statement_sha256": "5243ce4b97ae99ef0cd1454954b46d451628dbd36af9f2e588e300474b7c4889",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT st.name, st.boq_item, st.stage_code, st.stage_name,\\n ",
+      "fragment_source": "active_clause",
+      "bound_values": [
+        "header.name",
+        "tuple(subtree_ids)"
+      ],
+      "guard": "active_clause is a literal chosen by frappe.db.has_column(...) schema guard on BOQ Item Stage stage_plan_status; header and subtree ids are bound",
+      "rationale": "The interpolation adds at most one fixed AND clause depending on schema presence; all values, including the IN list, are bound parameters.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-12",
+      "path": "construction/services/progress_measurement.py",
+      "function": "get_accepted_progress_as_of",
+      "statement_sha256": "87853382dde91468be9d154f10221698ed6ec700011cc3a209dbacf60bff495f",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT it.name, it.structure, it.unit, it.quantity, it.origin",
+      "fragment_source": "extra_item_cols",
+      "bound_values": [
+        "header.name",
+        "tuple(all_item_ids)"
+      ],
+      "guard": "each fragment is built from literal column names gated by two to seven has_column checks (pricing_status, is_variation_item, import_mode, BOQ Structure is_variation_item, stage_plan_status, and the optional BOQ Quantity Revision columns); every value is bound",
+      "rationale": "extra_item_cols adds literal columns only when has_column confirms BOQ Item pricing_status, is_variation_item, import_mode or BOQ Structure is_variation_item; the header is bound",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-13",
+      "path": "construction/services/progress_measurement.py",
+      "function": "get_accepted_progress_as_of",
+      "statement_sha256": "046772a1d2b3799a79386273a30b6d6f8766302c9844815301f74c5e53016149",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT name, boq_item, stage_code, stage_name, planned_qty, e",
+      "fragment_source": "plan_status_col",
+      "bound_values": [
+        "header.name",
+        "tuple(all_item_ids)"
+      ],
+      "guard": "each fragment is built from literal column names gated by two to seven has_column checks (pricing_status, is_variation_item, import_mode, BOQ Structure is_variation_item, stage_plan_status, and the optional BOQ Quantity Revision columns); every value is bound",
+      "rationale": "plan_status_col is the literal COALESCE(stage_plan_status, 'Active') projection selected by has_column on BOQ Item Stage; header and item ids are bound",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-14",
+      "path": "construction/services/progress_measurement.py",
+      "function": "get_accepted_progress_as_of",
+      "statement_sha256": "7c195ded1eb3d62bdd1e7a2b96ecd1f4fe106419fcfd614bd5fdbc73ffc42bb9",
+      "statement_preview": "frappe.db.sql(f\"\\n SELECT {', '.join(rev_cols)}\\n FROM `tabBOQ Quantity Revision",
+      "fragment_source": "', '.join(rev_cols)",
+      "bound_values": [
+        "header.name",
+        "tuple(all_item_ids)"
+      ],
+      "guard": "each fragment is built from literal column names gated by two to seven has_column checks (pricing_status, is_variation_item, import_mode, BOQ Structure is_variation_item, stage_plan_status, and the optional BOQ Quantity Revision columns); every value is bound",
+      "rationale": "rev_cols is a list of eleven literal column names plus optional literal columns appended only when has_column confirms them; header and item ids are bound",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-15",
+      "path": "construction/services/revised_boq_queries.py",
+      "function": "get_revised_boq",
+      "statement_sha256": "a4e11190d5482b3ccb9234d28561e2362ed5524c29e47fd214fefe7e6a794775",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT\\n item.name as boq_item,\\n item.structure,\\n structure",
+      "fragment_source": "revised_expr from construction.services.boq_valuation.item_revised_value_sql(alias='item') or a literal fallback; get_variation_items uses the same call",
+      "bound_values": [
+        "boq_header"
+      ],
+      "guard": "the alias passed is the hard-coded literal 'item' and the function concatenates fixed column names only; selection is gated by has_column on BOQ Item current_rate_bands_json/current_revised_value",
+      "rationale": "The interpolated expression is a fixed valuation CASE expression built from column literals; the BOQ Header value is bound.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-16",
+      "path": "construction/services/revised_boq_queries.py",
+      "function": "get_variation_items",
+      "statement_sha256": "312f7acbe3a8c289472fbee2de273bf0640913c38f8c336be84049dbe5cd5378",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT\\n item.name as boq_item,\\n item.structure,\\n structure",
+      "fragment_source": "revised_expr from construction.services.boq_valuation.item_revised_value_sql(alias='item') or a literal fallback; get_variation_items uses the same call",
+      "bound_values": [
+        "boq_header"
+      ],
+      "guard": "the alias passed is the hard-coded literal 'item' and the function concatenates fixed column names only; selection is gated by has_column on BOQ Item current_rate_bands_json/current_revised_value",
+      "rationale": "The interpolated expression is a fixed valuation CASE expression built from column literals; the BOQ Header value is bound.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-17",
+      "path": "construction/services/stage_plan_revisions.py",
+      "function": "prepare_stage_plan_revision_payload",
+      "statement_sha256": "eb96873a0dfc947fe35f17a6f5ed4faa99e23cc2cd5b0d3481a60b67a50fe8c7",
+      "statement_preview": "frappe.db.sql(f'\\n SELECT name, stage_code, stage_name, execution_node, planned_",
+      "fragment_source": "active_clause",
+      "bound_values": [
+        "item.name"
+      ],
+      "guard": "active_clause is a literal chosen by frappe.db.has_column(...) schema guard on BOQ Item Stage stage_plan_status",
+      "rationale": "At most one fixed AND clause is added from a schema guard; the BOQ Item name is bound.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-18",
+      "path": "construction/services/variation_orders.py",
+      "function": "get_revised_boq_rows",
+      "statement_sha256": "7055f6d2a2e7f19c18aa53d6252b35ec17203369b5d2f2952972868c0e57bd95",
+      "statement_preview": "frappe.db.sql(f'\\n select\\n item.name as boq_item,\\n item.structure,\\n CASE WHEN",
+      "fragment_source": "extra_cols (get_revised_variation_rows uses the same construction)",
+      "bound_values": [
+        "boq_header",
+        "include_variation"
+      ],
+      "guard": "extra_cols adds literal columns only when has_column('BOQ Item', 'current_rate_bands_json'/'current_revised_value') is true",
+      "rationale": "Fixed optional column list; both the header and the include-variation flag are bound parameters.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    },
+    {
+      "id": "sql-suppression-19",
+      "path": "construction/services/variation_orders.py",
+      "function": "get_revised_variation_rows",
+      "statement_sha256": "281d18cb66885b9a0b2733343b1c211e284677d9593cec7dc0de561dc2e01781",
+      "statement_preview": "frappe.db.sql(f'\\n select\\n item.name as boq_item,\\n item.structure,\\n item.quan",
+      "fragment_source": "extra_cols (get_revised_variation_rows uses the same construction)",
+      "bound_values": [
+        "boq_header",
+        "include_variation"
+      ],
+      "guard": "extra_cols adds literal columns only when has_column('BOQ Item', 'current_rate_bands_json'/'current_revised_value') is true",
+      "rationale": "Fixed optional column list; both the header and the include-variation flag are bound parameters.",
+      "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
+      "reviewed_on": "2026-12-02",
+      "review_class": "phase1-reassessment-2026-12-02",
+      "owner_signoff": null
+    }
+  ]
+}

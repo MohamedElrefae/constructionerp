@@ -153,6 +153,12 @@ jobs:
             --review-ledger .github/security/semgrep_review_ledger.json \
             --candidate-root . | tee "$review_report"
 
+      - name: Verify SQL suppression review register
+        # Closing a suppression removes the finding from the Semgrep report, so
+        # every suppression is pinned to a reviewed source context. A new or
+        # edited suppression fails here instead of passing silently.
+        run: python3 scripts/check_sql_suppressions.py
+
       - name: Preserve Semgrep scan and review evidence
         if: always()
         uses: actions/upload-artifact@v4
