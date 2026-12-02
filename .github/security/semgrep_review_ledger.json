@@ -75,7 +75,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
         }
       ],
       "permission_record": {
@@ -208,7 +208,17 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "3f4727672e68be46e72cb41cadaa9f1bfa055bb113d731fb5957962ffae2ba7c"
+        "renewal_review_2026_12_02_measurement_history": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          },
+          "renewed_on": "2026-12-02",
+          "reviewed_base_commit": "eaef194d93376db56d58755d0552768d7dec9662",
+          "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
+          "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
+        },
+        "reviewed_source_manifest_sha256": "41a7addd48f70697f58d6da5f474fe1d670b4f8a1f104295404f1abd01a5e6dd"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -294,7 +304,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
         }
       ],
       "permission_record": {
@@ -427,7 +437,17 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "d4a56fd9d954e3cb13aa4df9b4a170b3df4d51c02af40d7ae0df93d8587ab981"
+        "renewal_review_2026_12_02_measurement_history": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          },
+          "renewed_on": "2026-12-02",
+          "reviewed_base_commit": "eaef194d93376db56d58755d0552768d7dec9662",
+          "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
+          "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
+        },
+        "reviewed_source_manifest_sha256": "2a84453f2d6c6b2e7d18cb124c67dc5bb730c708f44f0610d62cbe3dd34b8c2e"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -465,7 +485,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "40cdc006e0f5c67c1f805aac9cf11dd62bc1ddfb1be739c86fdb69d97a2090f1"
+          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -606,7 +626,17 @@
           "reviewed_patch_sha256": "c09704971d719b3f1c721d501d33de8036af1fb389ae9b6e1fd03f101c46a8ff",
           "scope": "Three hooks.py guard digests and their canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "b1040dd41b0c31b37f533fd589978b0e01626ef4e3d865db99183132200fc474"
+        "renewal_review_2026_12_02_measurement_history": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          },
+          "renewed_on": "2026-12-02",
+          "reviewed_base_commit": "eaef194d93376db56d58755d0552768d7dec9662",
+          "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
+          "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
+        },
+        "reviewed_source_manifest_sha256": "794cd6e26f40b60fb577975b03ebebb87b3f5d47a3f5f1b5dbe95dd5ff6b203a"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

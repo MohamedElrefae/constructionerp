@@ -10,10 +10,12 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from datetime import datetime
+import json
 
 import frappe
 from frappe import _
-from frappe.utils import flt, getdate, now, nowdate
+from frappe.utils import cint, flt, get_datetime, get_system_timezone, getdate, now, now_datetime, nowdate
 
 from construction.api.scope_context_api import get_user_scope_context
 from construction.services.boq_operational import (
@@ -22,6 +24,8 @@ from construction.services.boq_operational import (
     get_latest_effective_scope_revision,
 )
 from construction.services.boq_transactions import current_boq_sql
+from construction.services.boq_valuation import RATE_BASIS_UNCHANGED, parse_bands
+from construction.services.execution_tree_rules import BROWSE_ROLES
 from construction.services.feature_flags import is_enabled
 
 VALID_MEASUREMENT_TYPES = frozenset(
@@ -548,6 +552,13 @@ def resolve_reference_line(doc, line, idx: int):
             _("Row {0}: Reference Measurement '{1}' does not exist.").format(idx, ref_pm_name),
             frappe.DoesNotExistError,
         )
+    if frappe.session.user != "Administrator" and not frappe.has_permission(
+        "Progress Measurement", "read", doc=ref_pm_name
+    ):
+        frappe.throw(
+            _("Not permitted to access Reference Measurement '{0}'.").format(ref_pm_name),
+            frappe.PermissionError,
+        )
     if ref_pm.status != "Accepted":
         frappe.throw(
             _("Row {0}: Reference Measurement '{1}' must be Accepted before it can be corrected.").format(
@@ -920,6 +931,34 @@ def accept_progress_measurement(name: str) -> dict:
             ),
             frappe.ValidationError,
         )
+
+    if frappe.session.user != "Administrator":
+        qs_pm_perm_cache: dict[str, bool] = {}
+        checked_items: set[str] = set()
+        for line in doc.lines:
+            st_id = (line.boq_item_stage or "").strip() or None
+            _vis_target, target_partial = _get_visible_accepted_target_qty(
+                frappe.session.user, line.boq_item, st_id, pm_perm_cache=qs_pm_perm_cache
+            )
+            if target_partial:
+                frappe.throw(
+                    _(
+                        "Not permitted to accept Progress Measurement '{0}' because accepted history for one or more targets is restricted."
+                    ).format(doc.name),
+                    frappe.PermissionError,
+                )
+            if line.boq_item not in checked_items:
+                checked_items.add(line.boq_item)
+                _vis_item, item_partial = _get_visible_accepted_item_total_qty(
+                    frappe.session.user, line.boq_item, pm_perm_cache=qs_pm_perm_cache
+                )
+                if item_partial:
+                    frappe.throw(
+                        _(
+                            "Not permitted to accept Progress Measurement '{0}' because accepted history for one or more targets is restricted."
+                        ).format(doc.name),
+                        frappe.PermissionError,
+                    )
 
     # Under lock, recompute every line's basis, detect stale Cumulative/Percent basis,
     # enforce reversal caps, and compute whole-item exposure across all stages + direct lines.
@@ -1594,3 +1633,1296 @@ def activate_progress_measurement_ledger(*, cutover_date: str | None = None) -> 
     except Exception:
         frappe.db.rollback(save_point=save_point)
         raise
+
+
+def _build_node_path_map(nodes_by_name: dict[str, dict]) -> dict[str, str]:
+    """Compute cycle-safe ``Parent / Child`` location paths from a node dict map."""
+    cache: dict[str, str] = {}
+
+    def _resolve(name: str) -> str:
+        if name in cache:
+            return cache[name]
+        parts: list[str] = []
+        seen: set[str] = set()
+        curr = name
+        while curr and curr in nodes_by_name and curr not in seen:
+            seen.add(curr)
+            row = nodes_by_name[curr]
+            label = (row.get("title") or row.get("ebs_code") or curr).strip()
+            parts.append(label)
+            curr = row.get("parent_node") or None
+        parts.reverse()
+        path = " / ".join(parts)
+        cache[name] = path
+        return path
+
+    for node_name in nodes_by_name:
+        _resolve(node_name)
+    return cache
+
+
+def _get_allowed_execution_nodes_for_user(
+    user: str,
+    *,
+    applicable_doctypes: tuple[str, ...] = (
+        "Execution Breakdown Node",
+        "BOQ Item Stage",
+        "Progress Measurement",
+        "BOQ Item",
+    ),
+) -> frozenset[str] | None:
+    """Return allowed ``Execution Breakdown Node`` IDs when the user has explicit
+    User Permissions restricting execution nodes, or ``None`` if unrestricted.
+
+    ``Execution Breakdown Node`` intentionally carries ``permissions: []`` in its
+    DocType JSON, so visibility restrictions are expressed via User Permissions
+    and enforced directly after project/scope authorization.
+    """
+    if not user or user == "Administrator":
+        return None
+    user_perms = frappe.permissions.get_user_permissions(user) or {}
+    node_entries = user_perms.get("Execution Breakdown Node") or []
+    matching = [
+        entry
+        for entry in node_entries
+        if not entry.get("applicable_for") or entry.get("applicable_for") in applicable_doctypes
+    ]
+    if not matching:
+        return None
+    return frozenset(entry["doc"] for entry in matching if entry.get("doc"))
+
+
+def _sum_visible_accepted_pm_rows(
+    rows: list[dict], *, pm_perm_cache: dict[str, bool] | None = None
+) -> tuple[float, bool]:
+    """Sum ``period_qty_delta`` across Accepted Progress Measurement rows readable by caller."""
+    cache = pm_perm_cache if pm_perm_cache is not None else {}
+    visible_sum = 0.0
+    is_partial = False
+    for row in rows:
+        pm_name = row.pm_name
+        if pm_name not in cache:
+            cache[pm_name] = bool(
+                frappe.has_permission("Progress Measurement", "read", doc=pm_name)
+            )
+        if cache[pm_name]:
+            visible_sum = flt(visible_sum + flt(row.period_qty_delta))
+        else:
+            is_partial = True
+    return visible_sum, is_partial
+
+
+def _get_visible_accepted_target_qty(
+    user: str,
+    boq_item: str,
+    boq_item_stage: str | None = None,
+    *,
+    pm_perm_cache: dict[str, bool] | None = None,
+) -> tuple[float, bool]:
+    """Return ``(visible_accepted_qty, is_partial)`` summing only Accepted
+    ``Progress Measurement`` documents readable by ``user``.
+    """
+    if user == "Administrator":
+        return flt(get_accepted_target_qty(boq_item, boq_item_stage)), False
+
+    if boq_item_stage:
+        rows = frappe.db.sql(
+            """
+            SELECT pm.name AS pm_name, line.period_qty_delta
+            FROM `tabProgress Measurement Line` line
+            INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+            WHERE line.boq_item = %s
+              AND line.boq_item_stage = %s
+              AND pm.status = 'Accepted'
+            """,
+            (boq_item, boq_item_stage),
+            as_dict=True,
+        )
+    else:
+        rows = frappe.db.sql(
+            """
+            SELECT pm.name AS pm_name, line.period_qty_delta
+            FROM `tabProgress Measurement Line` line
+            INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+            WHERE line.boq_item = %s
+              AND (line.boq_item_stage IS NULL OR line.boq_item_stage = '')
+              AND pm.status = 'Accepted'
+            """,
+            (boq_item,),
+            as_dict=True,
+        )
+
+    return _sum_visible_accepted_pm_rows(rows, pm_perm_cache=pm_perm_cache)
+
+
+def _get_visible_accepted_item_total_qty(
+    user: str,
+    boq_item: str,
+    *,
+    pm_perm_cache: dict[str, bool] | None = None,
+) -> tuple[float, bool]:
+    """Return ``(visible_item_total_qty, is_partial)`` summing only Accepted
+    ``Progress Measurement`` sheets readable by ``user`` across the BOQ Item.
+    """
+    if user == "Administrator":
+        return flt(get_accepted_item_total_qty(boq_item)), False
+
+    rows = frappe.db.sql(
+        """
+        SELECT pm.name AS pm_name, line.period_qty_delta
+        FROM `tabProgress Measurement Line` line
+        INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+        WHERE line.boq_item = %s
+          AND pm.status = 'Accepted'
+        """,
+        (boq_item,),
+        as_dict=True,
+    )
+    return _sum_visible_accepted_pm_rows(rows, pm_perm_cache=pm_perm_cache)
+
+
+def search_execution_location_filter(
+    doctype: str,
+    txt: str,
+    searchfield: str,
+    start: int,
+    page_len: int,
+    filters: dict | str | None = None,
+    as_dict: bool = False,
+):
+    """Permission-checked custom Link query for Progress Measurement ``execution_node_filter``.
+
+    ``Execution Breakdown Node`` intentionally carries empty DocPerms so standard Desk
+    ``search_link`` returns nothing; this query enforces role, Project/BOQ Header read,
+    Scope Context, active-node filtering, and per-node User Permissions explicitly.
+    """
+    if doctype and doctype != "Execution Breakdown Node":
+        return []
+
+    if isinstance(filters, str):
+        filters = json.loads(filters) if filters.strip() else {}
+    if not isinstance(filters, dict):
+        filters = {}
+
+    project = (filters.get("project") or "").strip()
+    boq_header = (filters.get("boq_header") or "").strip()
+
+    user = frappe.session.user
+    if not user or user == "Guest":
+        frappe.throw(_("Authentication is required."), frappe.PermissionError)
+    if user != "Administrator":
+        if not frappe.db.get_value("User", user, "enabled"):
+            frappe.throw(_("User account is disabled."), frappe.PermissionError)
+        roles = set(frappe.get_roles(user))
+        if not roles.intersection(BROWSE_ROLES | SITE_SUBMITTER_ROLES):
+            frappe.throw(
+                _("You do not have a role permitted to record Progress Measurements."),
+                frappe.PermissionError,
+            )
+
+    if boq_header:
+        header = frappe.db.get_value("BOQ Header", boq_header, ["name", "project"], as_dict=True)
+        if not header:
+            return []
+        if project and header.project != project:
+            return []
+        resolved_project = header.project
+        if user != "Administrator":
+            frappe.has_permission("BOQ Header", "read", doc=header.name, throw=True)
+            frappe.has_permission("Project", "read", doc=resolved_project, throw=True)
+            _check_scope_context_for_user(user, resolved_project, allow_system_manager_bypass=True)
+    elif project:
+        if not frappe.db.exists("Project", project):
+            return []
+        resolved_project = project
+        if user != "Administrator":
+            frappe.has_permission("Project", "read", doc=resolved_project, throw=True)
+            _check_scope_context_for_user(user, resolved_project, allow_system_manager_bypass=True)
+    else:
+        return []
+
+    rows = frappe.db.sql(
+        """
+        SELECT name, title, ebs_code, parent_node, is_group
+        FROM `tabExecution Breakdown Node`
+        WHERE project = %s
+          AND COALESCE(disabled, 0) = 0
+        ORDER BY ebs_code ASC, title ASC, name ASC
+        """,
+        (resolved_project,),
+        as_dict=True,
+    )
+
+    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
+    if allowed_nodes is not None:
+        rows = [row for row in rows if row.name in allowed_nodes]
+
+    nodes_by_name = {row.name: dict(row) for row in rows}
+    path_map = _build_node_path_map(nodes_by_name)
+
+    needle = (txt or "").strip().lower()
+    if needle:
+        matched = [
+            row
+            for row in rows
+            if needle in row.name.lower()
+            or needle in (row.title or "").lower()
+            or needle in (row.ebs_code or "").lower()
+            or needle in path_map.get(row.name, "").lower()
+        ]
+    else:
+        matched = rows
+
+    offset = max(0, cint(start))
+    limit = max(1, cint(page_len) or 20)
+    page = matched[offset : offset + limit]
+
+    if as_dict:
+        return [
+            {
+                "name": row.name,
+                "title": row.title or row.name,
+                "ebs_code": row.ebs_code or "",
+                "path": path_map.get(row.name, ""),
+            }
+            for row in page
+        ]
+
+    out = []
+    for row in page:
+        title = row.title or row.name
+        path = path_map.get(row.name, "")
+        detail = " · ".join(
+            part
+            for part in (
+                (row.ebs_code or "").strip(),
+                path if path and path != title else "",
+            )
+            if part
+        )
+        out.append((row.name, title, detail) if detail else (row.name, title))
+    return out
+
+
+def get_stages_for_execution_location(boq_header: str, execution_node: str) -> dict:
+    """Return all eligible active BOQ Item Stages for ``boq_header`` under ``execution_node``
+    (including non-disabled visible descendant locations in the same Project).
+
+    Strictly read-only and permission-checked (Slice 1B-2 bulk location entry).
+    """
+    if not boq_header or not str(boq_header).strip():
+        frappe.throw(_("BOQ Header is required."), frappe.ValidationError)
+    if not execution_node or not str(execution_node).strip():
+        frappe.throw(_("Execution Location is required."), frappe.ValidationError)
+
+    header = enforce_site_measurement_authority(str(boq_header).strip(), require_ledger_enabled=True)
+    user = frappe.session.user
+    if user != "Administrator":
+        frappe.has_permission("BOQ Item", "read", throw=True)
+        frappe.has_permission("BOQ Item Stage", "read", throw=True)
+        if not (
+            frappe.has_permission("Progress Measurement", "create")
+            or frappe.has_permission("Progress Measurement", "write")
+        ):
+            frappe.throw(
+                _("Not permitted to load stages into a Progress Measurement."),
+                frappe.PermissionError,
+            )
+
+    root_name = str(execution_node).strip()
+    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
+    if allowed_nodes is not None and root_name not in allowed_nodes:
+        # Check before project/disabled inspection so restricted nodes never leak
+        # existence, title, disabled status, or path.
+        frappe.throw(
+            _("Not permitted to access Execution Location '{0}'.").format(root_name),
+            frappe.PermissionError,
+        )
+
+    project_nodes = frappe.db.sql(
+        """
+        SELECT name, title, ebs_code, parent_node, is_group, disabled
+        FROM `tabExecution Breakdown Node`
+        WHERE project = %s
+        ORDER BY name ASC
+        """,
+        (header.project,),
+        as_dict=True,
+    )
+    if allowed_nodes is not None:
+        project_nodes = [row for row in project_nodes if row.name in allowed_nodes]
+
+    nodes_by_name = {row.name: dict(row) for row in project_nodes}
+    root_node = nodes_by_name.get(root_name)
+    if not root_node:
+        frappe.throw(
+            _("Execution Location '{0}' does not belong to Project '{1}'.").format(
+                root_name, header.project
+            ),
+            frappe.ValidationError,
+        )
+    if cint(root_node.get("disabled")):
+        frappe.throw(
+            _("Execution Location '{0}' is disabled.").format(root_name),
+            frappe.ValidationError,
+        )
+
+    # Collect non-disabled visible subtree via parent_node adjacency (cycle-safe BFS)
+    children_by_parent: dict[str, list[str]] = {}
+    for row in project_nodes:
+        if cint(row.disabled):
+            continue
+        if row.parent_node:
+            children_by_parent.setdefault(row.parent_node, []).append(row.name)
+
+    subtree_ids: list[str] = []
+    visited: set[str] = set()
+    queue = [root_name]
+    while queue:
+        curr = queue.pop(0)
+        if curr in visited:
+            continue
+        visited.add(curr)
+        subtree_ids.append(curr)
+        for child_name in children_by_parent.get(curr, ()):
+            if child_name not in visited:
+                queue.append(child_name)
+
+    path_map = _build_node_path_map(nodes_by_name)
+    has_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
+    active_clause = (
+        "AND COALESCE(st.stage_plan_status, 'Active') != 'Omitted / Closed'"
+        if has_plan_status
+        else ""
+    )
+
+    stage_rows = frappe.db.sql(
+        f"""
+        SELECT st.name, st.boq_item, st.stage_code, st.stage_name,
+               st.planned_qty, st.execution_node,
+               it.structure AS boq_structure, it.unit AS uom,
+               it.last_quantity_revision,
+               bs.title AS boq_item_title
+        FROM `tabBOQ Item Stage` st
+        INNER JOIN `tabBOQ Item` it ON it.name = st.boq_item
+        LEFT JOIN `tabBOQ Structure` bs ON bs.name = it.structure
+        WHERE st.boq_header = %s
+          AND st.execution_node IN %s
+          {active_clause}
+        ORDER BY st.boq_item ASC, st.stage_code ASC, st.name ASC
+        """,
+        (header.name, tuple(subtree_ids)),
+        as_dict=True,
+    )
+
+    eligible_stages = []
+    item_perm_cache: dict[str, bool] = {}
+    pm_perm_cache: dict[str, bool] = {}
+    for row in stage_rows:
+        if allowed_nodes is not None and row.execution_node not in allowed_nodes:
+            continue
+        if user != "Administrator":
+            if row.boq_item not in item_perm_cache:
+                item_perm_cache[row.boq_item] = bool(
+                    frappe.has_permission("BOQ Item", "read", doc=row.boq_item)
+                )
+            if not item_perm_cache[row.boq_item]:
+                continue
+            if not frappe.has_permission("BOQ Item Stage", "read", doc=row.name):
+                continue
+
+        node_path = path_map.get(row.execution_node, "")
+        scope_rev = get_latest_effective_scope_revision(row.boq_item)
+        vis_prev, prev_partial = _get_visible_accepted_target_qty(
+            user, row.boq_item, row.name, pm_perm_cache=pm_perm_cache
+        )
+        eligible_stages.append(
+            {
+                "boq_item": row.boq_item,
+                "boq_item_title": row.boq_item_title or row.boq_item,
+                "boq_structure": row.boq_structure,
+                "boq_item_stage": row.name,
+                "stage_code": row.stage_code or "",
+                "stage_name": row.stage_name or "",
+                "execution_node": row.execution_node,
+                "execution_node_path": node_path,
+                "uom": row.uom,
+                "planned_qty": flt(row.planned_qty),
+                "stage_planned_qty_snapshot": flt(row.planned_qty),
+                "previous_accepted_qty": vis_prev,
+                "previous_accepted_qty_is_partial": prev_partial,
+                "source_drawing_revision": scope_rev.get("name") if scope_rev else None,
+                "pricing_revision_snapshot": row.last_quantity_revision or None,
+                "entry_mode": "Incremental",
+            }
+        )
+
+    eligible_stages.sort(
+        key=lambda r: (
+            r["execution_node_path"],
+            r["boq_item"],
+            r["stage_code"],
+            r["stage_name"],
+            r["boq_item_stage"],
+        )
+    )
+
+    return {
+        "boq_header": header.name,
+        "project": header.project,
+        "execution_node": root_name,
+        "execution_node_path": path_map.get(root_name, ""),
+        "subtree_node_count": len(subtree_ids),
+        "stages": eligible_stages,
+    }
+
+
+def _enforce_progress_query_authority(boq_header: str):
+    """Authorize read-only historical progress queries for ``boq_header``."""
+    user = frappe.session.user
+    if not user or user == "Guest":
+        frappe.throw(_("Authentication is required."), frappe.PermissionError)
+
+    header = frappe.db.get_value(
+        "BOQ Header", boq_header, ["name", "project", "status", "contract_mode"], as_dict=True
+    )
+    if not header:
+        frappe.throw(_("BOQ Header {0} does not exist.").format(boq_header), frappe.DoesNotExistError)
+
+    if user != "Administrator":
+        if not frappe.db.get_value("User", user, "enabled"):
+            frappe.throw(_("User account is disabled."), frappe.PermissionError)
+        roles = set(frappe.get_roles(user))
+        if not roles.intersection(BROWSE_ROLES):
+            frappe.throw(
+                _("You do not have permission to read Progress Measurement history."),
+                frappe.PermissionError,
+            )
+        frappe.has_permission("Project", "read", doc=header.project, throw=True)
+        frappe.has_permission("BOQ Header", "read", doc=header.name, throw=True)
+        frappe.has_permission("BOQ Item", "read", throw=True)
+        frappe.has_permission("BOQ Item Stage", "read", throw=True)
+        frappe.has_permission("Progress Measurement", "read", throw=True)
+        _check_scope_context_for_user(user, header.project, allow_system_manager_bypass=True)
+
+    return header
+
+
+def _build_historical_node_map(
+    project: str,
+    cutoff_end_str: str,
+    *,
+    allowed_nodes: frozenset[str] | None = None,
+) -> tuple[dict[str, dict], dict[str, str]]:
+    """Reconstruct ``Execution Breakdown Node`` titles, codes, parents, and paths as of ``cutoff_end_str``
+    by rewinding Frappe ``tabVersion`` changes created strictly after ``cutoff_end_str``."""
+    rows = frappe.db.sql(
+        """
+        SELECT name, title, ebs_code, parent_node, is_group, disabled
+        FROM `tabExecution Breakdown Node`
+        WHERE project = %s
+        ORDER BY name ASC
+        """,
+        (project,),
+        as_dict=True,
+    )
+    if allowed_nodes is not None:
+        rows = [r for r in rows if r.name in allowed_nodes]
+    nodes_by_name = {r.name: dict(r) for r in rows}
+    if not nodes_by_name:
+        return nodes_by_name, {}
+
+    if frappe.db.table_exists("Version"):
+        version_rows = frappe.db.sql(
+            """
+            SELECT docname, data
+            FROM `tabVersion`
+            WHERE ref_doctype = 'Execution Breakdown Node'
+              AND docname IN %s
+              AND creation > %s
+            ORDER BY creation DESC, name DESC
+            """,
+            (tuple(nodes_by_name.keys()), cutoff_end_str),
+            as_dict=True,
+        )
+        for vrow in version_rows:
+            node = nodes_by_name.get(vrow.docname)
+            if not node or not vrow.data:
+                continue
+            try:
+                payload = json.loads(vrow.data)
+            except (ValueError, TypeError):
+                continue
+            for change in payload.get("changed") or ():
+                if not isinstance(change, list | tuple) or len(change) < 3:
+                    continue
+                field, old_val, _new_val = change[0], change[1], change[2]
+                if field in ("title", "parent_node", "ebs_code"):
+                    node[field] = old_val
+
+    path_map = _build_node_path_map(nodes_by_name)
+    return nodes_by_name, path_map
+
+
+def _build_historical_stage_plan_map(
+    boq_header: str, cutoff_date_str: str, cutoff_end_str: str, stages: list
+) -> dict[str, dict]:
+    """Reconstruct each stage's existence, ``planned_qty``, and ``stage_plan_status`` as of
+    cutoff by rewinding Applied ``Stage Plan Revision`` rows approved or effective strictly after cutoff."""
+    state = {
+        st.name: {
+            "existed": True,
+            "planned_qty": flt(st.planned_qty),
+            "stage_plan_status": st.get("stage_plan_status") or "Active",
+        }
+        for st in stages
+    }
+    if not state or not frappe.db.table_exists("Stage Plan Revision"):
+        return state
+
+    spr_rows = frappe.db.sql(
+        """
+        SELECT line.boq_item_stage, line.action, line.previous_planned_qty
+        FROM `tabStage Plan Revision Line` line
+        INNER JOIN `tabStage Plan Revision` spr ON spr.name = line.parent
+        WHERE spr.boq_header = %s
+          AND spr.status = 'Applied'
+          AND (
+              COALESCE(spr.approved_on, spr.modified, spr.creation) > %s
+              OR (spr.plan_effective_date IS NOT NULL AND spr.plan_effective_date > %s)
+          )
+          AND line.boq_item_stage IS NOT NULL
+          AND line.boq_item_stage != ''
+        ORDER BY COALESCE(spr.approved_on, spr.modified, spr.creation) DESC,
+                 spr.creation DESC, spr.name DESC, line.idx DESC
+        """,
+        (boq_header, cutoff_end_str, cutoff_date_str),
+        as_dict=True,
+    )
+    for row in spr_rows:
+        entry = state.get(row.boq_item_stage)
+        if not entry:
+            continue
+        if row.action in ("Adjust Qty", "Keep"):
+            entry["planned_qty"] = flt(row.previous_planned_qty)
+        elif row.action == "Mark Omitted":
+            entry["planned_qty"] = flt(row.previous_planned_qty)
+            entry["stage_plan_status"] = "Active"
+        elif row.action == "Add New Stage":
+            entry["existed"] = False
+            entry["planned_qty"] = 0.0
+    return state
+
+
+def _build_historical_mapping_index(boq_header: str, cutoff_end_dt: datetime) -> dict[tuple[str, str], dict]:
+    """Index ``Execution Mapping Audit`` transitions for ``boq_header`` split around ``cutoff_end_dt``."""
+    if not frappe.db.table_exists("Execution Mapping Audit"):
+        return {}
+
+    audit_rows = frappe.db.sql(
+        """
+        SELECT target_doctype, target_name, action,
+               old_node, old_ebs_code, old_title, old_path_snapshot,
+               new_node, new_ebs_code, new_title, new_path_snapshot,
+               changed_on, creation, name
+        FROM `tabExecution Mapping Audit`
+        WHERE boq_header = %s
+        ORDER BY changed_on ASC, creation ASC, name ASC
+        """,
+        (boq_header,),
+        as_dict=True,
+    )
+    index: dict[tuple[str, str], dict] = {}
+    for row in audit_rows:
+        key = (row.target_doctype, row.target_name)
+        bucket = index.setdefault(key, {"latest_pre": None, "earliest_post_change": None})
+        ts = get_datetime(row.changed_on or row.creation)
+        if ts <= cutoff_end_dt:
+            bucket["latest_pre"] = row
+        elif bucket["earliest_post_change"] is None and row.action not in ("set_on_create", "inherit_on_create"):
+            bucket["earliest_post_change"] = row
+    return index
+
+
+def _resolve_target_location_at_cutoff(
+    target_doctype: str,
+    target_name: str,
+    current_node: str | None,
+    evidence_node: str | None,
+    mapping_index: dict[tuple[str, str], dict],
+    hist_nodes: dict[str, dict],
+    hist_paths: dict[str, str],
+) -> tuple[str | None, str, str, str]:
+    """Resolve ``(node_id, title, ebs_code, path)`` visible at cutoff for a stage or direct item."""
+    bucket = mapping_index.get((target_doctype, target_name)) or {}
+    fallback_title = ""
+    fallback_code = ""
+    fallback_path = ""
+
+    if bucket.get("latest_pre") is not None:
+        row = bucket["latest_pre"]
+        node_id = (row.new_node or "").strip() or None
+        fallback_title = row.new_title or ""
+        fallback_code = row.new_ebs_code or ""
+        fallback_path = row.new_path_snapshot or ""
+    elif bucket.get("earliest_post_change") is not None:
+        row = bucket["earliest_post_change"]
+        node_id = (row.old_node or "").strip() or None
+        fallback_title = row.old_title or ""
+        fallback_code = row.old_ebs_code or ""
+        fallback_path = row.old_path_snapshot or ""
+    elif evidence_node:
+        node_id = (evidence_node or "").strip() or None
+    else:
+        node_id = (current_node or "").strip() or None
+
+    if not node_id:
+        return None, "", "", ""
+
+    node = hist_nodes.get(node_id)
+    if node:
+        return (
+            node_id,
+            (node.get("title") or fallback_title or "").strip(),
+            (node.get("ebs_code") or fallback_code or "").strip(),
+            hist_paths.get(node_id) or fallback_path,
+        )
+    return node_id, fallback_title, fallback_code, fallback_path
+
+
+def _serialize_bands_for_handoff(bands_json: str | None, qty: float, unit_price: float) -> list[dict]:
+    parsed = parse_bands(bands_json) if bands_json else []
+    if parsed:
+        return [
+            {
+                "from_qty": flt(b["from_qty"]),
+                "to_qty": flt(b["to_qty"]),
+                "qty": flt(b["qty"]),
+                "rate": flt(b["rate"]),
+            }
+            for b in parsed
+        ]
+    if flt(qty) > TOLERANCE:
+        return [
+            {
+                "from_qty": 0.0,
+                "to_qty": flt(qty),
+                "qty": flt(qty),
+                "rate": flt(unit_price),
+            }
+        ]
+    return []
+
+
+def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dict:
+    """Reproducible read-only Phase 1 -> Phase 2 handoff query as of end of ``period_cutoff_date``
+    in the site timezone.
+
+    Cutoff & reproducibility guarantees (Slice 1B-2):
+    - Uses end of ``period_cutoff_date`` (``23:59:59.999999``) in the site timezone.
+    - Includes Accepted regular/correction rows only when
+      ``measurement_date <= period_cutoff_date <= cutoff_date`` AND
+      ``qs_accepted_on <= cutoff_end``.
+    - Reports Accepted rows assigned to ``<= cutoff_date`` whose ``qs_accepted_on`` falls
+      strictly after ``cutoff_end`` separately as ``late_accepted_qty`` and ``late_activity``
+      with ``observed_at``; they enter the next eligible cutoff's cumulative total.
+    - Includes Accepted ``Opening Measurement`` rows whose cutover ``period_cutoff_date <= cutoff_date``;
+      flags ``pre_opening_history_unavailable = True`` where only a post-cutoff positive cutover
+      balance exists.
+    - Resolves scope quantity, commercial pricing status, effective unit price, rate application
+      basis, rate bands, and WBS location/path strictly from effective, approved evidence visible
+      at ``cutoff_end`` (reproducible across subsequent repricing, later corrections, stage moves,
+      and WBS location renames).
+    """
+    if not boq_header or not str(boq_header).strip():
+        frappe.throw(_("BOQ Header is required."), frappe.ValidationError)
+    if not period_cutoff_date or not str(period_cutoff_date).strip():
+        frappe.throw(_("Period Cutoff Date is required."), frappe.ValidationError)
+
+    header = _enforce_progress_query_authority(str(boq_header).strip())
+    cutoff_date = getdate(period_cutoff_date)
+    cutoff_date_str = cutoff_date.isoformat()
+    cutoff_end_dt = datetime(cutoff_date.year, cutoff_date.month, cutoff_date.day, 23, 59, 59, 999999)
+    cutoff_end_str = cutoff_end_dt.strftime("%Y-%m-%d %H:%M:%S.%f")
+    site_tz = get_system_timezone()
+    observed_at_str = str(now_datetime())
+    user = frappe.session.user
+    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
+
+    def _deny_unpermitted_handoff():
+        frappe.throw(
+            _("Not permitted to read complete Progress Measurement handoff for BOQ Header '{0}'.").format(
+                header.name
+            ),
+            frappe.PermissionError,
+        )
+
+    # 1. Load ALL BOQ Items on header (permission & cutoff existence enforced before returning)
+    has_pricing_status = frappe.db.has_column("BOQ Item", "pricing_status")
+    has_item_var = frappe.db.has_column("BOQ Item", "is_variation_item")
+    has_import_mode = frappe.db.has_column("BOQ Item", "import_mode")
+    has_struct_var = frappe.db.has_column("BOQ Structure", "is_variation_item")
+    extra_item_cols = ""
+    if has_pricing_status:
+        extra_item_cols += ", it.pricing_status"
+    if has_item_var:
+        extra_item_cols += ", it.is_variation_item"
+    if has_import_mode:
+        extra_item_cols += ", it.import_mode"
+    if has_struct_var:
+        extra_item_cols += ", bs.is_variation_item AS structure_is_variation_item"
+    raw_items = frappe.db.sql(
+        f"""
+        SELECT it.name, it.structure, it.unit, it.quantity, it.original_qty,
+               it.contract_unit_price, it.factor, it.planned_execution_node,
+               bs.title AS structure_title{extra_item_cols}
+        FROM `tabBOQ Item` it
+        LEFT JOIN `tabBOQ Structure` bs ON bs.name = it.structure
+        WHERE it.boq_header = %s
+        ORDER BY it.name ASC
+        """,
+        (header.name,),
+        as_dict=True,
+    )
+    all_item_ids = [it.name for it in raw_items]
+
+    # 2. Load ALL BOQ Item Stages (including omitted stages for historical traceability)
+    has_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
+    plan_status_col = ", COALESCE(stage_plan_status, 'Active') AS stage_plan_status" if has_plan_status else ""
+    if all_item_ids:
+        raw_stages = frappe.db.sql(
+            f"""
+            SELECT name, boq_item, stage_code, stage_name, planned_qty, execution_node{plan_status_col}
+            FROM `tabBOQ Item Stage`
+            WHERE boq_header = %s
+              AND boq_item IN %s
+            ORDER BY boq_item ASC, stage_code ASC, name ASC
+            """,
+            (header.name, tuple(all_item_ids)),
+            as_dict=True,
+        )
+    else:
+        raw_stages = []
+
+    # 3. Load BOQ Quantity Revisions across header for scope/pricing & post-lock addition existence
+    revs_by_item: dict[str, list] = {}
+    if all_item_ids and frappe.db.table_exists("BOQ Quantity Revision"):
+        rev_cols = [
+            "name",
+            "boq_item",
+            "revision_type",
+            "revision_date",
+            "status",
+            "revised_qty",
+            "contract_unit_price",
+            "revised_unit_price",
+            "approved_on",
+            "creation",
+            "modified",
+        ]
+        for opt_col in (
+            "effective_date",
+            "scope_status",
+            "scope_approved_on",
+            "pricing_status",
+            "rate_application_basis",
+            "rate_bands_json",
+            "pricing_factor",
+        ):
+            if frappe.db.has_column("BOQ Quantity Revision", opt_col):
+                rev_cols.append(opt_col)
+        rev_rows = frappe.db.sql(
+            f"""
+            SELECT {", ".join(rev_cols)}
+            FROM `tabBOQ Quantity Revision`
+            WHERE boq_header = %s
+              AND boq_item IN %s
+              AND status != 'Rejected'
+            ORDER BY creation ASC, name ASC
+            """,
+            (header.name, tuple(all_item_ids)),
+            as_dict=True,
+        )
+        for rev in rev_rows:
+            revs_by_item.setdefault(rev.boq_item, []).append(rev)
+
+    # 4. Reconstruct historical WBS node titles/paths, mapping audit state & stage plan as of cutoff
+    hist_nodes, hist_paths = _build_historical_node_map(
+        header.project, cutoff_end_str, allowed_nodes=allowed_nodes
+    )
+    mapping_index = _build_historical_mapping_index(header.name, cutoff_end_dt)
+    stage_plan_map = _build_historical_stage_plan_map(
+        header.name, cutoff_date_str, cutoff_end_str, raw_stages
+    )
+
+    # 5. Load all Accepted Progress Measurement lines for header and classify around cutoff
+    pm_rows = frappe.db.sql(
+        """
+        SELECT pm.name AS pm_name, pm.measurement_type, pm.measurement_date,
+               pm.period_cutoff_date, pm.qs_accepted_on, pm.imported_on,
+               pm.is_system_opening, pm.creation AS pm_creation,
+               line.boq_item, line.boq_item_stage, line.execution_node,
+               line.period_qty_delta, line.idx
+        FROM `tabProgress Measurement Line` line
+        INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+        WHERE pm.boq_header = %s
+          AND pm.status = 'Accepted'
+        ORDER BY pm.period_cutoff_date ASC, pm.measurement_date ASC,
+                 COALESCE(pm.qs_accepted_on, pm.imported_on, pm.creation) ASC,
+                 pm.name ASC, line.idx ASC
+        """,
+        (header.name,),
+        as_dict=True,
+    )
+
+    cum_by_target: dict[tuple[str, str | None], float] = {}
+    opening_by_target: dict[tuple[str, str | None], float] = {}
+    late_by_target: dict[tuple[str, str | None], float] = {}
+    evidence_node_by_target: dict[tuple[str, str | None], str] = {}
+    opening_date_by_target: dict[tuple[str, str | None], str] = {}
+    pre_opening_unavailable_by_target: dict[tuple[str, str | None], str] = {}
+    cutoff_existence_pms_by_target: dict[tuple[str, str | None], set[str]] = {}
+    pre_opening_pms_by_target: dict[tuple[str, str | None], set[str]] = {}
+    late_activity_entries: list[tuple[tuple[str, str | None], dict]] = []
+    all_item_id_set = set(all_item_ids)
+    all_stage_id_set = {st.name for st in raw_stages}
+
+    for row in pm_rows:
+        if row.boq_item not in all_item_id_set:
+            continue
+        st_id = (row.boq_item_stage or "").strip() or None
+        if st_id and st_id not in all_stage_id_set:
+            continue
+
+        m_date = getdate(row.measurement_date)
+        p_date = getdate(row.period_cutoff_date)
+        if m_date > p_date:
+            continue
+
+        tkey = (row.boq_item, st_id)
+        delta = flt(row.period_qty_delta)
+
+        # Genuine system migration openings (created by cutover import without QS acceptance)
+        # follow period_cutoff_date as documented cutover date. Human-reviewed Opening
+        # Measurement sheets follow the QS acceptance timestamp just like regular sheets.
+        is_genuine_system_opening = (
+            row.measurement_type == "Opening Measurement"
+            and cint(row.is_system_opening) == 1
+            and not row.qs_accepted_on
+        )
+        if is_genuine_system_opening:
+            p_iso = p_date.isoformat()
+            if p_date <= cutoff_date:
+                prev_open = opening_date_by_target.get(tkey)
+                if prev_open is None or p_iso < prev_open:
+                    opening_date_by_target[tkey] = p_iso
+                cutoff_existence_pms_by_target.setdefault(tkey, set()).add(row.pm_name)
+                cum_by_target[tkey] = flt(cum_by_target.get(tkey, 0.0) + delta)
+                opening_by_target[tkey] = flt(opening_by_target.get(tkey, 0.0) + delta)
+                if row.execution_node:
+                    evidence_node_by_target[tkey] = row.execution_node
+            elif delta > TOLERANCE:
+                # Track positive post-cutoff opening separately for pre-opening warning
+                # on already-existent targets; NEVER treat a post-cutoff opening as proof
+                # that a target existed at this earlier cutoff.
+                prev_open = opening_date_by_target.get(tkey)
+                if prev_open is None or p_iso < prev_open:
+                    opening_date_by_target[tkey] = p_iso
+                prev_unavail = pre_opening_unavailable_by_target.get(tkey)
+                if prev_unavail is None or p_iso < prev_unavail:
+                    pre_opening_unavailable_by_target[tkey] = p_iso
+                pre_opening_pms_by_target.setdefault(tkey, set()).add(row.pm_name)
+            continue
+
+        # Regular Period, Dated Adjustment / Correction, & human-reviewed Opening Measurement
+        if m_date > cutoff_date or p_date > cutoff_date:
+            continue
+
+        cutoff_existence_pms_by_target.setdefault(tkey, set()).add(row.pm_name)
+        acc_dt = get_datetime(row.qs_accepted_on) if row.qs_accepted_on else None
+        if acc_dt is not None and acc_dt <= cutoff_end_dt:
+            cum_by_target[tkey] = flt(cum_by_target.get(tkey, 0.0) + delta)
+            if row.measurement_type == "Opening Measurement":
+                opening_by_target[tkey] = flt(opening_by_target.get(tkey, 0.0) + delta)
+            if row.execution_node:
+                evidence_node_by_target[tkey] = row.execution_node
+        else:
+            late_by_target[tkey] = flt(late_by_target.get(tkey, 0.0) + delta)
+            late_activity_entries.append(
+                (
+                    tkey,
+                    {
+                        "progress_measurement": row.pm_name,
+                        "measurement_type": row.measurement_type,
+                        "measurement_date": m_date.isoformat(),
+                        "period_cutoff_date": p_date.isoformat(),
+                        "qs_accepted_on": str(row.qs_accepted_on) if row.qs_accepted_on else None,
+                        "observed_at": observed_at_str,
+                        "boq_item": row.boq_item,
+                        "boq_item_stage": st_id,
+                        "period_qty_delta": delta,
+                    },
+                )
+            )
+
+    def _rev_effective_date(rev):
+        return getdate(rev.get("effective_date") or rev.get("revision_date"))
+
+    def _rev_visible_at_cutoff(rev) -> bool:
+        if _rev_effective_date(rev) > cutoff_date:
+            return False
+        scope_ok = rev.get("scope_status") == "Scope Approved" and (
+            rev.get("scope_approved_on") is None
+            or get_datetime(rev.get("scope_approved_on")) <= cutoff_end_dt
+        )
+        price_ok = rev.status == "Approved" and (
+            rev.get("approved_on") is None
+            or get_datetime(rev.get("approved_on")) <= cutoff_end_dt
+        )
+        return bool(scope_ok or price_ok)
+
+    # 6. Reconstruct which BOQ Items and Stages existed at cutoff
+    items_with_cutoff_pms = {it_id for (it_id, _st_id) in cutoff_existence_pms_by_target}
+    existent_items = []
+    for it in raw_items:
+        it_revs = revs_by_item.get(it.name, [])
+        has_orig_lock = any(r.revision_type == "Original Lock" for r in it_revs)
+        is_post_lock_addition = (not has_orig_lock) and (
+            cint(it.get("is_variation_item")) == 1
+            or cint(it.get("structure_is_variation_item")) == 1
+            or (it.get("import_mode") or "") == "Variation"
+            or any(r.revision_type in ("New Drawing Work Item", "New Item") for r in it_revs)
+        )
+        if is_post_lock_addition:
+            existed_at_cutoff = (it.name in items_with_cutoff_pms) or any(
+                _rev_visible_at_cutoff(r) for r in it_revs
+            )
+            if not existed_at_cutoff:
+                continue
+        existent_items.append(it)
+
+    existent_item_ids = {it.name for it in existent_items}
+    stages_by_item: dict[str, list] = {}
+    existent_stages = []
+    existent_stage_ids: set[str] = set()
+    for st in raw_stages:
+        if st.boq_item not in existent_item_ids:
+            continue
+        st_plan_state = stage_plan_map.get(st.name) or {"existed": True}
+        st_has_cutoff_pm = (st.boq_item, st.name) in cutoff_existence_pms_by_target
+        if not st_plan_state.get("existed", True) and not st_has_cutoff_pm:
+            continue
+        existent_stages.append(st)
+        existent_stage_ids.add(st.name)
+        stages_by_item.setdefault(st.boq_item, []).append(st)
+
+    # 7. Fail-closed visibility enforcement over all cutoff-existent items, stages, nodes, and sheets
+    resolved_direct_nodes: dict[str, tuple[str | None, str, str, str]] = {}
+    for it in existent_items:
+        if user != "Administrator" and not frappe.has_permission("BOQ Item", "read", doc=it.name):
+            _deny_unpermitted_handoff()
+        direct_loc = _resolve_target_location_at_cutoff(
+            "BOQ Item",
+            it.name,
+            it.planned_execution_node,
+            evidence_node_by_target.get((it.name, None)),
+            mapping_index,
+            hist_nodes,
+            hist_paths,
+        )
+        if allowed_nodes is not None and direct_loc[0] and direct_loc[0] not in allowed_nodes:
+            _deny_unpermitted_handoff()
+        resolved_direct_nodes[it.name] = direct_loc
+
+    resolved_stage_nodes: dict[str, tuple[str | None, str, str, str]] = {}
+    for st in existent_stages:
+        if user != "Administrator" and not frappe.has_permission("BOQ Item Stage", "read", doc=st.name):
+            _deny_unpermitted_handoff()
+        st_loc = _resolve_target_location_at_cutoff(
+            "BOQ Item Stage",
+            st.name,
+            st.execution_node,
+            evidence_node_by_target.get((st.boq_item, st.name)),
+            mapping_index,
+            hist_nodes,
+            hist_paths,
+        )
+        if allowed_nodes is not None and st_loc[0] and st_loc[0] not in allowed_nodes:
+            _deny_unpermitted_handoff()
+        resolved_stage_nodes[st.name] = st_loc
+
+    if user != "Administrator":
+        pm_perm_cache: dict[str, bool] = {}
+        for pm_map in (cutoff_existence_pms_by_target, pre_opening_pms_by_target):
+            for (item_id, st_id), pm_names in pm_map.items():
+                if item_id not in existent_item_ids:
+                    continue
+                if st_id is not None and st_id not in existent_stage_ids:
+                    continue
+                for pm_name in pm_names:
+                    if pm_name not in pm_perm_cache:
+                        pm_perm_cache[pm_name] = bool(
+                            frappe.has_permission("Progress Measurement", "read", doc=pm_name)
+                        )
+                    if not pm_perm_cache[pm_name]:
+                        _deny_unpermitted_handoff()
+
+    late_activity = [
+        entry
+        for (item_id, st_id), entry in late_activity_entries
+        if item_id in existent_item_ids and (st_id is None or st_id in existent_stage_ids)
+    ]
+
+    # 8. Resolve effective scope/rates visible at cutoff for each existent item
+
+    def _resolve_item_scope_and_pricing(item):
+        revs = revs_by_item.get(item.name, [])
+        baselines = [r for r in revs if r.revision_type == "Original Lock"]
+        baseline = baselines[-1] if baselines else None
+
+        original_qty = (
+            flt(baseline.revised_qty)
+            if baseline is not None
+            else flt(item.original_qty if item.original_qty is not None else item.quantity)
+        )
+        original_unit_price = (
+            flt(
+                baseline.revised_unit_price
+                if baseline.revised_unit_price is not None and flt(baseline.revised_unit_price) > 0
+                else (baseline.contract_unit_price or item.contract_unit_price)
+            )
+            if baseline is not None
+            else flt(item.contract_unit_price)
+        )
+        original_factor = flt(
+            (baseline.get("pricing_factor") if baseline else None) or item.factor or 1.0
+        )
+
+        # Effective scope-approved non-baseline revisions visible at cutoff_end_dt
+        eligible_scope = []
+        eligible_priced = []
+        for rev in revs:
+            if rev.revision_type == "Original Lock":
+                continue
+            eff_d = _rev_effective_date(rev)
+            if eff_d > cutoff_date:
+                continue
+
+            if rev.get("scope_status") == "Scope Approved":
+                s_ts = rev.get("scope_approved_on") or rev.get("approved_on")
+                if s_ts is None or get_datetime(s_ts) <= cutoff_end_dt:
+                    eligible_scope.append(rev)
+
+            if rev.status == "Approved" and (rev.get("pricing_status") or "Priced") != "Pending Pricing":
+                p_ts = rev.get("approved_on")
+                if p_ts is None or get_datetime(p_ts) <= cutoff_end_dt:
+                    eligible_priced.append(rev)
+
+        scope_rev = None
+        if eligible_scope:
+            eligible_scope.sort(
+                key=lambda r: (
+                    _rev_effective_date(r),
+                    get_datetime(r.get("scope_approved_on") or r.get("approved_on") or r.modified or r.creation),
+                    get_datetime(r.creation),
+                    r.name,
+                ),
+                reverse=True,
+            )
+            scope_rev = eligible_scope[0]
+
+        priced_rev = None
+        if eligible_priced:
+            eligible_priced.sort(
+                key=lambda r: (
+                    _rev_effective_date(r),
+                    get_datetime(r.get("approved_on") or r.modified or r.creation),
+                    get_datetime(r.creation),
+                    r.name,
+                ),
+                reverse=True,
+            )
+            priced_rev = eligible_priced[0]
+
+        drawing_revised_qty = flt(scope_rev.revised_qty) if scope_rev is not None else None
+        current_revised_qty = flt(priced_rev.revised_qty) if priced_rev is not None else original_qty
+        effective_approved_qty = (
+            drawing_revised_qty if drawing_revised_qty is not None else current_revised_qty
+        )
+
+        if scope_rev is not None:
+            scope_is_priced_at_cutoff = bool(
+                priced_rev is not None and priced_rev.name == scope_rev.name
+            ) or bool(
+                scope_rev.status == "Approved"
+                and (scope_rev.get("pricing_status") or "Commercially Approved") != "Pending Pricing"
+                and (
+                    scope_rev.get("approved_on") is None
+                    or get_datetime(scope_rev.get("approved_on")) <= cutoff_end_dt
+                )
+            )
+            if scope_is_priced_at_cutoff:
+                raw_ps = (scope_rev.get("pricing_status") or "").strip()
+                pricing_status = raw_ps if raw_ps in ("Provisional Rate", "Commercially Approved") else "Commercially Approved"
+            else:
+                pricing_status = "Pending Pricing"
+        elif priced_rev is not None:
+            raw_ps = (priced_rev.get("pricing_status") or "").strip()
+            pricing_status = raw_ps if raw_ps in ("Provisional Rate", "Commercially Approved") else "Commercially Approved"
+        elif baseline is not None:
+            pricing_status = "Contract Priced"
+        else:
+            pricing_status = (
+                (item.get("pricing_status") or "Contract Priced") if has_pricing_status else "Contract Priced"
+            )
+
+        pricing_source = priced_rev or baseline
+        if pricing_source is not None:
+            rate_basis = (pricing_source.get("rate_application_basis") or RATE_BASIS_UNCHANGED).strip()
+            rev_price = pricing_source.get("revised_unit_price")
+            if rev_price is not None and (flt(rev_price) > 0 or rate_basis != RATE_BASIS_UNCHANGED):
+                eff_price = flt(rev_price)
+            else:
+                eff_price = flt(pricing_source.get("contract_unit_price") or original_unit_price)
+            eff_factor = flt(pricing_source.get("pricing_factor") or original_factor)
+            bands = _serialize_bands_for_handoff(
+                pricing_source.get("rate_bands_json"), current_revised_qty, eff_price
+            )
+        else:
+            rate_basis = RATE_BASIS_UNCHANGED
+            eff_price = original_unit_price
+            eff_factor = original_factor
+            bands = _serialize_bands_for_handoff(None, current_revised_qty, eff_price)
+
+        return {
+            "original_qty": original_qty,
+            "drawing_revised_qty": drawing_revised_qty,
+            "current_revised_qty": current_revised_qty,
+            "effective_approved_qty": effective_approved_qty,
+            "effective_scope_revision": scope_rev.name if scope_rev is not None else None,
+            "effective_pricing_revision": pricing_source.name if pricing_source is not None else None,
+            "pricing_status": pricing_status,
+            "effective_unit_price": eff_price,
+            "rate_application_basis": rate_basis,
+            "rate_bands": bands,
+            "factor": eff_factor,
+        }
+
+    # 9. Assemble item & stage breakdown payload
+    result_items: list[dict] = []
+    any_pre_opening_unavailable = False
+    header_opening_dates: list[str] = []
+
+    for item in existent_items:
+        scope_pricing = _resolve_item_scope_and_pricing(item)
+        direct_key = (item.name, None)
+        direct_cum = flt(cum_by_target.get(direct_key, 0.0))
+        direct_opening = flt(opening_by_target.get(direct_key, 0.0))
+        direct_late = flt(late_by_target.get(direct_key, 0.0))
+        direct_unavail_date = pre_opening_unavailable_by_target.get(direct_key)
+        direct_open_date = opening_date_by_target.get(direct_key)
+        direct_node_id, _d_title, _d_code, direct_node_path = resolved_direct_nodes[item.name]
+
+        item_stage_rows: list[dict] = []
+        item_cum = direct_cum
+        item_opening = direct_opening
+        item_late = direct_late
+        item_unavail_dates: list[str] = [direct_unavail_date] if direct_unavail_date else []
+        item_open_dates: list[str] = [direct_open_date] if direct_open_date else []
+
+        for st in stages_by_item.get(item.name, ()):
+            skey = (item.name, st.name)
+            st_cum = flt(cum_by_target.get(skey, 0.0))
+            st_opening = flt(opening_by_target.get(skey, 0.0))
+            st_late = flt(late_by_target.get(skey, 0.0))
+            st_unavail_date = pre_opening_unavailable_by_target.get(skey)
+            st_open_date = opening_date_by_target.get(skey)
+            st_node_id, st_node_title, st_node_code, st_node_path = resolved_stage_nodes[st.name]
+
+            item_cum = flt(item_cum + st_cum)
+            item_opening = flt(item_opening + st_opening)
+            item_late = flt(item_late + st_late)
+            if st_unavail_date:
+                item_unavail_dates.append(st_unavail_date)
+            if st_open_date:
+                item_open_dates.append(st_open_date)
+
+            st_plan_state = stage_plan_map.get(st.name) or {
+                "planned_qty": flt(st.planned_qty),
+                "stage_plan_status": st.get("stage_plan_status") or "Active",
+            }
+            item_stage_rows.append(
+                {
+                    "boq_item_stage": st.name,
+                    "stage_code": st.stage_code or "",
+                    "stage_name": st.stage_name or "",
+                    "stage_plan_status": st_plan_state["stage_plan_status"],
+                    "planned_qty": flt(st_plan_state["planned_qty"]),
+                    "execution_node": st_node_id,
+                    "execution_node_title": st_node_title,
+                    "execution_node_ebs_code": st_node_code,
+                    "execution_node_path": st_node_path,
+                    "cum_accepted_measured_qty": st_cum,
+                    "opening_balance_qty": st_opening,
+                    "late_accepted_qty": st_late,
+                    "pre_opening_history_unavailable": bool(st_unavail_date),
+                    "opening_cutover_date": st_open_date,
+                }
+            )
+
+        item_pre_opening_unavailable = bool(item_unavail_dates)
+        if item_pre_opening_unavailable:
+            any_pre_opening_unavailable = True
+        if item_open_dates:
+            header_opening_dates.extend(item_open_dates)
+
+        eff_approved = flt(scope_pricing["effective_approved_qty"])
+        exceeds_qty = flt(item_cum - eff_approved)
+        if exceeds_qty <= TOLERANCE:
+            exceeds_qty = 0.0
+
+        result_items.append(
+            {
+                "boq_item": item.name,
+                "boq_structure": item.structure,
+                "title": item.structure_title or item.name,
+                "uom": item.unit,
+                "factor": scope_pricing["factor"],
+                "original_qty": scope_pricing["original_qty"],
+                "drawing_revised_qty": scope_pricing["drawing_revised_qty"],
+                "current_revised_qty": scope_pricing["current_revised_qty"],
+                "effective_approved_qty": eff_approved,
+                "effective_scope_revision": scope_pricing["effective_scope_revision"],
+                "effective_pricing_revision": scope_pricing["effective_pricing_revision"],
+                "pricing_status": scope_pricing["pricing_status"],
+                "effective_unit_price": scope_pricing["effective_unit_price"],
+                "rate_application_basis": scope_pricing["rate_application_basis"],
+                "rate_bands": scope_pricing["rate_bands"],
+                "cum_accepted_measured_qty": item_cum,
+                "opening_balance_qty": item_opening,
+                "late_accepted_qty": item_late,
+                "exceeds_approved_scope_qty": exceeds_qty,
+                "pre_opening_history_unavailable": item_pre_opening_unavailable,
+                "opening_cutover_date": min(item_open_dates) if item_open_dates else None,
+                "direct_execution_node": direct_node_id,
+                "direct_execution_node_path": direct_node_path,
+                "direct_cum_accepted_measured_qty": direct_cum,
+                "direct_late_accepted_qty": direct_late,
+                "stage_breakdown": item_stage_rows,
+            }
+        )
+
+    return {
+        "boq_header": header.name,
+        "project": header.project,
+        "contract_mode": header.contract_mode,
+        "period_cutoff_date": cutoff_date_str,
+        "cutoff_end_timestamp": cutoff_end_str,
+        "site_timezone": site_tz,
+        "observed_at": observed_at_str,
+        "is_complete_boq_handoff": True,
+        "pre_opening_history_unavailable": any_pre_opening_unavailable,
+        "opening_cutover_date": min(header_opening_dates) if header_opening_dates else None,
+        "late_activity": late_activity,
+        "items": result_items,
+    }

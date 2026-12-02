@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import threading
 
@@ -6,19 +7,29 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, flt, nowdate
 
-from construction.services.boq_valuation import RATE_BASIS_EXCESS_TENDER
+from construction.services.boq_valuation import RATE_BASIS_EXCESS_TENDER, RATE_BASIS_WHOLE
 from construction.services.execution_mapping import set_item_planned_execution_node
-from construction.services.execution_tree import create_node as create_execution_node
+from construction.services.execution_tree import (
+    create_node as create_execution_node,
+    set_disabled as set_execution_node_disabled,
+    update_node as update_execution_node,
+)
 from construction.services.progress_measurement import (
     accept_progress_measurement,
     activate_progress_measurement_ledger,
+    get_accepted_progress_as_of,
     get_accepted_target_qty,
+    get_stages_for_execution_location,
     reconcile_and_create_opening_measurements,
     reconcile_ledger_cached_totals,
     reject_progress_measurement,
     submit_progress_measurement,
 )
-from construction.services.quantity_revisions import create_lock_baseline
+from construction.services.quantity_revisions import (
+    create_lock_baseline,
+    create_new_drawing_work_item,
+    create_quantity_revision,
+)
 from construction.services.stage_plan_revisions import (
     apply_stage_plan_revision,
     prepare_stage_plan_revision_payload,
@@ -1713,3 +1724,1450 @@ class TestProgressMeasurement(FrappeTestCase):
         self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_a.name, "measured_executed_qty")), 10.0)
         self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_b.name, "measured_executed_qty")), 25.0)
         self.assertEqual(frappe.db.count("Progress Measurement", {"boq_header": h_b.name}), 0)
+
+    def test_1b2_bulk_load_stages_subtree_exclusions_and_scope_denial(self):
+        """Slice 1B-2: Bulk location load returns ONLY eligible active stages inside the
+        authorized BOQ and selected non-disabled subtree; excludes omitted stages, disabled
+        descendants, sibling subtrees, and un-staged items; denies foreign nodes & out-of-scope users."""
+        from construction.api import progress_measurement_api as pm_api
+
+        # Read-only Slice 1B-2 endpoints must enforce GET
+        for fn_name in ("get_stages_for_execution_location", "get_accepted_progress_as_of"):
+            fn = getattr(pm_api, fn_name)
+            self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func.get(fn), ["GET"])
+
+        # Create WBS hierarchy in Project A
+        b1_node = create_execution_node(self.project, "Building 01", is_group=True)
+        b1 = b1_node["name"]
+        f1 = create_execution_node(
+            self.project, "Ground Floor", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        f2 = create_execution_node(
+            self.project, "First Floor", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        f_dis = create_execution_node(
+            self.project, "Closed Wing", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        b2_node = create_execution_node(self.project, "Building 02", is_group=True)
+        b2 = b2_node["name"]
+        b2_f1 = create_execution_node(
+            self.project, "B2 Ground", parent_node=b2, expected_parent_modified=b2_node["modified"], is_group=False
+        )["name"]
+
+        # Create foreign Project B & node
+        proj_b = frappe.get_doc(
+            {
+                "doctype": "Project",
+                "project_name": f"PM-1B2-ProjB-{frappe.generate_hash(length=5)}",
+                "company": self.company,
+            }
+        ).insert(ignore_permissions=True)
+        # Note: create_execution_node uses FreshAuthorityReader (committed DB) for Project check;
+        # insert foreign node directly for uncommitted rollback-only test isolation.
+        foreign_node = frappe.get_doc(
+            {
+                "doctype": "Execution Breakdown Node",
+                "project": proj_b.name,
+                "company": self.company,
+                "ebs_code": f"EBS-F{frappe.generate_hash(length=4)}",
+                "title": "Foreign Floor",
+                "is_group": 0,
+                "disabled": 0,
+            }
+        )
+        foreign_node.flags.ignore_permissions = True
+        foreign_node.db_insert()
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 Bulk Load",
+            items_spec=[
+                {
+                    "title": "Concrete Slab",
+                    "qty": 100,
+                    "stages": [
+                        ("SL-1", "Slab GF", 40),
+                        ("SL-2", "Slab 1F", 30),
+                        ("SL-OM", "Slab Omitted", 0),
+                        ("SL-DIS", "Slab Disabled Wing", 15),
+                        ("SL-B2", "Slab B2", 15),
+                    ],
+                },
+                {"title": "Direct Site Clearing", "qty": 50, "stages": []},
+            ],
+        )
+        it_staged, it_direct = items[0], items[1]
+        st_gf, st_1f, st_om, st_dis, st_b2 = stages[it_staged.name]
+
+        # Assign locations and mark st_om as Omitted / Closed, then disable Closed Wing
+        frappe.db.set_value("BOQ Item Stage", st_gf.name, "execution_node", f1)
+        frappe.db.set_value("BOQ Item Stage", st_1f.name, "execution_node", f2)
+        frappe.db.set_value("BOQ Item Stage", st_om.name, {"execution_node": f1, "stage_plan_status": "Omitted / Closed"})
+        frappe.db.set_value("BOQ Item Stage", st_dis.name, "execution_node", f_dis)
+        frappe.db.set_value("BOQ Item Stage", st_b2.name, "execution_node", b2_f1)
+        frappe.db.set_value("Execution Breakdown Node", f_dis, "disabled", 1)
+
+        # Bulk load Building 01 subtree -> ONLY st_gf and st_1f!
+        res_b1 = get_stages_for_execution_location(hdr.name, b1)
+        self.assertEqual(res_b1["boq_header"], hdr.name)
+        self.assertEqual(res_b1["execution_node_path"], "Building 01")
+        returned_ids = [r["boq_item_stage"] for r in res_b1["stages"]]
+        self.assertEqual(set(returned_ids), {st_gf.name, st_1f.name})
+        paths_by_stage = {r["boq_item_stage"]: r["execution_node_path"] for r in res_b1["stages"]}
+        self.assertEqual(paths_by_stage[st_gf.name], "Building 01 / Ground Floor")
+        self.assertEqual(paths_by_stage[st_1f.name], "Building 01 / First Floor")
+
+        # Leaf load Ground Floor -> ONLY st_gf (excludes omitted st_om on same floor!)
+        res_f1 = get_stages_for_execution_location(hdr.name, f1)
+        self.assertEqual([r["boq_item_stage"] for r in res_f1["stages"]], [st_gf.name])
+
+        # Disabled node and foreign project node are rejected
+        with self.assertRaises(frappe.ValidationError):
+            get_stages_for_execution_location(hdr.name, f_dis)
+        with self.assertRaises(frappe.ValidationError):
+            get_stages_for_execution_location(hdr.name, foreign_node.name)
+
+        # Out-of-scope user denied
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+        foreign_se = self._make_user("pm_1b2_fse", ["Site Engineer", "Projects User"], project_scope=proj_b.name)
+        frappe.set_user(foreign_se.name)
+        with self.assertRaises(frappe.PermissionError):
+            get_stages_for_execution_location(hdr.name, b1)
+
+    def test_1b2_reproducible_cutoff_late_acceptance_correction_rename_and_repricing(self):
+        """Slice 1B-2: Reproducible cutoff query using end-of-day site timezone boundary.
+        Proves:
+        - On-time acceptance up to 23:59:59 enters cutoff cumulative;
+        - Late acceptance assigned to period <= cutoff but accepted after day end is reported
+          separately in late_accepted_qty/late_activity with observed_at and enters next period;
+        - Subsequent dated -1 correction, WBS location & parent renames, and subsequent mixed-rate
+          repricing (100@10 + 30@12 Excess Above Tender Qty) do NOT disturb earlier cutoff results;
+        - Intermediate cutoff between scope approval and commercial pricing reports Pending Pricing
+          while preserving prior priced rate/bands."""
+        tower_node = create_execution_node(self.project, "Tower 1", is_group=True)
+        tower = tower_node["name"]
+        floor_a = create_execution_node(
+            self.project, "Floor A", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+        )["name"]
+        floor_b = create_execution_node(
+            self.project, "Floor B", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+        )["name"]
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 Cutoff Repro",
+            items_spec=[
+                {
+                    "title": "Structural Concrete",
+                    "qty": 100,
+                    "stages": [("C-A", "Floor A Pour", 60), ("C-B", "Floor B Pour", 40)],
+                },
+                {"title": "Direct Excavation", "qty": 50, "stages": []},
+            ],
+        )
+        it_staged, it_direct = items[0], items[1]
+        st_a, st_b = stages[it_staged.name]
+        frappe.db.set_value("BOQ Item Stage", st_a.name, "execution_node", floor_a)
+        frappe.db.set_value("BOQ Item Stage", st_b.name, "execution_node", floor_b)
+        frappe.db.set_value("BOQ Item", it_direct.name, "planned_execution_node", floor_a)
+
+        site_eng = self._make_user("pm_1b2_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_1b2_qs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+
+        # Period 1 (cutoff 2026-03-31):
+        # PM-1: +20 on ST-A, +10 on Direct -> accepted ON TIME at 2026-03-31 23:59:59
+        frappe.set_user(site_eng.name)
+        pm1 = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-20",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [
+                    {"boq_item": it_staged.name, "boq_item_stage": st_a.name, "entry_mode": "Incremental", "entered_value": 20},
+                    {"boq_item": it_direct.name, "entry_mode": "Incremental", "entered_value": 10},
+                ],
+            }
+        ).insert()
+        submit_progress_measurement(pm1.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm1.name)
+        frappe.db.set_value("Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-31 23:59:59", update_modified=False)
+
+        # PM-2: +8 on ST-B assigned to Period 1 (2026-03-31) -> accepted LATE on 2026-04-03 09:30:00
+        frappe.set_user(site_eng.name)
+        pm2 = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-28",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [
+                    {"boq_item": it_staged.name, "boq_item_stage": st_b.name, "entry_mode": "Incremental", "entered_value": 8},
+                ],
+            }
+        ).insert()
+        submit_progress_measurement(pm2.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm2.name)
+        frappe.db.set_value("Progress Measurement", pm2.name, "qs_accepted_on", "2026-04-03 09:30:00", update_modified=False)
+
+        # Snapshot Period 1 BEFORE any Period 2 mutations
+        frappe.set_user(qs_eng.name)
+        snap_mar31_before = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        it1_before = next(r for r in snap_mar31_before["items"] if r["boq_item"] == it_staged.name)
+        it2_before = next(r for r in snap_mar31_before["items"] if r["boq_item"] == it_direct.name)
+
+        self.assertEqual(snap_mar31_before["period_cutoff_date"], "2026-03-31")
+        self.assertEqual(snap_mar31_before["cutoff_end_timestamp"], "2026-03-31 23:59:59.999999")
+        self.assertTrue(bool(snap_mar31_before["observed_at"]))
+        self.assertEqual(it1_before["cum_accepted_measured_qty"], 20.0)
+        self.assertEqual(it1_before["late_accepted_qty"], 8.0)
+        self.assertEqual(it1_before["original_qty"], 100.0)
+        self.assertEqual(it1_before["current_revised_qty"], 100.0)
+        self.assertIsNone(it1_before["drawing_revised_qty"])
+        self.assertEqual(it1_before["effective_unit_price"], 10.0)
+        self.assertEqual(it1_before["rate_application_basis"], RATE_BASIS_WHOLE)
+        self.assertEqual(it1_before["rate_bands"], [{"from_qty": 0.0, "to_qty": 100.0, "qty": 100.0, "rate": 10.0}])
+        st_a_before = next(s for s in it1_before["stage_breakdown"] if s["boq_item_stage"] == st_a.name)
+        st_b_before = next(s for s in it1_before["stage_breakdown"] if s["boq_item_stage"] == st_b.name)
+        self.assertEqual(st_a_before["cum_accepted_measured_qty"], 20.0)
+        self.assertEqual(st_a_before["execution_node_title"], "Floor A")
+        self.assertEqual(st_a_before["execution_node_path"], "Tower 1 / Floor A")
+        self.assertEqual(st_b_before["cum_accepted_measured_qty"], 0.0)
+        self.assertEqual(st_b_before["late_accepted_qty"], 8.0)
+        self.assertEqual(len(snap_mar31_before["late_activity"]), 1)
+        self.assertEqual(snap_mar31_before["late_activity"][0]["progress_measurement"], pm2.name)
+        self.assertEqual(snap_mar31_before["late_activity"][0]["period_qty_delta"], 8.0)
+        self.assertEqual(it2_before["cum_accepted_measured_qty"], 10.0)
+        self.assertEqual(it2_before["direct_execution_node_path"], "Tower 1 / Floor A")
+
+        # --- Period 2 mutations AFTER 2026-03-31 ---
+        # 1) Later dated correction (-1 on ST-A, dated 2026-04-05, accepted 2026-04-05 14:00:00)
+        frappe.set_user(site_eng.name)
+        pm3_corr = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Dated Adjustment / Correction",
+                "measurement_date": "2026-04-05",
+                "period_cutoff_date": "2026-04-30",
+                "lines": [
+                    {
+                        "boq_item": it_staged.name,
+                        "boq_item_stage": st_a.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": -1,
+                        "reference_measurement": pm1.name,
+                        "adjustment_reason": "Survey recount after form strip",
+                    }
+                ],
+            }
+        ).insert()
+        submit_progress_measurement(pm3_corr.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm3_corr.name)
+        frappe.db.set_value("Progress Measurement", pm3_corr.name, "qs_accepted_on", "2026-04-05 14:00:00", update_modified=False)
+
+        # 2) Location & parent rename on 2026-04-10 (real Version tracking via update_node!)
+        frappe.set_user("Administrator")
+        fa_mod = str(frappe.db.get_value("Execution Breakdown Node", floor_a, "modified"))
+        update_execution_node(self.project, floor_a, fa_mod, title="Level 01 West")
+        tw_mod = str(frappe.db.get_value("Execution Breakdown Node", tower, "modified"))
+        update_execution_node(self.project, tower, tw_mod, title="Tower Alpha")
+        frappe.db.sql(
+            """
+            UPDATE `tabVersion`
+            SET creation = '2026-04-10 10:00:00'
+            WHERE ref_doctype = 'Execution Breakdown Node'
+              AND docname IN %s
+            """,
+            ((floor_a, tower),),
+        )
+
+        # 3) Subsequent Drawing Revision (scope approved 2026-04-12, priced 2026-04-15 as Excess Above Tender Qty @ 12)
+        dwg_pdf = self._make_file(attached_doctype="BOQ Header", attached_name=hdr.name, is_private=1)
+        rev = create_quantity_revision(
+            boq_item=it_staged.name,
+            previous_qty=100,
+            revised_qty=130,
+            contract_unit_price=10,
+            revised_unit_price=10,
+            revision_source_type="Drawing Revision",
+            drawing_no="DWG-STR-101",
+            drawing_revision="R2",
+            authority_name="Consultant",
+            authority_approval_ref="REF-101",
+            authority_approval_date="2026-04-12",
+            effective_date="2026-04-12",
+            supporting_document=dwg_pdf.name,
+            scope_status="Scope Approved",
+            pricing_status="Pending Pricing",
+            status="Draft",
+            reason="Additional slab thickness per DWG-STR-101 R2",
+        )
+        frappe.db.set_value("BOQ Quantity Revision", rev.name, "scope_approved_on", "2026-04-12 09:00:00", update_modified=False)
+
+        # Commercial pricing on 2026-04-15 (100@10 + 30@12 = 1,360)
+        rev.reload()
+        rev.pricing_status = "Commercially Approved"
+        rev.rate_application_basis = RATE_BASIS_EXCESS_TENDER
+        rev.revised_unit_price = 12.0
+        rev.rate_change_justification = "Approved excess rate"
+        rev.status = "Approved"
+        rev.save(ignore_permissions=True)
+        frappe.db.set_value("BOQ Quantity Revision", rev.name, "approved_on", "2026-04-15 11:00:00", update_modified=False)
+
+        # Re-query Period 1 (2026-03-31) -> MUST BE 100% IDENTICAL TO BEFORE!
+        frappe.set_user(qs_eng.name)
+        snap_mar31_after = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        it1_after = next(r for r in snap_mar31_after["items"] if r["boq_item"] == it_staged.name)
+        it2_after = next(r for r in snap_mar31_after["items"] if r["boq_item"] == it_direct.name)
+        self.assertEqual(it1_after, it1_before)
+        self.assertEqual(it2_after, it2_before)
+
+        # Intermediate query (2026-04-13): scope approved (130), pricing STILL Pending Pricing at Apr 13,
+        # late PM-2 (+8) has entered cumulative (20 + 8 = 28), while PM-3 (-1, assigned cutoff 2026-04-30)
+        # has NOT yet entered (cutoff 2026-04-30 > 2026-04-13); renamed paths visible!
+        snap_apr13 = get_accepted_progress_as_of(hdr.name, "2026-04-13")
+        it1_apr13 = next(r for r in snap_apr13["items"] if r["boq_item"] == it_staged.name)
+        self.assertEqual(it1_apr13["cum_accepted_measured_qty"], 28.0)
+        self.assertEqual(it1_apr13["late_accepted_qty"], 0.0)
+        self.assertEqual(it1_apr13["drawing_revised_qty"], 130.0)
+        self.assertEqual(it1_apr13["current_revised_qty"], 100.0)
+        self.assertEqual(it1_apr13["pricing_status"], "Pending Pricing")
+        self.assertEqual(it1_apr13["effective_unit_price"], 10.0)
+        self.assertEqual(it1_apr13["rate_application_basis"], RATE_BASIS_WHOLE)
+        st_a_apr13 = next(s for s in it1_apr13["stage_breakdown"] if s["boq_item_stage"] == st_a.name)
+        self.assertEqual(st_a_apr13["cum_accepted_measured_qty"], 20.0)
+        self.assertEqual(st_a_apr13["execution_node_title"], "Level 01 West")
+        self.assertEqual(st_a_apr13["execution_node_path"], "Tower Alpha / Level 01 West")
+
+        # Period 2 query (2026-04-30): PM-3 (-1) now enters (20 + 8 - 1 = 27) and repricing is visible
+        # with mixed-rate bands (100@10 + 30@12)
+        snap_apr30 = get_accepted_progress_as_of(hdr.name, "2026-04-30")
+        it1_apr30 = next(r for r in snap_apr30["items"] if r["boq_item"] == it_staged.name)
+        self.assertEqual(it1_apr30["cum_accepted_measured_qty"], 27.0)
+        st_a_apr30 = next(s for s in it1_apr30["stage_breakdown"] if s["boq_item_stage"] == st_a.name)
+        self.assertEqual(st_a_apr30["cum_accepted_measured_qty"], 19.0)
+        self.assertEqual(it1_apr30["late_accepted_qty"], 0.0)
+        self.assertEqual(it1_apr30["drawing_revised_qty"], 130.0)
+        self.assertEqual(it1_apr30["current_revised_qty"], 130.0)
+        self.assertEqual(it1_apr30["pricing_status"], "Commercially Approved")
+        self.assertEqual(it1_apr30["effective_unit_price"], 12.0)
+        self.assertEqual(it1_apr30["rate_application_basis"], RATE_BASIS_EXCESS_TENDER)
+        self.assertEqual(
+            it1_apr30["rate_bands"],
+            [
+                {"from_qty": 0.0, "to_qty": 100.0, "qty": 100.0, "rate": 10.0},
+                {"from_qty": 100.0, "to_qty": 130.0, "qty": 30.0, "rate": 12.0},
+            ],
+        )
+
+    def test_1b2_imported_opening_balances_and_pre_opening_history_unavailable(self):
+        """Slice 1B-2: Imported opening balances enter cumulative on/after cutover_date;
+        queries strictly before cutover_date flag pre_opening_history_unavailable where only
+        a positive cutover balance exists; out-of-scope reader is denied."""
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 Opening Cutoff",
+            items_spec=[
+                {
+                    "title": "Staged Opening Item",
+                    "qty": 100,
+                    "stages": [("OP-1", "Stage With Legacy", 60), ("OP-2", "Stage Zero Legacy", 40)],
+                },
+                {"title": "Direct Opening Item", "qty": 50, "stages": []},
+            ],
+        )
+        it_staged, it_direct = items[0], items[1]
+        st_pos, st_zero = stages[it_staged.name]
+        frappe.db.set_value("BOQ Item Stage", st_pos.name, "measured_executed_qty", 14.0)
+        frappe.db.set_value("BOQ Item", it_staged.name, "quantity_executed", 14.0)
+        frappe.db.set_value("BOQ Item", it_direct.name, "quantity_executed", 9.0)
+
+        cut = reconcile_and_create_opening_measurements(boq_header=hdr.name, cutover_date="2026-03-15")
+        self.assertEqual(len(cut["created_openings"]), 1)
+
+        site_eng = self._make_user("pm_1b2_ose", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_1b2_oqs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+        frappe.set_user(site_eng.name)
+        pm_reg = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-20",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [
+                    {"boq_item": it_staged.name, "boq_item_stage": st_pos.name, "entry_mode": "Incremental", "entered_value": 5},
+                ],
+            }
+        ).insert()
+        submit_progress_measurement(pm_reg.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm_reg.name)
+        frappe.db.set_value("Progress Measurement", pm_reg.name, "qs_accepted_on", "2026-03-25 12:00:00", update_modified=False)
+
+        # 1) Query BEFORE cutover_date (2026-03-10 < 2026-03-15): pre-opening history flagged unavailable
+        snap_pre = get_accepted_progress_as_of(hdr.name, "2026-03-10")
+        self.assertTrue(snap_pre["pre_opening_history_unavailable"])
+        self.assertEqual(snap_pre["opening_cutover_date"], "2026-03-15")
+        it1_pre = next(r for r in snap_pre["items"] if r["boq_item"] == it_staged.name)
+        it2_pre = next(r for r in snap_pre["items"] if r["boq_item"] == it_direct.name)
+        self.assertTrue(it1_pre["pre_opening_history_unavailable"])
+        self.assertEqual(it1_pre["cum_accepted_measured_qty"], 0.0)
+        self.assertTrue(it2_pre["pre_opening_history_unavailable"])
+        self.assertEqual(it2_pre["cum_accepted_measured_qty"], 0.0)
+        st_pos_pre = next(s for s in it1_pre["stage_breakdown"] if s["boq_item_stage"] == st_pos.name)
+        st_zero_pre = next(s for s in it1_pre["stage_breakdown"] if s["boq_item_stage"] == st_zero.name)
+        self.assertTrue(st_pos_pre["pre_opening_history_unavailable"])
+        self.assertFalse(st_zero_pre["pre_opening_history_unavailable"])
+
+        # 2) Query ON cutover_date (2026-03-15): imported openings included (14 and 9), flag False
+        snap_on = get_accepted_progress_as_of(hdr.name, "2026-03-15")
+        self.assertFalse(snap_on["pre_opening_history_unavailable"])
+        it1_on = next(r for r in snap_on["items"] if r["boq_item"] == it_staged.name)
+        it2_on = next(r for r in snap_on["items"] if r["boq_item"] == it_direct.name)
+        self.assertEqual(it1_on["cum_accepted_measured_qty"], 14.0)
+        self.assertEqual(it1_on["opening_balance_qty"], 14.0)
+        self.assertEqual(it2_on["cum_accepted_measured_qty"], 9.0)
+        self.assertEqual(it2_on["opening_balance_qty"], 9.0)
+
+        # 3) Query AFTER cutover + regular measurement (2026-03-31): 14 + 5 = 19, direct = 9
+        snap_end = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        self.assertFalse(snap_end["pre_opening_history_unavailable"])
+        it1_end = next(r for r in snap_end["items"] if r["boq_item"] == it_staged.name)
+        self.assertEqual(it1_end["cum_accepted_measured_qty"], 19.0)
+        self.assertEqual(it1_end["opening_balance_qty"], 14.0)
+        self.assertEqual(it1_end["late_accepted_qty"], 0.0)
+
+        # 4) Out-of-scope user denied read access
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+        proj_other = frappe.get_doc(
+            {
+                "doctype": "Project",
+                "project_name": f"PM-1B2-Deny-{frappe.generate_hash(length=5)}",
+                "company": self.company,
+            }
+        ).insert(ignore_permissions=True)
+        other_qs = self._make_user("pm_1b2_oqs_deny", ["QS Engineer", "Projects User"], project_scope=proj_other.name)
+        frappe.set_user(other_qs.name)
+        with self.assertRaises(frappe.PermissionError):
+            get_accepted_progress_as_of(hdr.name, "2026-03-31")
+
+    def test_1b2_p1_1_later_drawing_item_and_first_split_excluded_from_earlier_cutoff(self):
+        """P1 #1: Reconstruct item & stage existence at cutoff.
+        Capturing March's item IDs, stage IDs, quantities, and locations, then registering an
+        April drawing work item and first-time splitting an un-staged item in April must leave
+        March's rerun 100% identical (exact item/stage IDs, quantities, and locations), while
+        April includes both the new drawing item and the new split stages."""
+        tower_node = create_execution_node(self.project, "Tower P1", is_group=True)
+        tower = tower_node["name"]
+        floor_a = create_execution_node(
+            self.project, "Floor P1-A", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+        )["name"]
+        floor_b = create_execution_node(
+            self.project, "Floor P1-B", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+        )["name"]
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 P1-1 Existence",
+            items_spec=[
+                {
+                    "title": "Existing Staged",
+                    "qty": 100,
+                    "stages": [("E-A", "Exist A", 60), ("E-B", "Exist B", 40)],
+                },
+                {
+                    "title": "Unstaged In March",
+                    "qty": 50,
+                    "stages": [],
+                    "planned_execution_node": floor_a,
+                },
+            ],
+        )
+        it1, it2 = items[0], items[1]
+        st1_a, st1_b = stages[it1.name]
+        frappe.db.set_value("BOQ Item Stage", st1_a.name, "execution_node", floor_a)
+        frappe.db.set_value("BOQ Item Stage", st1_b.name, "execution_node", floor_b)
+        # Seed legacy measured balance on March-existent stage st1_a (st1_b stays 0.0)
+        # so April cutover later generates a positive opening line on st1_a and 0.0 on April additions.
+        frappe.db.set_value("BOQ Item Stage", st1_a.name, "measured_executed_qty", 6.0)
+        frappe.db.set_value("BOQ Item", it1.name, "quantity_executed", 6.0)
+        frappe.db.sql(
+            "UPDATE `tabExecution Mapping Audit` SET changed_on = '2026-03-15 09:00:00' WHERE boq_header = %s",
+            (hdr.name,),
+        )
+
+        site_eng = self._make_user("pm_p11_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_p11_qs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+        frappe.set_user(site_eng.name)
+        pm_mar = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-20",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [{"boq_item": it2.name, "entry_mode": "Incremental", "entered_value": 10}],
+            }
+        ).insert()
+        submit_progress_measurement(pm_mar.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm_mar.name)
+        frappe.db.set_value(
+            "Progress Measurement", pm_mar.name, "qs_accepted_on", "2026-03-25 14:00:00", update_modified=False
+        )
+
+        # Capture March snapshot BEFORE April mutations
+        mar_before = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        mar_item_ids_before = [r["boq_item"] for r in mar_before["items"]]
+        mar_stage_ids_before = {
+            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]]
+            for r in mar_before["items"]
+        }
+        self.assertEqual(mar_item_ids_before, sorted([it1.name, it2.name]))
+        self.assertEqual(mar_stage_ids_before, {it1.name: [st1_a.name, st1_b.name], it2.name: []})
+        it2_mar_before = next(r for r in mar_before["items"] if r["boq_item"] == it2.name)
+        self.assertEqual(it2_mar_before["stage_breakdown"], [])
+        self.assertEqual(it2_mar_before["direct_execution_node"], floor_a)
+        self.assertEqual(it2_mar_before["direct_execution_node_path"], "Tower P1 / Floor P1-A")
+        self.assertEqual(it2_mar_before["cum_accepted_measured_qty"], 10.0)
+
+        # April mutations (2026-04-12):
+        # 1) Register April New Drawing Work Item (it3) on Floor B
+        frappe.set_user("Administrator")
+        parent_grp = frappe.db.get_value("BOQ Structure", {"boq_header": hdr.name, "is_group": 1}, "name")
+        pdf = self._make_file(attached_doctype="BOQ Header", attached_name=hdr.name, is_private=1)
+        new_item_res = create_new_drawing_work_item(
+            boq_header=hdr.name,
+            parent_structure=parent_grp,
+            title="April Drawing Balustrade",
+            unit=it2.unit,
+            quantity=25,
+            drawing_no="DWG-APR-01",
+            drawing_revision="R0",
+            authority_name="Consultant",
+            authority_approval_ref="CA-APR-01",
+            authority_approval_date="2026-04-12",
+            effective_date="2026-04-12",
+            supporting_document=pdf.name,
+            planned_execution_node=floor_b,
+            reason="New handrail scope",
+        )
+        it3_name = new_item_res["boq_item"]
+        rev3_name = new_item_res["revision"]
+        frappe.db.set_value(
+            "BOQ Quantity Revision", rev3_name, "scope_approved_on", "2026-04-12 09:00:00", update_modified=False
+        )
+        frappe.db.sql(
+            "UPDATE `tabExecution Mapping Audit` SET changed_on = '2026-04-12 09:00:00' WHERE boq_item = %s",
+            (it3_name,),
+        )
+
+        # 2) First-time split of it2 in April via Stage Plan Revision (Add New Stage 30 on Floor A + 20 on Floor B)
+        spr_payload = prepare_stage_plan_revision_payload(it2.name)
+        spr_payload["plan_effective_date"] = "2026-04-12"
+        spr_payload["reason"] = "First split of Item 2 in April"
+        spr_payload["lines"] = [
+            {
+                "action": "Add New Stage",
+                "stage_code": "ST-2A",
+                "stage_name": "Item 2 Floor A",
+                "execution_node": floor_a,
+                "new_planned_qty": 30,
+            },
+            {
+                "action": "Add New Stage",
+                "stage_code": "ST-2B",
+                "stage_name": "Item 2 Floor B",
+                "execution_node": floor_b,
+                "new_planned_qty": 20,
+            },
+        ]
+        spr_doc = frappe.get_doc({"doctype": "Stage Plan Revision", **spr_payload}).insert(ignore_permissions=True)
+        apply_stage_plan_revision(spr_doc.name)
+        frappe.db.set_value(
+            "Stage Plan Revision", spr_doc.name, "approved_on", "2026-04-12 10:00:00", update_modified=False
+        )
+        frappe.db.sql(
+            """
+            UPDATE `tabExecution Mapping Audit`
+            SET changed_on = '2026-04-12 10:00:00'
+            WHERE boq_item = %s
+              AND changed_on > '2026-04-01 00:00:00'
+            """,
+            (it2.name,),
+        )
+
+        # Rerun March (2026-03-31): MUST have identical item IDs, stage IDs, quantities, and locations!
+        frappe.set_user(qs_eng.name)
+        mar_after = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        self.assertEqual([r["boq_item"] for r in mar_after["items"]], mar_item_ids_before)
+        self.assertEqual(mar_after["items"], mar_before["items"])
+
+        # Verify April (2026-04-30): MUST include Item 3 AND both first-split stages on Item 2!
+        apr = get_accepted_progress_as_of(hdr.name, "2026-04-30")
+        apr_item_ids = {r["boq_item"] for r in apr["items"]}
+        self.assertEqual(apr_item_ids, {it1.name, it2.name, it3_name})
+
+        it3_apr = next(r for r in apr["items"] if r["boq_item"] == it3_name)
+        self.assertEqual(it3_apr["original_qty"], 0.0)
+        self.assertEqual(it3_apr["drawing_revised_qty"], 25.0)
+        self.assertEqual(it3_apr["pricing_status"], "Pending Pricing")
+        self.assertEqual(it3_apr["direct_execution_node"], floor_b)
+        self.assertEqual(it3_apr["direct_execution_node_path"], "Tower P1 / Floor P1-B")
+
+        it2_apr = next(r for r in apr["items"] if r["boq_item"] == it2.name)
+        self.assertEqual(len(it2_apr["stage_breakdown"]), 2)
+        self.assertEqual({s["stage_code"] for s in it2_apr["stage_breakdown"]}, {"ST-2A", "ST-2B"})
+        self.assertIsNone(it2_apr["direct_execution_node"])
+        self.assertEqual(it2_apr["direct_cum_accepted_measured_qty"], 10.0)
+        self.assertEqual(it2_apr["cum_accepted_measured_qty"], 10.0)
+
+        # 3) Run April system opening cutover (2026-04-15) covering ALL targets including April drawing item
+        #    and first-split stages, then rerun March: March's complete item & stage IDs MUST stay identical,
+        #    while pre_opening_history_unavailable is preserved ONLY for March-existent st1_a (legacy 6.0).
+        frappe.set_user("Administrator")
+        cut_apr = reconcile_and_create_opening_measurements(
+            boq_header=hdr.name, cutover_date="2026-04-15"
+        )
+        self.assertEqual(len(cut_apr["created_openings"]), 1)
+        self.assertEqual(cut_apr["created_openings"][0]["line_count"], 5)
+
+        frappe.set_user(qs_eng.name)
+        mar_after_cut = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        mar_item_ids_after_cut = [r["boq_item"] for r in mar_after_cut["items"]]
+        mar_stage_ids_after_cut = {
+            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]]
+            for r in mar_after_cut["items"]
+        }
+        self.assertEqual(mar_item_ids_after_cut, mar_item_ids_before)
+        self.assertEqual(mar_stage_ids_after_cut, mar_stage_ids_before)
+        self.assertTrue(mar_after_cut["pre_opening_history_unavailable"])
+        self.assertEqual(mar_after_cut["opening_cutover_date"], "2026-04-15")
+
+        it1_mar_cut = next(r for r in mar_after_cut["items"] if r["boq_item"] == it1.name)
+        it2_mar_cut = next(r for r in mar_after_cut["items"] if r["boq_item"] == it2.name)
+        self.assertTrue(it1_mar_cut["pre_opening_history_unavailable"])
+        self.assertEqual(it1_mar_cut["opening_cutover_date"], "2026-04-15")
+        st1a_mar_cut = next(s for s in it1_mar_cut["stage_breakdown"] if s["boq_item_stage"] == st1_a.name)
+        st1b_mar_cut = next(s for s in it1_mar_cut["stage_breakdown"] if s["boq_item_stage"] == st1_b.name)
+        self.assertTrue(st1a_mar_cut["pre_opening_history_unavailable"])
+        self.assertEqual(st1a_mar_cut["opening_cutover_date"], "2026-04-15")
+        self.assertFalse(st1b_mar_cut["pre_opening_history_unavailable"])
+        self.assertIsNone(st1b_mar_cut["opening_cutover_date"])
+
+        self.assertFalse(it2_mar_cut["pre_opening_history_unavailable"])
+        self.assertIsNone(it2_mar_cut["opening_cutover_date"])
+        self.assertEqual(it2_mar_cut["stage_breakdown"], [])
+        self.assertEqual(it2_mar_cut["cum_accepted_measured_qty"], 10.0)
+        self.assertEqual(it2_mar_cut["direct_execution_node"], floor_a)
+
+        # April after cutover sees all 3 items, both split stages, st1_a opening 6.0, and it3 opening 0.0
+        apr_after_cut = get_accepted_progress_as_of(hdr.name, "2026-04-30")
+        self.assertFalse(apr_after_cut["pre_opening_history_unavailable"])
+        self.assertEqual({r["boq_item"] for r in apr_after_cut["items"]}, {it1.name, it2.name, it3_name})
+        it1_apr_cut = next(r for r in apr_after_cut["items"] if r["boq_item"] == it1.name)
+        it2_apr_cut = next(r for r in apr_after_cut["items"] if r["boq_item"] == it2.name)
+        it3_apr_cut = next(r for r in apr_after_cut["items"] if r["boq_item"] == it3_name)
+        self.assertEqual(it1_apr_cut["cum_accepted_measured_qty"], 6.0)
+        self.assertEqual(it1_apr_cut["opening_balance_qty"], 6.0)
+        self.assertEqual({s["stage_code"] for s in it2_apr_cut["stage_breakdown"]}, {"ST-2A", "ST-2B"})
+        self.assertEqual(it2_apr_cut["direct_cum_accepted_measured_qty"], 10.0)
+        self.assertEqual(it3_apr_cut["opening_cutover_date"], "2026-04-15")
+        self.assertEqual(it3_apr_cut["cum_accepted_measured_qty"], 0.0)
+
+    def test_1b2_p1_2_system_opening_vs_late_human_reviewed_opening_same_cutoff(self):
+        """P1 #2: Genuine system migration opening follows its documented cutover date
+        (period_cutoff_date), whereas a human-reviewed Opening Measurement sheet accepted by QS
+        after cutoff is treated as late activity for that cutoff and enters the next eligible
+        cumulative total exactly once."""
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 P1-2 Opening Authority",
+            items_spec=[
+                {"title": "System Opening Item", "qty": 100, "stages": [("SO-1", "Sys Floor", 100)]},
+                {"title": "Human Opening Item", "qty": 100, "stages": [("HO-1", "Hum Floor", 100)]},
+            ],
+        )
+        it_sys, it_hum = items[0], items[1]
+        st_sys = stages[it_sys.name][0]
+        st_hum = stages[it_hum.name][0]
+
+        # System migration opening on it_sys/st_sys for 14.0 (period_cutoff_date = 2026-03-31)
+        frappe.db.set_value("BOQ Item Stage", st_sys.name, "measured_executed_qty", 14.0)
+        frappe.db.set_value("BOQ Item", it_sys.name, "quantity_executed", 14.0)
+        cut = reconcile_and_create_opening_measurements(boq_header=hdr.name, cutover_date="2026-03-31")
+        sys_pm_name = cut["created_openings"][0]["progress_measurement"]
+        # Simulate import running after month end (2026-04-03) while documenting cutover 2026-03-31
+        frappe.db.set_value("Progress Measurement", sys_pm_name, "imported_on", "2026-04-03 09:00:00", update_modified=False)
+        sys_pm = frappe.get_doc("Progress Measurement", sys_pm_name)
+        self.assertEqual(sys_pm.is_system_opening, 1)
+        self.assertFalse(sys_pm.qs_accepted_on)
+
+        # Human-reviewed Opening Measurement on it_hum/st_hum (+11.0, period_cutoff_date = 2026-03-31),
+        # submitted and accepted by QS in April (2026-04-03 09:00:00)
+        site_eng = self._make_user("pm_p12_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_p12_qs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+        frappe.set_user(site_eng.name)
+        pm_hum = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Opening Measurement",
+                "measurement_date": "2026-03-31",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [
+                    {
+                        "boq_item": it_hum.name,
+                        "boq_item_stage": st_hum.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 11.0,
+                    }
+                ],
+            }
+        ).insert()
+        submit_progress_measurement(pm_hum.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm_hum.name)
+        frappe.db.set_value("Progress Measurement", pm_hum.name, "qs_accepted_on", "2026-04-03 09:00:00", update_modified=False)
+        pm_hum.reload()
+        self.assertEqual(pm_hum.is_system_opening, 0)
+        self.assertEqual(str(pm_hum.qs_accepted_on), "2026-04-03 09:00:00")
+
+        # As of 2026-03-31: system opening (14.0) follows cutover_date; late human opening (11.0) is in late_activity ONLY!
+        snap_mar = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        it_sys_mar = next(r for r in snap_mar["items"] if r["boq_item"] == it_sys.name)
+        it_hum_mar = next(r for r in snap_mar["items"] if r["boq_item"] == it_hum.name)
+        self.assertEqual(it_sys_mar["cum_accepted_measured_qty"], 14.0)
+        self.assertEqual(it_sys_mar["opening_balance_qty"], 14.0)
+        self.assertEqual(it_sys_mar["late_accepted_qty"], 0.0)
+
+        self.assertEqual(it_hum_mar["cum_accepted_measured_qty"], 0.0)
+        self.assertEqual(it_hum_mar["opening_balance_qty"], 0.0)
+        self.assertEqual(it_hum_mar["late_accepted_qty"], 11.0)
+        self.assertEqual(len(snap_mar["late_activity"]), 1)
+        self.assertEqual(snap_mar["late_activity"][0]["progress_measurement"], pm_hum.name)
+        self.assertEqual(snap_mar["late_activity"][0]["measurement_type"], "Opening Measurement")
+        self.assertEqual(snap_mar["late_activity"][0]["period_qty_delta"], 11.0)
+        self.assertTrue(bool(snap_mar["late_activity"][0]["observed_at"]))
+
+        # As of 2026-04-30: human opening enters cumulative exactly once (11.0), system stays 14.0
+        snap_apr = get_accepted_progress_as_of(hdr.name, "2026-04-30")
+        it_sys_apr = next(r for r in snap_apr["items"] if r["boq_item"] == it_sys.name)
+        it_hum_apr = next(r for r in snap_apr["items"] if r["boq_item"] == it_hum.name)
+        self.assertEqual(it_sys_apr["cum_accepted_measured_qty"], 14.0)
+        self.assertEqual(it_sys_apr["opening_balance_qty"], 14.0)
+        self.assertEqual(it_sys_apr["late_accepted_qty"], 0.0)
+
+        self.assertEqual(it_hum_apr["cum_accepted_measured_qty"], 11.0)
+        self.assertEqual(it_hum_apr["opening_balance_qty"], 11.0)
+        self.assertEqual(it_hum_apr["late_accepted_qty"], 0.0)
+        self.assertEqual(snap_apr["late_activity"], [])
+
+    def test_1b2_p1_3_same_project_node_and_sheet_restrictions(self):
+        """P1 #3: Same-project ordinary user who can read the BOQ Header but has restricted
+        Execution Breakdown Node or Progress Measurement access cannot see restricted nodes,
+        restricted sheet quantities, or obtain a partial subtotal from get_accepted_progress_as_of."""
+        b1_node = create_execution_node(self.project, "Bldg P1-3", is_group=True)
+        b1 = b1_node["name"]
+        f1 = create_execution_node(
+            self.project, "Floor 1", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        f2 = create_execution_node(
+            self.project, "Floor 2", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 P1-3 SameProj Perm",
+            items_spec=[
+                {"title": "MEP Slab", "qty": 100, "stages": [("M-1", "Floor 1 Stage", 50), ("M-2", "Floor 2 Stage", 50)]}
+            ],
+        )
+        it = items[0]
+        st1, st2 = stages[it.name]
+        frappe.db.set_value("BOQ Item Stage", st1.name, "execution_node", f1)
+        frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
+
+        site_eng = self._make_user("pm_p13_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_p13_qs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+
+        # Accept PM-1 (+10 on Floor 1) and PM-2 (+15 on Floor 2)
+        frappe.set_user(site_eng.name)
+        pm1 = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-18",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [{"boq_item": it.name, "boq_item_stage": st1.name, "entry_mode": "Incremental", "entered_value": 10}],
+            }
+        ).insert()
+        submit_progress_measurement(pm1.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm1.name)
+        frappe.db.set_value("Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-20 12:00:00", update_modified=False)
+
+        frappe.set_user(site_eng.name)
+        pm2 = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": self.project,
+                "boq_header": hdr.name,
+                "measurement_type": "Regular Period",
+                "measurement_date": "2026-03-22",
+                "period_cutoff_date": "2026-03-31",
+                "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 15}],
+            }
+        ).insert()
+        submit_progress_measurement(pm2.name)
+        frappe.set_user(qs_eng.name)
+        accept_progress_measurement(pm2.name)
+        frappe.db.set_value("Progress Measurement", pm2.name, "qs_accepted_on", "2026-03-25 12:00:00", update_modified=False)
+
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+
+        # Subcase A: Same-project user who can read BOQ Header, restricted to Floor 1 only (f2 denied)
+        node_user = self._make_user("pm_p13_node_u", ["Site Engineer", "Projects User"], project_scope=self.project)
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": node_user.name,
+                "allow": "Execution Breakdown Node",
+                "for_value": f1,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+
+        frappe.set_user(node_user.name)
+        self.assertTrue(frappe.has_permission("BOQ Header", "read", doc=hdr.name))
+        # Direct access to restricted Floor 2 or unpermitted parent Bldg P1-3 is denied
+        with self.assertRaises(frappe.PermissionError):
+            get_stages_for_execution_location(hdr.name, f2)
+        with self.assertRaises(frappe.PermissionError):
+            get_stages_for_execution_location(hdr.name, b1)
+        # Fail-closed handoff query: cannot return partial BOQ when Floor 2 is restricted
+        with self.assertRaises(frappe.PermissionError):
+            get_accepted_progress_as_of(hdr.name, "2026-03-31")
+
+        # Also grant parent group Bldg P1-3 while Floor 2 remains restricted: subtree_node_count == 2 (NOT 3), only Floor 1 stage returned!
+        frappe.set_user("Administrator")
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": node_user.name,
+                "allow": "Execution Breakdown Node",
+                "for_value": b1,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+        frappe.set_user(node_user.name)
+        partial_bulk = get_stages_for_execution_location(hdr.name, b1)
+        self.assertEqual(partial_bulk["subtree_node_count"], 2)
+        self.assertEqual([s["boq_item_stage"] for s in partial_bulk["stages"]], [st1.name])
+        with self.assertRaises(frappe.PermissionError):
+            get_accepted_progress_as_of(hdr.name, "2026-03-31")
+
+        # Subcase B: Same-project user who can read BOQ + all nodes/items/stages, restricted to PM-1 only (PM-2 denied)
+        frappe.set_user("Administrator")
+        sheet_user = self._make_user("pm_p13_sheet_u", ["Site Engineer", "Projects User"], project_scope=self.project)
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": sheet_user.name,
+                "allow": "Progress Measurement",
+                "for_value": pm1.name,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+
+        frappe.set_user(sheet_user.name)
+        self.assertTrue(frappe.has_permission("BOQ Header", "read", doc=hdr.name))
+        self.assertTrue(frappe.has_permission("Progress Measurement", "read", doc=pm1.name))
+        self.assertFalse(frappe.has_permission("Progress Measurement", "read", doc=pm2.name))
+        # Fail-closed handoff query: refuses to omit PM-2 and present 10 as the BOQ total
+        with self.assertRaises(frappe.PermissionError):
+            get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        # Bulk load for Floor 2 does NOT disclose PM-2's 15.0!
+        f2_bulk = get_stages_for_execution_location(hdr.name, f2)
+        self.assertEqual(len(f2_bulk["stages"]), 1)
+        self.assertEqual(f2_bulk["stages"][0]["previous_accepted_qty"], 0.0)
+        self.assertTrue(f2_bulk["stages"][0]["previous_accepted_qty_is_partial"])
+
+        # Subcase C: Unrestricted same-project user sees full subtree & complete BOQ handoff
+        frappe.set_user(qs_eng.name)
+        full_bulk = get_stages_for_execution_location(hdr.name, b1)
+        self.assertEqual(full_bulk["subtree_node_count"], 3)
+        self.assertEqual({s["boq_item_stage"] for s in full_bulk["stages"]}, {st1.name, st2.name})
+        self.assertTrue(all(not s["previous_accepted_qty_is_partial"] for s in full_bulk["stages"]))
+        full_handoff = get_accepted_progress_as_of(hdr.name, "2026-03-31")
+        self.assertTrue(full_handoff["is_complete_boq_handoff"])
+        self.assertEqual(full_handoff["items"][0]["cum_accepted_measured_qty"], 25.0)
+
+    def test_1b2_execution_location_filter_link_query(self):
+        """Desk custom Link query for execution_node_filter returns active project nodes
+        via search_link/validate_link_and_fetch despite empty Execution Breakdown Node
+        DocPerms, enforces per-node User Permissions and Scope Context, excludes disabled
+        nodes, and denies restricted direct saves."""
+        from frappe.client import validate_link_and_fetch
+        from frappe.desk.search import search_link
+
+        query_path = "construction.api.progress_measurement_api.search_execution_location_filter"
+
+        b1_node = create_execution_node(self.project, "Bldg LQ-1", is_group=True)
+        b1 = b1_node["name"]
+        f1 = create_execution_node(
+            self.project, "Floor LQ-1", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        f2 = create_execution_node(
+            self.project, "Floor LQ-2", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )["name"]
+        f_dis_created = create_execution_node(
+            self.project, "Floor LQ-Dis", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+        )
+        f_dis = f_dis_created["name"]
+        set_execution_node_disabled(
+            self.project, f_dis, str(f_dis_created["modified"]), 1
+        )
+
+        other_proj = frappe.get_doc(
+            {
+                "doctype": "Project",
+                "project_name": f"PM-LQ-Other-{frappe.generate_hash(length=5)}",
+                "company": self.company,
+            }
+        ).insert(ignore_permissions=True)
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 LinkQuery BOQ",
+            items_spec=[
+                {"title": "Wall Works", "qty": 100, "stages": [("W-1", "Floor 1 Wall", 60), ("W-2", "Floor 2 Wall", 40)]}
+            ],
+        )
+        it = items[0]
+        st1, st2 = stages[it.name]
+        frappe.db.set_value("BOQ Item Stage", st1.name, "execution_node", f1)
+        frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
+
+        planner = self._make_user("pm_lq_planner", ["Project Manager", "Projects User"], project_scope=self.project)
+        restricted = self._make_user("pm_lq_restr", ["Site Engineer", "Projects User"], project_scope=self.project)
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": restricted.name,
+                "allow": "Execution Breakdown Node",
+                "for_value": f1,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+        outsider = self._make_user("pm_lq_out", ["Site Engineer", "Projects User"], project_scope=other_proj.name)
+
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+
+        # 1) Unrestricted same-project planner sees b1, f1, f2 (NOT disabled f_dis) and validates links cleanly
+        frappe.set_user(planner.name)
+        res_all = search_link(
+            "Execution Breakdown Node",
+            "",
+            query=query_path,
+            filters={"project": self.project, "boq_header": hdr.name},
+            page_length=20,
+        )
+        returned_vals = {r["value"] for r in res_all}
+        self.assertEqual(returned_vals, {b1, f1, f2})
+        self.assertNotIn(f_dis, returned_vals)
+
+        res_txt = search_link(
+            "Execution Breakdown Node",
+            "Floor LQ-1",
+            query=query_path,
+            filters={"project": self.project, "boq_header": hdr.name},
+            page_length=20,
+        )
+        self.assertEqual([r["value"] for r in res_txt], [f1])
+        prev_req = getattr(frappe.local, "request", None)
+        frappe.local.request = frappe._dict(method="POST")
+        try:
+            self.assertEqual(
+                validate_link_and_fetch(
+                    "Execution Breakdown Node",
+                    f1,
+                    query=query_path,
+                    filters={"project": self.project, "boq_header": hdr.name},
+                ).get("name"),
+                f1,
+            )
+            self.assertEqual(
+                validate_link_and_fetch(
+                    "Execution Breakdown Node",
+                    f2,
+                    query=query_path,
+                    filters={"project": self.project, "boq_header": hdr.name},
+                ).get("name"),
+                f2,
+            )
+
+            # 2) Same-project restricted user sees ONLY f1 (never f2 or disabled f_dis) and cannot validate f2
+            frappe.set_user(restricted.name)
+            res_restr = search_link(
+                "Execution Breakdown Node",
+                "",
+                query=query_path,
+                filters={"project": self.project, "boq_header": hdr.name},
+                page_length=20,
+            )
+            self.assertEqual([r["value"] for r in res_restr], [f1])
+            self.assertEqual(
+                validate_link_and_fetch(
+                    "Execution Breakdown Node",
+                    f2,
+                    query=query_path,
+                    filters={"project": self.project, "boq_header": hdr.name},
+                ),
+                {},
+            )
+        finally:
+            if prev_req is None:
+                if hasattr(frappe.local, "request"):
+                    del frappe.local.request
+            else:
+                frappe.local.request = prev_req
+
+        # Restricted direct save referencing Floor 2 is also denied
+        with self.assertRaises(frappe.PermissionError):
+            frappe.get_doc(
+                {
+                    "doctype": "Progress Measurement",
+                    "project": self.project,
+                    "boq_header": hdr.name,
+                    "execution_node_filter": f2,
+                    "measurement_type": "Regular Period",
+                    "measurement_date": nowdate(),
+                    "period_cutoff_date": nowdate(),
+                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 5}],
+                }
+            ).insert()
+        with self.assertRaises(frappe.PermissionError):
+            frappe.get_doc(
+                {
+                    "doctype": "Progress Measurement",
+                    "project": self.project,
+                    "boq_header": hdr.name,
+                    "execution_node_filter": f1,
+                    "measurement_type": "Regular Period",
+                    "measurement_date": nowdate(),
+                    "period_cutoff_date": nowdate(),
+                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 5}],
+                }
+            ).insert()
+
+        # 3) Out-of-scope user gets PermissionError
+        frappe.set_user(outsider.name)
+        with self.assertRaises(frappe.PermissionError):
+            search_link(
+                "Execution Breakdown Node",
+                "",
+                query=query_path,
+                filters={"project": self.project, "boq_header": hdr.name},
+                page_length=20,
+            )
+
+        # 4) Verify GET-only get_execution_locations_for_filter Desk picker endpoint
+        from construction.api import progress_measurement_api as pm_api
+
+        self.assertEqual(
+            frappe.allowed_http_methods_for_whitelisted_func.get(pm_api.get_execution_locations_for_filter),
+            ["GET"],
+        )
+        frappe.set_user(planner.name)
+        picker_all = pm_api.get_execution_locations_for_filter(
+            project=self.project, boq_header=hdr.name
+        )
+        self.assertEqual({row["name"] for row in picker_all}, {b1, f1, f2})
+        self.assertNotIn(f_dis, {row["name"] for row in picker_all})
+
+        frappe.set_user(restricted.name)
+        picker_restr = pm_api.get_execution_locations_for_filter(
+            project=self.project, boq_header=hdr.name
+        )
+        self.assertEqual([row["name"] for row in picker_restr], [f1])
+
+        frappe.set_user(outsider.name)
+        with self.assertRaises(frappe.PermissionError):
+            pm_api.get_execution_locations_for_filter(project=self.project, boq_header=hdr.name)
+
+    def test_1b2_p1_4_restricted_planner_draft_save_and_reload_masks_balance(self):
+        """Finding 2: An ordinary same-project planner who can read the Stage and their own
+        Draft but cannot read one accepted sheet on that Stage never sees the hidden balance
+        on draft save, re-save, reload, or submit; Cumulative, Percent of Stage Planned, and
+        Dated Adjustments are denied fail-closed; restricted QS cannot Accept; unrestricted
+        QS Accept applies authoritative server-side totals."""
+        b1_node = create_execution_node(self.project, "Bldg P1-4", is_group=True)
+        b1 = b1_node["name"]
+        f2 = create_execution_node(
+            self.project,
+            "Floor P1-4",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
+        )["name"]
+
+        hdr, items, stages = self._make_locked_boq(
+            "PM 1B-2 P1-4 DraftMask",
+            items_spec=[
+                {"title": "Core Slab", "qty": 50, "stages": [("P4-S2", "Floor P1-4 Slab", 50)]}
+            ],
+        )
+        it = items[0]
+        st2 = stages[it.name][0]
+        frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
+
+        eng_a = self._make_user("pm_p14_enga", ["Site Engineer", "Projects User"], project_scope=self.project)
+        planner_b = self._make_user("pm_p14_planb", ["Site Engineer", "Projects User"], project_scope=self.project)
+        qs_eng = self._make_user(
+            "pm_p14_qs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+        restricted_qs = self._make_user(
+            "pm_p14_rqs",
+            ["QS Engineer", "Projects User"],
+            project_scope=self.project,
+            project_qs_perm=self.project,
+        )
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+
+        site_eng_perm_name = frappe.db.get_value(
+            "DocPerm", {"parent": "Progress Measurement", "role": "Site Engineer"}, "name"
+        )
+        self.assertTrue(site_eng_perm_name)
+        orig_if_owner = int(frappe.db.get_value("DocPerm", site_eng_perm_name, "if_owner") or 0)
+
+        try:
+            # Make Site Engineer read/write own sheets only on Progress Measurement
+            frappe.db.set_value("DocPerm", site_eng_perm_name, "if_owner", 1, update_modified=False)
+            frappe.clear_cache(doctype="Progress Measurement")
+            frappe.local.role_permissions.clear()
+
+            # 1) eng_a submits & qs_eng accepts +15.0 on st2 (hidden from planner_b)
+            frappe.set_user(eng_a.name)
+            pm_a = frappe.get_doc(
+                {
+                    "doctype": "Progress Measurement",
+                    "project": self.project,
+                    "boq_header": hdr.name,
+                    "measurement_type": "Regular Period",
+                    "measurement_date": "2026-03-18",
+                    "period_cutoff_date": "2026-03-31",
+                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 15}],
+                }
+            ).insert()
+            submit_progress_measurement(pm_a.name)
+            frappe.set_user(qs_eng.name)
+            accept_progress_measurement(pm_a.name)
+
+            # 2) planner_b submits & qs_eng accepts +4.0 on the SAME stage st2 (visible to planner_b)
+            frappe.set_user(planner_b.name)
+            pm_b1 = frappe.get_doc(
+                {
+                    "doctype": "Progress Measurement",
+                    "project": self.project,
+                    "boq_header": hdr.name,
+                    "measurement_type": "Regular Period",
+                    "measurement_date": "2026-03-19",
+                    "period_cutoff_date": "2026-03-31",
+                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 4}],
+                }
+            ).insert()
+            submit_progress_measurement(pm_b1.name)
+            frappe.set_user(qs_eng.name)
+            accept_progress_measurement(pm_b1.name)
+
+            # Also restrict restricted_qs to only see pm_b1 (not pm_a)
+            frappe.set_user("Administrator")
+            frappe.get_doc(
+                {
+                    "doctype": "User Permission",
+                    "user": restricted_qs.name,
+                    "allow": "Progress Measurement",
+                    "for_value": pm_b1.name,
+                    "apply_to_all_doctypes": 1,
+                }
+            ).insert(ignore_permissions=True)
+
+            # 3) As planner_b: verify permissions & bulk load
+            frappe.set_user(planner_b.name)
+            self.assertTrue(frappe.has_permission("BOQ Item Stage", "read", doc=st2.name))
+            self.assertTrue(frappe.has_permission("Progress Measurement", "read", doc=pm_b1.name))
+            self.assertFalse(frappe.has_permission("Progress Measurement", "read", doc=pm_a.name))
+
+            bulk = get_stages_for_execution_location(hdr.name, f2)
+            self.assertEqual(bulk["stages"][0]["previous_accepted_qty"], 4.0)
+            self.assertTrue(bulk["stages"][0]["previous_accepted_qty_is_partial"])
+
+            # 4) Draft insert + reload as planner_b (40.0 probe would exceed 50 if hidden 15.0 leaked!)
+            pm_inc = frappe.get_doc(
+                {
+                    "doctype": "Progress Measurement",
+                    "project": self.project,
+                    "boq_header": hdr.name,
+                    "execution_node_filter": f2,
+                    "measurement_type": "Regular Period",
+                    "measurement_date": "2026-03-22",
+                    "period_cutoff_date": "2026-03-31",
+                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 40}],
+                }
+            ).insert()
+            pm_inc.reload()
+            self.assertEqual(flt(pm_inc.lines[0].previous_accepted_qty), 4.0)
+            self.assertEqual(flt(pm_inc.lines[0].period_qty_delta), 40.0)
+            self.assertEqual(flt(pm_inc.lines[0].resulting_cumulative_qty), 44.0)
+            self.assertEqual(pm_inc.lines[0].exceeds_approved_scope, 0)
+
+            # 5) Edit & save & reload as planner_b (+5.0)
+            pm_inc.lines[0].entered_value = 5.0
+            pm_inc.save()
+            pm_inc.reload()
+            self.assertEqual(flt(pm_inc.lines[0].previous_accepted_qty), 4.0)
+            self.assertEqual(flt(pm_inc.lines[0].period_qty_delta), 5.0)
+            self.assertEqual(flt(pm_inc.lines[0].resulting_cumulative_qty), 9.0)
+            self.assertEqual(pm_inc.lines[0].exceeds_approved_scope, 0)
+
+            # 6) Basis-dependent modes & Dated Adjustments DENIED fail-closed
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_doc(
+                    {
+                        "doctype": "Progress Measurement",
+                        "project": self.project,
+                        "boq_header": hdr.name,
+                        "measurement_type": "Regular Period",
+                        "measurement_date": "2026-03-22",
+                        "period_cutoff_date": "2026-03-31",
+                        "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Cumulative", "entered_value": 25}],
+                    }
+                ).insert()
+
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_doc(
+                    {
+                        "doctype": "Progress Measurement",
+                        "project": self.project,
+                        "boq_header": hdr.name,
+                        "measurement_type": "Regular Period",
+                        "measurement_date": "2026-03-22",
+                        "period_cutoff_date": "2026-03-31",
+                        "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Percent of Stage Planned", "entered_value": 50}],
+                    }
+                ).insert()
+
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_doc(
+                    {
+                        "doctype": "Progress Measurement",
+                        "project": self.project,
+                        "boq_header": hdr.name,
+                        "measurement_type": "Dated Adjustment / Correction",
+                        "measurement_date": "2026-03-23",
+                        "period_cutoff_date": "2026-03-31",
+                        "lines": [
+                            {
+                                "boq_item": it.name,
+                                "boq_item_stage": st2.name,
+                                "entry_mode": "Incremental",
+                                "entered_value": -1,
+                                "reference_measurement": pm_a.name,
+                                "adjustment_reason": "Cannot access hidden sheet",
+                            }
+                        ],
+                    }
+                ).insert()
+
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_doc(
+                    {
+                        "doctype": "Progress Measurement",
+                        "project": self.project,
+                        "boq_header": hdr.name,
+                        "measurement_type": "Dated Adjustment / Correction",
+                        "measurement_date": "2026-03-23",
+                        "period_cutoff_date": "2026-03-31",
+                        "lines": [
+                            {
+                                "boq_item": it.name,
+                                "boq_item_stage": st2.name,
+                                "entry_mode": "Incremental",
+                                "entered_value": -1,
+                                "reference_measurement": pm_b1.name,
+                                "adjustment_reason": "Partial target visibility blocks correction",
+                            }
+                        ],
+                    }
+                ).insert()
+
+            # 7) Submit & reload as planner_b: still masks pm_a's 15.0
+            submit_progress_measurement(pm_inc.name)
+            pm_inc.reload()
+            self.assertEqual(pm_inc.status, "Submitted")
+            self.assertEqual(flt(pm_inc.lines[0].previous_accepted_qty), 4.0)
+            self.assertEqual(flt(pm_inc.lines[0].period_qty_delta), 5.0)
+            self.assertEqual(flt(pm_inc.lines[0].resulting_cumulative_qty), 9.0)
+
+            # 8) Restricted QS cannot Accept pm_inc while pm_a on st2 is hidden
+            frappe.set_user("Administrator")
+            frappe.get_doc(
+                {
+                    "doctype": "User Permission",
+                    "user": restricted_qs.name,
+                    "allow": "Progress Measurement",
+                    "for_value": pm_inc.name,
+                    "apply_to_all_doctypes": 1,
+                }
+            ).insert(ignore_permissions=True)
+            frappe.set_user(restricted_qs.name)
+            with self.assertRaises(frappe.PermissionError):
+                accept_progress_measurement(pm_inc.name)
+
+            # 9) Unrestricted QS accepts pm_inc: authoritative full balance 19.0 + 5.0 = 24.0
+            # Lower the locked whole-item scope to 20 so acceptance also exercises a true
+            # over-scope exposure flag, which must remain hidden from the partial reader.
+            frappe.db.set_value("BOQ Item", it.name, {"quantity": 20, "current_revised_qty": 20})
+            from construction.services.boq_operational import get_effective_planning_qty
+
+            self.assertEqual(flt(get_effective_planning_qty(it.name)), 20.0)
+
+            frappe.set_user(qs_eng.name)
+            accept_progress_measurement(pm_inc.name)
+            pm_inc.reload()
+            self.assertEqual(flt(pm_inc.lines[0].previous_accepted_qty), 19.0)
+            self.assertEqual(flt(pm_inc.lines[0].period_qty_delta), 5.0)
+            self.assertEqual(flt(pm_inc.lines[0].resulting_cumulative_qty), 24.0)
+            self.assertEqual(pm_inc.lines[0].exceeds_approved_scope, 1)
+            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 24.0)
+            self.assertEqual(flt(frappe.db.get_value("BOQ Item", it.name, "quantity_executed")), 24.0)
+
+            # A real Version row ensures Desk timeline metadata cannot bypass field masking.
+            version_data = {
+                "changed": [
+                    ["previous_accepted_qty", 4.0, 19.0],
+                    ["resulting_cumulative_qty", 9.0, 24.0],
+                    ["exceeds_approved_scope", 0, 1],
+                ]
+            }
+            frappe.get_doc(
+                {
+                    "doctype": "Version",
+                    "ref_doctype": "Progress Measurement",
+                    "docname": pm_inc.name,
+                    "data": json.dumps(version_data),
+                }
+            ).insert(ignore_permissions=True)
+
+            from frappe.api.v1 import read_doc
+            from frappe.api.v1 import update_doc
+            from frappe.desk.form.load import getdoc
+            from frappe.utils.response import as_json as serialize_response
+            from construction.api.progress_measurement_api import get_safe_docinfo
+
+            def desk_payload(user):
+                frappe.set_user(user)
+                frappe.local.response = frappe._dict({"docs": []})
+                getdoc("Progress Measurement", pm_inc.name)
+                return serialize_response().get_json()
+
+            def docinfo_payload(user):
+                frappe.set_user(user)
+                frappe.local.response = frappe._dict({})
+                get_safe_docinfo(doc={"doctype": "Progress Measurement", "name": pm_inc.name})
+                return serialize_response().get_json()["docinfo"]
+
+            def v1_payload(user):
+                frappe.set_user(user)
+                doc = read_doc("Progress Measurement", pm_inc.name)
+                frappe.local.response = frappe._dict({"data": doc})
+                return serialize_response().get_json()["data"]
+
+            def assert_partial_values(payload):
+                line = payload["docs"][0]["lines"][0] if "docs" in payload else payload["lines"][0]
+                self.assertEqual(flt(line["period_qty_delta"]), 5.0)
+                self.assertEqual(flt(line["entered_value"]), 5.0)
+                for field in (
+                    "previous_accepted_qty",
+                    "resulting_cumulative_qty",
+                    "exceeds_approved_scope",
+                ):
+                    self.assertTrue(field not in line or line[field] == "XXXXXXXX", (field, line.get(field)))
+
+            def assert_qs_values(payload):
+                line = payload["docs"][0]["lines"][0] if "docs" in payload else payload["lines"][0]
+                self.assertEqual(flt(line["previous_accepted_qty"]), 19.0)
+                self.assertEqual(flt(line["period_qty_delta"]), 5.0)
+                self.assertEqual(flt(line["resulting_cumulative_qty"]), 24.0)
+                self.assertEqual(int(line["exceeds_approved_scope"]), 1)
+
+            planner_desk = desk_payload(planner_b.name)
+            assert_partial_values(planner_desk)
+            version_rows = planner_desk["docinfo"]["versions"]
+            self.assertFalse(any("19.0" in row["data"] or "24.0" in row["data"] for row in version_rows))
+            assert_partial_values(v1_payload(planner_b.name))
+            planner_docinfo = docinfo_payload(planner_b.name)
+            self.assertFalse(
+                any("19.0" in row["data"] or "24.0" in row["data"] for row in planner_docinfo["versions"])
+            )
+
+            # The generic v1 update route must not return an unmasked Accepted doc
+            # through a successful no-op save by a partial reader.
+            frappe.set_user(planner_b.name)
+            frappe.form_dict = frappe._dict({"data": "{}"})
+            with self.assertRaises(frappe.PermissionError):
+                update_doc("Progress Measurement", pm_inc.name)
+
+            qs_desk = desk_payload(qs_eng.name)
+            assert_qs_values(qs_desk)
+            self.assertTrue(qs_desk["docinfo"]["versions"])
+            self.assertIn("19.0", qs_desk["docinfo"]["versions"][0]["data"])
+            self.assertIn("24.0", qs_desk["docinfo"]["versions"][0]["data"])
+            qs_docinfo = docinfo_payload(qs_eng.name)
+            self.assertIn("19.0", qs_docinfo["versions"][0]["data"])
+            self.assertIn("24.0", qs_docinfo["versions"][0]["data"])
+            assert_qs_values(v1_payload(qs_eng.name))
+        finally:
+            frappe.set_user("Administrator")
+            frappe.db.set_value("DocPerm", site_eng_perm_name, "if_owner", orig_if_owner, update_modified=False)
+            frappe.clear_cache(doctype="Progress Measurement")
+            frappe.local.role_permissions.clear()

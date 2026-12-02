@@ -254,6 +254,7 @@ override_whitelisted_methods = {
     # vendor form flow) are routed through the governed, atomic wrapper.
     "erpnext.accounts.doctype.account.account.update_account_number": "construction.services.bilingual_service.governed_rename_account",
     "frappe.desk.search.search_link": "construction.api.desk_link_search.search_link",
+    "frappe.desk.form.load.get_docinfo": "construction.api.progress_measurement_api.get_safe_docinfo",
     # F11: vendor file download performs no attached-document check; the
     # wrapper enforces the BOQ attachment boundary and delegates the rest.
     "frappe.handler.download_file": "construction.overrides.file_download.download_file",

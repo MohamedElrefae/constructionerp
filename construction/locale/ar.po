@@ -6224,3 +6224,87 @@ msgstr "تم الاستيراد بواسطة"
 #: construction/construction/doctype/progress_measurement/progress_measurement.json
 msgid "Imported On"
 msgstr "تاريخ الاستيراد"
+
+#: construction/services/progress_measurement.py
+msgid "Execution Location is required."
+msgstr "موقع التنفيذ مطلوب."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to load stages into a Progress Measurement."
+msgstr "غير مصرّح بتحميل المراحل في قياس الإنجاز."
+
+#: construction/services/progress_measurement.py
+msgid "Execution Location '{0}' does not belong to Project '{1}'."
+msgstr "موقع التنفيذ '{0}' لا ينتمي إلى المشروع '{1}'."
+
+#: construction/services/progress_measurement.py
+msgid "Execution Location '{0}' is disabled."
+msgstr "موقع التنفيذ '{0}' معطّل."
+
+#: construction/services/progress_measurement.py
+msgid "You do not have permission to read Progress Measurement history."
+msgstr "ليست لديك صلاحية قراءة سجل قياسات الإنجاز."
+
+#: construction/services/progress_measurement.py
+msgid "Period Cutoff Date is required."
+msgstr "تاريخ إغلاق الفترة مطلوب."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Load Stages for Location"
+msgstr "تحميل مراحل الموقع"
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Please select a Locked BOQ Header first."
+msgstr "يرجى اختيار ترويسة جدول كميات مقفولة أولاً."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Please select an Execution Location Filter first."
+msgstr "يرجى اختيار فلتر موقع التنفيذ أولاً."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "No eligible active stages found under this execution location."
+msgstr "لم يتم العثور على مراحل نشطة مؤهلة ضمن موقع التنفيذ هذا."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "All {0} stage(s) for this location are already loaded; existing entries were preserved."
+msgstr "جميع المراحل ({0}) لهذا الموقع محمّلة بالفعل؛ تم الحفاظ على الإدخالات الحالية."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Loaded {0} new stage(s) for location; preserved {1} existing row(s)."
+msgstr "تم تحميل {0} مرحلة جديدة للموقع؛ تم الحفاظ على {1} صف قائم."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "Loaded {0} stage(s) for location."
+msgstr "تم تحميل {0} مرحلة للموقع."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to access Execution Location '{0}'."
+msgstr "غير مصرّح بالوصول إلى موقع التنفيذ '{0}'."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to read complete Progress Measurement handoff for BOQ Header '{0}'."
+msgstr "غير مصرّح بقراءة تسليم قياسات الإنجاز الكامل لترويسة جدول الكميات '{0}'."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.js
+msgid "No eligible active execution locations found for this project."
+msgstr "لا توجد مواقع تنفيذ نشطة مؤهلة لهذا المشروع."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Entry Mode '{1}' requires read access to all accepted Progress Measurements for this target."
+msgstr "الصف {0}: وضع الإدخال '{1}' يتطلب صلاحية قراءة جميع قياسات الإنجاز المقبولة لهذا البند أو المرحلة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Dated Adjustment / Correction requires read access to all accepted Progress Measurements for this target."
+msgstr "الصف {0}: التسوية / التصحيح المؤرخ يتطلب صلاحية قراءة جميع قياسات الإنجاز المقبولة لهذا البند أو المرحلة."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to access Reference Measurement '{0}'."
+msgstr "غير مصرّح بالوصول إلى قياس الإنجاز المرجعي '{0}'."
+
+#: construction/services/progress_measurement.py
+msgid "Not permitted to accept Progress Measurement '{0}' because accepted history for one or more targets is restricted."
+msgstr "غير مصرّح بقبول قياس الإنجاز '{0}' لأن سجل القياسات المقبولة لبند أو مرحلة مقيد الصلاحية."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Cannot save an Accepted Progress Measurement with restricted balances."
+msgstr "لا يمكن حفظ قياس إنجاز مقبول عندما تكون صلاحية الاطلاع على الأرصدة مقيّدة."

@@ -1,3 +1,4 @@
+from copy import copy
 from decimal import Decimal, InvalidOperation
 
 import frappe
@@ -12,11 +13,12 @@ from construction.services.boq_operational import (
 )
 from construction.services.progress_measurement import (
     VALID_MEASUREMENT_TYPES,
+    _get_allowed_execution_nodes_for_user,
+    _get_visible_accepted_item_total_qty,
+    _get_visible_accepted_target_qty,
     compute_line_delta,
     enforce_site_measurement_authority,
-    get_accepted_item_total_qty,
     get_accepted_reversals_for_line,
-    get_accepted_target_qty,
     is_pm_transition_guard,
     item_has_active_stages,
     resolve_reference_line,
@@ -25,6 +27,56 @@ from construction.services.progress_measurement import (
 
 
 class ProgressMeasurement(Document):
+    def apply_fieldlevel_read_permissions(self):
+        """Keep accepted aggregate snapshots private from partially scoped readers.
+
+        Desk and both document REST APIs call this on the response document.  Do
+        not change the stored snapshots: acceptance and caches use those values.
+        """
+        super().apply_fieldlevel_read_permissions()
+        user = frappe.session.user
+        if user == "Administrator" or self.status != "Accepted":
+            return
+
+        pm_perm_cache = {}
+        target_partial = {}
+        item_partial = {}
+        has_hidden_aggregates = False
+        for line in self.lines or []:
+            if not line.boq_item:
+                continue
+            target = (line.boq_item, line.boq_item_stage or None)
+            if target not in target_partial:
+                _, target_partial[target] = _get_visible_accepted_target_qty(
+                    user, *target, pm_perm_cache=pm_perm_cache
+                )
+            if line.boq_item not in item_partial:
+                _, item_partial[line.boq_item] = _get_visible_accepted_item_total_qty(
+                    user, line.boq_item, pm_perm_cache=pm_perm_cache
+                )
+            if target_partial[target]:
+                fields = ["previous_accepted_qty", "resulting_cumulative_qty"]
+                # Both entry modes encode the resulting cumulative quantity.
+                if line.entry_mode in ("Cumulative", "Percent of Stage Planned"):
+                    fields.append("entered_value")
+                for field in fields:
+                    line.set(field, "XXXXXXXX")
+                line.flags.masked_fieldnames = set(line.flags.get("masked_fieldnames") or ()) | set(fields)
+                has_hidden_aggregates = True
+            if item_partial[line.boq_item]:
+                line.set("exceeds_approved_scope", "XXXXXXXX")
+                line.flags.masked_fieldnames = set(line.flags.get("masked_fieldnames") or ()) | {
+                    "exceeds_approved_scope"
+                }
+                has_hidden_aggregates = True
+
+        if has_hidden_aggregates:
+            # Desk includes raw Version JSON in docinfo after this method.  Use
+            # a per-document metadata copy so historical versions cannot bypass
+            # the response mask and the shared metadata cache stays untouched.
+            self.meta = copy(self.meta)
+            self.meta.track_changes = 0
+
     FROZEN_HEADER_FIELDS = (
         "project",
         "boq_header",
@@ -125,6 +177,19 @@ class ProgressMeasurement(Document):
                     _("Cannot modify lines on a {0} Progress Measurement.").format(prev.status),
                     frappe.ValidationError,
                 )
+            # Frappe's v1 update and client.set_value return the server-loaded
+            # document without applying read masks, even after a no-op save.
+            if prev.status == "Accepted" and frappe.session.user != "Administrator":
+                pm_perm_cache = {}
+                for item in {row.boq_item for row in prev.lines or [] if row.boq_item}:
+                    _visible_total, partial = _get_visible_accepted_item_total_qty(
+                        frappe.session.user, item, pm_perm_cache=pm_perm_cache
+                    )
+                    if partial:
+                        frappe.throw(
+                            _("Cannot save an Accepted Progress Measurement with restricted balances."),
+                            frappe.PermissionError,
+                        )
             return
 
         if prev.status == "Submitted" and not is_pm_transition_guard(self.name):
@@ -209,6 +274,14 @@ class ProgressMeasurement(Document):
             )
 
         if self.execution_node_filter:
+            allowed_nodes = _get_allowed_execution_nodes_for_user(frappe.session.user)
+            if allowed_nodes is not None and self.execution_node_filter not in allowed_nodes:
+                frappe.throw(
+                    _("Not permitted to access Execution Location '{0}'.").format(
+                        self.execution_node_filter
+                    ),
+                    frappe.PermissionError,
+                )
             node_proj = frappe.db.get_value(
                 "Execution Breakdown Node", self.execution_node_filter, "project"
             )
@@ -227,6 +300,9 @@ class ProgressMeasurement(Document):
                 frappe.ValidationError,
             )
 
+        user = frappe.session.user
+        pm_perm_cache: dict[str, bool] = {}
+        allowed_nodes = _get_allowed_execution_nodes_for_user(user)
         seen_targets = set()
         delta_by_item: dict[str, float] = {}
         reversal_by_ref_line: dict[str, float] = {}
@@ -336,6 +412,12 @@ class ProgressMeasurement(Document):
                 stage_planned = flt(st_row.planned_qty)
                 exec_node = st_row.execution_node or None
 
+            if exec_node and allowed_nodes is not None and exec_node not in allowed_nodes:
+                frappe.throw(
+                    _("Not permitted to access Execution Location '{0}'.").format(exec_node),
+                    frappe.PermissionError,
+                )
+
             target_key = (item.name, stage_id or "")
             if target_key in seen_targets:
                 frappe.throw(
@@ -346,7 +428,25 @@ class ProgressMeasurement(Document):
                 )
             seen_targets.add(target_key)
 
-            prev_accepted = get_accepted_target_qty(item.name, stage_id)
+            vis_prev, is_partial = _get_visible_accepted_target_qty(
+                user, item.name, stage_id, pm_perm_cache=pm_perm_cache
+            )
+            if is_partial:
+                if line.entry_mode in ("Cumulative", "Percent of Stage Planned"):
+                    frappe.throw(
+                        _(
+                            "Row {0}: Entry Mode '{1}' requires read access to all accepted Progress Measurements for this target."
+                        ).format(idx, line.entry_mode),
+                        frappe.PermissionError,
+                    )
+                if self.measurement_type == "Dated Adjustment / Correction":
+                    frappe.throw(
+                        _(
+                            "Row {0}: Dated Adjustment / Correction requires read access to all accepted Progress Measurements for this target."
+                        ).format(idx),
+                        frappe.PermissionError,
+                    )
+            prev_accepted = vis_prev
             delta = compute_line_delta(
                 line.entry_mode,
                 line.entered_value,
@@ -408,10 +508,13 @@ class ProgressMeasurement(Document):
 
             delta_by_item[item.name] = delta_by_item.get(item.name, 0.0) + delta
 
-        # Preview whole-item over-scope exposure across ALL stages + historical direct-item lines
+        # Preview whole-item over-scope exposure using caller-visible accepted work
         item_exposure = {}
         for item_name, item_delta in delta_by_item.items():
-            projected = max(0.0, get_accepted_item_total_qty(item_name) + item_delta)
+            vis_item_total, _item_partial = _get_visible_accepted_item_total_qty(
+                user, item_name, pm_perm_cache=pm_perm_cache
+            )
+            projected = max(0.0, vis_item_total + item_delta)
             eff_approved = flt(get_effective_planning_qty(item_name))
             item_exposure[item_name] = 1 if projected > eff_approved + TOLERANCE else 0
 

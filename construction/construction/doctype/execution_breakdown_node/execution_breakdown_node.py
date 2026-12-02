@@ -48,6 +48,10 @@ class ExecutionBreakdownNode(Document):
                             frappe.ValidationError,
                         )
         self._validate_parent()
+        if operation in ("update", "move"):
+            # Persist version history even under test runners so historical
+            # cutoff queries can reproduce pre-rename location titles and paths.
+            self.flags.ignore_version = False
 
     def _derived_company(self):
         rows = frappe.db.sql(
