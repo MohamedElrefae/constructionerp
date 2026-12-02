@@ -47,6 +47,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -229,6 +230,28 @@ def scan(root: Path, rule: str) -> list[dict]:
     return findings
 
 
+def _validate_signoff(entry: dict) -> None:
+    """An owner sign-off is either absent or an explicit, dated decision record.
+
+    The register must never carry an inferred, boolean or bare-string approval:
+    only a record naming the decision, the approver and the date counts.
+    """
+    signoff = entry.get("owner_signoff")
+    if signoff is None:
+        return
+    where = f"{entry.get('path')} :: {entry.get('function')}"
+    if not isinstance(signoff, dict):
+        raise RegisterError(f"{where} 'owner_signoff' must be null or an object")
+    if signoff.get("decision") not in ("approved", "rejected"):
+        raise RegisterError(f"{where} 'owner_signoff.decision' must be 'approved' or 'rejected'")
+    for key in ("approved_by", "approved_on"):
+        value = signoff.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise RegisterError(f"{where} 'owner_signoff.{key}' must be a non-empty string")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", signoff["approved_on"].strip()):
+        raise RegisterError(f"{where} 'owner_signoff.approved_on' must be YYYY-MM-DD")
+
+
 def load_register(path: Path) -> dict:
     try:
         register = json.loads(path.read_text(encoding="utf-8"))
@@ -261,6 +284,7 @@ def load_register(path: Path) -> dict:
                 raise RegisterError(f"{entry['path']} :: {entry['function']} 'bound_values' must be a list")
         if not isinstance(entry["dependencies"], list):
             raise RegisterError(f"{entry['path']} :: {entry['function']} 'dependencies' must be a list")
+        _validate_signoff(entry)
         for dependency in entry["dependencies"]:
             if not isinstance(dependency, dict):
                 raise RegisterError(f"{entry['path']} :: {entry['function']} has a non-object dependency")

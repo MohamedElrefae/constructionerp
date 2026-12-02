@@ -136,13 +136,26 @@ class TestSQLSuppressionRegister(unittest.TestCase):
         for entry in register["entries"]:
             self.assertTrue(entry["function_sha256"].strip(), entry["path"])
             self.assertIsInstance(entry["dependencies"], list)
-            self.assertIsNone(
-                entry["owner_signoff"],
-                "owner sign-off must stay null until the owner actually decides",
-            )
+            self._assert_signoff_is_explicit(entry)
             self.assertTrue(entry["rationale"].strip())
             self.assertTrue(entry["fragment_source"].strip())
             self.assertIsInstance(entry["bound_values"], list)
+
+    def _assert_signoff_is_explicit(self, entry):
+        """Sign-off is optional, but if present it must be a dated decision record.
+
+        The register may legitimately move from unsigned to signed; what it must
+        never carry is an inferred, boolean or bare-string approval.
+        """
+        signoff = entry["owner_signoff"]
+        if signoff is None:
+            return
+        where = f"{entry['path']} :: {entry['function']}"
+        self.assertIsInstance(signoff, dict, where)
+        self.assertIn(signoff.get("decision"), ("approved", "rejected"), where)
+        self.assertIsInstance(signoff.get("approved_by"), str, where)
+        self.assertTrue(signoff["approved_by"].strip(), where)
+        self.assertRegex(signoff.get("approved_on", ""), r"^\d{4}-\d{2}-\d{2}$", where)
 
     def test_repository_register_binds_the_sql_expression_helper(self):
         register = json.loads(REGISTER_PATH.read_text(encoding="utf-8"))
@@ -323,6 +336,36 @@ def ensure():
         code, stderr = self._run(register)
         self.assertEqual(code, 1)
         self.assertIn("missing 'function_sha256'", stderr)
+
+    def test_malformed_owner_signoff_fails(self):
+        """Approval must be an explicit dated record, never a boolean or bare string."""
+        self._write("pkg/mod.py", source_query())
+        for bad in (
+            True,
+            "approved",
+            {"decision": "maybe", "approved_by": "Owner", "approved_on": "2026-12-02"},
+            {"decision": "approved", "approved_by": "  ", "approved_on": "2026-12-02"},
+            {"decision": "approved", "approved_by": "Owner", "approved_on": "2 Dec 2026"},
+        ):
+            with self.subTest(signoff=bad):
+                entry = self._base_entry()
+                entry["owner_signoff"] = bad
+                register = self._write_register([entry])
+                code, stderr = self._run(register)
+                self.assertEqual(code, 1)
+                self.assertIn("owner_signoff", stderr)
+
+    def test_explicit_owner_signoff_is_accepted(self):
+        self._write("pkg/mod.py", source_query())
+        entry = self._base_entry()
+        entry["owner_signoff"] = {
+            "decision": "approved",
+            "approved_by": "Owner",
+            "approved_on": "2026-12-02",
+        }
+        register = self._write_register([entry])
+        code, stderr = self._run(register)
+        self.assertEqual(code, 0, stderr)
 
     def test_unknown_dependency_kind_fails(self):
         self._write("pkg/mod.py", source_query())
