@@ -18,7 +18,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "3b03735ba361ffad4c6aea3bb299357273f6492e65eb0483aad509e12dac0bc6",
       "dependencies": [
         {
@@ -42,7 +46,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "repository-baseline",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "74a3fdf3bab37776ae7ebc8301f52f91e31d28b6711b89f6c2e7873b6a6737e2",
       "dependencies": []
     },
@@ -59,7 +67,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "repository-baseline",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "74a3fdf3bab37776ae7ebc8301f52f91e31d28b6711b89f6c2e7873b6a6737e2",
       "dependencies": []
     },
@@ -76,7 +88,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "repository-baseline",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "eee91b853ab346a2db7b5808604751dd8f2d39c95e9066d8c52bd97b79cd943f",
       "dependencies": [
         {
@@ -102,7 +118,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "fcb14c5bba258dbdd0f92e0b1c3d300f574ba531f9f634d2582c1ff766f85428",
       "dependencies": []
     },
@@ -122,7 +142,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "04bd8c5687543628e553fecdc875544320d539b8741374f5557abab73b1a2deb",
       "dependencies": []
     },
@@ -142,7 +166,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "df5cee6609c9a2b3e11e43e9e8e8a8ea937b0d4a912e97577ce59adb79dbf5ec",
       "dependencies": []
     },
@@ -161,7 +189,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "b8ded9b917c1eae3b0102373f63ac67ecc00ec5b3e77e859f4ec94b37e65524b",
       "dependencies": []
     },
@@ -180,7 +212,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "b8ded9b917c1eae3b0102373f63ac67ecc00ec5b3e77e859f4ec94b37e65524b",
       "dependencies": []
     },
@@ -197,7 +233,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "repository-baseline",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "05ae24637e2b61e30b6bb39a4dda81e16aa9c27428b0cad69519c5cd09436e61",
       "dependencies": [
         {
@@ -224,7 +264,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "9524807e6544019d5c25390159e200134e9b75feed6f1de1ea9d885b4157a609",
       "dependencies": []
     },
@@ -244,7 +288,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
       "dependencies": []
     },
@@ -264,7 +312,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
       "dependencies": []
     },
@@ -284,7 +336,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
       "dependencies": []
     },
@@ -303,7 +359,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "66a1225b9972ee9ab63789f002fa01681a070fbbaef8a975afa75e04642b95ec",
       "dependencies": [
         {
@@ -329,7 +389,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "bcfdbdae05f13ee5244ae253e997f45998ab1f92633263656eb670c71abe7e84",
       "dependencies": [
         {
@@ -355,7 +419,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "743bb7d790c6c766cbafc15247f88b3ca1d088ff780edf6f76a6bce6841a43f4",
       "dependencies": []
     },
@@ -375,7 +443,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "f2a057899d66791ef81ad4af956927350b04df9f2cc6c197c8c6595546ff46db",
       "dependencies": []
     },
@@ -395,7 +467,11 @@
       "reviewed_by": "OpenCode Phase 1 CI reassessment (DeepSeek V4.1 Flash)",
       "reviewed_on": "2026-12-02",
       "review_class": "phase1-reassessment-2026-12-02",
-      "owner_signoff": null,
+      "owner_signoff": {
+        "decision": "approved",
+        "approved_by": "Owner",
+        "approved_on": "2026-12-02"
+      },
       "function_sha256": "45b823f7416148c3486b1b8f24ea5a479d1ea763c84ba4a4f108aa8342a7eaab",
       "dependencies": []
     }
