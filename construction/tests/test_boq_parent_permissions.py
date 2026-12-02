@@ -113,6 +113,63 @@ class TestBOQParentPermissions(FrappeTestCase):
             denied.save()
         self.assertEqual(frappe.db.get_value("BOQ Item", denied.name, "quantity"), self.items[1].quantity)
 
+    def test_measurement_write_needs_header_read_but_delete_needs_header_write(self):
+        """Pin the Phase 1B-1 measurement parent-read relaxation as a narrow matrix.
+
+        Site Engineer and QS Engineer hold Progress Measurement write/create but
+        only BOQ Header *read*. They may therefore record/review measurements on
+        a readable header, and must still be refused deletion. A future widening
+        (for example parent read for delete) has to fail here first.
+        """
+        from construction.overrides.boq_permissions import has_boq_parent_permission
+
+        frappe.set_user("Administrator")
+        allowed = frappe.new_doc("Progress Measurement")
+        allowed.boq_header = self.headers[0].name
+        allowed.measurement_type = "Regular Period"
+        forbidden = frappe.new_doc("Progress Measurement")
+        forbidden.boq_header = self.headers[1].name
+        forbidden.measurement_type = "Regular Period"
+        for role in ("Site Engineer", "QS Engineer"):
+            user = "boq-pm-" + frappe.generate_hash(length=8) + "@example.invalid"
+            frappe.get_doc(
+                {
+                    "doctype": "User",
+                    "email": user,
+                    "first_name": "PM parent boundary",
+                    "send_welcome_email": 0,
+                    "user_type": "System User",
+                    "roles": [{"role": role}, {"role": "Projects User"}],
+                }
+            ).insert(ignore_permissions=True)
+            frappe.get_doc(
+                {
+                    "doctype": "User Permission",
+                    "user": user,
+                    "allow": "Project",
+                    "for_value": self.projects[0],
+                    "apply_to_all_doctypes": 1,
+                }
+            ).insert(ignore_permissions=True)
+            frappe.clear_cache(user=user)
+            with self.subTest(role=role):
+                # Premise of the relaxation: readable, not writable, header.
+                self.assertTrue(
+                    frappe.has_permission("BOQ Header", "read", doc=self.headers[0].name, user=user)
+                )
+                self.assertFalse(
+                    frappe.has_permission("BOQ Header", "write", doc=self.headers[0].name, user=user)
+                )
+                for ptype in ("read", "write", "create"):
+                    with self.subTest(ptype=ptype):
+                        self.assertTrue(has_boq_parent_permission(allowed, ptype, user=user))
+                # Deletion keeps mutating header aggregates behind header write.
+                self.assertFalse(has_boq_parent_permission(allowed, "delete", user=user))
+                # No read on the parent means no measurement access at all.
+                for ptype in ("read", "write", "create", "delete"):
+                    with self.subTest(forbidden=ptype):
+                        self.assertFalse(has_boq_parent_permission(forbidden, ptype, user=user))
+
     def test_guest_cannot_read_either_child(self):
         frappe.set_user("Guest")
         for item in self.items:
