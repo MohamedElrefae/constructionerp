@@ -344,6 +344,7 @@ def import_released_overrides(path=None, dry_run=True, _skip_permission=False):
 
     if not _skip_permission:
         frappe.only_for("System Manager")
+    packaged_release = path is None
     path = (
         Path(path)
         if path
@@ -557,6 +558,9 @@ def import_released_overrides(path=None, dry_run=True, _skip_permission=False):
             except Exception:
                 pass
     if not dry_run:
+        if packaged_release and total and not drift and created + updated + skipped == total:
+            # Bind a complete import, including an idempotent replay, to its transaction.
+            frappe.db.set_global("construction_ar_packaged_import_at", frappe.utils.now())
         frappe.db.after_commit.add(lambda: _finish_released_override_import(bool(created or updated)))
     return {
         "total": total,
@@ -802,6 +806,9 @@ def get_translation_health():
                 "select max(ct_released_at) from `tabTranslation` where ct_origin is not null limit 1"
             )
             last_release_import = row[0][0] if row and row[0] else None
+            completed = frappe.db.get_global("construction_ar_packaged_import_at")
+            if completed:
+                last_release_import = max(str(last_release_import or ""), str(completed))
         if not last_drift_checked_at:
             last_drift_checked_at = frappe.cache.get_value("translation_last_drift_check")
     except Exception:

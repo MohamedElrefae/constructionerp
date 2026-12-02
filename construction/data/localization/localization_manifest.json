@@ -1,24 +1,24 @@
 {
-  "construction_po_sha": "4bf60c06edf78e13e4ce1be7a9192c7d89153c9d55607042881c5dec6d41128a",
+  "construction_po_sha": "7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5",
   "critical": {
-    "Desktop": "سطح المكتب",
-    "Edit Sidebar": "تحرير الشريط الجانبي",
-    "Toggle Full Width": "تبديل العرض الكامل",
-    "Toggle Theme": "تبديل المظهر",
-    "Typography Settings": "إعدادات الخطوط",
-    "Workspaces": "مساحات العمل"
+    "Desktop": "\u0633\u0637\u062d \u0627\u0644\u0645\u0643\u062a\u0628",
+    "Edit Sidebar": "\u062a\u062d\u0631\u064a\u0631 \u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u062c\u0627\u0646\u0628\u064a",
+    "Toggle Full Width": "\u062a\u0628\u062f\u064a\u0644 \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u0643\u0627\u0645\u0644",
+    "Toggle Theme": "\u062a\u0628\u062f\u064a\u0644 \u0627\u0644\u0645\u0638\u0647\u0631",
+    "Typography Settings": "\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062e\u0637\u0648\u0637",
+    "Workspaces": "\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u0639\u0645\u0644"
   },
   "decision_root": "07a492a2abf51e0e27cf9b8c4cf3b7159a1afc3f62f9eea35cc24ee1fa833278",
   "decisions_sha": "26844891fdc99314e0f7840fbfec971397bb1329eb0bcd29377b9516405ace67",
-  "freshness_sha": "3f8bf7cc83249e5fc6582749dcf967681f5e0bc5182c133894c86d50566a8917",
-  "freshness_utc": "2026-11-25T16:49:43Z",
-  "inventory_manifest_sha": "7e639ec8182f14aaa7f1c23a71519100f789c6ec05d20d83cbe4d4335e051d60",
-  "inventory_merkle": "b61d1d6d995287a0b98b40c5780ef0ca096f22c009e50527147859f3c2d9205e",
-  "inventory_rows": 22761,
+  "freshness_sha": "f3e3a6d4e2b0a6018a64fd32f6b6e8ad60e665b7b1d81ed1f43e0e0d2d7e25f6",
+  "freshness_utc": "2026-12-02T01:23:04Z",
+  "inventory_manifest_sha": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+  "inventory_merkle": "19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d",
+  "inventory_rows": 23460,
   "packaged_rows": 4337,
   "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-  "recorded_utc": "2026-11-25T16:50:00Z",
+  "recorded_utc": "2026-12-02T01:23:14Z",
   "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
-  "site": "p3-lab.localhost",
-  "site_classification_sha": "7e3526403bbecc8913abea6347443f6549b42575233c5fe905d2a05ae2beadce"
+  "site": "v16.localhost",
+  "site_classification_sha": "143a112d3b3cfc7a9bbf2398a316f0fa3ced9954d0b88eb35be768ee266f87b8"
 }

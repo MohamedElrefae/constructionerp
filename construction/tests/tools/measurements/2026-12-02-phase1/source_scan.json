@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "construction/locale/ar.po": 1516,
+    "csv_rows": 4337,
+    "extract": {
+      "files": 370,
+      "wrapped": 1298,
+      "missing": 0,
+      "json_labels": 80
+    },
+    "raw_text": {
+      "files": 7,
+      "texts": 2,
+      "missing": 0
+    }
+  },
+  "errors": [],
+  "frappe_ci": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+  "site": "v16.localhost",
+  "measured_utc": "2026-12-02T01:24:19Z"
+}

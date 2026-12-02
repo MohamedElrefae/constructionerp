@@ -1681,7 +1681,8 @@ LEGACY_SOURCE_PINS = {}
 #   -> catalog=1302 files=351 wrapped=1098 json_labels=80 missing=0
 #
 # Recorded as measurement M1I in stage2_current_measurements.json.
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-11-25-da1"
+# Phase 1 counts and source pins were measured with the reviewed private CI vendor.
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-02-phase1"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -1696,9 +1697,9 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 1302,
-    "files": 351,
-    "wrapped": 1098,
+    "catalog": 1516,
+    "files": 370,
+    "wrapped": 1298,
     "json_labels": 80,
     "missing": 0,
 }
@@ -1707,12 +1708,12 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("4bf60c06edf78e13e4ce1be7a9192c7d89153c9d55607042881c5dec6d41128a"),
+    "construction/locale/ar.po": ("7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "d05d2b04f1f991c07a6ff9901187cca85dd04d8d0d7b073d057f4560e1778c1f"
+        "2050a6d5694a8943de15c0d8c4c8752d67dce292c6103457e43cbc055a272715"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit
@@ -1721,7 +1722,7 @@ CURRENT_SOURCE_PINS = {
         "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69"
     ),
     "construction/data/localization/stage2_inventory_manifest.json": (
-        "7e639ec8182f14aaa7f1c23a71519100f789c6ec05d20d83cbe4d4335e051d60"
+        "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
     ),
 }
 

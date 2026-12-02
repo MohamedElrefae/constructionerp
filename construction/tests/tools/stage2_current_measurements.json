@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-10-22T05:57:37Z",
-    "contract_id": "stage2-current-contract/2026-11-25-da1",
+    "latest_review_utc": "2026-12-02T01:24:19Z",
+    "contract_id": "stage2-current-contract/2026-12-02-phase1",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -126,6 +126,18 @@
           "missing": 0
         },
         "note": "Re-measurement after D-A1 Option 3 strict exclusivity (measurement M1I on develop 83b2ed4). Added BOQ Item vs Stage strict exclusivity guard, atomic parent clear on Stage creation and Draft Stage reparenting, fail-closed dual-mapped migration cleanup, least-privilege BOQ Item UI eligibility, and 4 Arabic catalog entries. Freshness evidence re-collected on disposable non-production lab p3-lab.localhost (/tmp/p3-isolated.pmpttI/sites) with zero drift across 4,337 packaged rows and preserved 2026-11-20 packaged release import timestamp. Builder re-measurement; reviewer sign-off pending."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-02-phase1",
+        "reviewed_utc": "2026-12-02T01:24:19Z",
+        "frozen_gate": {
+          "catalog": 1516,
+          "files": 370,
+          "wrapped": 1298,
+          "missing": 0,
+          "json_labels": 80
+        },
+        "note": "Phase 1 counters and digests remeasured during HoE closure review."
       }
     ],
     "review_status": "PENDING — builder re-measurement recorded 2026-11-24 (M1F); no owner/tester review has occurred yet."
@@ -579,16 +591,31 @@
         "errors_local_vendor_delta_only": 1
       },
       "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 1302, \"csv_rows\": 4337, \"extract\": {\"files\": 351, \"json_labels\": 80, \"missing\": 0, \"wrapped\": 1098}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1"
+    },
+    {
+      "id": "M1J",
+      "name": "Phase 1 catalog and source scan",
+      "command": "check_localization_gates.full_scan against the reconstructed CI vendor, skip_evidence=True",
+      "artifact": "construction/tests/tools/measurements/2026-12-02-phase1/source_scan.json",
+      "artifact_sha256": "feb38b905330fe74b144f542ad46f8c014c100b184939fa08b78693deb2dd006",
+      "measured_utc": "2026-12-02T01:24:19Z",
+      "measured": {
+        "catalog": 1516,
+        "files": 370,
+        "wrapped": 1298,
+        "missing": 0,
+        "json_labels": 80
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-11-25-da1",
+    "contract_id": "stage2-current-contract/2026-12-02-phase1",
     "gate": {
-      "catalog": 1302,
-      "files": 351,
-      "wrapped": 1098,
-      "json_labels": 80,
-      "missing": 0
+      "catalog": 1516,
+      "files": 370,
+      "wrapped": 1298,
+      "missing": 0,
+      "json_labels": 80
     },
     "modules": {
       "construction.searchable_dropdown.tests.test_search_api": 13,
@@ -612,11 +639,11 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "4bf60c06edf78e13e4ce1be7a9192c7d89153c9d55607042881c5dec6d41128a",
+      "construction/locale/ar.po": "7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-      "construction/data/localization/localization_manifest.json": "d05d2b04f1f991c07a6ff9901187cca85dd04d8d0d7b073d057f4560e1778c1f",
+      "construction/data/localization/localization_manifest.json": "2050a6d5694a8943de15c0d8c4c8752d67dce292c6103457e43cbc055a272715",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
-      "construction/data/localization/stage2_inventory_manifest.json": "7e639ec8182f14aaa7f1c23a71519100f789c6ec05d20d83cbe4d4335e051d60"
+      "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
     },
     "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
     "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
@@ -959,6 +986,48 @@
       "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
       "reconciled_utc": "2026-11-25T11:15:00Z",
       "reconciliation_note": "Re-measured after WBS P3 Slice 2 (with selectable BOQ Structure subtree filter and P1 View Coverage navigation on develop b76abbf). catalog moved 1274 -> 1298, files moved 348 -> 351, wrapped moved 1068 -> 1094, json_labels moved 79 -> 80, missing stays 0. Freshness evidence collected on disposable non-production lab p3-lab.localhost (/tmp/p3-isolated.pmpttI/sites). Source pins re-recorded for ar.po and localization_manifest.json only."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-11-25-da1",
+      "gate": {
+        "catalog": 1302,
+        "files": 351,
+        "wrapped": 1098,
+        "json_labels": 80,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "4bf60c06edf78e13e4ce1be7a9192c7d89153c9d55607042881c5dec6d41128a",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/localization/localization_manifest.json": "d05d2b04f1f991c07a6ff9901187cca85dd04d8d0d7b073d057f4560e1778c1f",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "7e639ec8182f14aaa7f1c23a71519100f789c6ec05d20d83cbe4d4335e051d60"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
+      "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
+      "reconciled_utc": "2026-11-25T16:50:00Z",
+      "reconciliation_note": "Re-measured after D-A1 Option 3 strict exclusivity (develop 83b2ed4 plus 2026-11-25 D-A1 Option 3 changes). catalog moved 1298 -> 1302, files stays 351, wrapped moved 1094 -> 1098, json_labels stays 80, missing stays 0. Freshness evidence collected on disposable non-production lab p3-lab.localhost (/tmp/p3-isolated.pmpttI/sites). Source pins re-recorded for ar.po and localization_manifest.json only."
     }
   ],
   "historical_expectation_kept_separate": {

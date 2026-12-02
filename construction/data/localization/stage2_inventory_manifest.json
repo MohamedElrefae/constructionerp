@@ -1,5 +1,5 @@
 {
-  "base_commit": "4123646bd8b7016abad8c276cea36a58d6cbfb3a",
+  "base_commit": "68bc00f278e445d7d162fd68dea3b2db2592eada",
   "categories": [
     {
       "app": "<untagged>",
@@ -15,15 +15,15 @@
     },
     {
       "app": "construction",
-      "approved_legacy": 219.0,
+      "approved_legacy": 912.0,
       "deprecated": 0.0,
-      "empty": 596.0,
-      "no_status": 11.0,
-      "pending": 596.0,
-      "populated_nontrivial": 243.0,
-      "released": 13.0,
+      "empty": 602.0,
+      "no_status": 10.0,
+      "pending": 602.0,
+      "populated_nontrivial": 936.0,
+      "released": 14.0,
       "source_equal": 0.0,
-      "total": 839
+      "total": 1538
     },
     {
       "app": "erpnext",
@@ -50,17 +50,17 @@
       "total": 8504
     }
   ],
-  "generated_utc": "2026-09-29T20:02:55Z",
+  "generated_utc": "2026-12-02T06:53:06Z",
   "generator": "construction.localization_inventory.merkle_root over stage2_inventory.sql",
   "merkle": {
-    "root": "b61d1d6d995287a0b98b40c5780ef0ca096f22c009e50527147859f3c2d9205e",
-    "rows": 22761,
+    "root": "19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d",
+    "rows": 23460,
     "scheme": "json(sorted(str-normalized (source,context,app,translated,review))) sha256"
   },
   "po_hashes": {
-    "construction": "af343ac233cac0e022aa1d84fef87943cd94eff78d364f842115614be56c3698",
-    "erpnext": "2dfe0a5d07b091d1d34563fa53aac9f4665519aa9672303b4cd6fe3b2d705275",
-    "frappe": "cc353e76ebd37c0ef0d72f79cf0c081a460cfa5fe6846dcf36d122384c225502"
+    "construction": "7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5",
+    "erpnext": "54c346cc2e4628b4f2abb37cb5fb05cc996f79388501f72c0dce4f0bfbf4b65b",
+    "frappe": "ad0c7b27c0406257911210b5c5a354a2fa9506f8fac1b9552806c592c7038205"
   },
   "target_site": "v16.localhost (test, non-production)"
 }
