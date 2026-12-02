@@ -3141,16 +3141,24 @@ class TestProgressMeasurement(FrappeTestCase):
                 }
             ).insert()
 
-        # 3) Out-of-scope user gets PermissionError
+        # 3) Out-of-scope user receives no locations. Stock Frappe converts a
+        # PermissionError raised inside a custom Link query into an empty result
+        # unless developer_mode is on (frappe/desk/search.py: search_widget), so
+        # the Desk call cannot be asserted to raise in every environment. Assert
+        # the security outcome here; the fail-closed PermissionError itself is
+        # asserted against the whitelisted endpoint in step 4.
         frappe.set_user(outsider.name)
-        with self.assertRaises(frappe.PermissionError):
-            search_link(
+        try:
+            leaked = search_link(
                 "Execution Breakdown Node",
                 "",
                 query=query_path,
                 filters={"project": self.project, "boq_header": hdr.name},
                 page_length=20,
             )
+        except frappe.PermissionError:
+            leaked = []
+        self.assertEqual(leaked, [], "out-of-scope user must receive no execution locations")
 
         # 4) Verify GET-only get_execution_locations_for_filter Desk picker endpoint
         from construction.api import progress_measurement_api as pm_api

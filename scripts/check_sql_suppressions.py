@@ -100,7 +100,7 @@ def _function_node(tree: ast.AST, name: str) -> ast.AST:
     nodes = [
         node
         for node in ast.walk(tree)
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name == name
     ]
     if not nodes:
         raise RegisterError(f"function '{name}' no longer exists")
@@ -165,7 +165,7 @@ def _enclosing_function(tree: ast.AST, line: int) -> str | None:
     best = None
     best_span = None
     for node in ast.walk(tree):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             continue
         start = node.lineno
         end = getattr(node, "end_lineno", start)

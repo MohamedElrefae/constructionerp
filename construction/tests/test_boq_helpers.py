@@ -1,5 +1,7 @@
 import frappe
 
+FIXTURE_PROJECT_NAME = "_Test Construction BOQ Project"
+
 
 def _ensure_transit_warehouse_type():
     """ERPNext Company creation builds default warehouses that require a 'Transit' Warehouse Type."""
@@ -7,7 +9,7 @@ def _ensure_transit_warehouse_type():
         frappe.get_doc({"doctype": "Warehouse Type", "name": "Transit"}).insert(ignore_permissions=True)
 
 
-def get_or_create_test_project(project_name="_Test Construction BOQ Project"):
+def get_or_create_test_project(project_name=FIXTURE_PROJECT_NAME):
     company = frappe.db.get_value("Company", {"company_name": "_Test Company"}, "name")
     if not company:
         company = frappe.db.get_value("Company", {}, "name")
@@ -36,7 +38,7 @@ def get_or_create_test_project(project_name="_Test Construction BOQ Project"):
     if project:
         return project
 
-    return (
+    project = (
         frappe.get_doc(
             {
                 "doctype": "Project",
@@ -48,3 +50,13 @@ def get_or_create_test_project(project_name="_Test Construction BOQ Project"):
         .insert(ignore_permissions=True)
         .name
     )
+    if project_name == FIXTURE_PROJECT_NAME:
+        # Execution Breakdown authority is evaluated through FreshAuthorityReader,
+        # which opens its own READ ONLY consistent-snapshot connection. A project
+        # created inside the test transaction is invisible to that connection, so
+        # every create_node call would be denied on a fresh database even though
+        # the project exists for the test. Persist this one deterministic shared
+        # fixture (as Frappe/ERPNext test-record fixtures do); per-test projects
+        # created with an explicit name keep normal rollback isolation.
+        frappe.db.commit()
+    return project
