@@ -1691,10 +1691,9 @@ def _sum_visible_accepted_pm_rows(
     for row in rows:
         pm_name = row.pm_name
         if pm_name not in cache:
-            # The boolean result is cached and checked before returning rows.
-            cache[pm_name] = bool(
-                frappe.has_permission("Progress Measurement", "read", doc=pm_name)
-            )  # nosemgrep: unchecked-frappe-permission-call
+            cache[pm_name] = False
+            if frappe.has_permission("Progress Measurement", "read", doc=pm_name):
+                cache[pm_name] = True
         if cache[pm_name]:
             visible_sum = flt(visible_sum + flt(row.period_qty_delta))
         else:
@@ -2010,12 +2009,9 @@ def get_stages_for_execution_location(boq_header: str, execution_node: str) -> d
             continue
         if user != "Administrator":
             if row.boq_item not in item_perm_cache:
-                item_perm_cache[row.boq_item] = bool(
-                    # The boolean result is cached and checked before returning rows.
-                    frappe.has_permission(
-                        "BOQ Item", "read", doc=row.boq_item
-                    )  # nosemgrep: unchecked-frappe-permission-call
-                )
+                item_perm_cache[row.boq_item] = False
+                if frappe.has_permission("BOQ Item", "read", doc=row.boq_item):
+                    item_perm_cache[row.boq_item] = True
             if not item_perm_cache[row.boq_item]:
                 continue
             if not frappe.has_permission("BOQ Item Stage", "read", doc=row.name):
@@ -2658,12 +2654,9 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
                     continue
                 for pm_name in pm_names:
                     if pm_name not in pm_perm_cache:
-                        pm_perm_cache[pm_name] = bool(
-                            # The boolean result is cached and checked before returning rows.
-                            frappe.has_permission(
-                                "Progress Measurement", "read", doc=pm_name
-                            )  # nosemgrep: unchecked-frappe-permission-call
-                        )
+                        pm_perm_cache[pm_name] = False
+                        if frappe.has_permission("Progress Measurement", "read", doc=pm_name):
+                            pm_perm_cache[pm_name] = True
                     if not pm_perm_cache[pm_name]:
                         _deny_unpermitted_handoff()
 
