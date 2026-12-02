@@ -1303,8 +1303,7 @@ def check_manifest(errors, root=None):
         released_now = None
     if released_now is not None and fresh.get("packaged_rows") != released_now:
         errors.append(
-            f"freshness-count: packaged_rows {fresh.get('packaged_rows')} != "
-            f"CSV Released rows {released_now}"
+            f"freshness-count: packaged_rows {fresh.get('packaged_rows')} != CSV Released rows {released_now}"
         )
     bound = {
         "decisions_sha": decisions_sha(root),
@@ -2248,7 +2247,7 @@ def check_evidence_index(errors, root=None):
             errors.append(f"evidence-site: {fname} must have at most one SITE row (found {len(site_rows)})")
         elif site_rows and site_rows[0][len("SITE:") :].strip() != EVIDENCE_SITE:
             errors.append(
-                f"evidence-site-mismatch: {fname} records site {site_rows[0][len('SITE:'):].strip()!r}, "
+                f"evidence-site-mismatch: {fname} records site {site_rows[0][len('SITE:') :].strip()!r}, "
                 f"expected {EVIDENCE_SITE!r}"
             )
         if exitc != "0":
@@ -2419,6 +2418,10 @@ def check_evidence_index(errors, root=None):
         pat = re.compile(r"^" + mark + r":\s+([0-9a-f]{64})\s*$", re.M)
         seen = {}
         for fname in EVIDENCE_FILES:
+            # The Merkle envelope's MANIFEST_SHA256 identifies the inventory
+            # manifest, while other envelopes use it for localization_manifest.
+            if mark == "MANIFEST_SHA256" and fname == "merkle.txt":
+                continue
             fp = evdir / fname
             if not fp.exists():
                 continue
