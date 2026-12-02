@@ -36,9 +36,11 @@
 			var bootScope = this.getCurrentScope();
 			this._hydrateAndValidate();
 			var hydratedScope = this.getCurrentScope();
-			if (SCOPE_DIMS.some(function (key) {
-				return bootScope[key] !== hydratedScope[key];
-			})) {
+			if (
+				SCOPE_DIMS.some(function (key) {
+					return bootScope[key] !== hydratedScope[key];
+				})
+			) {
 				this._saveFailed = true;
 			}
 			this._renderSelectors();
@@ -174,9 +176,14 @@
 				}
 				var actual = success && response.current_scope;
 				var current = self.getCurrentScope();
-				var matches = actual && SCOPE_DIMS.every(function (key) {
-					return (actual[key] || null) === (scope[key] || null) && (current[key] || null) === (scope[key] || null);
-				});
+				var matches =
+					actual &&
+					SCOPE_DIMS.every(function (key) {
+						return (
+							(actual[key] || null) === (scope[key] || null) &&
+							(current[key] || null) === (scope[key] || null)
+						);
+					});
 				self._saveFailed = !matches;
 				self._attemptedScope = matches ? null : scope;
 				if (matches) {
@@ -195,12 +202,21 @@
 					source: "erpnext",
 					expected_scope_version: this._version || 0,
 				},
-				callback: function (r) { finish(!!(r.message && r.message.success && r.message.scope_version), r.message); },
-				error: function () { finish(false); },
+				callback: function (r) {
+					finish(
+						!!(r.message && r.message.success && r.message.scope_version),
+						r.message
+					);
+				},
+				error: function () {
+					finish(false);
+				},
 			});
 			// Frappe handles some errors internally without calling opts.error.
 			if (request && typeof request.fail === "function") {
-				request.fail(function () { finish(false); });
+				request.fail(function () {
+					finish(false);
+				});
 			}
 		}
 

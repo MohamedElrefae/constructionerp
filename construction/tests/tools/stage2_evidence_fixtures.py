@@ -48,6 +48,7 @@ FIXTURE_MANIFEST = "SYNTHETIC-FIXTURE.txt"
 CAPTURES_DIRNAME = "synthetic-captures"
 OUTPUT_DIRNAME = "synthetic-evidence-out"
 BENCH_DIRNAME = "synthetic-bench"
+SYNTHETIC_SITE = "stage2-protocol.invalid"
 PROTECTED_SITES = ("v16.localhost", "v16rehearsal.localhost")
 VENDOR_INPUTS_RELPATH = "construction/data/localization/vendor_ci_inputs.json"
 

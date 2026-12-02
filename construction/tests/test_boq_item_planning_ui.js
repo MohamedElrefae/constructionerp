@@ -212,10 +212,19 @@ test("BOQ Item renders Effective Planning Quantity beside Plan Variance for D-1 
 	const panel1 = dMinus1.section.querySelector(".ct-stage-plan-summary");
 	assert.ok(panel1, "Stage planning summary panel must be mounted on D-1");
 	assert.equal(panel1.getAttribute("role"), "status");
-	assert.match(panel1.querySelector('[data-ct-metric="effective_planning_qty"]').textContent, /Effective Planning Quantity:\s*100 m3/);
-	assert.match(panel1.querySelector('[data-ct-metric="plan_variance"]').textContent, /Plan Variance:\s*0 m3/);
+	assert.match(
+		panel1.querySelector('[data-ct-metric="effective_planning_qty"]').textContent,
+		/Effective Planning Quantity:\s*100 m3/
+	);
+	assert.match(
+		panel1.querySelector('[data-ct-metric="plan_variance"]').textContent,
+		/Plan Variance:\s*0 m3/
+	);
 	assert.match(panel1.querySelector('[data-ct-metric="plan_variance"]').textContent, /Balanced/);
-	assert.ok(panel1.querySelector(".ct-reconcile-stage-plan-btn"), "Inline Reconcile Stage Plan button must render");
+	assert.ok(
+		panel1.querySelector(".ct-reconcile-stage-plan-btn"),
+		"Inline Reconcile Stage Plan button must render"
+	);
 	assert.ok(
 		dMinus1.buttons.some((b) => b.label === "Reconcile Stage Plan" && b.group === "Stages"),
 		"Stages -> Reconcile Stage Plan button must be added"
@@ -234,15 +243,30 @@ test("BOQ Item renders Effective Planning Quantity beside Plan Variance for D-1 
 
 	const panelD = dayD.section.querySelector(".ct-stage-plan-summary");
 	assert.ok(panelD, "Stage planning summary panel must be mounted on D");
-	assert.match(panelD.querySelector('[data-ct-metric="effective_planning_qty"]').textContent, /Effective Planning Quantity:\s*180 m3/);
-	assert.match(panelD.querySelector('[data-ct-metric="plan_variance"]').textContent, /Plan Variance:\s*\+80 m3/);
-	assert.match(panelD.querySelector('[data-ct-metric="plan_variance"]').textContent, /Unallocated Surplus/);
-	assert.match(panelD.querySelector('[data-ct-metric="scope_revision"]').textContent, /REV-DWG-180/);
+	assert.match(
+		panelD.querySelector('[data-ct-metric="effective_planning_qty"]').textContent,
+		/Effective Planning Quantity:\s*180 m3/
+	);
+	assert.match(
+		panelD.querySelector('[data-ct-metric="plan_variance"]').textContent,
+		/Plan Variance:\s*\+80 m3/
+	);
+	assert.match(
+		panelD.querySelector('[data-ct-metric="plan_variance"]').textContent,
+		/Unallocated Surplus/
+	);
+	assert.match(
+		panelD.querySelector('[data-ct-metric="scope_revision"]').textContent,
+		/REV-DWG-180/
+	);
 
 	// Clicking inline Reconcile Stage Plan invokes prepare_stage_plan_revision API
 	panelD.querySelector(".ct-reconcile-stage-plan-btn").click();
 	assert.ok(
-		calls.some((c) => c.method === "construction.api.stage_plan_revision_api.prepare_stage_plan_revision"),
+		calls.some(
+			(c) =>
+				c.method === "construction.api.stage_plan_revision_api.prepare_stage_plan_revision"
+		),
 		"Clicking Reconcile Stage Plan must invoke prepare_stage_plan_revision"
 	);
 });

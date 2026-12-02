@@ -103,7 +103,11 @@ def audit_boq_rollups(boq_header):
             items_by_structure.setdefault(item.structure, []).append((item, factor, is_var, item_revised))
 
     has_struct_revised = frappe.db.has_column("BOQ Structure", "total_revised_value")
-    struct_rev_col = "s.total_revised_value AS stored_total_revised_value," if has_struct_revised else "0 AS stored_total_revised_value,"
+    struct_rev_col = (
+        "s.total_revised_value AS stored_total_revised_value,"
+        if has_struct_revised
+        else "0 AS stored_total_revised_value,"
+    )
     structures = frappe.db.sql(
         f"""
         SELECT

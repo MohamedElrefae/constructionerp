@@ -78,11 +78,7 @@ class TestStage2EvidenceCliMatrix(unittest.TestCase):
             )
         cls.candidate, cls.head = fx.build_candidate_root(cls.tmp, cls.repo_root, cls.vendor_apps)
         cls.checker = fx.load_checker(cls.candidate)
-        cls.site = json.loads(
-            (cls.candidate / "construction/data/localization/site_classification.json").read_text(
-                encoding="utf-8"
-            )
-        )["site"]
+        cls.site = fx.SYNTHETIC_SITE
         cls.captures = cls.tmp / fx.CAPTURES_DIRNAME
         cls.out_dir = cls.tmp / fx.OUTPUT_DIRNAME
         fx.build_captures(cls.captures, cls.checker, cls.candidate, cls.site)

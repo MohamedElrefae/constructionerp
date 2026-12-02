@@ -107,10 +107,10 @@
 			});
 		} else if (preservedExisting > 0) {
 			frappe.show_alert({
-				message: __("Loaded {0} new stage(s) for location; preserved {1} existing row(s).", [
-					added,
-					preservedExisting,
-				]),
+				message: __(
+					"Loaded {0} new stage(s) for location; preserved {1} existing row(s).",
+					[added, preservedExisting]
+				),
 				indicator: "green",
 			});
 		} else {
@@ -150,7 +150,9 @@
 				const nodes = Array.isArray(r && r.message) ? r.message : [];
 				if (nodes.length === 0) {
 					frappe.show_alert({
-						message: __("No eligible active execution locations found for this project."),
+						message: __(
+							"No eligible active execution locations found for this project."
+						),
 						indicator: "orange",
 					});
 					return;
@@ -248,16 +250,21 @@
 			const grid = frm.fields_dict?.lines?.grid;
 			if (grid && typeof grid.toggle_display === "function") {
 				for (const field of [
-					"previous_accepted_qty", "resulting_cumulative_qty",
-					"exceeds_approved_scope", "entered_value",
+					"previous_accepted_qty",
+					"resulting_cumulative_qty",
+					"exceeds_approved_scope",
+					"entered_value",
 				]) {
-					const masked = (frm.doc.lines || []).some((line) => line[field] === "XXXXXXXX");
+					const masked = (frm.doc.lines || []).some(
+						(line) => line[field] === "XXXXXXXX"
+					);
 					grid.toggle_display(field, !masked);
 				}
 			}
 
 			const isDraft = !frm.doc.status || frm.doc.status === "Draft";
-			const isRegular = !frm.doc.measurement_type || frm.doc.measurement_type === "Regular Period";
+			const isRegular =
+				!frm.doc.measurement_type || frm.doc.measurement_type === "Regular Period";
 
 			if (isDraft && isRegular) {
 				if (typeof frm.set_df_property === "function") {
@@ -305,7 +312,9 @@
 						callback(r) {
 							if (r && r.message && r.message.success) {
 								frappe.show_alert({
-									message: __("Progress Measurement accepted and rollups updated."),
+									message: __(
+										"Progress Measurement accepted and rollups updated."
+									),
 									indicator: "green",
 								});
 								frm.reload_doc();

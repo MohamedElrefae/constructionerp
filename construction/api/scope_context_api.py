@@ -266,7 +266,9 @@ def _locked_scope_for_save(user, expected_scope_version):
         if isinstance(expected_scope_version, bool) or not str(expected_scope_version).isdigit():
             frappe.throw(_("Invalid scope version."), frappe.ValidationError)
         if int(expected_scope_version) != int(scope_doc.scope_version or 0):
-            frappe.throw(_("Scope changed in another session. Reload and try again."), frappe.TimestampMismatchError)
+            frappe.throw(
+                _("Scope changed in another session. Reload and try again."), frappe.TimestampMismatchError
+            )
     return scope_doc
 
 

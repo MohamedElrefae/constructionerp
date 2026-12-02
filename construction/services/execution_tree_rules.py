@@ -1636,7 +1636,9 @@ def is_effectively_enabled(nodes_by_name, node_name):
 def build_node_path(nodes_by_name, node_name, separator=" / "):
     """Build the human-readable ancestor title path for ``node_name``."""
     chain = node_ancestor_chain(nodes_by_name, node_name)
-    parts = [str(item.get("title") or item.get("ebs_code") or item.get("name") or "").strip() for item in chain]
+    parts = [
+        str(item.get("title") or item.get("ebs_code") or item.get("name") or "").strip() for item in chain
+    ]
     return separator.join(part for part in parts if part)
 
 
@@ -1696,9 +1698,13 @@ def validate_mapping_reason(action, reason):
         raise RuleViolation("invalid_action", "Unsupported mapping action.")
     cleaned = "" if reason is None else str(reason).strip()
     if len(cleaned) > MAX_REASON_LENGTH:
-        raise RuleViolation("reason_too_long", f"Mapping reason cannot exceed {MAX_REASON_LENGTH} characters.")
+        raise RuleViolation(
+            "reason_too_long", f"Mapping reason cannot exceed {MAX_REASON_LENGTH} characters."
+        )
     if action in REASON_REQUIRED_ACTIONS and not cleaned:
-        raise RuleViolation("reason_required", f"A non-blank reason is required to {action} an execution location.")
+        raise RuleViolation(
+            "reason_required", f"A non-blank reason is required to {action} an execution location."
+        )
     return cleaned
 
 

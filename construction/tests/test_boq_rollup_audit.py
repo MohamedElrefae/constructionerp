@@ -111,7 +111,9 @@ class TestBOQRollupAudit(FrappeTestCase):
         )
         self.assertEqual(group_result["mismatched_fields"], [])
         self.assertIn("do not filter item docstatus", result["aggregation_limit"])
-        self.assertIn("exclude variation items on both BOQ Header and BOQ Structure", result["aggregation_limit"])
+        self.assertIn(
+            "exclude variation items on both BOQ Header and BOQ Structure", result["aggregation_limit"]
+        )
 
     def test_audit_detects_legacy_drift_and_does_not_repair_it(self):
         first, second = self.items

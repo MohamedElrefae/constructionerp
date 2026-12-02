@@ -797,7 +797,11 @@
 					});
 					doc.lines = [];
 					(payload.lines || []).forEach((line) => {
-						const row = frappe.model.add_child(doc, "Stage Plan Revision Line", "lines");
+						const row = frappe.model.add_child(
+							doc,
+							"Stage Plan Revision Line",
+							"lines"
+						);
 						Object.keys(line).forEach((key) => {
 							row[key] = line[key];
 						});
@@ -895,7 +899,9 @@
 		const varianceVal = document.createElement("strong");
 		varianceVal.className = "ct-plan-variance-value";
 		varianceVal.style.marginInlineEnd = "6px";
-		varianceVal.textContent = `${formatPlanningNumber(ps.variance, { signed: true })}${uomSuffix}`;
+		varianceVal.textContent = `${formatPlanningNumber(ps.variance, {
+			signed: true,
+		})}${uomSuffix}`;
 		varianceBox.appendChild(varianceLabel);
 		varianceBox.appendChild(varianceVal);
 

@@ -1,7 +1,7 @@
-from contextlib import contextmanager
-from contextvars import ContextVar
 import hashlib
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 import frappe
 from frappe import _
@@ -226,7 +226,11 @@ def validate_private_pdf_attachment(
         ):
             file_name = frappe.db.get_value(
                 "File",
-                {"file_url": doc_str, "attached_to_doctype": attached_doctype, "attached_to_name": attached_name},
+                {
+                    "file_url": doc_str,
+                    "attached_to_doctype": attached_doctype,
+                    "attached_to_name": attached_name,
+                },
                 "name",
             )
 
@@ -287,7 +291,9 @@ def validate_private_pdf_attachment(
     frappe.has_permission("File", "read", doc=file_doc, throw=True)
     file_path = file_doc.get_full_path()
     if not os.path.exists(file_path):
-        frappe.throw(_("{0} file content could not be found on the server.").format(label), frappe.ValidationError)
+        frappe.throw(
+            _("{0} file content could not be found on the server.").format(label), frappe.ValidationError
+        )
 
     try:
         with open(file_path, "rb") as handle:
@@ -304,7 +310,9 @@ def validate_private_pdf_attachment(
     except Exception as exc:
         if isinstance(exc, frappe.ValidationError | frappe.PermissionError):
             raise
-        frappe.throw(_("Failed to verify PDF attachment structure: {0}").format(str(exc)), frappe.ValidationError)
+        frappe.throw(
+            _("Failed to verify PDF attachment structure: {0}").format(str(exc)), frappe.ValidationError
+        )
 
     return file_doc
 
@@ -321,9 +329,9 @@ def compute_reduction_exposure(boq_item):
     executed_qty = max(stage_sum, item_exec)
 
     open_po_exposure = False
-    if frappe.db.exists("DocType", "Purchase Order Item") and frappe.get_meta("Purchase Order Item").has_field(
-        "boq_item"
-    ):
+    if frappe.db.exists("DocType", "Purchase Order Item") and frappe.get_meta(
+        "Purchase Order Item"
+    ).has_field("boq_item"):
         po_rows = frappe.db.sql(
             """
             SELECT poi.name
@@ -579,7 +587,10 @@ def apply_scope_approved_revision(revision):
         return
 
     updates = {}
-    if frappe.db.has_column("BOQ Item", "pricing_status") and revision.get("pricing_status") == "Pending Pricing":
+    if (
+        frappe.db.has_column("BOQ Item", "pricing_status")
+        and revision.get("pricing_status") == "Pending Pricing"
+    ):
         item_pricing = frappe.db.get_value("BOQ Item", revision.boq_item, "pricing_status")
         if item_pricing in (None, "", "Pending Pricing"):
             updates["pricing_status"] = "Pending Pricing"
@@ -700,21 +711,27 @@ def _check_existing_drawing_payload_conflicts(
     """
     from frappe.utils import getdate
 
-    existing_struct = frappe.db.get_value(
-        "BOQ Structure",
-        existing_rev.boq_structure,
-        ["parent_structure", "title"],
-        as_dict=True,
-    ) or frappe._dict()
+    existing_struct = (
+        frappe.db.get_value(
+            "BOQ Structure",
+            existing_rev.boq_structure,
+            ["parent_structure", "title"],
+            as_dict=True,
+        )
+        or frappe._dict()
+    )
     item_fields = ["unit"]
     if frappe.db.has_column("BOQ Item", "planned_execution_node"):
         item_fields.append("planned_execution_node")
-    existing_item = frappe.db.get_value(
-        "BOQ Item",
-        existing_rev.boq_item,
-        item_fields,
-        as_dict=True,
-    ) or frappe._dict()
+    existing_item = (
+        frappe.db.get_value(
+            "BOQ Item",
+            existing_rev.boq_item,
+            item_fields,
+            as_dict=True,
+        )
+        or frappe._dict()
+    )
 
     mismatches = []
     if (existing_struct.get("parent_structure") or "") != (parent_structure or ""):
@@ -733,14 +750,18 @@ def _check_existing_drawing_payload_conflicts(
         mismatches.append("authority_approval_ref")
 
     existing_auth_date = (
-        str(getdate(existing_rev.authority_approval_date)) if existing_rev.get("authority_approval_date") else ""
+        str(getdate(existing_rev.authority_approval_date))
+        if existing_rev.get("authority_approval_date")
+        else ""
     )
     incoming_auth_date = str(getdate(authority_approval_date)) if authority_approval_date else ""
     if existing_auth_date != incoming_auth_date:
         mismatches.append("authority_approval_date")
 
     if effective_date:
-        existing_eff_date = str(getdate(existing_rev.effective_date)) if existing_rev.get("effective_date") else ""
+        existing_eff_date = (
+            str(getdate(existing_rev.effective_date)) if existing_rev.get("effective_date") else ""
+        )
         incoming_eff_date = str(getdate(effective_date))
         if existing_eff_date != incoming_eff_date:
             mismatches.append("effective_date")
@@ -768,9 +789,9 @@ def _check_existing_drawing_payload_conflicts(
 
     if mismatches:
         frappe.throw(
-            _(
-                "Conflicting payload for existing drawing instruction '{0}' (revision {1}): {2}."
-            ).format(dedup_key, existing_rev.name, ", ".join(mismatches)),
+            _("Conflicting payload for existing drawing instruction '{0}' (revision {1}): {2}.").format(
+                dedup_key, existing_rev.name, ", ".join(mismatches)
+            ),
             frappe.ValidationError,
         )
 
@@ -1004,7 +1025,10 @@ def create_new_drawing_work_item(
         )
 
         # Register linked File attachment on the revision referencing the verified private PDF content
-        if pdf_file.attached_to_doctype == "BOQ Quantity Revision" and pdf_file.attached_to_name == revision.name:
+        if (
+            pdf_file.attached_to_doctype == "BOQ Quantity Revision"
+            and pdf_file.attached_to_name == revision.name
+        ):
             rev_file_name = pdf_file.name
         else:
             with open(pdf_file.get_full_path(), "rb") as handle:

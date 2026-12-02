@@ -123,7 +123,11 @@ def get_latest_effective_scope_revision(boq_item, *, as_of_date=None):
     has_eff = frappe.db.has_column("BOQ Quantity Revision", "effective_date")
     has_scope_on = frappe.db.has_column("BOQ Quantity Revision", "scope_approved_on")
     eff_expr = "COALESCE(effective_date, revision_date)" if has_eff else "revision_date"
-    order_ts = "COALESCE(scope_approved_on, approved_on, modified)" if has_scope_on else "COALESCE(approved_on, modified)"
+    order_ts = (
+        "COALESCE(scope_approved_on, approved_on, modified)"
+        if has_scope_on
+        else "COALESCE(approved_on, modified)"
+    )
 
     rows = frappe.db.sql(
         f"""
@@ -152,8 +156,10 @@ def _get_prior_effective_planning_qty(boq_item, *, as_of_date=None):
     Otherwise (e.g. migrated/legacy BOQs with no future revisions), fall back to
     ``_get_parent_quantity_for_stage_distribution``.
     """
-    if boq_item and frappe.db.table_exists("BOQ Quantity Revision") and frappe.db.has_column(
-        "BOQ Quantity Revision", "scope_status"
+    if (
+        boq_item
+        and frappe.db.table_exists("BOQ Quantity Revision")
+        and frappe.db.has_column("BOQ Quantity Revision", "scope_status")
     ):
         cutoff = str(as_of_date or frappe.utils.nowdate())
         has_eff = frappe.db.has_column("BOQ Quantity Revision", "effective_date")

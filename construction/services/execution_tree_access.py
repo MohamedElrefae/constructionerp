@@ -1014,9 +1014,9 @@ def _read_user_permissions(reader, user):
         if not allow:
             continue
         if allow not in rules.SUPPORTED_USER_PERMISSION_TARGETS:
-            if (
-                allow in rules.NON_PROJECT_BOQ_USER_PERMISSION_TARGETS
-                and row.get("applicable_for") not in ("Project", "Project User")
+            if allow in rules.NON_PROJECT_BOQ_USER_PERMISSION_TARGETS and row.get("applicable_for") not in (
+                "Project",
+                "Project User",
             ):
                 continue
             raise UnsupportedProfile("A User Permission target is outside the supported profile.")
@@ -1312,7 +1312,10 @@ def protected_query_conditions(user, doctype=None):
 
 
 def reject_protected_share(doc, method=None):
-    if doc.get("share_doctype") in rules.PROTECTED_DOCTYPES or doc.get("share_doctype") == rules.AUDIT_DOCTYPE:
+    if (
+        doc.get("share_doctype") in rules.PROTECTED_DOCTYPES
+        or doc.get("share_doctype") == rules.AUDIT_DOCTYPE
+    ):
         frappe.throw(
             frappe._("Sharing execution tree records is not permitted."),
             frappe.PermissionError,

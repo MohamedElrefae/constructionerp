@@ -1901,7 +1901,7 @@ def test_authorization_reader_rejects_a_writable_transaction():
 def test_installed_mysqlclient_source_matches_reviewed_reconnect_facts():
     # Pin the installed driver source the reader's reconnect claims rest on.
     # A different version or changed source must be re-inspected before use.
-    MySQLdb = pytest.importorskip("MySQLdb")
+    pytest.importorskip("MySQLdb")
     import MySQLdb.release
 
     assert MySQLdb.release.version_info[:3] == access.PINNED_MYSQLDB_VERSION
@@ -1913,7 +1913,9 @@ def test_installed_mysqlclient_source_matches_reviewed_reconnect_facts():
     # No auto_reconnect setting exists anywhere in the driver.
     assert "auto_reconnect" not in c_source
     for module_file in ("connections.py", "cursors.py"):
-        assert "auto_reconnect" not in (driver_dir / module_file).read_text(encoding="utf-8", errors="replace")
+        assert "auto_reconnect" not in (driver_dir / module_file).read_text(
+            encoding="utf-8", errors="replace"
+        )
     # Reconnect is a client-library option controlled only through ping().
     assert "mysql_options(&self->connection, MYSQL_OPT_RECONNECT" in c_source
     assert "self->reconnect = false;" in c_source
@@ -3237,10 +3239,12 @@ def test_page_generation_and_denial_behavior():
     )
     completed = subprocess.run(
         ["node", "--test", str(ROOT / "tests_offline" / "test_scope_context_wbs.js")],
-        capture_output=True, text=True, timeout=60, cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=str(ROOT),
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
-
 
 
 def test_construction_hook_seal_matches_reviewed_generation_and_rejects_drift(tmp_path, monkeypatch):

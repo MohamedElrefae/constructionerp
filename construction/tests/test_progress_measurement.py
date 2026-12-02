@@ -11,7 +11,11 @@ from construction.services.boq_valuation import RATE_BASIS_EXCESS_TENDER, RATE_B
 from construction.services.execution_mapping import set_item_planned_execution_node
 from construction.services.execution_tree import (
     create_node as create_execution_node,
+)
+from construction.services.execution_tree import (
     set_disabled as set_execution_node_disabled,
+)
+from construction.services.execution_tree import (
     update_node as update_execution_node,
 )
 from construction.services.progress_measurement import (
@@ -291,9 +295,7 @@ class TestProgressMeasurement(FrappeTestCase):
             }
         ).insert(ignore_permissions=True)
 
-        site_eng = self._make_user(
-            "pm_site", ["Site Engineer", "Projects User"], project_scope=self.project
-        )
+        site_eng = self._make_user("pm_site", ["Site Engineer", "Projects User"], project_scope=self.project)
         pm_no_qs = self._make_user(
             "pm_mgr_noqs", ["Project Manager", "Projects User"], project_scope=self.project
         )
@@ -442,13 +444,17 @@ class TestProgressMeasurement(FrappeTestCase):
         self.assertTrue(acc["success"])
         self.assertFalse(acc["already_accepted"])
         self.assertEqual(acc["qs_accepted_by"], pm_with_qs.name)
-        self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", stage.name, "measured_executed_qty")), 10.0)
+        self.assertEqual(
+            flt(frappe.db.get_value("BOQ Item Stage", stage.name, "measured_executed_qty")), 10.0
+        )
         self.assertEqual(flt(frappe.db.get_value("BOQ Item", item.name, "quantity_executed")), 10.0)
 
         # Repeat acceptance is idempotent (no duplicate posting)
         acc_repeat = accept_progress_measurement(pm2.name)
         self.assertTrue(acc_repeat["already_accepted"])
-        self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", stage.name, "measured_executed_qty")), 10.0)
+        self.assertEqual(
+            flt(frappe.db.get_value("BOQ Item Stage", stage.name, "measured_executed_qty")), 10.0
+        )
 
         # Accepted sheet is permanently immutable & undeletable
         frappe.set_user("Administrator")
@@ -515,7 +521,10 @@ class TestProgressMeasurement(FrappeTestCase):
                 {
                     "title": "Staged Slab",
                     "qty": 100,
-                    "stages": [("FL-1", "Floor 1", 60, floor_a["name"]), ("FL-2", "Floor 2", 40, floor_b["name"])],
+                    "stages": [
+                        ("FL-1", "Floor 1", 60, floor_a["name"]),
+                        ("FL-2", "Floor 2", 40, floor_b["name"]),
+                    ],
                 },
                 {
                     "title": "Unstaged Preliminaries",
@@ -554,12 +563,17 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": add_days(nowdate(), 2),
                     "period_cutoff_date": nowdate(),
-                    "lines": [{"boq_item": unstaged_item.name, "entry_mode": "Incremental", "entered_value": 5}],
+                    "lines": [
+                        {"boq_item": unstaged_item.name, "entry_mode": "Incremental", "entered_value": 5}
+                    ],
                 }
             ).insert()
 
         # Reject public file and foreign attached file
-        for bad_url, exc_cls in ((pub_file.file_url, frappe.ValidationError), (foreign_file.file_url, frappe.PermissionError)):
+        for bad_url, exc_cls in (
+            (pub_file.file_url, frappe.ValidationError),
+            (foreign_file.file_url, frappe.PermissionError),
+        ):
             with self.assertRaises(exc_cls):
                 frappe.get_doc(
                     {
@@ -570,7 +584,9 @@ class TestProgressMeasurement(FrappeTestCase):
                         "measurement_date": nowdate(),
                         "period_cutoff_date": nowdate(),
                         "supporting_evidence": bad_url,
-                        "lines": [{"boq_item": unstaged_item.name, "entry_mode": "Incremental", "entered_value": 5}],
+                        "lines": [
+                            {"boq_item": unstaged_item.name, "entry_mode": "Incremental", "entered_value": 5}
+                        ],
                     }
                 ).insert()
 
@@ -584,7 +600,9 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": nowdate(),
                     "period_cutoff_date": nowdate(),
-                    "lines": [{"boq_item": staged_item.name, "entry_mode": "Incremental", "entered_value": 10}],
+                    "lines": [
+                        {"boq_item": staged_item.name, "entry_mode": "Incremental", "entered_value": 10}
+                    ],
                 }
             ).insert()
         with self.assertRaises(frappe.ValidationError):
@@ -721,7 +739,14 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": nowdate(),
                 "period_cutoff_date": nowdate(),
-                "lines": [{"boq_item": item.name, "boq_item_stage": st1.name, "entry_mode": "Incremental", "entered_value": 20}],
+                "lines": [
+                    {
+                        "boq_item": item.name,
+                        "boq_item_stage": st1.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 20,
+                    }
+                ],
             }
         ).insert()
         pm_cum = frappe.get_doc(
@@ -732,7 +757,14 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": nowdate(),
                 "period_cutoff_date": nowdate(),
-                "lines": [{"boq_item": item.name, "boq_item_stage": st1.name, "entry_mode": "Cumulative", "entered_value": 40}],
+                "lines": [
+                    {
+                        "boq_item": item.name,
+                        "boq_item_stage": st1.name,
+                        "entry_mode": "Cumulative",
+                        "entered_value": 40,
+                    }
+                ],
             }
         ).insert()
         pm_pct = frappe.get_doc(
@@ -802,7 +834,10 @@ class TestProgressMeasurement(FrappeTestCase):
                     {
                         "title": "Staged Concrete",
                         "qty": 100,
-                        "stages": [("C-1", "Stage 1", 60, floor_a["name"]), ("C-2", "Stage 2", 40, floor_b["name"])],
+                        "stages": [
+                            ("C-1", "Stage 1", 60, floor_a["name"]),
+                            ("C-2", "Stage 2", 40, floor_b["name"]),
+                        ],
                     },
                     {
                         "title": "Direct Then Split",
@@ -816,7 +851,9 @@ class TestProgressMeasurement(FrappeTestCase):
             staged_item, direct_item = items[0], items[1]
             st1, st2 = stages_by_item[staged_item.name]
 
-            site_eng = self._make_user("pm_corr_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+            site_eng = self._make_user(
+                "pm_corr_se", ["Site Engineer", "Projects User"], project_scope=self.project
+            )
             qs_eng = self._make_user(
                 "pm_corr_qs",
                 ["QS Engineer", "Projects User"],
@@ -836,8 +873,18 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_date": nowdate(),
                     "period_cutoff_date": nowdate(),
                     "lines": [
-                        {"boq_item": staged_item.name, "boq_item_stage": st1.name, "entry_mode": "Incremental", "entered_value": 10},
-                        {"boq_item": staged_item.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 10},
+                        {
+                            "boq_item": staged_item.name,
+                            "boq_item_stage": st1.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 10,
+                        },
+                        {
+                            "boq_item": staged_item.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 10,
+                        },
                         {"boq_item": direct_item.name, "entry_mode": "Incremental", "entered_value": 12},
                     ],
                 }
@@ -877,13 +924,19 @@ class TestProgressMeasurement(FrappeTestCase):
             frappe.set_user(qs_eng.name)
             accept_progress_measurement(pm_adj1.name)
 
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st1.name, "measured_executed_qty")), 9.0)
-            self.assertEqual(flt(frappe.db.get_value("Progress Measurement Line", line_st1, "period_qty_delta")), 10.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st1.name, "measured_executed_qty")), 9.0
+            )
+            self.assertEqual(
+                flt(frappe.db.get_value("Progress Measurement Line", line_st1, "period_qty_delta")), 10.0
+            )
 
             # 3) Legacy certified_qty = 8 on st1: reducing 9 -> 0 (net zero) preserves certified_qty=8
             #    and surfaces certification_discrepancies!
             frappe.set_user("Administrator")
-            frappe.db.set_value("BOQ Item Stage", st1.name, {"certified_qty": 8.0, "stage_status": "Certified"})
+            frappe.db.set_value(
+                "BOQ Item Stage", st1.name, {"certified_qty": 8.0, "stage_status": "Certified"}
+            )
             frappe.set_user(site_eng.name)
             pm_net0 = frappe.get_doc(
                 {
@@ -909,14 +962,18 @@ class TestProgressMeasurement(FrappeTestCase):
             submit_progress_measurement(pm_net0.name)
             frappe.set_user(qs_eng.name)
             res_net0 = accept_progress_measurement(pm_net0.name)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st1.name, "measured_executed_qty")), 0.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st1.name, "measured_executed_qty")), 0.0
+            )
             self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st1.name, "certified_qty")), 8.0)
             self.assertEqual(frappe.db.get_value("BOQ Item Stage", st1.name, "stage_status"), "Certified")
             self.assertTrue(len(res_net0["certification_discrepancies"]) == 1)
 
             # 3b) Deleting a Stage referenced by Progress Measurement Line is blocked even at measured=0
             frappe.set_user("Administrator")
-            frappe.db.set_value("BOQ Item Stage", st1.name, {"certified_qty": 0.0, "stage_status": "Not Started"})
+            frappe.db.set_value(
+                "BOQ Item Stage", st1.name, {"certified_qty": 0.0, "stage_status": "Not Started"}
+            )
             with self.assertRaises(frappe.ValidationError):
                 frappe.delete_doc("BOQ Item Stage", st1.name, ignore_permissions=True)
 
@@ -930,7 +987,9 @@ class TestProgressMeasurement(FrappeTestCase):
             spr_omit["lines"][1]["new_planned_qty"] = 0
             spr_o_doc = frappe.get_doc(spr_omit).insert(ignore_permissions=True)
             apply_stage_plan_revision(spr_o_doc.name)
-            self.assertEqual(frappe.db.get_value("BOQ Item Stage", st2.name, "stage_plan_status"), "Omitted / Closed")
+            self.assertEqual(
+                frappe.db.get_value("BOQ Item Stage", st2.name, "stage_plan_status"), "Omitted / Closed"
+            )
 
             frappe.set_user(site_eng.name)
             with self.assertRaises(frappe.ValidationError):
@@ -942,7 +1001,14 @@ class TestProgressMeasurement(FrappeTestCase):
                         "measurement_type": "Regular Period",
                         "measurement_date": nowdate(),
                         "period_cutoff_date": nowdate(),
-                        "lines": [{"boq_item": staged_item.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 1}],
+                        "lines": [
+                            {
+                                "boq_item": staged_item.name,
+                                "boq_item_stage": st2.name,
+                                "entry_mode": "Incremental",
+                                "entered_value": 1,
+                            }
+                        ],
                     }
                 ).insert()
 
@@ -970,15 +1036,29 @@ class TestProgressMeasurement(FrappeTestCase):
             submit_progress_measurement(pm_omit_corr.name)
             frappe.set_user(qs_eng.name)
             accept_progress_measurement(pm_omit_corr.name)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 9.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 9.0
+            )
 
             # 4) Split direct_item into stages (D-A1 Option 3) -> historical direct-item correction STILL works!
             frappe.set_user("Administrator")
             spr_direct = prepare_stage_plan_revision_payload(direct_item.name)
             spr_direct["reason"] = "Split direct item into 2 floors"
             spr_direct["lines"] = [
-                {"action": "Add New Stage", "stage_code": "D-1", "stage_name": "Direct Fl 1", "execution_node": floor_a["name"], "new_planned_qty": 30},
-                {"action": "Add New Stage", "stage_code": "D-2", "stage_name": "Direct Fl 2", "execution_node": floor_b["name"], "new_planned_qty": 20},
+                {
+                    "action": "Add New Stage",
+                    "stage_code": "D-1",
+                    "stage_name": "Direct Fl 1",
+                    "execution_node": floor_a["name"],
+                    "new_planned_qty": 30,
+                },
+                {
+                    "action": "Add New Stage",
+                    "stage_code": "D-2",
+                    "stage_name": "Direct Fl 2",
+                    "execution_node": floor_b["name"],
+                    "new_planned_qty": 20,
+                },
             ]
             spr_d_doc = frappe.get_doc(spr_direct).insert(ignore_permissions=True)
             apply_stage_plan_revision(spr_d_doc.name)
@@ -1007,7 +1087,9 @@ class TestProgressMeasurement(FrappeTestCase):
             submit_progress_measurement(pm_hist_direct.name)
             frappe.set_user(qs_eng.name)
             accept_progress_measurement(pm_hist_direct.name)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item", direct_item.name, "quantity_executed")), 10.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item", direct_item.name, "quantity_executed")), 10.0
+            )
 
             # 5) Two simultaneous -6 corrections on st2 (+9 remaining after -1 omitted-stage correction)
             #    using independent DB connections: exactly ONE commits (leaving 3.0) and the other is rejected!
@@ -1090,18 +1172,28 @@ class TestProgressMeasurement(FrappeTestCase):
 
             frappe.set_user("Administrator")
             frappe.db.rollback()
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 3.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 3.0
+            )
         finally:
             frappe.set_user("Administrator")
             if self._orig_pm_flag is not None:
-                frappe.db.set_single_value("Construction Settings", "enable_progress_measurement_ledger", self._orig_pm_flag)
+                frappe.db.set_single_value(
+                    "Construction Settings", "enable_progress_measurement_ledger", self._orig_pm_flag
+                )
             if self._orig_spr_flag is not None:
-                frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", self._orig_spr_flag)
+                frappe.db.set_single_value(
+                    "Construction Settings", "enable_stage_plan_revisions", self._orig_spr_flag
+                )
             for hname in created_headers:
-                pms = frappe.get_all("Progress Measurement", {"boq_header": hname}, pluck="name") or ["__none__"]
+                pms = frappe.get_all("Progress Measurement", {"boq_header": hname}, pluck="name") or [
+                    "__none__"
+                ]
                 frappe.db.delete("Progress Measurement Line", {"parent": ("in", pms)})
                 frappe.db.delete("Progress Measurement", {"boq_header": hname})
-                sprs = frappe.get_all("Stage Plan Revision", {"boq_header": hname}, pluck="name") or ["__none__"]
+                sprs = frappe.get_all("Stage Plan Revision", {"boq_header": hname}, pluck="name") or [
+                    "__none__"
+                ]
                 frappe.db.delete("Stage Plan Revision Line", {"parent": ("in", sprs)})
                 frappe.db.delete("Stage Plan Revision", {"boq_header": hname})
                 vos = frappe.get_all("Variation Order", {"boq_header": hname}, pluck="name") or ["__none__"]
@@ -1139,7 +1231,11 @@ class TestProgressMeasurement(FrappeTestCase):
         header, items, stages_by_item = self._make_locked_boq(
             "PM Opening Cutover",
             items_spec=[
-                {"title": "Legacy Staged", "qty": 100, "stages": [("L-1", "Floor 1", 60), ("L-2", "Floor 2", 40)]},
+                {
+                    "title": "Legacy Staged",
+                    "qty": 100,
+                    "stages": [("L-1", "Floor 1", 60), ("L-2", "Floor 2", 40)],
+                },
                 {"title": "Legacy Direct", "qty": 50, "stages": []},
             ],
         )
@@ -1147,7 +1243,9 @@ class TestProgressMeasurement(FrappeTestCase):
         st1, st2 = stages_by_item[staged_item.name]
 
         # Seed legacy scalar measurements (L-1=20, L-2=30, certified=15; direct=12)
-        frappe.db.set_value("BOQ Item Stage", st1.name, {"measured_executed_qty": 20.0, "certified_qty": 15.0})
+        frappe.db.set_value(
+            "BOQ Item Stage", st1.name, {"measured_executed_qty": 20.0, "certified_qty": 15.0}
+        )
         frappe.db.set_value("BOQ Item Stage", st2.name, {"measured_executed_qty": 30.0})
         frappe.db.set_value("BOQ Item", direct_item.name, "quantity_executed", 12.0)
 
@@ -1156,7 +1254,9 @@ class TestProgressMeasurement(FrappeTestCase):
         with self.assertRaises(frappe.ValidationError):
             activate_progress_measurement_ledger(cutover_date=nowdate())
         self.assertEqual(
-            int(frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0),
+            int(
+                frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0
+            ),
             0,
         )
         self.assertEqual(frappe.db.count("Progress Measurement", {"boq_header": header.name}), 0)
@@ -1166,7 +1266,9 @@ class TestProgressMeasurement(FrappeTestCase):
 
         # 2) Simulate an interrupted partial cutover where ONLY L-1's opening line was previously written
         frappe.db.set_value("BOQ Item Stage", st2.name, "measured_executed_qty", 30.0)
-        partial_open = reconcile_and_create_opening_measurements(boq_header=header.name, cutover_date=nowdate())
+        partial_open = reconcile_and_create_opening_measurements(
+            boq_header=header.name, cutover_date=nowdate()
+        )
         self.assertEqual(len(partial_open["created_openings"]), 1)
         first_pm_name = partial_open["created_openings"][0]["progress_measurement"]
         # Verify P1-3 provenance on opening record: imported_by set, human QS attestations EMPTY!
@@ -1206,7 +1308,9 @@ class TestProgressMeasurement(FrappeTestCase):
         self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st1.name, "legacy_certified_qty")), 15.0)
 
         # 4) New measurement AFTER activation adds cleanly on top of opening balance (20 + 5 = 25; legacy stays 20)
-        site_eng = self._make_user("pm_cut_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_cut_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_cut_qs",
             ["QS Engineer", "Projects User"],
@@ -1222,7 +1326,14 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": nowdate(),
                 "period_cutoff_date": nowdate(),
-                "lines": [{"boq_item": staged_item.name, "boq_item_stage": st1.name, "entry_mode": "Incremental", "entered_value": 5}],
+                "lines": [
+                    {
+                        "boq_item": staged_item.name,
+                        "boq_item_stage": st1.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 5,
+                    }
+                ],
             }
         ).insert()
         submit_progress_measurement(pm_new.name)
@@ -1293,10 +1404,14 @@ class TestProgressMeasurement(FrappeTestCase):
 
         # Flag remains 0, ZERO openings created on BOQ-A or BOQ-B, BOTH legacy balances untouched
         self.assertEqual(
-            int(frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0),
+            int(
+                frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0
+            ),
             0,
         )
-        self.assertEqual(frappe.db.count("Progress Measurement", {"boq_header": ("in", [h_a.name, h_b.name])}), 0)
+        self.assertEqual(
+            frappe.db.count("Progress Measurement", {"boq_header": ("in", [h_a.name, h_b.name])}), 0
+        )
         self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_a.name, "measured_executed_qty")), 10.0)
         self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_b.name, "measured_executed_qty")), 50.0)
         self.assertEqual(flt(frappe.db.get_value("BOQ Item", item_b.name, "quantity_executed")), 80.0)
@@ -1305,10 +1420,14 @@ class TestProgressMeasurement(FrappeTestCase):
         with self.assertRaises(frappe.ValidationError):
             activate_progress_measurement_ledger(cutover_date=nowdate())
         self.assertEqual(
-            int(frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0),
+            int(
+                frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0
+            ),
             0,
         )
-        self.assertEqual(frappe.db.count("Progress Measurement", {"boq_header": ("in", [h_a.name, h_b.name])}), 0)
+        self.assertEqual(
+            frappe.db.count("Progress Measurement", {"boq_header": ("in", [h_a.name, h_b.name])}), 0
+        )
 
         # Resolve BOQ-B discrepancy (80 -> 50) and enable via Construction Settings save
         frappe.db.set_value("BOQ Item", item_b.name, "quantity_executed", 50.0)
@@ -1317,7 +1436,9 @@ class TestProgressMeasurement(FrappeTestCase):
         settings.save(ignore_permissions=True)
 
         self.assertEqual(
-            int(frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0),
+            int(
+                frappe.db.get_single_value("Construction Settings", "enable_progress_measurement_ledger") or 0
+            ),
             1,
         )
         # Both BOQ-A and BOQ-B now have exactly 1 system opening sheet with truthful migration provenance
@@ -1325,7 +1446,15 @@ class TestProgressMeasurement(FrappeTestCase):
             pms = frappe.get_all(
                 "Progress Measurement",
                 filters={"boq_header": hname, "measurement_type": "Opening Measurement"},
-                fields=["name", "is_system_opening", "imported_by", "imported_on", "submitted_by", "qs_reviewed_by", "qs_accepted_by"],
+                fields=[
+                    "name",
+                    "is_system_opening",
+                    "imported_by",
+                    "imported_on",
+                    "submitted_by",
+                    "qs_reviewed_by",
+                    "qs_accepted_by",
+                ],
             )
             self.assertEqual(len(pms), 1)
             self.assertEqual(pms[0].is_system_opening, 1)
@@ -1341,7 +1470,9 @@ class TestProgressMeasurement(FrappeTestCase):
             self.assertEqual(flt(lines[0].period_qty_delta), expected_qty)
 
         # Normal Site submit + project-authorized QS acceptance of +2 on BOQ-A -> 10 + 2 = 12!
-        site_eng = self._make_user("pm_p11_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_p11_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_p11_qs",
             ["QS Engineer", "Projects User"],
@@ -1357,7 +1488,14 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": nowdate(),
                 "period_cutoff_date": nowdate(),
-                "lines": [{"boq_item": item_a.name, "boq_item_stage": st_a.name, "entry_mode": "Incremental", "entered_value": 2}],
+                "lines": [
+                    {
+                        "boq_item": item_a.name,
+                        "boq_item_stage": st_a.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 2,
+                    }
+                ],
             }
         ).insert()
         submit_progress_measurement(pm_plus2.name)
@@ -1410,7 +1548,9 @@ class TestProgressMeasurement(FrappeTestCase):
         # - st_pos: measured 14, certified 6 (positive legacy opening)
         # - it_z_direct: executed 0
         frappe.db.set_value("BOQ Item Stage", st_zero_cert3.name, "certified_qty", 3.0)
-        frappe.db.set_value("BOQ Item Stage", st_pos.name, {"measured_executed_qty": 14.0, "certified_qty": 6.0})
+        frappe.db.set_value(
+            "BOQ Item Stage", st_pos.name, {"measured_executed_qty": 14.0, "certified_qty": 6.0}
+        )
         frappe.db.set_value("BOQ Item", it_pos_staged.name, "quantity_executed", 14.0)
 
         cut1 = reconcile_and_create_opening_measurements(boq_header=h_zero.name, cutover_date=nowdate())
@@ -1438,9 +1578,24 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_date": nowdate(),
                 "period_cutoff_date": nowdate(),
                 "lines": [
-                    {"boq_item": it_z_staged.name, "boq_item_stage": st_zero_cert0.name, "entry_mode": "Incremental", "entered_value": 5},
-                    {"boq_item": it_z_staged.name, "boq_item_stage": st_zero_cert3.name, "entry_mode": "Incremental", "entered_value": 5},
-                    {"boq_item": it_pos_staged.name, "boq_item_stage": st_pos.name, "entry_mode": "Incremental", "entered_value": 4},
+                    {
+                        "boq_item": it_z_staged.name,
+                        "boq_item_stage": st_zero_cert0.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 5,
+                    },
+                    {
+                        "boq_item": it_z_staged.name,
+                        "boq_item_stage": st_zero_cert3.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 5,
+                    },
+                    {
+                        "boq_item": it_pos_staged.name,
+                        "boq_item_stage": st_pos.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 4,
+                    },
                     {"boq_item": it_z_direct.name, "entry_mode": "Incremental", "entered_value": 5},
                 ],
             }
@@ -1543,9 +1698,13 @@ class TestProgressMeasurement(FrappeTestCase):
         try:
             # Keep site-wide flags at their original values BEFORE committing the fixture BOQ!
             if self._orig_pm_flag is not None:
-                frappe.db.set_single_value("Construction Settings", "enable_progress_measurement_ledger", self._orig_pm_flag)
+                frappe.db.set_single_value(
+                    "Construction Settings", "enable_progress_measurement_ledger", self._orig_pm_flag
+                )
             if self._orig_spr_flag is not None:
-                frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", self._orig_spr_flag)
+                frappe.db.set_single_value(
+                    "Construction Settings", "enable_stage_plan_revisions", self._orig_spr_flag
+                )
 
             h_conc, items_c, stages_c = self._make_locked_boq(
                 f"PM P1-2B Conc {frappe.generate_hash(length=5)}",
@@ -1557,7 +1716,9 @@ class TestProgressMeasurement(FrappeTestCase):
             created_header = h_conc.name
             it_c_staged, it_c_direct = items_c[0], items_c[1]
             st_c = stages_c[it_c_staged.name][0]
-            frappe.db.set_value("BOQ Item Stage", st_c.name, {"measured_executed_qty": 14.0, "certified_qty": 6.0})
+            frappe.db.set_value(
+                "BOQ Item Stage", st_c.name, {"measured_executed_qty": 14.0, "certified_qty": 6.0}
+            )
             frappe.db.set_value("BOQ Item", it_c_staged.name, "quantity_executed", 14.0)
             frappe.db.set_value("BOQ Item", it_c_direct.name, "quantity_executed", 9.0)
             frappe.db.commit()
@@ -1604,13 +1765,24 @@ class TestProgressMeasurement(FrappeTestCase):
                 f"Expected one creator (1, 0) and one skipper (0, 2), got: {out}",
             )
             self.assertEqual(
-                frappe.db.count("Progress Measurement", {"boq_header": created_header, "measurement_type": "Opening Measurement"}),
+                frappe.db.count(
+                    "Progress Measurement",
+                    {"boq_header": created_header, "measurement_type": "Opening Measurement"},
+                ),
                 1,
             )
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "measured_executed_qty")), 14.0)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "legacy_measured_qty")), 14.0)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "legacy_certified_qty")), 6.0)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item", it_c_staged.name, "quantity_executed")), 14.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "measured_executed_qty")), 14.0
+            )
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "legacy_measured_qty")), 14.0
+            )
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st_c.name, "legacy_certified_qty")), 6.0
+            )
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item", it_c_staged.name, "quantity_executed")), 14.0
+            )
             self.assertEqual(flt(frappe.db.get_value("BOQ Item", it_c_direct.name, "quantity_executed")), 9.0)
         finally:
             frappe.set_user("Administrator")
@@ -1717,7 +1889,9 @@ class TestProgressMeasurement(FrappeTestCase):
 
         # Delegated single-header recovery on Project A repairs Project A only, leaving Project B untouched
         frappe.set_user("Administrator")
-        frappe.db.set_value("BOQ Item Stage", st_a.name, "measured_executed_qty", 999.0, update_modified=False)
+        frappe.db.set_value(
+            "BOQ Item Stage", st_a.name, "measured_executed_qty", 999.0, update_modified=False
+        )
         frappe.set_user(owner_a.name)
         rec_a = pm_api.reconcile_ledger_cached_totals(boq_header=h_a.name)
         self.assertGreaterEqual(rec_a["drifts_found"], 1)
@@ -1740,18 +1914,34 @@ class TestProgressMeasurement(FrappeTestCase):
         b1_node = create_execution_node(self.project, "Building 01", is_group=True)
         b1 = b1_node["name"]
         f1 = create_execution_node(
-            self.project, "Ground Floor", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Ground Floor",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         f2 = create_execution_node(
-            self.project, "First Floor", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "First Floor",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         f_dis = create_execution_node(
-            self.project, "Closed Wing", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Closed Wing",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         b2_node = create_execution_node(self.project, "Building 02", is_group=True)
         b2 = b2_node["name"]
         b2_f1 = create_execution_node(
-            self.project, "B2 Ground", parent_node=b2, expected_parent_modified=b2_node["modified"], is_group=False
+            self.project,
+            "B2 Ground",
+            parent_node=b2,
+            expected_parent_modified=b2_node["modified"],
+            is_group=False,
         )["name"]
 
         # Create foreign Project B & node
@@ -1801,7 +1991,9 @@ class TestProgressMeasurement(FrappeTestCase):
         # Assign locations and mark st_om as Omitted / Closed, then disable Closed Wing
         frappe.db.set_value("BOQ Item Stage", st_gf.name, "execution_node", f1)
         frappe.db.set_value("BOQ Item Stage", st_1f.name, "execution_node", f2)
-        frappe.db.set_value("BOQ Item Stage", st_om.name, {"execution_node": f1, "stage_plan_status": "Omitted / Closed"})
+        frappe.db.set_value(
+            "BOQ Item Stage", st_om.name, {"execution_node": f1, "stage_plan_status": "Omitted / Closed"}
+        )
         frappe.db.set_value("BOQ Item Stage", st_dis.name, "execution_node", f_dis)
         frappe.db.set_value("BOQ Item Stage", st_b2.name, "execution_node", b2_f1)
         frappe.db.set_value("Execution Breakdown Node", f_dis, "disabled", 1)
@@ -1828,7 +2020,9 @@ class TestProgressMeasurement(FrappeTestCase):
 
         # Out-of-scope user denied
         frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
-        foreign_se = self._make_user("pm_1b2_fse", ["Site Engineer", "Projects User"], project_scope=proj_b.name)
+        foreign_se = self._make_user(
+            "pm_1b2_fse", ["Site Engineer", "Projects User"], project_scope=proj_b.name
+        )
         frappe.set_user(foreign_se.name)
         with self.assertRaises(frappe.PermissionError):
             get_stages_for_execution_location(hdr.name, b1)
@@ -1846,10 +2040,18 @@ class TestProgressMeasurement(FrappeTestCase):
         tower_node = create_execution_node(self.project, "Tower 1", is_group=True)
         tower = tower_node["name"]
         floor_a = create_execution_node(
-            self.project, "Floor A", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+            self.project,
+            "Floor A",
+            parent_node=tower,
+            expected_parent_modified=tower_node["modified"],
+            is_group=False,
         )["name"]
         floor_b = create_execution_node(
-            self.project, "Floor B", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+            self.project,
+            "Floor B",
+            parent_node=tower,
+            expected_parent_modified=tower_node["modified"],
+            is_group=False,
         )["name"]
 
         hdr, items, stages = self._make_locked_boq(
@@ -1869,7 +2071,9 @@ class TestProgressMeasurement(FrappeTestCase):
         frappe.db.set_value("BOQ Item Stage", st_b.name, "execution_node", floor_b)
         frappe.db.set_value("BOQ Item", it_direct.name, "planned_execution_node", floor_a)
 
-        site_eng = self._make_user("pm_1b2_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_1b2_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_1b2_qs",
             ["QS Engineer", "Projects User"],
@@ -1889,7 +2093,12 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_date": "2026-03-20",
                 "period_cutoff_date": "2026-03-31",
                 "lines": [
-                    {"boq_item": it_staged.name, "boq_item_stage": st_a.name, "entry_mode": "Incremental", "entered_value": 20},
+                    {
+                        "boq_item": it_staged.name,
+                        "boq_item_stage": st_a.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 20,
+                    },
                     {"boq_item": it_direct.name, "entry_mode": "Incremental", "entered_value": 10},
                 ],
             }
@@ -1897,7 +2106,9 @@ class TestProgressMeasurement(FrappeTestCase):
         submit_progress_measurement(pm1.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm1.name)
-        frappe.db.set_value("Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-31 23:59:59", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-31 23:59:59", update_modified=False
+        )
 
         # PM-2: +8 on ST-B assigned to Period 1 (2026-03-31) -> accepted LATE on 2026-04-03 09:30:00
         frappe.set_user(site_eng.name)
@@ -1910,14 +2121,21 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_date": "2026-03-28",
                 "period_cutoff_date": "2026-03-31",
                 "lines": [
-                    {"boq_item": it_staged.name, "boq_item_stage": st_b.name, "entry_mode": "Incremental", "entered_value": 8},
+                    {
+                        "boq_item": it_staged.name,
+                        "boq_item_stage": st_b.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 8,
+                    },
                 ],
             }
         ).insert()
         submit_progress_measurement(pm2.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm2.name)
-        frappe.db.set_value("Progress Measurement", pm2.name, "qs_accepted_on", "2026-04-03 09:30:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement", pm2.name, "qs_accepted_on", "2026-04-03 09:30:00", update_modified=False
+        )
 
         # Snapshot Period 1 BEFORE any Period 2 mutations
         frappe.set_user(qs_eng.name)
@@ -1935,7 +2153,9 @@ class TestProgressMeasurement(FrappeTestCase):
         self.assertIsNone(it1_before["drawing_revised_qty"])
         self.assertEqual(it1_before["effective_unit_price"], 10.0)
         self.assertEqual(it1_before["rate_application_basis"], RATE_BASIS_WHOLE)
-        self.assertEqual(it1_before["rate_bands"], [{"from_qty": 0.0, "to_qty": 100.0, "qty": 100.0, "rate": 10.0}])
+        self.assertEqual(
+            it1_before["rate_bands"], [{"from_qty": 0.0, "to_qty": 100.0, "qty": 100.0, "rate": 10.0}]
+        )
         st_a_before = next(s for s in it1_before["stage_breakdown"] if s["boq_item_stage"] == st_a.name)
         st_b_before = next(s for s in it1_before["stage_breakdown"] if s["boq_item_stage"] == st_b.name)
         self.assertEqual(st_a_before["cum_accepted_measured_qty"], 20.0)
@@ -1975,7 +2195,13 @@ class TestProgressMeasurement(FrappeTestCase):
         submit_progress_measurement(pm3_corr.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm3_corr.name)
-        frappe.db.set_value("Progress Measurement", pm3_corr.name, "qs_accepted_on", "2026-04-05 14:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement",
+            pm3_corr.name,
+            "qs_accepted_on",
+            "2026-04-05 14:00:00",
+            update_modified=False,
+        )
 
         # 2) Location & parent rename on 2026-04-10 (real Version tracking via update_node!)
         frappe.set_user("Administrator")
@@ -2014,7 +2240,13 @@ class TestProgressMeasurement(FrappeTestCase):
             status="Draft",
             reason="Additional slab thickness per DWG-STR-101 R2",
         )
-        frappe.db.set_value("BOQ Quantity Revision", rev.name, "scope_approved_on", "2026-04-12 09:00:00", update_modified=False)
+        frappe.db.set_value(
+            "BOQ Quantity Revision",
+            rev.name,
+            "scope_approved_on",
+            "2026-04-12 09:00:00",
+            update_modified=False,
+        )
 
         # Commercial pricing on 2026-04-15 (100@10 + 30@12 = 1,360)
         rev.reload()
@@ -2024,7 +2256,9 @@ class TestProgressMeasurement(FrappeTestCase):
         rev.rate_change_justification = "Approved excess rate"
         rev.status = "Approved"
         rev.save(ignore_permissions=True)
-        frappe.db.set_value("BOQ Quantity Revision", rev.name, "approved_on", "2026-04-15 11:00:00", update_modified=False)
+        frappe.db.set_value(
+            "BOQ Quantity Revision", rev.name, "approved_on", "2026-04-15 11:00:00", update_modified=False
+        )
 
         # Re-query Period 1 (2026-03-31) -> MUST BE 100% IDENTICAL TO BEFORE!
         frappe.set_user(qs_eng.name)
@@ -2096,7 +2330,9 @@ class TestProgressMeasurement(FrappeTestCase):
         cut = reconcile_and_create_opening_measurements(boq_header=hdr.name, cutover_date="2026-03-15")
         self.assertEqual(len(cut["created_openings"]), 1)
 
-        site_eng = self._make_user("pm_1b2_ose", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_1b2_ose", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_1b2_oqs",
             ["QS Engineer", "Projects User"],
@@ -2113,14 +2349,25 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_date": "2026-03-20",
                 "period_cutoff_date": "2026-03-31",
                 "lines": [
-                    {"boq_item": it_staged.name, "boq_item_stage": st_pos.name, "entry_mode": "Incremental", "entered_value": 5},
+                    {
+                        "boq_item": it_staged.name,
+                        "boq_item_stage": st_pos.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 5,
+                    },
                 ],
             }
         ).insert()
         submit_progress_measurement(pm_reg.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm_reg.name)
-        frappe.db.set_value("Progress Measurement", pm_reg.name, "qs_accepted_on", "2026-03-25 12:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement",
+            pm_reg.name,
+            "qs_accepted_on",
+            "2026-03-25 12:00:00",
+            update_modified=False,
+        )
 
         # 1) Query BEFORE cutover_date (2026-03-10 < 2026-03-15): pre-opening history flagged unavailable
         snap_pre = get_accepted_progress_as_of(hdr.name, "2026-03-10")
@@ -2165,7 +2412,9 @@ class TestProgressMeasurement(FrappeTestCase):
                 "company": self.company,
             }
         ).insert(ignore_permissions=True)
-        other_qs = self._make_user("pm_1b2_oqs_deny", ["QS Engineer", "Projects User"], project_scope=proj_other.name)
+        other_qs = self._make_user(
+            "pm_1b2_oqs_deny", ["QS Engineer", "Projects User"], project_scope=proj_other.name
+        )
         frappe.set_user(other_qs.name)
         with self.assertRaises(frappe.PermissionError):
             get_accepted_progress_as_of(hdr.name, "2026-03-31")
@@ -2179,10 +2428,18 @@ class TestProgressMeasurement(FrappeTestCase):
         tower_node = create_execution_node(self.project, "Tower P1", is_group=True)
         tower = tower_node["name"]
         floor_a = create_execution_node(
-            self.project, "Floor P1-A", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+            self.project,
+            "Floor P1-A",
+            parent_node=tower,
+            expected_parent_modified=tower_node["modified"],
+            is_group=False,
         )["name"]
         floor_b = create_execution_node(
-            self.project, "Floor P1-B", parent_node=tower, expected_parent_modified=tower_node["modified"], is_group=False
+            self.project,
+            "Floor P1-B",
+            parent_node=tower,
+            expected_parent_modified=tower_node["modified"],
+            is_group=False,
         )["name"]
 
         hdr, items, stages = self._make_locked_boq(
@@ -2214,7 +2471,9 @@ class TestProgressMeasurement(FrappeTestCase):
             (hdr.name,),
         )
 
-        site_eng = self._make_user("pm_p11_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_p11_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_p11_qs",
             ["QS Engineer", "Projects User"],
@@ -2237,15 +2496,18 @@ class TestProgressMeasurement(FrappeTestCase):
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm_mar.name)
         frappe.db.set_value(
-            "Progress Measurement", pm_mar.name, "qs_accepted_on", "2026-03-25 14:00:00", update_modified=False
+            "Progress Measurement",
+            pm_mar.name,
+            "qs_accepted_on",
+            "2026-03-25 14:00:00",
+            update_modified=False,
         )
 
         # Capture March snapshot BEFORE April mutations
         mar_before = get_accepted_progress_as_of(hdr.name, "2026-03-31")
         mar_item_ids_before = [r["boq_item"] for r in mar_before["items"]]
         mar_stage_ids_before = {
-            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]]
-            for r in mar_before["items"]
+            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]] for r in mar_before["items"]
         }
         self.assertEqual(mar_item_ids_before, sorted([it1.name, it2.name]))
         self.assertEqual(mar_stage_ids_before, {it1.name: [st1_a.name, st1_b.name], it2.name: []})
@@ -2279,7 +2541,11 @@ class TestProgressMeasurement(FrappeTestCase):
         it3_name = new_item_res["boq_item"]
         rev3_name = new_item_res["revision"]
         frappe.db.set_value(
-            "BOQ Quantity Revision", rev3_name, "scope_approved_on", "2026-04-12 09:00:00", update_modified=False
+            "BOQ Quantity Revision",
+            rev3_name,
+            "scope_approved_on",
+            "2026-04-12 09:00:00",
+            update_modified=False,
         )
         frappe.db.sql(
             "UPDATE `tabExecution Mapping Audit` SET changed_on = '2026-04-12 09:00:00' WHERE boq_item = %s",
@@ -2306,7 +2572,9 @@ class TestProgressMeasurement(FrappeTestCase):
                 "new_planned_qty": 20,
             },
         ]
-        spr_doc = frappe.get_doc({"doctype": "Stage Plan Revision", **spr_payload}).insert(ignore_permissions=True)
+        spr_doc = frappe.get_doc({"doctype": "Stage Plan Revision", **spr_payload}).insert(
+            ignore_permissions=True
+        )
         apply_stage_plan_revision(spr_doc.name)
         frappe.db.set_value(
             "Stage Plan Revision", spr_doc.name, "approved_on", "2026-04-12 10:00:00", update_modified=False
@@ -2350,9 +2618,7 @@ class TestProgressMeasurement(FrappeTestCase):
         #    and first-split stages, then rerun March: March's complete item & stage IDs MUST stay identical,
         #    while pre_opening_history_unavailable is preserved ONLY for March-existent st1_a (legacy 6.0).
         frappe.set_user("Administrator")
-        cut_apr = reconcile_and_create_opening_measurements(
-            boq_header=hdr.name, cutover_date="2026-04-15"
-        )
+        cut_apr = reconcile_and_create_opening_measurements(boq_header=hdr.name, cutover_date="2026-04-15")
         self.assertEqual(len(cut_apr["created_openings"]), 1)
         self.assertEqual(cut_apr["created_openings"][0]["line_count"], 5)
 
@@ -2360,8 +2626,7 @@ class TestProgressMeasurement(FrappeTestCase):
         mar_after_cut = get_accepted_progress_as_of(hdr.name, "2026-03-31")
         mar_item_ids_after_cut = [r["boq_item"] for r in mar_after_cut["items"]]
         mar_stage_ids_after_cut = {
-            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]]
-            for r in mar_after_cut["items"]
+            r["boq_item"]: [s["boq_item_stage"] for s in r["stage_breakdown"]] for r in mar_after_cut["items"]
         }
         self.assertEqual(mar_item_ids_after_cut, mar_item_ids_before)
         self.assertEqual(mar_stage_ids_after_cut, mar_stage_ids_before)
@@ -2421,14 +2686,18 @@ class TestProgressMeasurement(FrappeTestCase):
         cut = reconcile_and_create_opening_measurements(boq_header=hdr.name, cutover_date="2026-03-31")
         sys_pm_name = cut["created_openings"][0]["progress_measurement"]
         # Simulate import running after month end (2026-04-03) while documenting cutover 2026-03-31
-        frappe.db.set_value("Progress Measurement", sys_pm_name, "imported_on", "2026-04-03 09:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement", sys_pm_name, "imported_on", "2026-04-03 09:00:00", update_modified=False
+        )
         sys_pm = frappe.get_doc("Progress Measurement", sys_pm_name)
         self.assertEqual(sys_pm.is_system_opening, 1)
         self.assertFalse(sys_pm.qs_accepted_on)
 
         # Human-reviewed Opening Measurement on it_hum/st_hum (+11.0, period_cutoff_date = 2026-03-31),
         # submitted and accepted by QS in April (2026-04-03 09:00:00)
-        site_eng = self._make_user("pm_p12_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_p12_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_p12_qs",
             ["QS Engineer", "Projects User"],
@@ -2457,7 +2726,13 @@ class TestProgressMeasurement(FrappeTestCase):
         submit_progress_measurement(pm_hum.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm_hum.name)
-        frappe.db.set_value("Progress Measurement", pm_hum.name, "qs_accepted_on", "2026-04-03 09:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement",
+            pm_hum.name,
+            "qs_accepted_on",
+            "2026-04-03 09:00:00",
+            update_modified=False,
+        )
         pm_hum.reload()
         self.assertEqual(pm_hum.is_system_opening, 0)
         self.assertEqual(str(pm_hum.qs_accepted_on), "2026-04-03 09:00:00")
@@ -2499,16 +2774,28 @@ class TestProgressMeasurement(FrappeTestCase):
         b1_node = create_execution_node(self.project, "Bldg P1-3", is_group=True)
         b1 = b1_node["name"]
         f1 = create_execution_node(
-            self.project, "Floor 1", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Floor 1",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         f2 = create_execution_node(
-            self.project, "Floor 2", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Floor 2",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
 
         hdr, items, stages = self._make_locked_boq(
             "PM 1B-2 P1-3 SameProj Perm",
             items_spec=[
-                {"title": "MEP Slab", "qty": 100, "stages": [("M-1", "Floor 1 Stage", 50), ("M-2", "Floor 2 Stage", 50)]}
+                {
+                    "title": "MEP Slab",
+                    "qty": 100,
+                    "stages": [("M-1", "Floor 1 Stage", 50), ("M-2", "Floor 2 Stage", 50)],
+                }
             ],
         )
         it = items[0]
@@ -2516,7 +2803,9 @@ class TestProgressMeasurement(FrappeTestCase):
         frappe.db.set_value("BOQ Item Stage", st1.name, "execution_node", f1)
         frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
 
-        site_eng = self._make_user("pm_p13_se", ["Site Engineer", "Projects User"], project_scope=self.project)
+        site_eng = self._make_user(
+            "pm_p13_se", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_p13_qs",
             ["QS Engineer", "Projects User"],
@@ -2534,13 +2823,22 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": "2026-03-18",
                 "period_cutoff_date": "2026-03-31",
-                "lines": [{"boq_item": it.name, "boq_item_stage": st1.name, "entry_mode": "Incremental", "entered_value": 10}],
+                "lines": [
+                    {
+                        "boq_item": it.name,
+                        "boq_item_stage": st1.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 10,
+                    }
+                ],
             }
         ).insert()
         submit_progress_measurement(pm1.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm1.name)
-        frappe.db.set_value("Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-20 12:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement", pm1.name, "qs_accepted_on", "2026-03-20 12:00:00", update_modified=False
+        )
 
         frappe.set_user(site_eng.name)
         pm2 = frappe.get_doc(
@@ -2551,19 +2849,30 @@ class TestProgressMeasurement(FrappeTestCase):
                 "measurement_type": "Regular Period",
                 "measurement_date": "2026-03-22",
                 "period_cutoff_date": "2026-03-31",
-                "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 15}],
+                "lines": [
+                    {
+                        "boq_item": it.name,
+                        "boq_item_stage": st2.name,
+                        "entry_mode": "Incremental",
+                        "entered_value": 15,
+                    }
+                ],
             }
         ).insert()
         submit_progress_measurement(pm2.name)
         frappe.set_user(qs_eng.name)
         accept_progress_measurement(pm2.name)
-        frappe.db.set_value("Progress Measurement", pm2.name, "qs_accepted_on", "2026-03-25 12:00:00", update_modified=False)
+        frappe.db.set_value(
+            "Progress Measurement", pm2.name, "qs_accepted_on", "2026-03-25 12:00:00", update_modified=False
+        )
 
         frappe.set_user("Administrator")
         frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
 
         # Subcase A: Same-project user who can read BOQ Header, restricted to Floor 1 only (f2 denied)
-        node_user = self._make_user("pm_p13_node_u", ["Site Engineer", "Projects User"], project_scope=self.project)
+        node_user = self._make_user(
+            "pm_p13_node_u", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         frappe.get_doc(
             {
                 "doctype": "User Permission",
@@ -2605,7 +2914,9 @@ class TestProgressMeasurement(FrappeTestCase):
 
         # Subcase B: Same-project user who can read BOQ + all nodes/items/stages, restricted to PM-1 only (PM-2 denied)
         frappe.set_user("Administrator")
-        sheet_user = self._make_user("pm_p13_sheet_u", ["Site Engineer", "Projects User"], project_scope=self.project)
+        sheet_user = self._make_user(
+            "pm_p13_sheet_u", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         frappe.get_doc(
             {
                 "doctype": "User Permission",
@@ -2652,18 +2963,28 @@ class TestProgressMeasurement(FrappeTestCase):
         b1_node = create_execution_node(self.project, "Bldg LQ-1", is_group=True)
         b1 = b1_node["name"]
         f1 = create_execution_node(
-            self.project, "Floor LQ-1", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Floor LQ-1",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         f2 = create_execution_node(
-            self.project, "Floor LQ-2", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Floor LQ-2",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )["name"]
         f_dis_created = create_execution_node(
-            self.project, "Floor LQ-Dis", parent_node=b1, expected_parent_modified=b1_node["modified"], is_group=False
+            self.project,
+            "Floor LQ-Dis",
+            parent_node=b1,
+            expected_parent_modified=b1_node["modified"],
+            is_group=False,
         )
         f_dis = f_dis_created["name"]
-        set_execution_node_disabled(
-            self.project, f_dis, str(f_dis_created["modified"]), 1
-        )
+        set_execution_node_disabled(self.project, f_dis, str(f_dis_created["modified"]), 1)
 
         other_proj = frappe.get_doc(
             {
@@ -2676,7 +2997,11 @@ class TestProgressMeasurement(FrappeTestCase):
         hdr, items, stages = self._make_locked_boq(
             "PM 1B-2 LinkQuery BOQ",
             items_spec=[
-                {"title": "Wall Works", "qty": 100, "stages": [("W-1", "Floor 1 Wall", 60), ("W-2", "Floor 2 Wall", 40)]}
+                {
+                    "title": "Wall Works",
+                    "qty": 100,
+                    "stages": [("W-1", "Floor 1 Wall", 60), ("W-2", "Floor 2 Wall", 40)],
+                }
             ],
         )
         it = items[0]
@@ -2684,8 +3009,12 @@ class TestProgressMeasurement(FrappeTestCase):
         frappe.db.set_value("BOQ Item Stage", st1.name, "execution_node", f1)
         frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
 
-        planner = self._make_user("pm_lq_planner", ["Project Manager", "Projects User"], project_scope=self.project)
-        restricted = self._make_user("pm_lq_restr", ["Site Engineer", "Projects User"], project_scope=self.project)
+        planner = self._make_user(
+            "pm_lq_planner", ["Project Manager", "Projects User"], project_scope=self.project
+        )
+        restricted = self._make_user(
+            "pm_lq_restr", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         frappe.get_doc(
             {
                 "doctype": "User Permission",
@@ -2695,7 +3024,9 @@ class TestProgressMeasurement(FrappeTestCase):
                 "apply_to_all_doctypes": 1,
             }
         ).insert(ignore_permissions=True)
-        outsider = self._make_user("pm_lq_out", ["Site Engineer", "Projects User"], project_scope=other_proj.name)
+        outsider = self._make_user(
+            "pm_lq_out", ["Site Engineer", "Projects User"], project_scope=other_proj.name
+        )
 
         frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
 
@@ -2779,7 +3110,14 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": nowdate(),
                     "period_cutoff_date": nowdate(),
-                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 5}],
+                    "lines": [
+                        {
+                            "boq_item": it.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 5,
+                        }
+                    ],
                 }
             ).insert()
         with self.assertRaises(frappe.PermissionError):
@@ -2792,7 +3130,14 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": nowdate(),
                     "period_cutoff_date": nowdate(),
-                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 5}],
+                    "lines": [
+                        {
+                            "boq_item": it.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 5,
+                        }
+                    ],
                 }
             ).insert()
 
@@ -2815,16 +3160,12 @@ class TestProgressMeasurement(FrappeTestCase):
             ["GET"],
         )
         frappe.set_user(planner.name)
-        picker_all = pm_api.get_execution_locations_for_filter(
-            project=self.project, boq_header=hdr.name
-        )
+        picker_all = pm_api.get_execution_locations_for_filter(project=self.project, boq_header=hdr.name)
         self.assertEqual({row["name"] for row in picker_all}, {b1, f1, f2})
         self.assertNotIn(f_dis, {row["name"] for row in picker_all})
 
         frappe.set_user(restricted.name)
-        picker_restr = pm_api.get_execution_locations_for_filter(
-            project=self.project, boq_header=hdr.name
-        )
+        picker_restr = pm_api.get_execution_locations_for_filter(project=self.project, boq_header=hdr.name)
         self.assertEqual([row["name"] for row in picker_restr], [f1])
 
         frappe.set_user(outsider.name)
@@ -2849,16 +3190,16 @@ class TestProgressMeasurement(FrappeTestCase):
 
         hdr, items, stages = self._make_locked_boq(
             "PM 1B-2 P1-4 DraftMask",
-            items_spec=[
-                {"title": "Core Slab", "qty": 50, "stages": [("P4-S2", "Floor P1-4 Slab", 50)]}
-            ],
+            items_spec=[{"title": "Core Slab", "qty": 50, "stages": [("P4-S2", "Floor P1-4 Slab", 50)]}],
         )
         it = items[0]
         st2 = stages[it.name][0]
         frappe.db.set_value("BOQ Item Stage", st2.name, "execution_node", f2)
 
         eng_a = self._make_user("pm_p14_enga", ["Site Engineer", "Projects User"], project_scope=self.project)
-        planner_b = self._make_user("pm_p14_planb", ["Site Engineer", "Projects User"], project_scope=self.project)
+        planner_b = self._make_user(
+            "pm_p14_planb", ["Site Engineer", "Projects User"], project_scope=self.project
+        )
         qs_eng = self._make_user(
             "pm_p14_qs",
             ["QS Engineer", "Projects User"],
@@ -2895,7 +3236,14 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": "2026-03-18",
                     "period_cutoff_date": "2026-03-31",
-                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 15}],
+                    "lines": [
+                        {
+                            "boq_item": it.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 15,
+                        }
+                    ],
                 }
             ).insert()
             submit_progress_measurement(pm_a.name)
@@ -2912,7 +3260,14 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": "2026-03-19",
                     "period_cutoff_date": "2026-03-31",
-                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 4}],
+                    "lines": [
+                        {
+                            "boq_item": it.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 4,
+                        }
+                    ],
                 }
             ).insert()
             submit_progress_measurement(pm_b1.name)
@@ -2951,7 +3306,14 @@ class TestProgressMeasurement(FrappeTestCase):
                     "measurement_type": "Regular Period",
                     "measurement_date": "2026-03-22",
                     "period_cutoff_date": "2026-03-31",
-                    "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Incremental", "entered_value": 40}],
+                    "lines": [
+                        {
+                            "boq_item": it.name,
+                            "boq_item_stage": st2.name,
+                            "entry_mode": "Incremental",
+                            "entered_value": 40,
+                        }
+                    ],
                 }
             ).insert()
             pm_inc.reload()
@@ -2979,7 +3341,14 @@ class TestProgressMeasurement(FrappeTestCase):
                         "measurement_type": "Regular Period",
                         "measurement_date": "2026-03-22",
                         "period_cutoff_date": "2026-03-31",
-                        "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Cumulative", "entered_value": 25}],
+                        "lines": [
+                            {
+                                "boq_item": it.name,
+                                "boq_item_stage": st2.name,
+                                "entry_mode": "Cumulative",
+                                "entered_value": 25,
+                            }
+                        ],
                     }
                 ).insert()
 
@@ -2992,7 +3361,14 @@ class TestProgressMeasurement(FrappeTestCase):
                         "measurement_type": "Regular Period",
                         "measurement_date": "2026-03-22",
                         "period_cutoff_date": "2026-03-31",
-                        "lines": [{"boq_item": it.name, "boq_item_stage": st2.name, "entry_mode": "Percent of Stage Planned", "entered_value": 50}],
+                        "lines": [
+                            {
+                                "boq_item": it.name,
+                                "boq_item_stage": st2.name,
+                                "entry_mode": "Percent of Stage Planned",
+                                "entered_value": 50,
+                            }
+                        ],
                     }
                 ).insert()
 
@@ -3078,7 +3454,9 @@ class TestProgressMeasurement(FrappeTestCase):
             self.assertEqual(flt(pm_inc.lines[0].period_qty_delta), 5.0)
             self.assertEqual(flt(pm_inc.lines[0].resulting_cumulative_qty), 24.0)
             self.assertEqual(pm_inc.lines[0].exceeds_approved_scope, 1)
-            self.assertEqual(flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 24.0)
+            self.assertEqual(
+                flt(frappe.db.get_value("BOQ Item Stage", st2.name, "measured_executed_qty")), 24.0
+            )
             self.assertEqual(flt(frappe.db.get_value("BOQ Item", it.name, "quantity_executed")), 24.0)
 
             # A real Version row ensures Desk timeline metadata cannot bypass field masking.
@@ -3098,10 +3476,10 @@ class TestProgressMeasurement(FrappeTestCase):
                 }
             ).insert(ignore_permissions=True)
 
-            from frappe.api.v1 import read_doc
-            from frappe.api.v1 import update_doc
+            from frappe.api.v1 import read_doc, update_doc
             from frappe.desk.form.load import getdoc
             from frappe.utils.response import as_json as serialize_response
+
             from construction.api.progress_measurement_api import get_safe_docinfo
 
             def desk_payload(user):
@@ -3168,6 +3546,8 @@ class TestProgressMeasurement(FrappeTestCase):
             assert_qs_values(v1_payload(qs_eng.name))
         finally:
             frappe.set_user("Administrator")
-            frappe.db.set_value("DocPerm", site_eng_perm_name, "if_owner", orig_if_owner, update_modified=False)
+            frappe.db.set_value(
+                "DocPerm", site_eng_perm_name, "if_owner", orig_if_owner, update_modified=False
+            )
             frappe.clear_cache(doctype="Progress Measurement")
             frappe.local.role_permissions.clear()

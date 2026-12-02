@@ -7,9 +7,7 @@ from construction.services import progress_measurement as pm_service
 
 @frappe.whitelist(methods=["GET"])
 def get_stages_for_execution_location(boq_header: str, execution_node: str):
-    return pm_service.get_stages_for_execution_location(
-        boq_header=boq_header, execution_node=execution_node
-    )
+    return pm_service.get_stages_for_execution_location(boq_header=boq_header, execution_node=execution_node)
 
 
 @frappe.whitelist()
@@ -35,9 +33,7 @@ def search_execution_location_filter(
 
 
 @frappe.whitelist(methods=["GET"])
-def get_execution_locations_for_filter(
-    project: str | None = None, boq_header: str | None = None
-):
+def get_execution_locations_for_filter(project: str | None = None, boq_header: str | None = None):
     return pm_service.search_execution_location_filter(
         doctype="Execution Breakdown Node",
         txt="",

@@ -100,7 +100,9 @@ def enforce_stage_plan_authority(boq_header: str, project: str | None = None):
         roles = set(frappe.get_roles(user))
         if not roles.intersection(PLANNER_ROLES):
             frappe.throw(
-                _("Only Project Manager, Construction Owner, or System Manager may manage Stage Plan Revisions."),
+                _(
+                    "Only Project Manager, Construction Owner, or System Manager may manage Stage Plan Revisions."
+                ),
                 frappe.PermissionError,
             )
         frappe.has_permission("BOQ Header", "write", doc=boq_header, throw=True)
@@ -379,7 +381,11 @@ def apply_stage_plan_revision(name: str) -> dict:
 
     # Lock all existing BOQ Item Stages for this item in deterministic name order
     has_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
-    plan_status_col = "COALESCE(stage_plan_status, 'Active') AS stage_plan_status" if has_plan_status else "'Active' AS stage_plan_status"
+    plan_status_col = (
+        "COALESCE(stage_plan_status, 'Active') AS stage_plan_status"
+        if has_plan_status
+        else "'Active' AS stage_plan_status"
+    )
     locked_stages = current_boq_sql(
         f"""
         SELECT name, boq_item, boq_header, stage_code, stage_name, stage_status,
@@ -442,7 +448,11 @@ def apply_stage_plan_revision(name: str) -> dict:
             ).format(flt(doc.target_total_qty), live_target_qty),
             frappe.ValidationError,
         )
-    if (doc.triggering_revision or "") and (live_triggering_rev or "") and doc.triggering_revision != live_triggering_rev:
+    if (
+        (doc.triggering_revision or "")
+        and (live_triggering_rev or "")
+        and doc.triggering_revision != live_triggering_rev
+    ):
         frappe.throw(
             _(
                 "Stale Stage Plan Revision snapshot: authoritative revision changed from {0} to {1}. Prepare a fresh revision."
@@ -482,7 +492,9 @@ def apply_stage_plan_revision(name: str) -> dict:
                     frappe.ValidationError,
                 )
             if not (line.stage_name or "").strip():
-                frappe.throw(_("Row {0}: Stage Name is required for a new stage.").format(idx), frappe.ValidationError)
+                frappe.throw(
+                    _("Row {0}: Stage Name is required for a new stage.").format(idx), frappe.ValidationError
+                )
             if flt(line.new_planned_qty) <= 0:
                 frappe.throw(
                     _("Row {0}: 'Add New Stage' requires a positive New Planned Qty.").format(idx),
@@ -561,7 +573,9 @@ def apply_stage_plan_revision(name: str) -> dict:
 
         if line.action == "Keep" and abs(flt(line.new_planned_qty) - flt(live_stage.planned_qty)) > TOLERANCE:
             frappe.throw(
-                _("Row {0}: Action 'Keep' requires New Planned Qty to match Previous Planned Qty.").format(idx),
+                _("Row {0}: Action 'Keep' requires New Planned Qty to match Previous Planned Qty.").format(
+                    idx
+                ),
                 frappe.ValidationError,
             )
         if line.action == "Mark Omitted" and abs(flt(line.new_planned_qty)) > TOLERANCE:
@@ -585,7 +599,9 @@ def apply_stage_plan_revision(name: str) -> dict:
         measured_snap = flt(live_stage.measured_executed_qty)
         line.measured_qty_snapshot = measured_snap
         line.certified_qty_snapshot = flt(live_stage.certified_qty)
-        over_plan = max(0.0, measured_snap - (0.0 if line.action == "Mark Omitted" else flt(line.new_planned_qty)))
+        over_plan = max(
+            0.0, measured_snap - (0.0 if line.action == "Mark Omitted" else flt(line.new_planned_qty))
+        )
         line.over_plan_qty = over_plan
         total_over_plan += over_plan
 
@@ -593,9 +609,9 @@ def apply_stage_plan_revision(name: str) -> dict:
     missing_active = sorted(set(active_stages_by_name) - seen_stages)
     if missing_active:
         frappe.throw(
-            _(
-                "Stage Plan Revision is missing active stage(s) for BOQ Item {0}: {1}."
-            ).format(doc.boq_item, ", ".join(missing_active)),
+            _("Stage Plan Revision is missing active stage(s) for BOQ Item {0}: {1}.").format(
+                doc.boq_item, ", ".join(missing_active)
+            ),
             frappe.ValidationError,
         )
 
@@ -617,7 +633,11 @@ def apply_stage_plan_revision(name: str) -> dict:
             # Apply updates/omissions/additions in deterministic order (sorted existing stages, then additions)
             ordered_lines = sorted(
                 doc.lines,
-                key=lambda row: (1 if row.action == "Add New Stage" else 0, row.boq_item_stage or "", row.idx or 0),
+                key=lambda row: (
+                    1 if row.action == "Add New Stage" else 0,
+                    row.boq_item_stage or "",
+                    row.idx or 0,
+                ),
             )
             for line in ordered_lines:
                 stage_name = _apply_stage_line(
@@ -672,7 +692,9 @@ def reject_stage_plan_revision(name: str, reason: str | None = None) -> dict:
     enforce_stage_plan_authority(doc.boq_header, project=doc.project)
 
     if doc.status == "Applied":
-        frappe.throw(_("Applied Stage Plan Revision {0} cannot be rejected.").format(doc.name), frappe.ValidationError)
+        frappe.throw(
+            _("Applied Stage Plan Revision {0} cannot be rejected.").format(doc.name), frappe.ValidationError
+        )
     if doc.status == "Rejected":
         return {"success": True, "already_rejected": True, "stage_plan_revision": doc.name}
 

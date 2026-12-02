@@ -40,9 +40,7 @@ class TestStagePlanRevisions(FrappeTestCase):
         self.project = get_or_create_test_project()
         frappe.db.delete("User Scope Context", {"user": "Administrator"})
         self._created_files = []
-        self._orig_flag = frappe.db.get_single_value(
-            "Construction Settings", "enable_stage_plan_revisions"
-        )
+        self._orig_flag = frappe.db.get_single_value("Construction Settings", "enable_stage_plan_revisions")
         frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", 1)
 
     def tearDown(self):
@@ -830,6 +828,7 @@ class TestStagePlanRevisions(FrappeTestCase):
         - Partial visibility suppresses whole-item Plan Variance (zero hidden-stage disclosure).
         - Both Desk payload and CSV/XLSX exports use the agreed 'Original Qty' label."""
         import csv
+
         import openpyxl
 
         created_headers = []
@@ -968,14 +967,18 @@ class TestStagePlanRevisions(FrappeTestCase):
         finally:
             frappe.set_user("Administrator")
             if self._orig_flag is not None:
-                frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", self._orig_flag)
+                frappe.db.set_single_value(
+                    "Construction Settings", "enable_stage_plan_revisions", self._orig_flag
+                )
             if created_user:
                 frappe.db.delete("User Permission", {"user": created_user})
                 frappe.db.delete("User Scope Context", {"user": created_user})
                 frappe.db.delete("Has Role", {"parent": created_user})
                 frappe.db.delete("User", {"name": created_user})
             for hname in created_headers:
-                vo_names = frappe.get_all("Variation Order", {"boq_header": hname}, pluck="name") or ["__none__"]
+                vo_names = frappe.get_all("Variation Order", {"boq_header": hname}, pluck="name") or [
+                    "__none__"
+                ]
                 frappe.db.delete("VO Line", {"parent": ("in", vo_names)})
                 frappe.db.delete("Variation Order", {"boq_header": hname})
                 frappe.db.delete("BOQ Quantity Revision", {"boq_header": hname})
@@ -1171,10 +1174,14 @@ class TestStagePlanRevisions(FrappeTestCase):
             if old_flag is not None:
                 frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", old_flag)
             for hname in created_headers:
-                spr_names = frappe.get_all("Stage Plan Revision", {"boq_header": hname}, pluck="name") or ["__none__"]
+                spr_names = frappe.get_all("Stage Plan Revision", {"boq_header": hname}, pluck="name") or [
+                    "__none__"
+                ]
                 frappe.db.delete("Stage Plan Revision Line", {"parent": ("in", spr_names)})
                 frappe.db.delete("Stage Plan Revision", {"boq_header": hname})
-                vo_names = frappe.get_all("Variation Order", {"boq_header": hname}, pluck="name") or ["__none__"]
+                vo_names = frappe.get_all("Variation Order", {"boq_header": hname}, pluck="name") or [
+                    "__none__"
+                ]
                 frappe.db.delete("VO Line", {"parent": ("in", vo_names)})
                 frappe.db.delete("Variation Order", {"boq_header": hname})
                 frappe.db.delete("BOQ Quantity Revision", {"boq_header": hname})

@@ -473,20 +473,15 @@
 		thead.style.background = "var(--card-bg, #ffffff)";
 
 		const headRow = document.createElement("tr");
-		[
-			__("Date"),
-			__("Action"),
-			__("From"),
-			__("To"),
-			__("Reason"),
-			__("Changed By"),
-		].forEach((label) => {
-			const th = document.createElement("th");
-			th.setAttribute("scope", "col");
-			th.style.whiteSpace = "nowrap";
-			th.textContent = label;
-			headRow.appendChild(th);
-		});
+		[__("Date"), __("Action"), __("From"), __("To"), __("Reason"), __("Changed By")].forEach(
+			(label) => {
+				const th = document.createElement("th");
+				th.setAttribute("scope", "col");
+				th.style.whiteSpace = "nowrap";
+				th.textContent = label;
+				headRow.appendChild(th);
+			}
+		);
 		thead.appendChild(headRow);
 		table.appendChild(thead);
 
@@ -555,7 +550,9 @@
 				const nodes = (r && r.message) || [];
 				if (!nodes.length) {
 					frappe.show_alert({
-						message: __("No eligible active leaf execution locations found for this project."),
+						message: __(
+							"No eligible active leaf execution locations found for this project."
+						),
 						indicator: "orange",
 					});
 					return;
@@ -940,36 +937,34 @@
 				refreshStageExecutionLocationUI(frm);
 				return;
 			}
-			frappe.db
-				.get_value("BOQ Item", nextItem, ["boq_header", "structure"])
-				.then((r) => {
+			frappe.db.get_value("BOQ Item", nextItem, ["boq_header", "structure"]).then((r) => {
+				if (
+					frm.__ct_boq_item_lookup_id !== lookupId ||
+					(frm.doc.boq_item || "") !== nextItem
+				) {
+					return;
+				}
+				const d = r?.message || {};
+				const pending = [];
+				frm.__ct_syncing_boq_chain = true;
+				if (d.boq_header && frm.doc.boq_header !== d.boq_header) {
+					pending.push(frm.set_value("boq_header", d.boq_header));
+				}
+				if (d.structure && frm.doc.boq_structure !== d.structure) {
+					pending.push(frm.set_value("boq_structure", d.structure));
+				}
+				return Promise.all(pending).finally(() => {
+					frm.__ct_syncing_boq_chain = false;
 					if (
 						frm.__ct_boq_item_lookup_id !== lookupId ||
 						(frm.doc.boq_item || "") !== nextItem
 					) {
 						return;
 					}
-					const d = r?.message || {};
-					const pending = [];
-					frm.__ct_syncing_boq_chain = true;
-					if (d.boq_header && frm.doc.boq_header !== d.boq_header) {
-						pending.push(frm.set_value("boq_header", d.boq_header));
-					}
-					if (d.structure && frm.doc.boq_structure !== d.structure) {
-						pending.push(frm.set_value("boq_structure", d.structure));
-					}
-					return Promise.all(pending).finally(() => {
-						frm.__ct_syncing_boq_chain = false;
-						if (
-							frm.__ct_boq_item_lookup_id !== lookupId ||
-							(frm.doc.boq_item || "") !== nextItem
-						) {
-							return;
-						}
-						updateStageGuidance(frm);
-						refreshStageExecutionLocationUI(frm);
-					});
+					updateStageGuidance(frm);
+					refreshStageExecutionLocationUI(frm);
 				});
+			});
 		},
 
 		planned_qty(frm) {

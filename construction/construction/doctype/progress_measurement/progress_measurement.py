@@ -207,9 +207,7 @@ class ProgressMeasurement(Document):
             curr_lines = [self._line_snapshot_tuple(r) for r in (self.lines or [])]
             if prev_lines != curr_lines:
                 frappe.throw(
-                    _(
-                        "Cannot modify lines on a Submitted Progress Measurement. Use QS Accept or Reject."
-                    ),
+                    _("Cannot modify lines on a Submitted Progress Measurement. Use QS Accept or Reject."),
                     frappe.ValidationError,
                 )
 
@@ -277,14 +275,10 @@ class ProgressMeasurement(Document):
             allowed_nodes = _get_allowed_execution_nodes_for_user(frappe.session.user)
             if allowed_nodes is not None and self.execution_node_filter not in allowed_nodes:
                 frappe.throw(
-                    _("Not permitted to access Execution Location '{0}'.").format(
-                        self.execution_node_filter
-                    ),
+                    _("Not permitted to access Execution Location '{0}'.").format(self.execution_node_filter),
                     frappe.PermissionError,
                 )
-            node_proj = frappe.db.get_value(
-                "Execution Breakdown Node", self.execution_node_filter, "project"
-            )
+            node_proj = frappe.db.get_value("Execution Breakdown Node", self.execution_node_filter, "project")
             if not node_proj or node_proj != self.project:
                 frappe.throw(
                     _("Execution Location Filter '{0}' does not belong to Project '{1}'.").format(
@@ -374,16 +368,16 @@ class ProgressMeasurement(Document):
                 has_active = item_has_active_stages(item.name)
                 if has_active and not stage_id:
                     frappe.throw(
-                        _(
-                            "Row {0}: BOQ Item '{1}' has active stages — select a BOQ Item Stage."
-                        ).format(idx, item.name),
+                        _("Row {0}: BOQ Item '{1}' has active stages — select a BOQ Item Stage.").format(
+                            idx, item.name
+                        ),
                         frappe.ValidationError,
                     )
                 if not has_active and stage_id:
                     frappe.throw(
-                        _(
-                            "Row {0}: BOQ Item '{1}' is un-staged — leave BOQ Item Stage blank."
-                        ).format(idx, item.name),
+                        _("Row {0}: BOQ Item '{1}' is un-staged — leave BOQ Item Stage blank.").format(
+                            idx, item.name
+                        ),
                         frappe.ValidationError,
                     )
 
@@ -459,9 +453,9 @@ class ProgressMeasurement(Document):
             if self.measurement_type == "Dated Adjustment / Correction":
                 if delta >= -TOLERANCE:
                     frappe.throw(
-                        _("Row {0}: Dated Adjustment / Correction must have a negative quantity delta.").format(
-                            idx
-                        ),
+                        _(
+                            "Row {0}: Dated Adjustment / Correction must have a negative quantity delta."
+                        ).format(idx),
                         frappe.ValidationError,
                     )
                 already_rev = get_accepted_reversals_for_line(ref_line.name)

@@ -8,10 +8,10 @@ BOQ Item, scalar-write lockout, and repeat-safe cutover/opening reconciliation.
 
 from __future__ import annotations
 
+import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime
-import json
 
 import frappe
 from frappe import _
@@ -133,9 +133,7 @@ def enforce_maintenance_authority(boq_header: str | None = None, *, site_wide_on
             )
         return None
 
-    header = frappe.db.get_value(
-        "BOQ Header", boq_header, ["name", "project", "status"], as_dict=True
-    )
+    header = frappe.db.get_value("BOQ Header", boq_header, ["name", "project", "status"], as_dict=True)
     if not header:
         frappe.throw(_("BOQ Header {0} does not exist.").format(boq_header), frappe.DoesNotExistError)
 
@@ -192,18 +190,14 @@ def _check_scope_context_for_user(user: str, project: str, *, allow_system_manag
         )
     if scope.project and scope.project != project:
         frappe.throw(
-            _("Project '{0}' is outside your active Scope Context '{1}'.").format(
-                project, scope.project
-            ),
+            _("Project '{0}' is outside your active Scope Context '{1}'.").format(project, scope.project),
             frappe.PermissionError,
         )
     if scope.company:
         project_company = frappe.db.get_value("Project", project, "company")
         if project_company and project_company != scope.company:
             frappe.throw(
-                _("Project '{0}' belongs to a company outside your active Scope Context.").format(
-                    project
-                ),
+                _("Project '{0}' belongs to a company outside your active Scope Context.").format(project),
                 frappe.PermissionError,
             )
 
@@ -215,9 +209,7 @@ def _has_explicit_qs_role(user: str) -> bool:
     so ``Administrator`` (whose ``get_roles()`` returns every role) and privileged
     accounts without an explicit QS assignment are never implicitly admitted (P1-Q1).
     """
-    return bool(
-        frappe.db.exists("Has Role", {"parent": user, "parenttype": "User", "role": "QS Engineer"})
-    )
+    return bool(frappe.db.exists("Has Role", {"parent": user, "parenttype": "User", "role": "QS Engineer"}))
 
 
 def _has_explicit_project_qs_assignment(user: str, project: str) -> bool:
@@ -305,9 +297,7 @@ def enforce_qs_review_authority(doc, *, action_label: str = "review"):
             frappe.ValidationError,
         )
 
-    header = frappe.db.get_value(
-        "BOQ Header", doc.boq_header, ["name", "project", "status"], as_dict=True
-    )
+    header = frappe.db.get_value("BOQ Header", doc.boq_header, ["name", "project", "status"], as_dict=True)
     if not header or header.project != doc.project:
         frappe.throw(_("BOQ Header does not belong to the selected Project."), frappe.ValidationError)
     if header.status != "Locked":
@@ -329,9 +319,9 @@ def enforce_qs_review_authority(doc, *, action_label: str = "review"):
     # P1-Q1 Segregation of Duties: independent reviewer required for EVERY account including Administrator
     if user == doc.submitted_by:
         frappe.throw(
-            _(
-                "Segregation of Duties: the submitter ({0}) cannot {1} their own Progress Measurement."
-            ).format(user, action_label),
+            _("Segregation of Duties: the submitter ({0}) cannot {1} their own Progress Measurement.").format(
+                user, action_label
+            ),
             frappe.PermissionError,
         )
 
@@ -341,18 +331,16 @@ def enforce_qs_review_authority(doc, *, action_label: str = "review"):
     # P1-Q1: Explicit QS Engineer role assignment (no PM / Owner / System Manager / Administrator bypass)
     if not _has_explicit_qs_role(user):
         frappe.throw(
-            _(
-                "Only a project-authorized QS Engineer may accept or reject Progress Measurements."
-            ),
+            _("Only a project-authorized QS Engineer may accept or reject Progress Measurements."),
             frappe.PermissionError,
         )
 
     # P1-Q1: Explicit project-level assignment for this specific project
     if not _has_explicit_project_qs_assignment(user, header.project):
         frappe.throw(
-            _(
-                "User '{0}' is not assigned QS review authority for Project '{1}'."
-            ).format(user, header.project),
+            _("User '{0}' is not assigned QS review authority for Project '{1}'.").format(
+                user, header.project
+            ),
             frappe.PermissionError,
         )
 
@@ -642,7 +630,14 @@ def resolve_reference_line(doc, line, idx: int):
     return ref_line
 
 
-def compute_line_delta(entry_mode: str, entered_value: float, previous_accepted_qty: float, stage_planned_qty: float, has_stage: bool, idx: int) -> float:
+def compute_line_delta(
+    entry_mode: str,
+    entered_value: float,
+    previous_accepted_qty: float,
+    stage_planned_qty: float,
+    has_stage: bool,
+    idx: int,
+) -> float:
     if entry_mode not in VALID_ENTRY_MODES:
         frappe.throw(_("Row {0}: Invalid Entry Mode '{1}'.").format(idx, entry_mode), frappe.ValidationError)
 
@@ -660,16 +655,16 @@ def compute_line_delta(entry_mode: str, entered_value: float, previous_accepted_
     # Percent of Stage Planned: cumulative target against snapshotted stage plan
     if not has_stage:
         frappe.throw(
-            _("Row {0}: 'Percent of Stage Planned' is only allowed when a BOQ Item Stage is selected.").format(
-                idx
-            ),
+            _(
+                "Row {0}: 'Percent of Stage Planned' is only allowed when a BOQ Item Stage is selected."
+            ).format(idx),
             frappe.ValidationError,
         )
     if flt(stage_planned_qty) <= TOLERANCE:
         frappe.throw(
-            _(
-                "Row {0}: 'Percent of Stage Planned' requires a Stage with positive planned quantity."
-            ).format(idx),
+            _("Row {0}: 'Percent of Stage Planned' requires a Stage with positive planned quantity.").format(
+                idx
+            ),
             frappe.ValidationError,
         )
     if val < -TOLERANCE:
@@ -812,9 +807,7 @@ def submit_progress_measurement(name: str) -> dict:
         }
     if doc.status != "Draft":
         frappe.throw(
-            _("Only a Draft Progress Measurement can be submitted (current status: {0}).").format(
-                doc.status
-            ),
+            _("Only a Draft Progress Measurement can be submitted (current status: {0}).").format(doc.status),
             frappe.ValidationError,
         )
 
@@ -1004,9 +997,9 @@ def accept_progress_measurement(name: str) -> dict:
                 and (st_row.stage_plan_status or "Active") == "Omitted / Closed"
             ):
                 frappe.throw(
-                    _("Row {0}: Stage '{1}' is Omitted / Closed and cannot accept new regular measurements.").format(
-                        idx, stage_id
-                    ),
+                    _(
+                        "Row {0}: Stage '{1}' is Omitted / Closed and cannot accept new regular measurements."
+                    ).format(idx, stage_id),
                     frappe.ValidationError,
                 )
             live_planned = flt(st_row.planned_qty)
@@ -1081,9 +1074,7 @@ def accept_progress_measurement(name: str) -> dict:
         resulting = live_prev + delta
         if resulting < -TOLERANCE:
             frappe.throw(
-                _("Row {0}: Resulting cumulative quantity ({1}) cannot be negative.").format(
-                    idx, resulting
-                ),
+                _("Row {0}: Resulting cumulative quantity ({1}) cannot be negative.").format(idx, resulting),
                 frappe.ValidationError,
             )
         if abs(resulting) <= TOLERANCE:
@@ -1157,9 +1148,9 @@ def reject_progress_measurement(name: str, reason: str | None = None) -> dict:
         }
     if doc.status == "Accepted":
         frappe.throw(
-            _("Accepted Progress Measurement {0} cannot be rejected. Create a Dated Adjustment / Correction instead.").format(
-                doc.name
-            ),
+            _(
+                "Accepted Progress Measurement {0} cannot be rejected. Create a Dated Adjustment / Correction instead."
+            ).format(doc.name),
             frappe.ValidationError,
         )
     if doc.status != "Submitted":
@@ -1440,9 +1431,7 @@ def reconcile_and_create_opening_measurements(
 
                 if has_legacy_m or has_legacy_c:
                     opening_qty_by_stage = {
-                        t["boq_item_stage"]: t["qty"]
-                        for t in targets_to_open
-                        if t.get("boq_item_stage")
+                        t["boq_item_stage"]: t["qty"] for t in targets_to_open if t.get("boq_item_stage")
                     }
                     for st in stages:
                         tkey = _opening_target_key(hdr.name, st.boq_item, st.name)
@@ -1702,9 +1691,7 @@ def _sum_visible_accepted_pm_rows(
     for row in rows:
         pm_name = row.pm_name
         if pm_name not in cache:
-            cache[pm_name] = bool(
-                frappe.has_permission("Progress Measurement", "read", doc=pm_name)
-            )
+            cache[pm_name] = bool(frappe.has_permission("Progress Measurement", "read", doc=pm_name))
         if cache[pm_name]:
             visible_sum = flt(visible_sum + flt(row.period_qty_delta))
         else:
@@ -1956,9 +1943,7 @@ def get_stages_for_execution_location(boq_header: str, execution_node: str) -> d
     root_node = nodes_by_name.get(root_name)
     if not root_node:
         frappe.throw(
-            _("Execution Location '{0}' does not belong to Project '{1}'.").format(
-                root_name, header.project
-            ),
+            _("Execution Location '{0}' does not belong to Project '{1}'.").format(root_name, header.project),
             frappe.ValidationError,
         )
     if cint(root_node.get("disabled")):
@@ -1991,9 +1976,7 @@ def get_stages_for_execution_location(boq_header: str, execution_node: str) -> d
     path_map = _build_node_path_map(nodes_by_name)
     has_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
     active_clause = (
-        "AND COALESCE(st.stage_plan_status, 'Active') != 'Omitted / Closed'"
-        if has_plan_status
-        else ""
+        "AND COALESCE(st.stage_plan_status, 'Active') != 'Omitted / Closed'" if has_plan_status else ""
     )
 
     stage_rows = frappe.db.sql(
@@ -2239,7 +2222,10 @@ def _build_historical_mapping_index(boq_header: str, cutoff_end_dt: datetime) ->
         ts = get_datetime(row.changed_on or row.creation)
         if ts <= cutoff_end_dt:
             bucket["latest_pre"] = row
-        elif bucket["earliest_post_change"] is None and row.action not in ("set_on_create", "inherit_on_create"):
+        elif bucket["earliest_post_change"] is None and row.action not in (
+            "set_on_create",
+            "inherit_on_create",
+        ):
             bucket["earliest_post_change"] = row
     return index
 
@@ -2388,7 +2374,9 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
 
     # 2. Load ALL BOQ Item Stages (including omitted stages for historical traceability)
     has_plan_status = frappe.db.has_column("BOQ Item Stage", "stage_plan_status")
-    plan_status_col = ", COALESCE(stage_plan_status, 'Active') AS stage_plan_status" if has_plan_status else ""
+    plan_status_col = (
+        ", COALESCE(stage_plan_status, 'Active') AS stage_plan_status" if has_plan_status else ""
+    )
     if all_item_ids:
         raw_stages = frappe.db.sql(
             f"""
@@ -2576,8 +2564,7 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
             or get_datetime(rev.get("scope_approved_on")) <= cutoff_end_dt
         )
         price_ok = rev.status == "Approved" and (
-            rev.get("approved_on") is None
-            or get_datetime(rev.get("approved_on")) <= cutoff_end_dt
+            rev.get("approved_on") is None or get_datetime(rev.get("approved_on")) <= cutoff_end_dt
         )
         return bool(scope_ok or price_ok)
 
@@ -2694,9 +2681,7 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
             if baseline is not None
             else flt(item.contract_unit_price)
         )
-        original_factor = flt(
-            (baseline.get("pricing_factor") if baseline else None) or item.factor or 1.0
-        )
+        original_factor = flt((baseline.get("pricing_factor") if baseline else None) or item.factor or 1.0)
 
         # Effective scope-approved non-baseline revisions visible at cutoff_end_dt
         eligible_scope = []
@@ -2723,7 +2708,9 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
             eligible_scope.sort(
                 key=lambda r: (
                     _rev_effective_date(r),
-                    get_datetime(r.get("scope_approved_on") or r.get("approved_on") or r.modified or r.creation),
+                    get_datetime(
+                        r.get("scope_approved_on") or r.get("approved_on") or r.modified or r.creation
+                    ),
                     get_datetime(r.creation),
                     r.name,
                 ),
@@ -2763,12 +2750,18 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
             )
             if scope_is_priced_at_cutoff:
                 raw_ps = (scope_rev.get("pricing_status") or "").strip()
-                pricing_status = raw_ps if raw_ps in ("Provisional Rate", "Commercially Approved") else "Commercially Approved"
+                pricing_status = (
+                    raw_ps
+                    if raw_ps in ("Provisional Rate", "Commercially Approved")
+                    else "Commercially Approved"
+                )
             else:
                 pricing_status = "Pending Pricing"
         elif priced_rev is not None:
             raw_ps = (priced_rev.get("pricing_status") or "").strip()
-            pricing_status = raw_ps if raw_ps in ("Provisional Rate", "Commercially Approved") else "Commercially Approved"
+            pricing_status = (
+                raw_ps if raw_ps in ("Provisional Rate", "Commercially Approved") else "Commercially Approved"
+            )
         elif baseline is not None:
             pricing_status = "Contract Priced"
         else:

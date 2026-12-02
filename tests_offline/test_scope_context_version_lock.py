@@ -98,9 +98,7 @@ def test_scope_endpoint_passes_version_to_guard():
 def build_get_scope_context(scope_doc):
     source = (ROOT / "construction/api/scope_context_api.py").read_text()
     module = ast.parse(source)
-    fn = next(
-        n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "get_scope_context"
-    )
+    fn = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "get_scope_context")
     fn.decorator_list = []  # offline: skip the whitelist wrapper
     calls = []
 
@@ -110,7 +108,9 @@ def build_get_scope_context(scope_doc):
 
     namespace = {"frappe": SimpleNamespace(), "get_user_scope_context": fake_helper}
     exec(
-        compile(ast.fix_missing_locations(ast.Module(body=[fn], type_ignores=[])), "get_scope_context", "exec"),
+        compile(
+            ast.fix_missing_locations(ast.Module(body=[fn], type_ignores=[])), "get_scope_context", "exec"
+        ),
         namespace,
     )
     return namespace[fn.name], calls
@@ -118,9 +118,7 @@ def build_get_scope_context(scope_doc):
 
 def test_get_scope_context_is_whitelisted():
     module = ast.parse((ROOT / "construction/api/scope_context_api.py").read_text())
-    fn = next(
-        n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "get_scope_context"
-    )
+    fn = next(n for n in module.body if isinstance(n, ast.FunctionDef) and n.name == "get_scope_context")
     assert any(
         isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute) and d.func.attr == "whitelist"
         for d in fn.decorator_list

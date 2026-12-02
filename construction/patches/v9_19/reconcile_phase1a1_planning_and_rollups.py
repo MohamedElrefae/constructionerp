@@ -48,7 +48,9 @@ def _backfill_phase1a1_defaults():
                 """
             )
 
-    if frappe.db.table_exists("BOQ Item Stage") and frappe.db.has_column("BOQ Item Stage", "stage_plan_status"):
+    if frappe.db.table_exists("BOQ Item Stage") and frappe.db.has_column(
+        "BOQ Item Stage", "stage_plan_status"
+    ):
         frappe.db.sql(
             """
             UPDATE `tabBOQ Item Stage`

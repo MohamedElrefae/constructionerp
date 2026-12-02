@@ -65,11 +65,7 @@ class TestStage2EvidenceRoundTrip(unittest.TestCase):
             )
         cls.candidate, cls.head = fx.build_candidate_root(cls.tmp, cls.repo_root, cls.vendor_apps)
         cls.checker = fx.load_checker(cls.candidate)
-        cls.site = json.loads(
-            (cls.candidate / "construction/data/localization/site_classification.json").read_text(
-                encoding="utf-8"
-            )
-        )["site"]
+        cls.site = fx.SYNTHETIC_SITE
         assert cls.site not in fx.PROTECTED_SITES, "the round trip must not use a protected site"
         cls.captures = cls.tmp / fx.CAPTURES_DIRNAME
         cls.out_dir = cls.tmp / fx.OUTPUT_DIRNAME

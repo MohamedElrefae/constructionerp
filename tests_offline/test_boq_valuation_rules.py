@@ -1,7 +1,7 @@
 import importlib.util
+import unittest
 from decimal import Decimal
 from pathlib import Path
-import unittest
 
 _MOD_PATH = Path(__file__).resolve().parents[1] / "construction" / "services" / "boq_valuation.py"
 _SPEC = importlib.util.spec_from_file_location("boq_valuation", _MOD_PATH)

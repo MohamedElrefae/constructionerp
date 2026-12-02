@@ -33,7 +33,9 @@ VALID_VIEW_MODES = frozenset({"stages", "items", "no_stages"})
 VALID_EXPORT_FORMATS = frozenset({"csv", "xlsx"})
 
 DISABLED_ISSUE_CODES = frozenset({"disabled_node", "disabled_ancestor"})
-INTEGRITY_ISSUE_CODES = frozenset({"missing_node", "project_mismatch", "group_node", "broken_parent", "cycle"})
+INTEGRITY_ISSUE_CODES = frozenset(
+    {"missing_node", "project_mismatch", "group_node", "broken_parent", "cycle"}
+)
 
 DISCLAIMER_TEXT = (
     "Mapping completeness reflects Stage-to-location link counts only — "
@@ -230,9 +232,7 @@ def normalize_filters(
     else:
         raise CoverageRuleViolation("invalid_stage_status", "Unsupported stage status filter.")
 
-    norm_search = validate_identifier(
-        search, field="Search", required=False, max_length=MAX_SEARCH_LENGTH
-    )
+    norm_search = validate_identifier(search, field="Search", required=False, max_length=MAX_SEARCH_LENGTH)
 
     if view_mode is None or (isinstance(view_mode, str) and not view_mode.strip()):
         norm_view = "stages"
@@ -351,8 +351,7 @@ def format_node_display(nodes_by_name, node_name, separator=" / "):
     chain, err = inspect_node_chain(nodes_by_name, cleaned)
     if err is None and chain:
         parts = [
-            str(item.get("title") or item.get("ebs_code") or item.get("name") or "").strip()
-            for item in chain
+            str(item.get("title") or item.get("ebs_code") or item.get("name") or "").strip() for item in chain
         ]
         path = separator.join(part for part in parts if part)
     else:
@@ -643,9 +642,7 @@ def evaluate_coverage(
         if parent_item is None:
             continue
         exec_node = (str(raw_stage.get("execution_node") or "").strip()) or None
-        mapping_state, issue_code, issue_bucket = classify_stage_link(
-            exec_node, all_nodes_index, project
-        )
+        mapping_state, issue_code, issue_bucket = classify_stage_link(exec_node, all_nodes_index, project)
         ebs_code, node_title, node_path, node_display = format_node_display(all_nodes_index, exec_node)
         stage_row = {
             "name": raw_stage.get("name") or "",
@@ -794,7 +791,9 @@ def evaluate_coverage(
             "is_omitted": item_info["is_omitted"],
             "plan_variance_qty": plan_variance_qty,
             "plan_variance_suppressed": plan_variance_suppressed,
-            "plan_reconciliation_status": "" if partial_visibility else item_info["plan_reconciliation_status"],
+            "plan_reconciliation_status": ""
+            if partial_visibility
+            else item_info["plan_reconciliation_status"],
             "stage_planned_qty_sum": stage_planned_qty_sum,
             "uom": item_info["uom"],
             "planned_execution_node": item_info["planned_execution_node"],
@@ -862,18 +861,14 @@ def evaluate_coverage(
     else:
         active_rows = all_no_stages_rows
 
-    paged_rows, pagination = paginate_rows(
-        active_rows, norm_filters["page"], norm_filters["page_size"]
-    )
+    paged_rows, pagination = paginate_rows(active_rows, norm_filters["page"], norm_filters["page_size"])
 
     return {
         "ok": True,
         "limit_exceeded": False,
         "project": project,
         "filters": norm_filters,
-        "has_stage_filters": bool(
-            exec_filter or state_filter != "all" or status_filter or search_filter
-        ),
+        "has_stage_filters": bool(exec_filter or state_filter != "all" or status_filter or search_filter),
         "filter_conflict": filter_conflict,
         "disclaimer": resolved_labels["disclaimer"],
         "summary": summary,
@@ -1081,7 +1076,7 @@ def build_export_table(coverage_result, *, view_mode=None, max_rows=EXPORT_MAX, 
     )
 
     data_rows = [serialize_row(row) for row in sliced]
-    all_rows = list(metadata_rows) + [[]] + [headers] + data_rows
+    all_rows = [*metadata_rows, [], headers, *data_rows]
 
     return {
         "view_mode": mode,

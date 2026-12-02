@@ -98,9 +98,9 @@ class StagePlanRevision(Document):
         if self.status in ("Applied", "Rejected"):
             if not is_stage_plan_status_guard(self.name):
                 frappe.throw(
-                    _("Stage Plan Revision status '{0}' can only be set by the apply or reject action.").format(
-                        self.status
-                    ),
+                    _(
+                        "Stage Plan Revision status '{0}' can only be set by the apply or reject action."
+                    ).format(self.status),
                     frappe.ValidationError,
                 )
             return
@@ -141,11 +141,15 @@ class StagePlanRevision(Document):
                 self.target_total_qty = flt(resolved["target_qty"])
                 self.previous_allocated_qty = flt(resolved["allocated_qty"])
                 if not self.triggering_revision:
-                    self.triggering_revision = resolved.get("last_scope_revision") or item.last_quantity_revision
+                    self.triggering_revision = (
+                        resolved.get("last_scope_revision") or item.last_quantity_revision
+                    )
 
     def sync_and_validate_lines(self):
         if not self.lines:
-            frappe.throw(_("Stage Plan Revision must contain at least one Stage line."), frappe.ValidationError)
+            frappe.throw(
+                _("Stage Plan Revision must contain at least one Stage line."), frappe.ValidationError
+            )
 
         prev_doc = None if self.is_new() else self.get_doc_before_save()
         prev_lines_by_stage = {
@@ -166,7 +170,9 @@ class StagePlanRevision(Document):
                     frappe.ValidationError,
                 )
             if flt(line.new_planned_qty) < 0:
-                frappe.throw(_("Row {0}: New Planned Qty must be non-negative.").format(idx), frappe.ValidationError)
+                frappe.throw(
+                    _("Row {0}: New Planned Qty must be non-negative.").format(idx), frappe.ValidationError
+                )
 
             if line.action == "Mark Omitted":
                 line.new_planned_qty = 0.0
@@ -174,7 +180,9 @@ class StagePlanRevision(Document):
             if line.action == "Add New Stage":
                 if line.boq_item_stage and not status_guarded:
                     frappe.throw(
-                        _("Row {0}: 'Add New Stage' cannot reference an existing BOQ Item Stage.").format(idx),
+                        _("Row {0}: 'Add New Stage' cannot reference an existing BOQ Item Stage.").format(
+                            idx
+                        ),
                         frappe.ValidationError,
                     )
                 line.previous_execution_node = None
@@ -225,7 +233,10 @@ class StagePlanRevision(Document):
                 if self.is_new():
                     line.previous_planned_qty = flt(stage_row.planned_qty)
                     if not (line.previous_execution_node or "").strip():
-                        if stage_row.execution_node and (line.execution_node or "").strip() == stage_row.execution_node:
+                        if (
+                            stage_row.execution_node
+                            and (line.execution_node or "").strip() == stage_row.execution_node
+                        ):
                             line.previous_execution_node = stage_row.execution_node
                         else:
                             line.previous_execution_node = None
@@ -241,7 +252,10 @@ class StagePlanRevision(Document):
                     else:
                         line.previous_planned_qty = flt(stage_row.planned_qty)
                         if not (line.previous_execution_node or "").strip():
-                            if stage_row.execution_node and (line.execution_node or "").strip() == stage_row.execution_node:
+                            if (
+                                stage_row.execution_node
+                                and (line.execution_node or "").strip() == stage_row.execution_node
+                            ):
                                 line.previous_execution_node = stage_row.execution_node
                             else:
                                 line.previous_execution_node = None

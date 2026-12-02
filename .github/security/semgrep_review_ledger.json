@@ -493,7 +493,7 @@
         },
         {
           "path": "construction/api/scope_context_api.py",
-          "sha256": "d042a6b5f1d014d87f328a6d2fb8faf2cc42162f9f6a2f1c5f3a7a7fd5a08bdb"
+          "sha256": "59568559aab26e08d3d10fa72a1eafc1adacfd3f69594d594449e0edc81aa65e"
         }
       ],
       "permission_record": {
@@ -636,7 +636,7 @@
           "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
           "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
         },
-        "reviewed_source_manifest_sha256": "794cd6e26f40b60fb577975b03ebebb87b3f5d47a3f5f1b5dbe95dd5ff6b203a"
+        "reviewed_source_manifest_sha256": "c0bbdccb5c7e7d4ba10e7865a30fafc1e9322b5f8390486b70a172e1635cf89a"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

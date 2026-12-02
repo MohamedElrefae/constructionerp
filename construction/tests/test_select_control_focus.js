@@ -133,7 +133,9 @@ class MiniQuery {
 	}
 
 	find(selector) {
-		return new MiniQuery(this.nodes.flatMap((node) => node.descendants().filter((el) => el.matches(selector))));
+		return new MiniQuery(
+			this.nodes.flatMap((node) => node.descendants().filter((el) => el.matches(selector)))
+		);
 	}
 
 	closest(selector) {
@@ -198,7 +200,9 @@ class MiniQuery {
 
 	val(value) {
 		if (value === undefined) {
-			const selected = this.nodes[0]?.descendants().find((node) => node.tagName === "OPTION" && node.selected);
+			const selected = this.nodes[0]
+				?.descendants()
+				.find((node) => node.tagName === "OPTION" && node.selected);
 			return selected?.getAttribute("value") ?? "";
 		}
 		this.nodes.forEach((node) => {
@@ -266,7 +270,10 @@ function parseHTML(html) {
 		const element = new MiniElement(tagName, attributes);
 		if (stack.length) stack[stack.length - 1].appendChild(element);
 		else roots.push(element);
-		if (!match[0].endsWith("/>") && !["input", "br", "img", "hr", "meta", "link"].includes(tagName)) {
+		if (
+			!match[0].endsWith("/>") &&
+			!["input", "br", "img", "hr", "meta", "link"].includes(tagName)
+		) {
 			stack.push(element);
 		}
 	}
@@ -284,7 +291,9 @@ function buildSelectHarness() {
 		body: new MiniElement("body"),
 		head: new MiniElement("head"),
 		getElementById(id) {
-			return allElements(document).find((element) => element.getAttribute("id") === id) || null;
+			return (
+				allElements(document).find((element) => element.getAttribute("id") === id) || null
+			);
 		},
 		createElement(tagName) {
 			return new MiniElement(tagName);
@@ -336,13 +345,17 @@ function buildSelectHarness() {
 			},
 			utils: {
 				escape_html: (value) =>
-					String(value).replace(/[&<>"']/g, (character) => ({
-						"&": "&amp;",
-						"<": "&lt;",
-						">": "&gt;",
-						'"': "&quot;",
-						"'": "&#39;",
-					})[character]),
+					String(value).replace(
+						/[&<>"']/g,
+						(character) =>
+							({
+								"&": "&amp;",
+								"<": "&lt;",
+								">": "&gt;",
+								'"': "&quot;",
+								"'": "&#39;",
+							}[character])
+					),
 			},
 		},
 	};
@@ -359,7 +372,8 @@ function buildSelectHarness() {
 					if (!element.matches(parts[parts.length - 1])) return false;
 					let ancestor = element.parentNode;
 					for (let index = parts.length - 2; index >= 0; index -= 1) {
-						while (ancestor && !ancestor.matches(parts[index])) ancestor = ancestor.parentNode;
+						while (ancestor && !ancestor.matches(parts[index]))
+							ancestor = ancestor.parentNode;
 						if (!ancestor) return false;
 						ancestor = ancestor.parentNode;
 					}
@@ -373,7 +387,10 @@ function buildSelectHarness() {
 
 	context.$ = $;
 	vm.runInNewContext(
-		fs.readFileSync(path.join(root, "construction/public/js/overrides/ct_select_control.js"), "utf8"),
+		fs.readFileSync(
+			path.join(root, "construction/public/js/overrides/ct_select_control.js"),
+			"utf8"
+		),
 		context,
 		{ filename: "construction/public/js/overrides/ct_select_control.js" }
 	);
@@ -397,7 +414,11 @@ test("Frappe automatic first-field focus does not open the themed Select menu", 
 	harness.select.trigger("focus");
 
 	assert.equal(harness.menu.is(":visible"), false, "automatic focus must not open the menu");
-	assert.equal(harness.select.attr("tabindex"), "-1", "the hidden select must stay out of tab order");
+	assert.equal(
+		harness.select.attr("tabindex"),
+		"-1",
+		"the hidden select must stay out of tab order"
+	);
 	assert.equal(
 		harness.document.activeElement,
 		harness.button[0],

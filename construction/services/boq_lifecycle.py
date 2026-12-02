@@ -24,9 +24,9 @@ def before_delete_boq_item_stage(doc, method=None):
 
     if flt(doc.measured_executed_qty) > 0:
         frappe.throw(
-            _(
-                "Cannot delete BOQ Item Stage {0}: measured executed quantity ({1}) must be preserved."
-            ).format(doc.name, flt(doc.measured_executed_qty))
+            _("Cannot delete BOQ Item Stage {0}: measured executed quantity ({1}) must be preserved.").format(
+                doc.name, flt(doc.measured_executed_qty)
+            )
         )
 
     # 1A/1B-safe check: only query Progress Measurement Line once the 1B schema exists.

@@ -186,7 +186,9 @@ class BOQQuantityRevision(Document):
         self._item_original_contract_rate = flt(item.contract_unit_price)
         self._item_original_qty = flt(item.original_qty if item.original_qty is not None else item.quantity)
         self._item_previous_bands_json = (
-            item.get("current_rate_bands_json") if frappe.db.has_column("BOQ Item", "current_rate_bands_json") else ""
+            item.get("current_rate_bands_json")
+            if frappe.db.has_column("BOQ Item", "current_rate_bands_json")
+            else ""
         ) or ""
 
         header_meta = self._read_header_commercial_meta(actual_header)
@@ -318,7 +320,10 @@ class BOQQuantityRevision(Document):
                         "Previous quantity has changed. Create or update the correction from current quantities."
                     )
                 )
-        elif self.revision_type in ("New Variation Item", "New Drawing Work Item") and not item.is_variation_item:
+        elif (
+            self.revision_type in ("New Variation Item", "New Drawing Work Item")
+            and not item.is_variation_item
+        ):
             frappe.throw(_("New item revisions require a variation BOQ Item."))
         elif self.revision_type == "New Drawing Work Item":
             current_qty = item.current_revised_qty if item.current_revised_qty is not None else 0
@@ -353,6 +358,7 @@ class BOQQuantityRevision(Document):
         superseded revision is always rejected.
         """
         from datetime import date, datetime
+
         from frappe.utils import get_datetime, getdate
 
         eff_expr = (
@@ -571,7 +577,9 @@ class BOQQuantityRevision(Document):
                 original_qty=original_qty,
                 previous_qty=self.previous_qty,
                 revised_qty=self.revised_qty,
-                contract_unit_price=orig_contract_rate if orig_contract_rate > 0 else self.contract_unit_price,
+                contract_unit_price=orig_contract_rate
+                if orig_contract_rate > 0
+                else self.contract_unit_price,
                 previous_unit_price=self.contract_unit_price,
                 revised_unit_price=self.revised_unit_price,
                 factor=factor,
@@ -643,7 +651,10 @@ class BOQQuantityRevision(Document):
             frappe.throw(_("Omission requires revised quantity to be zero."))
 
         # New variation/drawing item requires previous_qty = 0
-        if self.revision_type in ("New Variation Item", "New Drawing Work Item") and flt(self.previous_qty) != 0:
+        if (
+            self.revision_type in ("New Variation Item", "New Drawing Work Item")
+            and flt(self.previous_qty) != 0
+        ):
             frappe.throw(_("{0} requires previous quantity to be zero.").format(self.revision_type))
 
         # Original Lock must be system-generated
@@ -654,12 +665,16 @@ class BOQQuantityRevision(Document):
         if self.get("rate_application_basis") == "Prospective From Effective Qty":
             if self.get("effective_qty") is None or self.get("effective_qty") == "":
                 frappe.throw(
-                    _("Effective Qty is required when Rate Application Basis is Prospective From Effective Qty."),
+                    _(
+                        "Effective Qty is required when Rate Application Basis is Prospective From Effective Qty."
+                    ),
                     frappe.ValidationError,
                 )
             if not self.get("effective_date"):
                 frappe.throw(
-                    _("Effective Date is required when Rate Application Basis is Prospective From Effective Qty."),
+                    _(
+                        "Effective Date is required when Rate Application Basis is Prospective From Effective Qty."
+                    ),
                     frappe.ValidationError,
                 )
 
@@ -670,9 +685,7 @@ class BOQQuantityRevision(Document):
             and self.revision_type != "Omission"
             and self.get("pricing_status") != "Pending Pricing"
         ):
-            frappe.throw(
-                _("Rate change justification is required when change exceeds 25% from contract.")
-            )
+            frappe.throw(_("Rate change justification is required when change exceeds 25% from contract."))
 
     APPROVED_IMMUTABLE_FIELDS = APPROVAL_FROZEN_FIELDS
 

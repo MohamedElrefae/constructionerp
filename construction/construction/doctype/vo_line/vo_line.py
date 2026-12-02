@@ -158,7 +158,11 @@ class VOLine(Document):
             allow_untriggered_rate_change = contract_mode == "Government Direct (Indicative BOQ)" and (
                 explicit_basis and explicit_basis != RATE_BASIS_UNCHANGED
             )
-            if not self.rate_change_triggered and self.line_type != "Omission" and not allow_untriggered_rate_change:
+            if (
+                not self.rate_change_triggered
+                and self.line_type != "Omission"
+                and not allow_untriggered_rate_change
+            ):
                 self.revised_unit_price = self.contract_unit_price
                 effective_basis = RATE_BASIS_UNCHANGED
             elif self.line_type == "Omission":

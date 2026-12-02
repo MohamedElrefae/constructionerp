@@ -46,12 +46,12 @@
 			frm.doc.status === "Applied"
 				? "green"
 				: frm.doc.status === "Rejected"
-					? "red"
-					: balanced
-						? overPlan > TOLERANCE
-							? "orange"
-							: "green"
-						: "orange";
+				? "red"
+				: balanced
+				? overPlan > TOLERANCE
+					? "orange"
+					: "green"
+				: "orange";
 		frm.dashboard.set_headline(parts.join(" · "), color);
 	}
 
@@ -65,30 +65,27 @@
 			}
 
 			if (!frm.is_new() && frm.doc.status === "Draft") {
-				frm.add_custom_button(
-					__("Apply Stage Plan Revision"),
-					() => {
-						if (frm.is_dirty()) {
-							frappe.msgprint(__("Please save your draft changes before applying."));
-							return;
-						}
-						frappe.call({
-							method: "construction.api.stage_plan_revision_api.apply_stage_plan_revision",
-							type: "POST",
-							freeze: true,
-							args: { name: frm.doc.name },
-							callback(r) {
-								if (r && r.message && r.message.success) {
-									frappe.show_alert({
-										message: __("Stage Plan Revision applied atomically."),
-										indicator: "green",
-									});
-									frm.reload_doc();
-								}
-							},
-						});
+				frm.add_custom_button(__("Apply Stage Plan Revision"), () => {
+					if (frm.is_dirty()) {
+						frappe.msgprint(__("Please save your draft changes before applying."));
+						return;
 					}
-				).addClass("btn-primary");
+					frappe.call({
+						method: "construction.api.stage_plan_revision_api.apply_stage_plan_revision",
+						type: "POST",
+						freeze: true,
+						args: { name: frm.doc.name },
+						callback(r) {
+							if (r && r.message && r.message.success) {
+								frappe.show_alert({
+									message: __("Stage Plan Revision applied atomically."),
+									indicator: "green",
+								});
+								frm.reload_doc();
+							}
+						},
+					});
+				}).addClass("btn-primary");
 
 				frm.add_custom_button(__("Reject"), () => {
 					frappe.prompt(

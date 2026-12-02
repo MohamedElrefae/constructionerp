@@ -175,7 +175,10 @@ function makeFakeFrm(docOverrides = {}, { isNew = false, isDirty = false } = {})
 
 test("Draft Regular Period exposes Load Stages for Location and populates stages via GET", () => {
 	const { handler, calls, alerts } = loadProgressMeasurementForm((opts) => {
-		if (opts.method === "construction.api.progress_measurement_api.get_stages_for_execution_location") {
+		if (
+			opts.method ===
+			"construction.api.progress_measurement_api.get_stages_for_execution_location"
+		) {
 			opts.callback({
 				message: {
 					boq_header: "BOQ-001",
@@ -216,7 +219,10 @@ test("Draft Regular Period exposes Load Stages for Location and populates stages
 	const frm = makeFakeFrm({}, { isNew: true });
 	handler.refresh(frm);
 
-	assert.ok(frm.buttons["Load Stages for Location"], "Button must be present on Draft Regular Period");
+	assert.ok(
+		frm.buttons["Load Stages for Location"],
+		"Button must be present on Draft Regular Period"
+	);
 	frm.buttons["Load Stages for Location"]();
 
 	assert.equal(calls.length, 1);
@@ -287,7 +293,10 @@ test("Reloading location preserves already-entered rows and appends only missing
 	assert.equal(frm.doc.lines[0].remarks, "Pour #1 verified");
 	assert.equal(frm.doc.lines[1].boq_item_stage, "STG-2");
 	assert.equal(frm.doc.lines[1].entered_value, 0);
-	assert.match(alerts[0].message, /Loaded 1 new stage\(s\) for location; preserved 1 existing row\(s\)\./);
+	assert.match(
+		alerts[0].message,
+		/Loaded 1 new stage\(s\) for location; preserved 1 existing row\(s\)\./
+	);
 
 	// Second reload: nothing duplicated, both existing entries preserved
 	frm.doc.lines[1].entered_value = 12;
@@ -331,10 +340,18 @@ test("Load Stages for Location validates missing header/filter and is hidden on 
 
 test("Blank starter row is pruned on Load Stages and Select Execution Location picker sets execution_node_filter", async () => {
 	const { handler, calls, dialogs, linkTitles, alerts } = loadProgressMeasurementForm((opts) => {
-		if (opts.method === "construction.api.progress_measurement_api.get_execution_locations_for_filter") {
+		if (
+			opts.method ===
+			"construction.api.progress_measurement_api.get_execution_locations_for_filter"
+		) {
 			opts.callback({
 				message: [
-					{ name: "EBN-0001", title: "Desk Bldg 1", ebs_code: "EBS-0001", path: "Desk Bldg 1" },
+					{
+						name: "EBN-0001",
+						title: "Desk Bldg 1",
+						ebs_code: "EBS-0001",
+						path: "Desk Bldg 1",
+					},
 					{
 						name: "EBN-0002",
 						title: "Desk Floor 1",
@@ -343,7 +360,10 @@ test("Blank starter row is pruned on Load Stages and Select Execution Location p
 					},
 				],
 			});
-		} else if (opts.method === "construction.api.progress_measurement_api.get_stages_for_execution_location") {
+		} else if (
+			opts.method ===
+			"construction.api.progress_measurement_api.get_stages_for_execution_location"
+		) {
 			opts.callback({
 				message: {
 					stages: [
@@ -383,7 +403,10 @@ test("Blank starter row is pruned on Load Stages and Select Execution Location p
 
 	// 1) Pick location via governed Select dialog
 	frm.buttons["Select Execution Location"]();
-	assert.equal(calls[0].method, "construction.api.progress_measurement_api.get_execution_locations_for_filter");
+	assert.equal(
+		calls[0].method,
+		"construction.api.progress_measurement_api.get_execution_locations_for_filter"
+	);
 	assert.equal(calls[0].type, "GET");
 	assert.equal(dialogs.length, 1);
 	assert.equal(dialogs[0].shown, true);

@@ -103,7 +103,9 @@ def test_classify_stage_link_all_states_and_zero_fallback():
         make_node("EBN-ROOT", group=True, code="EBS-0001", title="Tower A"),
         make_node("EBN-LEAF", parent="EBN-ROOT", code="EBS-0002", title="Floor 1"),
         make_node("EBN-DIS-SELF", parent="EBN-ROOT", disabled=True, code="EBS-0003", title="Retired Slab"),
-        make_node("EBN-DIS-GRP", parent="EBN-ROOT", group=True, disabled=True, code="EBS-0004", title="Retired Wing"),
+        make_node(
+            "EBN-DIS-GRP", parent="EBN-ROOT", group=True, disabled=True, code="EBS-0004", title="Retired Wing"
+        ),
         make_node("EBN-DIS-CHILD", parent="EBN-DIS-GRP", disabled=False, code="EBS-0005", title="Zone B"),
         make_node("EBN-FOREIGN", project="PROJ-2", code="EBS-0001", title="Other Project"),
         make_node("EBN-BROKEN", parent="EBN-GHOST", code="EBS-0006", title="Broken"),
@@ -192,7 +194,9 @@ def test_reconciliation_disabled_vs_integrity_and_item_groups():
         make_node("EBN-GRP", group=True, code="EBS-0001", title="Building A"),
         make_node("EBN-OK", parent="EBN-GRP", code="EBS-0002", title="Level 1"),
         make_node("EBN-DIS", parent="EBN-GRP", disabled=True, code="EBS-0003", title="Old Zone"),
-        make_node("EBN-DIS-GRP", parent="EBN-GRP", group=True, disabled=True, code="EBS-0004", title="Closed Wing"),
+        make_node(
+            "EBN-DIS-GRP", parent="EBN-GRP", group=True, disabled=True, code="EBS-0004", title="Closed Wing"
+        ),
         make_node("EBN-DIS-ANC", parent="EBN-DIS-GRP", disabled=False, code="EBS-0005", title="Room 1"),
     ]
     extra_nodes = [make_node("EBN-OTHER", project="PROJ-2", code="", title="")]
@@ -332,13 +336,17 @@ def test_subtree_filter_includes_descendants_and_detects_node_with_unlinked_conf
 
     # Subtree filter on EBN-FL1 matches descendant EBN-RM1 only
     f1 = rules.normalize_filters(project="PROJ-1", execution_node="EBN-FL1")
-    r1 = rules.evaluate_coverage(project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f1)
+    r1 = rules.evaluate_coverage(
+        project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f1
+    )
     assert [row["name"] for row in r1["_all_stage_rows"]] == ["STG-1"]
     assert r1["filter_conflict"] is None
 
     # Contradictory filter: execution_node + mapping_state="unlinked"
     f2 = rules.normalize_filters(project="PROJ-1", execution_node="EBN-ROOT", mapping_state="unlinked")
-    r2 = rules.evaluate_coverage(project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f2)
+    r2 = rules.evaluate_coverage(
+        project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f2
+    )
     assert r2["filter_conflict"] is not None
     assert r2["filter_conflict"]["code"] == "node_with_unlinked"
     assert r2["rows"] == []
@@ -353,7 +361,13 @@ def test_pagination_stability_and_export_table_metadata_numeric_and_truncation()
     nodes = [make_node("EBN-L1", code="EBS-0001", title="Zone 1")]
     items = [make_item("BOQI-1", quantity=75.5, unit="m3")]
     stages = [
-        make_stage(f"STG-{i:03d}", boq_item="BOQI-1", stage_code=f"S-{i:03d}", execution_node="EBN-L1", planned_qty=12.5)
+        make_stage(
+            f"STG-{i:03d}",
+            boq_item="BOQI-1",
+            stage_code=f"S-{i:03d}",
+            execution_node="EBN-L1",
+            planned_qty=12.5,
+        )
         for i in range(1, 8)
     ]
 
@@ -361,7 +375,9 @@ def test_pagination_stability_and_export_table_metadata_numeric_and_truncation()
     collected = []
     for page in (1, 2, 3):
         f = rules.normalize_filters(project="PROJ-1", page=page, page_size=3)
-        res = rules.evaluate_coverage(project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f)
+        res = rules.evaluate_coverage(
+            project="PROJ-1", items=items, stages=stages, project_nodes=nodes, filters=f
+        )
         collected.extend(row["name"] for row in res["rows"])
     assert collected == [f"STG-{i:03d}" for i in range(1, 8)]
 
@@ -497,7 +513,15 @@ def test_structure_subtree_limit_fails_closed_when_item_structure_is_beyond_cuto
 
     def _get_list(doctype, filters=None, fields=None, order_by=None, limit_page_length=None):
         if doctype == "BOQ Header":
-            return [{"name": "BOQ-H1", "title": "Main BOQ", "boq_type": "Contract", "status": "Draft", "project": "PROJ-1"}]
+            return [
+                {
+                    "name": "BOQ-H1",
+                    "title": "Main BOQ",
+                    "boq_type": "Contract",
+                    "status": "Draft",
+                    "project": "PROJ-1",
+                }
+            ]
         if doctype == "BOQ Structure":
             return subtree_rows[: limit_page_length or len(subtree_rows)]
         raise AssertionError(f"Unexpected get_list({doctype}) after structure limit exceeded")
@@ -567,9 +591,7 @@ def test_structure_subtree_limit_fails_closed_when_item_structure_is_beyond_cuto
     assert resp["rows"] == []
 
     with pytest.raises(_ValidationError):
-        svc.build_execution_coverage_export(
-            project="PROJ-1", boq_structure="STR-ROOT", export_format="csv"
-        )
+        svc.build_execution_coverage_export(project="PROJ-1", boq_structure="STR-ROOT", export_format="csv")
 
 
 def test_omitted_stages_excluded_and_partial_visibility_suppresses_variance():
@@ -586,9 +608,18 @@ def test_omitted_stages_excluded_and_partial_visibility_suppresses_variance():
         }
     ]
     stages_full = [
-        {**make_stage("STG-1", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=60.0), "stage_plan_status": "Active"},
-        {**make_stage("STG-2", boq_item="BOQI-1", execution_node="EBN-B", planned_qty=40.0), "stage_plan_status": "Active"},
-        {**make_stage("STG-OMIT", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=0.0), "stage_plan_status": "Omitted / Closed"},
+        {
+            **make_stage("STG-1", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=60.0),
+            "stage_plan_status": "Active",
+        },
+        {
+            **make_stage("STG-2", boq_item="BOQI-1", execution_node="EBN-B", planned_qty=40.0),
+            "stage_plan_status": "Active",
+        },
+        {
+            **make_stage("STG-OMIT", boq_item="BOQI-1", execution_node="EBN-A", planned_qty=0.0),
+            "stage_plan_status": "Omitted / Closed",
+        },
     ]
 
     # Full visibility: omitted stage excluded from mapping counts; variance = 130 - (60 + 40) = +30

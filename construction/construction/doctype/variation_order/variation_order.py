@@ -467,7 +467,8 @@ class VariationOrder(Document):
                 or flt(old_line.revised_unit_price) != flt(new_line.revised_unit_price)
                 or old_line.line_type != new_line.line_type
                 or old_line.boq_item != new_line.boq_item
-                or (old_line.get("rate_application_basis") or "") != (new_line.get("rate_application_basis") or "")
+                or (old_line.get("rate_application_basis") or "")
+                != (new_line.get("rate_application_basis") or "")
                 or flt(old_line.get("rate_threshold_qty")) != flt(new_line.get("rate_threshold_qty"))
                 or flt(old_line.get("effective_qty")) != flt(new_line.get("effective_qty"))
             ):

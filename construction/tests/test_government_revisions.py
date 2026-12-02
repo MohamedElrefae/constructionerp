@@ -40,9 +40,7 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
         self._orig_stage_flag = frappe.db.get_single_value(
             "Construction Settings", "enable_stage_plan_revisions"
         )
-        self._orig_scope_flag = frappe.db.get_single_value(
-            "Construction Settings", "enable_scope_context"
-        )
+        self._orig_scope_flag = frappe.db.get_single_value("Construction Settings", "enable_scope_context")
 
     def tearDown(self):
         frappe.set_user("Administrator")
@@ -279,9 +277,7 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
             self.assertEqual(srow["mismatched_fields"], [])
 
         # 2) Whole Quantity (Retroactive): 130 @ 12 = 1,560
-        header_w, group_w, _, item_w, _ = self._make_locked_boq(
-            "Whole 1560", quantity=100, rate=10, factor=1
-        )
+        header_w, group_w, _, item_w, _ = self._make_locked_boq("Whole 1560", quantity=100, rate=10, factor=1)
         vo_w = frappe.get_doc(
             {
                 "doctype": "Variation Order",
@@ -584,7 +580,9 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
         self.assertEqual(item.last_scope_revision, rev_b.name)
         self.assertEqual(flt(item.drawing_revised_qty), 150.0)
         self.assertEqual(flt(get_effective_planning_qty(item.name, as_of_date=today)), 150.0)
-        self.assertEqual(flt(get_effective_planning_qty(item.name, as_of_date=add_days(future_date, -1))), 150.0)
+        self.assertEqual(
+            flt(get_effective_planning_qty(item.name, as_of_date=add_days(future_date, -1))), 150.0
+        )
         # On effective_date: transitions to 180 (rev_c)
         self.assertEqual(flt(get_effective_planning_qty(item.name, as_of_date=future_date)), 180.0)
         self.assertEqual(rev_c.scope_status, "Scope Approved")
@@ -1311,7 +1309,8 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
                 "items": frappe.db.count("BOQ Item", {"boq_header": header.name}),
                 "revisions": frappe.db.count("BOQ Quantity Revision", {"boq_header": header.name}),
                 "revision_files": frappe.db.count(
-                    "File", {"attached_to_doctype": "BOQ Quantity Revision", "attached_to_name": orig["revision"]}
+                    "File",
+                    {"attached_to_doctype": "BOQ Quantity Revision", "attached_to_name": orig["revision"]},
                 ),
                 "mapping_audits": frappe.db.count("Execution Mapping Audit", {"boq_item": orig["boq_item"]}),
             }
