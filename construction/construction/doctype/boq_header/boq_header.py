@@ -178,7 +178,8 @@ class BOQHeader(Document):
             else "COALESCE(i.current_revised_qty, i.quantity) * COALESCE(i.current_revised_unit_price, i.contract_unit_price) * COALESCE(i.factor, 1.0)"
         )
         set_revised = ", target.total_revised_value = agg.total_revised_value" if has_struct_revised else ""
-        frappe.db.sql(
+        # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+        frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
             f"""
             UPDATE `tabBOQ Structure` target
             JOIN (

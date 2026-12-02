@@ -155,7 +155,8 @@ def prepare_stage_plan_revision_payload(boq_item: str) -> dict:
     active_clause = (
         "AND COALESCE(stage_plan_status, 'Active') != 'Omitted / Closed'" if has_plan_status else ""
     )
-    stages = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    stages = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT name, stage_code, stage_name, execution_node, planned_qty,
                measured_executed_qty, certified_qty

@@ -57,7 +57,8 @@ def get_revised_boq(boq_header):
         if (has_bands and has_val)
         else "COALESCE(item.current_revised_qty, item.quantity) * COALESCE(item.current_revised_unit_price, item.contract_unit_price) * COALESCE(item.factor, 1.0)"
     )
-    rows = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT
             item.name as boq_item,
@@ -208,7 +209,8 @@ def get_variation_items(boq_header):
         if (has_bands and has_val)
         else "item.current_revised_qty * COALESCE(item.current_revised_unit_price, item.contract_unit_price) * COALESCE(item.factor, 1.0)"
     )
-    rows = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT
             item.name as boq_item,

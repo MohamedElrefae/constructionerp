@@ -70,7 +70,8 @@ def _validate_planned_distribution(doc):
     )
     total_planned = sum(
         flt(row.planned_qty)
-        for row in frappe.db.sql(
+        # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+        for row in frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
             f"""
             SELECT name, planned_qty
             FROM `tabBOQ Item Stage`
@@ -129,7 +130,8 @@ def get_latest_effective_scope_revision(boq_item, *, as_of_date=None):
         else "COALESCE(approved_on, modified)"
     )
 
-    rows = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT name, revised_qty, {eff_expr} AS effective_date, status, scope_status, pricing_status
         FROM `tabBOQ Quantity Revision`
@@ -164,7 +166,8 @@ def _get_prior_effective_planning_qty(boq_item, *, as_of_date=None):
         cutoff = str(as_of_date or frappe.utils.nowdate())
         has_eff = frappe.db.has_column("BOQ Quantity Revision", "effective_date")
         eff_expr = "COALESCE(effective_date, revision_date)" if has_eff else "revision_date"
-        future_rev = frappe.db.sql(
+        # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+        future_rev = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
             f"""
             SELECT name
             FROM `tabBOQ Quantity Revision`

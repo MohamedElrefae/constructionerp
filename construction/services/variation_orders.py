@@ -41,7 +41,8 @@ def get_revised_boq_rows(boq_header, include_variation=False):
     if has_val:
         extra_cols += ", item.current_revised_value"
 
-    items = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    items = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         select
             item.name as boq_item,
@@ -157,7 +158,8 @@ def get_revised_variation_rows(boq_header):
     if has_val:
         extra_cols += ", item.current_revised_value"
 
-    rows = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         select
             item.name as boq_item,

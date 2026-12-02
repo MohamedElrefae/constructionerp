@@ -1691,7 +1691,10 @@ def _sum_visible_accepted_pm_rows(
     for row in rows:
         pm_name = row.pm_name
         if pm_name not in cache:
-            cache[pm_name] = bool(frappe.has_permission("Progress Measurement", "read", doc=pm_name))
+            # The boolean result is cached and checked before returning rows.
+            cache[pm_name] = bool(
+                frappe.has_permission("Progress Measurement", "read", doc=pm_name)
+            )  # nosemgrep: unchecked-frappe-permission-call
         if cache[pm_name]:
             visible_sum = flt(visible_sum + flt(row.period_qty_delta))
         else:
@@ -1979,7 +1982,8 @@ def get_stages_for_execution_location(boq_header: str, execution_node: str) -> d
         "AND COALESCE(st.stage_plan_status, 'Active') != 'Omitted / Closed'" if has_plan_status else ""
     )
 
-    stage_rows = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    stage_rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT st.name, st.boq_item, st.stage_code, st.stage_name,
                st.planned_qty, st.execution_node,
@@ -2007,7 +2011,10 @@ def get_stages_for_execution_location(boq_header: str, execution_node: str) -> d
         if user != "Administrator":
             if row.boq_item not in item_perm_cache:
                 item_perm_cache[row.boq_item] = bool(
-                    frappe.has_permission("BOQ Item", "read", doc=row.boq_item)
+                    # The boolean result is cached and checked before returning rows.
+                    frappe.has_permission(
+                        "BOQ Item", "read", doc=row.boq_item
+                    )  # nosemgrep: unchecked-frappe-permission-call
                 )
             if not item_perm_cache[row.boq_item]:
                 continue
@@ -2357,7 +2364,8 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
         extra_item_cols += ", it.import_mode"
     if has_struct_var:
         extra_item_cols += ", bs.is_variation_item AS structure_is_variation_item"
-    raw_items = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    raw_items = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT it.name, it.structure, it.unit, it.quantity, it.original_qty,
                it.contract_unit_price, it.factor, it.planned_execution_node,
@@ -2378,7 +2386,8 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
         ", COALESCE(stage_plan_status, 'Active') AS stage_plan_status" if has_plan_status else ""
     )
     if all_item_ids:
-        raw_stages = frappe.db.sql(
+        # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+        raw_stages = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
             f"""
             SELECT name, boq_item, stage_code, stage_name, planned_qty, execution_node{plan_status_col}
             FROM `tabBOQ Item Stage`
@@ -2419,7 +2428,8 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
         ):
             if frappe.db.has_column("BOQ Quantity Revision", opt_col):
                 rev_cols.append(opt_col)
-        rev_rows = frappe.db.sql(
+        # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+        rev_rows = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
             f"""
             SELECT {", ".join(rev_cols)}
             FROM `tabBOQ Quantity Revision`
@@ -2649,7 +2659,10 @@ def get_accepted_progress_as_of(boq_header: str, period_cutoff_date: str) -> dic
                 for pm_name in pm_names:
                     if pm_name not in pm_perm_cache:
                         pm_perm_cache[pm_name] = bool(
-                            frappe.has_permission("Progress Measurement", "read", doc=pm_name)
+                            # The boolean result is cached and checked before returning rows.
+                            frappe.has_permission(
+                                "Progress Measurement", "read", doc=pm_name
+                            )  # nosemgrep: unchecked-frappe-permission-call
                         )
                     if not pm_perm_cache[pm_name]:
                         _deny_unpermitted_handoff()

@@ -76,7 +76,8 @@ def audit_boq_rollups(boq_header):
     if frappe.db.has_column("BOQ Item", "current_revised_value"):
         item_cols.append("current_revised_value")
 
-    items = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    items = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"SELECT {', '.join(item_cols)} FROM `tabBOQ Item` WHERE boq_header = %s",
         (boq_header,),
         as_dict=True,
@@ -108,7 +109,8 @@ def audit_boq_rollups(boq_header):
         if has_struct_revised
         else "0 AS stored_total_revised_value,"
     )
-    structures = frappe.db.sql(
+    # SQL fragments are fixed schema-dependent constants; values use bound parameters.
+    structures = frappe.db.sql(  # nosemgrep: frappe-sql-format-injection
         f"""
         SELECT
             s.name,

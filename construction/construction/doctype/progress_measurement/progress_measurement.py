@@ -526,8 +526,9 @@ class ProgressMeasurement(Document):
 def on_doctype_update():
     frappe.db.add_index("Progress Measurement", ["boq_header", "status"])
     frappe.db.add_index("Progress Measurement", ["project", "period_cutoff_date"])
-    frappe.db.add_index("Progress Measurement Line", ["boq_item", "boq_item_stage"])
-    frappe.db.add_index("Progress Measurement Line", ["reference_measurement_line"])
-    frappe.db.add_unique(
-        "Progress Measurement Line", ["opening_target_key"], "uniq_pm_line_opening_target_key"
-    )
+    if frappe.db.table_exists("Progress Measurement Line"):
+        from construction.construction.doctype.progress_measurement_line.progress_measurement_line import (
+            ensure_measurement_line_indexes,
+        )
+
+        ensure_measurement_line_indexes()
