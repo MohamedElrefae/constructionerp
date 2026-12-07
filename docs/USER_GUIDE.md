@@ -1,11 +1,18 @@
 # Construction ERP — End-to-End User Guide
-# Enterprise Workflow: Company → Cost Center → Project → BOQ
+# Enterprise Workflow: Company → Cost Center → Project → BOQ → Measurement → IPC
 
-**Version:** 1.4
-**Date:** 2026-08-22 (engineering verification remediation — see `ENGINEERING_VERIFICATION_REPORT_2026-08-22.md`)
+**Version:** 1.5
+**Date:** 2026-12-07 (documentation revision: added Company→Project setup, progress measurement, IPC, WBS sections; refreshed cache-bust references)
 **Branch:** `develop`
-**Tested by:** Playwright UI Runner + Browser QA + VFC test suite + cost-analysis engine suite
-**Status:** Independently re-verified against live code on 2026-08-22 — VO 23/23, Quantity Revisions 30/30, Transaction Validation 13/13, BOQ Link Queries 9/9, Scope Context 17/17, Cost Database 10/10, Cost Analysis Engine 18/18 (incl. resource-type filter regression), and VFC 39/39
+**Tested by:** Playwright UI Runner + Browser QA + VFC test suite + cost-analysis engine suite + IPC offline/live suites
+**Status:** v1.4 content was independently re-verified against live code on 2026-08-22 (VO 23/23, Quantity Revisions 30/30, Transaction Validation 13/13, BOQ Link Queries 9/9, Scope Context 17/17, Cost Database 10/10, Cost Analysis Engine 18/18, VFC 39/39). v1.5 adds the delivered Phase 1/Phase 2 workflow sections from their own verified guides.
+
+### Changelog v1.5
+- Added §1.5–1.7: Company, Branch, Cost Center, Project, roles and User Scope Context setup (the title's promised starting point).
+- Added §15 Progress Measurement (L2), §16 IPC Certification & Owner Financial Treatment (L3/L4), §17 WBS & Execution Stages, each with a pointer to its detailed guide.
+- Updated §12.2 cache-bust table to the current `hooks.py` values.
+- Corrected stale counts: 24 CSS files exist and 7 are registered (not 22 / 6).
+- Added IPC evidence to Appendix A.
 
 ### Changelog v1.4
 - §2.1 / §6.2 corrected: BOQ Header Project field is hidden by design (Scope Context is the only source); no accent/pill applies to that form.
@@ -32,6 +39,9 @@
 12. [Administration — Settings & Diagnostics](#12-administration--settings--diagnostics)
 13. [Quick Reference — Feature Checklist](#13-quick-reference--feature-checklist)
 14. [Arabic & Translations](#14-arabic--translations)
+15. [Progress Measurement (Phase 1)](#15-progress-measurement-phase-1)
+16. [IPC Certification & Owner Financial Treatment (Phase 2)](#16-ipc-certification--owner-financial-treatment-phase-2)
+17. [WBS & Execution Stages](#17-wbs--execution-stages)
 
 ---
 
@@ -70,6 +80,36 @@ Use exclusions only when a DocType should be omitted from Scope Context's list-q
 **What it does:** If you change your scope context mid-session and try to save a form, the system detects the change and alerts you with "Your scope context has changed. Reloading form to prevent invalid attribution." The form auto-reloads with the new scope.
 
 **Verify:** Open a form, change your scope in the top bar, then try to save. The alert appears and the form reloads. An audit log entry is created under **Error Log** for admin review.
+
+### 1.5 Company, Branch & Roles
+
+1. Create the **Company** in ERPNext as usual (country, default currency, chart of accounts).
+2. Optional **Branch** records: a Branch carries a **Company** field added by Construction ERP. A Branch that belongs to another Company is rejected on save.
+3. Assign roles on each **User**. Construction seeds six roles on migrate:
+   - `Construction Owner`, `Project Manager`, `Site Engineer`, `QS Engineer`, `Contracts Manager`, `Cost Database Maintainer`.
+   - ERPNext standard roles used by the workflows: `Accountant`, `Accounts Manager`, `System Manager`, `Read-Only`.
+4. Arabic/English names on masters (Company, Project, Cost Center, Department, Warehouse, Item, Customer, Supplier, Employee) are governed by the bilingual policy: English is the base and Arabic is entered through the approved fields/API, not by renaming records ad hoc.
+
+**Verify:** Create a Branch with a different Company than the parent and save — the save is rejected with a branch/company integrity message.
+
+### 1.6 Cost Center, Department & Project
+
+1. **Cost Center:** create the company's cost-center hierarchy. Scope Context expands a selected cost center to all of its descendants automatically.
+2. **Department:** create departments if you use the department scope dimension.
+3. **Project:** create the Project with its **Company**. On save the app provisions the project's execution tree counter and protects its integrity. After the first execution code (EBS-xxxx) is issued, the Project Company cannot be changed.
+4. Projects are the anchor for: BOQ Headers, Execution Breakdown trees, Progress Measurements, Contract Commercial Profiles and IPC certificates.
+
+### 1.7 User Scope Context (first login)
+
+1. Open **User Scope Context → New**.
+2. Fill **User** (required) and **Company** (required). Optionally set **Cost Center**, **Project** and **Department**.
+   - `Branch` is retained for legacy data only — use **Cost Center**.
+3. Save. Then enable the dimensions in **Construction Settings** (§1.1).
+4. Log in as that user (never test scope as Administrator): the top bar shows the selectors and lists are filtered to the active scope.
+
+**Fail-closed behavior:** if scope is enabled and the user has no active context, ordinary users see no scoped records. If the scope cannot be read at all, the request is refused rather than returning unscoped data.
+
+**Verify:** as a non-admin user with a Project scope, open BOQ Header and IPC lists — only records matching the scope appear; requesting a Company/Project outside the scope is rejected.
 
 ---
 
@@ -604,11 +644,14 @@ When a new version is deployed, verify assets are loaded fresh:
 
 | File | Expected Version |
 |------|-----------------|
-| `modern_theme.css` | `?v=2.5.7` |
-| `ct_link_control.js` | `?v=16` |
-| `boq_filters.js` | `?v=8` |
+| `modern_theme.css` | `?v=2.6.6` |
+| `ct_link_control.js` | `?v=20` |
+| `boq_filters.js` | `?v=13` |
 | `filter_fix.js` | `?v=11` |
 | `scope_context_form_defaults.js` | `?v=3` |
+| `ipc_workbench.js` / `ipc_workbench.css` | `?v=1` |
+
+These values are the current `hooks.py` registrations; update this table whenever a cache buster is bumped.
 
 ### 12.3 Scope Drift Audit Log
 
@@ -748,6 +791,90 @@ In the browser, hard-reload (`Ctrl + Shift + R`).
 
 ---
 
+## 15. Progress Measurement (Phase 1)
+
+**Enable:** `Construction Settings → Enable Progress Measurement Ledger` (`enable_progress_measurement_ledger = 1`) and, for stage-plan changes, `Enable Stage Plan Revisions`. Full details: [Phase 1 user guide](ai/work-items/construction-erp/planning/PHASE1_USER_GUIDE.md).
+
+1. **Record (Site Engineer):** create a **Progress Measurement** for a locked BOQ Header. Choose `Regular Period`, the Measurement Date and the Period Cutoff Date (measurement date ≤ cutoff). Load stages for an execution location or add direct BOQ Item lines.
+2. **Enter quantities** per line: `Incremental` (this period), `Cumulative` (total to date), or `Percent of Stage Planned`. Review the calculated previous accepted qty, period delta and resulting cumulative qty.
+3. **Submit for QS Review.** Drafts can still be edited by authorized users in the same project scope; submitted sheets are frozen.
+4. **QS review (independent QS Engineer):** `Accept Measurement` or `Reject Measurement` (reason required). The reviewer must differ from the submitter, hold the explicit QS role and have project access. Acceptance rolls the quantities up to `BOQ Item Stage.measured_executed_qty` and `BOQ Item.quantity_executed`.
+5. **Correct accepted work:** create a `Dated Adjustment / Correction`, reference the original accepted line and enter the negative adjustment. Both records remain traceable.
+6. **Handoff to IPC:** `construction.api.progress_measurement_api.get_accepted_progress_as_of` returns accepted cumulative progress as of a cutoff, with late activity and completeness warnings. It requires complete BOQ access (fail-closed).
+
+**Stage plan reconciliation:** on a BOQ Item choose **Reconcile Stage Plan**, review the generated `Stage Plan Revision`, choose `Keep` / `Adjust Qty` / `Add New Stage` / `Mark Omitted` per line, save the Draft and apply it. Reject requires a reason and preserves history.
+
+---
+
+## 16. IPC Certification & Owner Financial Treatment (Phase 2)
+
+**Enable:** `Construction Settings → Enable IPC Certification` (`enable_ipc_certification = 1`) after the Phase 1 flags. Full details, role matrix and troubleshooting: [Phase 2 IPC bilingual guide](PHASE2_IPC_USER_GUIDE.md). Operator procedure: `docs/ai/work-items/construction-erp/planning/PHASE2_IPC_OPERATIONAL_RUNBOOK.md`.
+
+### 16.1 Prerequisites
+- Locked BOQ Header(s) with approved quantities/rates.
+- **Contract Commercial Profile** in `Active` state (customer, company, currency, contract type, VAT regime, rounding, deduction mode). The drafter cannot activate it.
+- Linked `Contract Quantity Tolerance Policy`, `Advance Recovery Policy`, and separate Initial/Final `Retention Policy` records.
+
+### 16.2 Opening baseline `IPC-000`
+1. Create the opening baseline (zero for a new contract, or prior signed balances for a mid-contract cutover).
+2. **Finance verifies** the balances (`Accountant` / `Accounts Manager`), then an independent **Commercial user locks** it (`Contracts Manager` / `Construction Owner`). Status becomes `Opening Locked`.
+3. `IPC-000` is never invoiced; regular billing starts at `IPC-001`.
+
+### 16.3 Monthly certification cycle
+| Step | Status | Who |
+|---|---|---|
+| 1. Prepare / refresh from accepted measurement | `Draft` | QS / Commercial |
+| 2. Submit (`Workflow → Submitted for Certification`) | `Submitted for Certification` | QS / Commercial |
+| 3. Record owner signed PDF (`Workflow → Owner Signed IPC Document`); or `Workflow → Returned`; reconcile overrides | `Consultant Signed — Pending Commercial Approval` | QS / Commercial |
+| 4. If approved net is negative: QS + Commercial + Finance stamps | `Pending Reconciliation` | 3 distinct users |
+| 5. Commercial approval (`Workflow → Commercial Approved`; freeze) | `Commercial Approved` | Contracts Manager / Construction Owner |
+
+Opening baselines (`IPC-000`) transition similarly via `Workflow → Verify Finance` → `Workflow → Opening Locked` (`c8a2cf2`); initial period preparation (`prepare_*` / `create_*_opening_*`) and `activate_commercial_profile` remain governed service entry points. The approved certificate is then read-only: its snapshot hash, closing advance/retention balances and BOQ certified rollups are frozen.
+
+### 16.4 Owner IPC financial treatment
+The **Commercial Reconciliation Workbench** keeps three values for every BOQ Item and every financial component: **System calculated**, **Owner certified** and **Approved**. A variance needs a reason code, a reason, evidence and independent approval.
+
+The 17 summary components are: gross work (original), gross work (variations), gross total, stockpiled materials, materials price differences, VAT added, VAT withheld, advance recovery, initial retention, final retention, insurance, tax withholding (1%), penalties/LDs, commercial adjustment, other deductions/additions, tax adjustment/reference, and approved net payable.
+
+Rules enforced by the server:
+- Additions − deductions must equal the declared **Approved Net Payable**.
+- Advance recovery cannot exceed the remaining advance balance.
+- Initial and final retention stay separate.
+- Deduction components cannot be negative.
+- VAT added/withheld must respect the profile's VAT flags unless an approved override reason is recorded.
+- A negative net cannot be invoiced while `FD-06` remains locked.
+- If expected invoice gross is positive but cash due is 0.00, a tax invoice is still required (`FD-12`); `Zero-Net Closed` applies only when both are zero.
+
+VAT regimes supported: historical 5%, Law 157/2025 transitional (`36% × 14%`), general 14%, exempt/other; VAT withholding: none, full employer withholding, or 20% government direct remittance.
+
+### 16.5 Invoicing and collection
+1. Finance creates a **Sales Invoice**, checks **Is IPC Invoice**, and clicks **Link Approved IPC** (only `Accountant` / `Accounts Manager`).
+2. Add summary income line(s) and taxes so that: `Grand Total = Gross Due incl. VAT`, `Net Total = ex-VAT work`, `Taxes = VAT Added`, and `Grand Total − settlement deductions = Approved Net Payable`. `Disable Rounded Total` must stay checked.
+3. The live banner turns green when reconciled; submission is blocked while it is red.
+4. Submit → certificate becomes `Invoiced` under a 1:1 database lock.
+5. Record customer receipts with **Payment Entry**; the register shows live AR (unpaid / partially paid / paid).
+6. To cancel, enter **IPC Cancellation Reason**, cancel, then link a replacement invoice.
+
+### 16.6 Adjustments and supersession
+After approval, use **IPC Adjustment** (never edit the certificate): item correction, financial deduction/retention, item reversal, or full supersession. Finance verifies, then an independent Commercial approver signs. Supersession is allowed only when no active invoice exists and preserves the old certificate as `Superseded`.
+
+### 16.7 Reporting and print
+- **IPC Register and Contract Financial Status**: 44 columns, filters by company/project/customer/BOQ/contract type/status/invoicing status/cutoff/scope, KPI cards, live AR reconciliation and mismatch diagnostics.
+- **Bilingual EN/AR print**: `Construction Bilingual IPC Calculation` and `Construction Bilingual IPC Contract Certificate`; add `&include_audit_appendix=1` to the print URL for the internal audit appendix.
+
+---
+
+## 17. WBS & Execution Stages
+
+Execution locations connect physical site structure to BOQ Items/Stages (and are referenced by measurement and IPC evidence). Full details: [WBS & Execution Stages guide](wbs_stages_user_guide.md).
+
+- Build the **Execution Breakdown** tree per Project (`/desk/execution-breakdown`); groups contain assignable leaves with stable `EBS-xxxx` codes.
+- Map a BOQ Item only while it has **no stages**; once stages exist, map each **BOQ Item Stage** (strict exclusivity).
+- Execution-locked stages (measured, certified, completed, or used by a transaction) cannot be re-mapped; a one-time historical assignment is possible with a mandatory reason.
+- **Execution Coverage** (`/desk/execution-coverage`) shows mapping completeness (not financial completeness), supports filters and authorized CSV/Excel export, and keeps a full immutable audit trail.
+
+---
+
 ## Appendix A — Test Evidence
 
 The following automated and manual test evidence is available:
@@ -763,7 +890,13 @@ The following automated and manual test evidence is available:
 | Cost Estimation Engine (17 tests) | `construction/tests/test_cost_analysis_engine.py` | 17/17 ✅ |
 | Cost Database API (10 tests) | `construction/tests/test_cost_database_api.py` | 10/10 ✅ |
 | VFC Backend (39 tests) | `construction/tests/test_vfc_backend.py` | 39/39 ✅ |
+| IPC offline suite (`tests_offline`, incl. 90 subtests) | `tests_offline/test_ipc_engine_rules.py`, `test_ipc_service_contracts.py`, `test_ipc_workflow_offline.py`, `test_ipc_slice_2b_offline.py` … `2d_offline.py` | 436 pass + 90 subtests (`tests_offline` full suite at `c8a2cf2`) |
+| IPC live regression on `v16.localhost` | `construction/tests/test_ipc_slice_2a.py` … `test_ipc_slice_2d.py` | 29/29 pass (Slice 2D live acceptance suite) |
+| IPC Register report UI (JS) | `construction/tests/test_ipc_register_report_ui.js` | `node --test` pass (`232` JS tests across 15 files) |
+| IPC Workbench / Sales Invoice UI (JS) | `construction/tests/test_ipc_workbench_ui.js`, `test_ipc_sales_invoice_ui.js` | `node --test` pass (`9` tests across both IPC UI files at `c8a2cf2`) |
 | Cross-App Review | `docs/CROSS_APP_CONSISTENCY_REVIEW.md` | 100% readiness |
+
+> Historical counts are the record at their date. Re-run the suites on the current candidate before quoting them as a fresh pass.
 
 ## Appendix B — Known Constraints
 

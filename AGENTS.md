@@ -42,8 +42,7 @@ This subsection is the operative statement of the owner's current Git-publicatio
 ## 3. Architecture — Four Core Systems
 
 ### 3A. Theme System
-- **22 CSS files** exist in `public/css/`, **14,884 total lines**
-- **Only 6 CSS files are registered in `hooks.py` `app_include_css`** (see §6). The rest are generated themes, login/email/print themes, or test files.
+- **24 CSS files** exist in `public/css/` (15,941 total lines as of 2026-12-07; re-count with `wc -l`), **7 CSS files are registered in `hooks.py` `app_include_css`** (see §6). The rest are generated themes, login/email/print themes, or test files.
 - Three-layer cascade:
   1. `modern_theme_tokens.css` (284 lines, 54 CSS variables)
   2. `modern_theme_base.css` (5,101 lines, component overrides)

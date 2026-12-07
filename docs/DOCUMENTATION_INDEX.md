@@ -1,7 +1,7 @@
 # Construction ERP — Documentation index
 
 **Audience:** Internal engineering, operators and management  
-**Updated:** 12 October 2026  
+**Updated:** 7 December 2026
 **Purpose:** Find the right document and understand its scope. This index is not an approved customer-delivery bundle or a release sign-off.
 
 ## 1. Current foundation program
@@ -29,7 +29,10 @@ Within this program, use the work register for current state and the linked evid
 | Entry | Purpose | Qualification before customer delivery |
 |---|---|---|
 | [Root README](../README.md) | Product/install entry | F39 rewrites template-like claims and supported delivery/version policy |
-| [Construction user guide](USER_GUIDE.md) | BOQ, costing, variations and existing UI | Dated August guide; F40 corrects pricing/role expectations and new service interfaces |
+| [Construction user guide](USER_GUIDE.md) | BOQ, costing, variations, scope, VFC and now Company→Project setup, measurement, IPC and WBS overview | v1.5 (2026-12-07); the five deep-dive guides below carry the detailed procedures |
+| [Phase 2 IPC bilingual guide](PHASE2_IPC_USER_GUIDE.md) | IPC-000 → certification → commercial approval → Sales Invoice → AR register, with roles/SoD and owner financial treatment | Current 2026-12-07; `Q1–Q6` Owner-approved operationally (`0f52ade`); Step 2 CI localization gates verified; `FD-11` remains open |
+| [WBS & execution stages guide](wbs_stages_user_guide.md) | Execution Breakdown tree, Item/Stage mapping, coverage and authorized export | Canonical copy; the two work-item copies now point here |
+| [Phase 1 progress measurement guide](ai/work-items/construction-erp/planning/PHASE1_USER_GUIDE.md) | Measurement ledger, QS review, corrections and cutoff handoff | Delivered Phase 1 workflow |
 | [Arabic UI guidelines](arabic_ui_i18n_guidelines.md) | Terminology/direction conventions | Review for intended user audience and actual supported forms |
 | [Troubleshooting](troubleshooting.md) | Problem diagnosis | Legacy theme-oriented guidance; F41 reviews safe operational actions |
 
@@ -84,3 +87,11 @@ The [documentation catalog](<ai/work-items/next feature 07102026/construction_fo
 Thirty-three local branches and the listed backup/screenshot/scratch paths are inventoried for preservation. No branch retention decision is inferred from its name. For new documents: link from the applicable index, name audience/owner/date/candidate, state whether the artifact is source, runtime, business acceptance or historical evidence, and update the work register when it changes a task result.
 
 F39/F40/F41 still owe the complete customer README, bilingual task-guide corrections and operator/developer handover updates. F29's navigation work does not close those packages or authorize customer delivery.
+
+## 7. 2026-12-07 audit and status set
+
+| Entry | Purpose | Standing |
+|---|---|---|
+| [App audit & revision report](APP_AUDIT_AND_REVISION_REPORT_2026-12-07.md) | Evidence-based review of the app, reports and documentation with findings by severity | Internal audit; no code changed |
+| [Work items status register](WORK_ITEMS_STATUS_REGISTER_2026-12-07.md) | Every work-item folder with status, remaining gate and evidence link | Snapshot of the work-item records, not a release approval |
+| [Achievements: Company → owner IPC](APP_ACHIEVEMENTS_COMPANY_TO_OWNER_IPC.md) | What the app already delivers end to end, from organization setup to IPC financial treatment | Management summary grounded in source and recorded evidence |

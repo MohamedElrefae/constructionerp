@@ -19,9 +19,9 @@ Summarize: (1) what systems exist, (2) what's in progress, (3) what to work on n
 The agent will immediately know:
 - This is a Frappe/ERPNext construction app
 - BOQ Item uses `cost_item` (Data), NOT `item_code`
-- Only 6 CSS files are registered in `hooks.py`
-- Current branch is `feature/vite-ui-v1`
-- Active workstreams (Form Layout Engine Phase 3+, BOQ Accounting)
+- 24 CSS files exist and **7** are registered in `hooks.py` (27 JS files are registered too)
+- Current branch is `develop`
+- Active workstreams (Phase 2 IPC closure, customer-release gap fixes, Arabic localization)
 
 ## BOQ Entry Flow
 
@@ -54,7 +54,7 @@ kimi
 ```
 You are working on the Construction ERP project at /home/mohamed/frappe-bench/apps/construction.
 Read AGENTS.md first, then SESSION_MEMORY.md.
-Current branch: feature/vite-ui-v1.
+Current branch: develop (verify with `git branch --show-current`).
 Do not re-explain project architecture. Jump directly into the task.
 ```
 
@@ -134,26 +134,17 @@ This will:
 
 ---
 
-## Git Auto-Capture (Automatic)
+## Git Capture (Opt-In)
 
-Every `git commit` automatically stores a memory via the post-commit hook.
+External memory capture is **not** automatic by default. No `post-commit` hook is installed in this checkout (verified 2026-12-07), and MCP/external capture is allowed only when its destination and scope are authorized.
 
-**You don't need to do anything.** Just commit normally:
-```bash
-git add .
-git commit -m "feat: add new feature X"
-```
-
-The hook captures:
+If you install the hook deliberately, `bash scripts/install_git_hooks.sh` restores it; inspect `.git/hooks/` and `core.hooksPath` before committing. The documented hook would capture:
 - Commit hash
 - Author
 - Commit message
 - Changed files
 
-**To reinstall hooks** (if lost):
-```bash
-bash scripts/install_git_hooks.sh
-```
+Without an authorized external destination, record the same summary locally in `SESSION_MEMORY.md`.
 
 ---
 
@@ -166,15 +157,16 @@ cd /home/mohamed/frappe-bench/apps/construction
 python3 scripts/ai_context_check.py
 ```
 
-Expected: `✅ ALL CHECKS PASSED — Safe to seed AI memory.`
+Expected: `ALL CHECKS PASSED` (12 checks as of 2026-12-07, including 231 JS tests via `node --test`).
 
-This verifies:
+This verifies (see the script for the authoritative list):
 - BOQ Item has `cost_item`, no `item_code`
 - CSS registration list is correct
-- Theme API has 17 endpoints
-- All 14 DocTypes exist
-- Patches v6.0–v6.6 exist
-- ADR.md has 7+ ADRs
+- Theme API endpoints are present
+- Required DocTypes exist
+- Patches are present
+- ADR.md has 8 ADRs
+- JS regression tests pass
 
 ---
 
@@ -247,7 +239,7 @@ python3 scripts/mcp_recall.py --tag construction --tag boq
 1. **Repo files are source of truth.** If MCP memory conflicts with `AGENTS.md` or live code, the repo wins.
 2. **Always run `ai_context_check.py` after schema changes.**
 3. **Always run `session_end.py` after every session.**
-4. **Never register all 22 CSS files in `hooks.py`.** Only 6 are production-registered.
+4. **Never register all 24 CSS files in `hooks.py`.** Only 7 are production-registered (as of 2026-12-07).
 5. **BOQ Item has no `item_code`.** Use `cost_item` (Data field).
 
 ---

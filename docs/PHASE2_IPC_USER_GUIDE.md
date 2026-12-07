@@ -5,13 +5,20 @@
 
 **Scope / النطاق:** Phase 2 Interim Payment Certificates (IPC), Commercial Reconciliation Workbench, Bilingual Print Packages, `Sales Invoice` Summary Linking & AR Collection, `IPC Adjustment` & Supersession, and `IPC Register and Contract Financial Status`.
 
+**Related guides:** [Main end-to-end guide](USER_GUIDE.md) · [WBS & Execution Stages](wbs_stages_user_guide.md) · [Progress measurement (Phase 1)](ai/work-items/construction-erp/planning/PHASE1_USER_GUIDE.md) · [Operational runbook](ai/work-items/construction-erp/planning/PHASE2_IPC_OPERATIONAL_RUNBOOK.md)
+
+> **Current qualification status (2026-12-07) / حالة التأهيل الحالية:**
+> - Slices `2A`, `2B`, `2C` and `2D` are **accepted by the owner**. / *تم اعتماد الشرائح 2A–2D من المالك.*
+> - Synthetic browser acceptance across the 6 saved-IPC Desk/report/invoice/print surfaces passed on `v16.localhost` with 0 construction/IPC JS errors. / *تم اجتياز اختبار المتصفح للأسطح الستة على الموقع التجريبي.*
+> - **Closure Pack `Q1–Q6` & Step 2 localization gates:** Owner operationally approved `Q1–Q6` (`0f52ade`; final Regime B ETA XML tag choice deferred until ETA integration) and Step 2 CI localization gates are verified (`vendor-delta` only locally against private CI vendor pin). **Still open:** `FD-11` real-data pilot replay. Nothing in this guide should be read as closing `FD-11`. / *تم اعتماد قرارات Q1–Q6 تشغيليًا واجتياز بوابات الترجمة في CI، وتبقى مطابقة العقد التجريبي الحقيقي FD-11 مفتوحة.*
+
 > **Standing Governance Controls / ضوابط الحوكمة المفعّلة:**
-> - **Negative IPC Invoicing (`FD-06`):** `Contract Commercial Profile.negative_ipc_invoicing_enabled` stays locked at **`0`** by default. Negative-net certificates go through 3-party reconciliation (`Pending Reconciliation`) and cannot generate or link to a `Sales Invoice` or Credit Note until Finance and Tax Advisor approval unlocks the policy.
+> - **Negative IPC Invoicing (`FD-06`):** By Owner decision (`0f52ade`), `Contract Commercial Profile.negative_ipc_invoicing_enabled` remains hard-locked at **`0`** (`Carry Into Next IPC`) for Phase 2. Negative-net certificates route through 3-party reconciliation (`Pending Reconciliation`), and enabling Credit Notes (`is_return = 1`) requires a reviewed code/schema release in **Increment 4**.
 >
->   *يظل خيار فوترة المستخلصات السالبة مقفلًا (`0`) افتراضيًا؛ ولا يُسمح بربط المستخلص الصافي السالب بفاتورة مبيعات أو إشعار دائن قبل اعتماد الإدارة المالية والمستشار الضريبي.*
-> - **Transitional Decree 418 VAT Regime (`FD-07 Regime B`):** Provisional `Law 157/2025 Existing (36% x 14%)` calculations are supported operationally, subject to written Tax Advisor confirmation of the contract's pre-18-July-2025 eligibility and ETA e-Invoicing XML encoding prior to live tax filing.
+>   *يظل خيار فوترة المستخلصات السالبة مقفلًا (`0` — ترحيل للمستخلص التالي) بقرار المالك في المرحلة الثانية؛ ولا يُسمح بإصدار إشعار دائن إلا عبر تطوير وإصدار المرحلة الرابعة (`Increment 4`).*
+> - **Transitional Decree 418 VAT Regime (`FD-07 Regime B`):** New contracts default to **Regime C (`14%` Standard VAT)** (`c8a2cf2`), while **Regime B (`Law 157/2025 Existing (36% x 14%)` = `5.04%`)** is supported on eligible pre-18-July-2025 contracts (`0f52ade`). Final Regime B ETA e-Invoicing XML tag selection is deferred until ETA integration.
 >
->   *النظام الضريبي الانتقالي (`36% × 14% = 5.04%`) مدعوم حسابيًا، ويظل خاضعًا لاعتماد المستشار الضريبي كتابيًا قبل الإرسال الفعلي لمنظومة الضرائب (ETA).*
+>   *تُعدّ العقود الجديدة افتراضيًا على النظام الضريبي العام C (`14%`) مع دعم النظام الانتقالي B (`36% × 14% = 5.04%`) للعقود المؤهلة قبل ١٨ يوليو ٢٠٢٥، ويُؤجل حسم تكويد الـ XML النهائي حتى التكامل مع منظومة الفاتورة الإلكترونية.*
 > - **Real-Contract Pilot Replay (`FD-11`):** Replay verification against two genuine consecutive signed certificates from an active contract remains the final pre-go-live pilot check before live commercial cutover.
 >
 >   *تظل مطابقة شهادتين متتاليتين حقيقيتين موقّعتين من عقد فعلي خطوة التحقق التجريبية النهائية قبل التشغيل الإنتاجي.*
@@ -143,8 +150,8 @@ Every contract starts its Phase 2 IPC chain with a governed opening baseline **`
 ## 5. Monthly Certification Cycle (L2 → L3)
 ## 5. الدورة الشهرية لإعداد واعتماد المستخلص (L2 → L3)
 
-> **Desk vs. Governed Lifecycle Transitions Note / تنبيه هام حول أزرار الانتقالات:**
-> Governed certificate lifecycle transitions (`prepare`, `refresh`, `submit`, `return`, `record consultant certification`, `approve`, `reject`) run through your site's configured workflow actions / governed API endpoints (`construction.api.ipc_api.*`). If a specific transition button is not shown directly on your form toolbar, use your site's authorized workflow action or contact your site administrator. Once a certificate exists, **Commercial Reconciliation Workbench**, **overrides**, **D12 3-party stamps**, **PDF preview**, **bilingual printing**, **`IPC Adjustment` creation & approvals**, **Finance `Sales Invoice` linking**, and the **`IPC Register` report** all operate directly inside Frappe Desk.
+> **Desk Lifecycle & Governance Controls / أزرار دورة العمل في الواجهة:**
+> On any saved `IPC Calculation` or `IPC Contract Certificate` (excluding contract-bound member IPCs and terminal records), the top **`Workflow` (`سير العمل`)** dropdown provides direct one-click actions matching the active state: **`Verify Finance` (`تحقق المالية`)** / **`Opening Locked` (`رصيد افتتاحي مقفل`)** for `IPC-000`, **`Submitted for Certification` (`مقدم للاعتماد`)**, **`Owner Signed IPC Document` (`مستند مستخلص المالك الموقّع`)**, **`Returned`**, **`Commercial Approved` (`معتمد تجارياً`)**, and **`Reject`**. Initial period preparation/creation (`prepare_*`, `create_*_opening_*`) and `Contract Commercial Profile` activation run through your site's governed entry points. Commercial Reconciliation Workbench, overrides, D12 3-party stamps, PDF preview, bilingual printing, `IPC Adjustment` creation & approvals, Finance `Sales Invoice` linking, and the `IPC Register` report all operate directly inside Frappe Desk.
 
 ### Step-by-Step Monthly Flow / خطوات الدورة الشهرية
 
@@ -195,6 +202,7 @@ When you open any saved `IPC Calculation` or `IPC Contract Certificate`, Frappe 
 | **`Print Bilingual Certificate`** | **`طباعة الشهادة ثنائية اللغة`** | Always on saved docs | Opens Frappe Print Preview with `Construction Bilingual IPC Calculation` or `Construction Bilingual IPC Contract Certificate`. |
 | **`Preview Owner Signed PDF`** | **`معاينة ملف PDF الموقع`** | When `owner_ipc_document` PDF is attached | Opens modal displaying `Owner IPC Reference`, file **SHA-256 digest**, and embedded same-origin private PDF viewer. |
 | **`Create IPC Adjustment`** | **`إنشاء تسوية مستخلص`** | Only when `Commercial Approved`, non-opening (`is_opening_baseline = 0`), and standalone (or top-level Contract Certificate) | Opens a pre-filled new `IPC Adjustment` form targeting this certificate. / *يفتح نموذج تسوية مستخلص جديد مرتبط بهذه الشهادة.* |
+| **`Workflow` (`Verify Finance`, `Opening Locked`, `Submitted for Certification`, `Owner Signed IPC Document`, `Returned`, `Commercial Approved`, `Reject`)** | **`سير العمل` (`تحقق المالية`، `رصيد افتتاحي مقفل`، `مقدم للاعتماد`، `مستند مستخلص المالك الموقّع`، `معتمد تجارياً`)** | State-gated on non-terminal standalone `IPC Calculation` / `IPC Contract Certificate` docs | Executes the active lifecycle transition directly from Desk and reloads the form (`Opening Baseline` verify/lock, submit, attach signed consultant PDF + Ref + Date, return with reason, commercial approve, or reject with reason). |
 
 ### 6.2 Top 11 KPI Cards / بطاقات مؤشرات الأداء (11 بطاقة)
 
@@ -439,3 +447,18 @@ Open Desk → **`IPC Register and Contract Financial Status` (`سجل المست
 | `Link Approved IPC` | **`ربط مستخلص معتمد`** | Finance Desk button binding an invoice to a certificate. |
 | `Invoice Cancelled — Re-issue Required` | **`الفاتورة ملغاة — يلزم إعادة الإصدار`** | Invoicing state allowing clean re-issue after cancellation. |
 | `Unavailable (not snapshotted)` | **`غير متاح (لم تُحفظ اللقطة)`** | Historical record predating closing balance snapshots. |
+
+---
+
+## Appendix A — Evidence & Verification
+
+| Evidence | Location | Result |
+|---|---|---|
+| IPC & app offline suite (`tests_offline`, incl. 90 subtests) | `tests_offline/test_ipc_engine_rules.py`, `test_ipc_service_contracts.py`, `test_ipc_workflow_offline.py`, `test_ipc_slice_2b_offline.py` … `2d_offline.py` | 436 passed + 90 subtests (`tests_offline` full suite at `c8a2cf2`) |
+| IPC live regression on `v16.localhost` | `construction/tests/test_ipc_slice_2a.py` … `test_ipc_slice_2d.py`, `test_hook_regression.py` | 29/29 passed (Slice 2D live acceptance suite) |
+| IPC Register report UI | `construction/tests/test_ipc_register_report_ui.js` | `node --test` pass (`232` JS tests across 15 files) |
+| IPC Workbench / Sales Invoice UI | `construction/tests/test_ipc_workbench_ui.js`, `test_ipc_sales_invoice_ui.js` | `node --test` pass (`9` passed across both IPC UI files at `c8a2cf2`) |
+| Synthetic 6-surface browser acceptance | `PHASE2_IPC_PLAN.md` §26.2C | Saved workbench, both bilingual prints, contract certificate, Draft invoice summary/picker, register report — 0 JS errors |
+| Schema/deployment verification | `PHASE2_IPC_PLAN.md` §26.2 | All three unique lock indexes present; both print formats deployed |
+
+> Counts are the record at their date. Re-run on the current candidate before quoting them as a fresh pass. Closure Pack `Q1–Q6` is Owner-approved operationally (`0f52ade`; final Regime B ETA XML tag choice deferred until ETA integration), and Step 2 CI localization gates pass; this appendix does not close `FD-11`.
