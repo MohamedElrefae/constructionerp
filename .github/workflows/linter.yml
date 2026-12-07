@@ -141,7 +141,14 @@ jobs:
           review_report="$RUNNER_TEMP/semgrep-review-report.json"
           : > "$raw_json"
           scan_exit=0
+          # Bounded per-rule timeout. With default parallelism the
+          # frappe-monkey-patching-not-allowed accounting inflated to ~26-38s
+          # and tripped the 30s default on three large service files that
+          # produce 0 findings (single-threaded cost for the whole rule is ~5s).
+          # This only raises the ceiling: rule enforcement and the fail-closed
+          # ledger check on raw["errors"] are unchanged.
           semgrep scan --json --metrics=off --no-rewrite-rule-ids \
+            --timeout 120 \
             --exclude-rule missing-argument-type-hint \
             --exclude-rule frappe-security-file-traversal \
             --config "$RUNNER_TEMP/frappe-semgrep-rules/rules" \
