@@ -4,6 +4,8 @@
 
 This is the owner's standing instruction for Construction development, release preparation, CI and agent sessions. It supersedes the earlier pending proposal to publish the customer-release candidate to a public repository. Routine local implementation, verification and consultant decisions remain authorized within the requested task.
 
+> **Superseded 2026-12-07 — Git-publication boundary only.** The owner has authorized `develop` on the public `MohamedElrefae/constructionerp` repository as the working branch, with normal pushes to `origin/develop`. The "do not push to a public repository" rules in *Mandatory publication boundary* below no longer govern Git publication; see *Current publication and scope posture (2026-12-07)* at the end of this file for what remains binding. Everything else in this file — secrets, credentials, encryption configuration, site data, backups, private reports, hook inspection, no-bypass-after-rejection, and no retroactive secrecy — remains in force. The 2026-10-05 text is retained as dated history and is not rewritten.
+
 ## Mandatory publication boundary
 
 - Keep unpublished Construction source, private findings, internal reports, customer/site records, credentials, encryption configuration and backups confidential.
@@ -38,3 +40,16 @@ The essential rules are also written directly in the mandatory Professional Engi
 Existing immutable governed job packets are not rewritten by this change. Reconcile older contexts through their workflow and refresh candidate-bound startup evidence when required. These are documented agent instructions, not a newly implemented automatic Git/network enforcement mechanism.
 
 Recorded in the main app checkout and the isolated customer-release worktree. This local policy records the separately authorized private creation, code-only upload and CI execution. It grants no additional source integration, site mutation, customer deployment or public publication.
+
+## Current publication and scope posture (2026-12-07)
+
+Supersedes the Git-publication boundary in *Mandatory publication boundary* above. The 2026-10-05 text is retained as dated history.
+
+- **Working branch:** `develop` on the public `MohamedElrefae/constructionerp` repository (`origin`). Normal pushes to `origin/develop` are authorized; per-commit publication exceptions are no longer required.
+- **Still excluded from every push:** secrets, credentials, encryption configuration, backups, site and customer records, logs, database dumps, site configuration, `.env`, caches, and unreviewed private reports. Review the outgoing history, not only the working-tree diff.
+- **Still prohibited:** edits under `apps/frappe` or `apps/erpnext`; history rewrites, force pushes, and adding, removing or changing remotes without an explicit owner instruction; deleting or rewriting anything already published; obtaining a rejected disclosure through another tool or transport.
+- **In scope now:** this repository and the local `v16.localhost` site only. No `private-ci` work, no `upstream` work, and no other sites or benches.
+- **External memory and connector capture** stays local unless a destination and scope are authorized. Inspect transmitting hooks before any authorized commit.
+- Changing this posture does not recall copies of previously public code; do not promise retroactive secrecy.
+
+See `AGENTS.md` §1.1 and `docs/ai/PROFESSIONAL_ENGINEERING_STANDARD.md` §2 (*Owner publication and scope decision (2026-12-07)*).

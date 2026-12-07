@@ -8,18 +8,29 @@
 - New orchestrator tasks enforce `engineering-startup/v1` automatically. Read the supplied immutable snapshots and candidate-bound coordinator evidence as described in standard section 3; identify coordinator-executed checks accurately. Existing initialized tasks remain legacy until separately reconciled. See [startup implementation and operating instructions](docs/ai/work-items/engineering-startup-gates/IMPLEMENTATION.md).
 - For commercial correctness or customer release work, also read the relevant gaps in [Customer Release Gap Report](docs/ai/CUSTOMER_RELEASE_GAPS_2026-10-04.md). Recheck findings against current source; the report is a dated assessment, not a release approval.
 - The standard refines the broad templates below and in `CODING_PATTERNS.md`. Follow current owner instructions and applicable scoped governance; preserve unrelated work and report actual evidence.
-- Keep private findings local unless an external destination and scope are authorized. If external memory is unavailable or rejected, use `SESSION_MEMORY.md`; do not bypass that decision through another tool or automatic hook.
+- Keep private findings local unless an external destination and scope are authorized. If external memory is unavailable or rejected, use `SESSION_MEMORY.md`; do not bypass that decision through another tool or automatic hook. This rule governs external memory/connector capture; Git publication follows §1.1.
 
 ## 1. Project Identity
 - **Name:** Construction ERP (Frappe/ERPNext custom app)
 - **App name:** `construction` (used in imports: `from construction.xxx import yyy`)
-- **Repo root:** checkout-specific; resolve with `git rev-parse --show-toplevel`. For T3 integration, continue local work in the existing bench app checkout and read `docs/ai/t3-integration-handover/README.md`. The public `t3-integration-review-20261117` branch is the sanitized sharing branch; do not publish private local history or runtime state.
+- **Repo root:** checkout-specific; resolve with `git rev-parse --show-toplevel`. For T3 integration, continue local work in the existing bench app checkout and read `docs/ai/t3-integration-handover/README.md`. The public `t3-integration-review-20261117` branch remains the historical sanitized sharing branch for that T3 handover; it is no longer this repository's publication gate. See §1.1 for the current publication and scope posture.
 - **Author:** Mohamed Elrefae (solo civil engineer developer)
 - **License:** MIT
 - **Current branch:** `develop`
 - **Total commits:** 369+ (run `git rev-list --count HEAD`; not maintained here)
 - **Latest commit:** see `git log -1` (as of 2026-09-25 the tip is the W6-6 CRM closure `3344546` plus handoff/reconciliation docs commits)
-- **Branch state:** `develop` tracks `origin/develop`; verify with `git rev-list --left-right --count origin/develop...HEAD` before assuming anything is unpushed
+- **Branch state:** `develop` tracks `origin/develop`; verify with `git rev-list --left-right --count origin/develop...HEAD` before assuming anything is unpushed. Normal pushes to `origin/develop` are authorized — see §1.1.
+
+### 1.1 Publication and scope posture (updated 2026-12-07)
+
+This subsection is the operative statement of the owner's current Git-publication and scope posture. It supersedes the earlier "do not publish to a public repository" statements in `docs/ai/PROFESSIONAL_ENGINEERING_STANDARD.md` §2 (2026-10-05 decision) and `docs/ai/OWNER_CONFIDENTIALITY_POLICY.md`, and the "exact-commit public exception" framing recorded in `SESSION_MEMORY.md`. Those records are retained as dated history; see their 2026-12-07 notes.
+
+- **Working branch:** `develop` on the public `MohamedElrefae/constructionerp` repository (`origin`). Normal pushes to `origin/develop` are authorized and no longer require a per-commit publication exception.
+- **In scope now:** this `construction` repository and the local `v16.localhost` site only. No `private-ci` work, no `upstream` work, and no other sites or benches, until the owner says otherwise.
+- **Still prohibited in every push:** secrets, credentials and runtime state — logs, database dumps, site configuration, `.env`, caches — plus any unreviewed private report or customer record. Review the outgoing history, not only the working-tree diff.
+- **Still prohibited in this repository:** edits under `apps/frappe` or `apps/erpnext` (vendor code), history rewrites, force pushes, and adding/removing/changing remotes without an explicit owner instruction. Do not delete or rewrite anything already published.
+- **External memory/connector capture** stays local unless a destination and scope are authorized (§7). Inspect automatic Git hooks before any authorized commit.
+- Changing this posture does not recall copies of previously public code; do not promise retroactive secrecy.
 
 ## 2. Tech Stack
 - **Backend:** Python 3.14 (venv), Frappe Framework (v15/v16 dual-compat); code must remain Python 3.10 quote-nesting compatible
@@ -177,7 +188,7 @@ python3 scripts/session_end.py
 ```
 
 ### External Auto-Capture (Git Hooks)
-A `post-commit` git hook is documented as installed. Inspect current hooks before any authorized commit and verify that external capture is within the authorized destination and scope. The documented hook stores a memory to MCP with:
+No `post-commit` hook is currently installed in this checkout: `.git/hooks/` holds only the stock `*.sample` files and `core.hooksPath` is unset (verified 2026-12-07). Inspect current hooks before any authorized commit anyway — a hook may be installed later — and verify that external capture is within the authorized destination and scope. The documented hook stores a memory to MCP with:
 - Commit hash, author, message
 - List of changed files
 - Type: `code_pattern` | Importance: 0.6

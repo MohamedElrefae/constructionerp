@@ -45,11 +45,25 @@ The owner is a civil engineer and delegates routine programming and engineering 
 
 The owner's preferred allocation is GPT-6.1 Sol for the consultant and GPT-6 Luna for bounded light sub-agent work, to conserve quota. When delegation is authorized, give the light agent a narrow file scope and acceptance criteria, review its plan and diff, and verify the integrated result yourself. Keep financial policy, security boundaries, architecture, and release decisions with the consultant. Use available supported model settings; do not claim a model switch that did not happen. An unavailable preferred model should be reported before a costlier substitute is chosen.
 
-### Owner confidentiality decision (2026-10-05)
+### Owner confidentiality decision (2026-10-05) — superseded 2026-12-07 for Git publication
+
+> **Superseded 2026-12-07.** The owner has since authorized `develop` on the public `MohamedElrefae/constructionerp` repository as the working branch, with normal pushes to `origin/develop`. The public-publication prohibition in this subsection no longer governs Git publication. The operative replacement is the *Owner publication and scope decision (2026-12-07)* subsection immediately below; this 2026-10-05 text is retained as dated history and is not rewritten.
 
 The owner requires the Construction implementation to remain confidential. MUST keep unpublished source and private findings out of public repositories, including new public branches and pull requests. The previously proposed public CI upload is superseded; use local work and a specifically approved private CI destination. Verify private visibility, ownership, approved content and outgoing history before upload; keep credentials, site data, backups and private reports excluded. Inspect transmitting hooks and do not bypass a rejected disclosure through another tool.
 
 This is a standing instruction, not approval to create or alter remote repositories, upload to an unspecified destination, merge or deploy. Do not repeatedly ask about public publication after this decision. Reuse later explicit authorization within its exact private destination/content scope. See [owner confidentiality and private CI policy](OWNER_CONFIDENTIALITY_POLICY.md) for the operating details and limits. Existing immutable jobs require normal context reconciliation; this documentation does not add automatic push enforcement.
+
+### Owner publication and scope decision (2026-12-07)
+
+This subsection replaces the Git-publication boundary in the 2026-10-05 decision above. `AGENTS.md` §1.1 is the operative summary; this section is the engineering-standard statement of the same posture.
+
+- `develop` on the public `MohamedElrefae/constructionerp` repository (`origin`) is the working branch. Normal pushes to `origin/develop` are authorized and do not require a per-commit exception.
+- MUST keep secrets, credentials and runtime state out of every push: logs, database dumps, site configuration, `.env`, caches, and any unreviewed private report or customer record. Review the outgoing history, not only the working-tree diff.
+- MUST NOT edit vendor code under `apps/frappe` or `apps/erpnext`.
+- MUST NOT rewrite history, force-push, or add, remove or change remotes without an explicit owner instruction. Do not delete or rewrite anything already published.
+- In scope now: this repository and the local `v16.localhost` site only. No `private-ci` work, no `upstream` work, and no other sites or benches.
+- External memory and connector capture remains local unless a destination and scope are authorized. Inspect automatic Git hooks before any authorized commit; do not bypass a rejected disclosure through another tool or transport.
+- Changing this posture does not recall copies of previously public code; do not promise retroactive secrecy.
 
 ## 3. Required startup in every session
 
@@ -112,7 +126,7 @@ Repository facts that deserve special attention:
 - The existing local environment uses Python 3.14; code conventions also require Python 3.10-compatible quote nesting. A customer's supported runtime must follow the declared Frappe/ERPNext compatibility matrix.
 - Other tasks may have unfinished changes. Do not treat another task's files as yours or declare them release-ready without its evidence.
 
-Keep repository findings, secrets, customer records, and diagnostic dumps local unless an external destination and scope are authorized. External memory is a cache, never authority. If an external memory write is rejected or unavailable, use local session notes and report the limitation where relevant; do not retry through a different transport to evade the decision. Inspect automatic Git hooks before any authorized commit because they may transmit metadata.
+Keep repository findings, secrets, customer records, and diagnostic dumps local unless an external destination and scope are authorized. External memory is a cache, never authority. If an external memory write is rejected or unavailable, use local session notes and report the limitation where relevant; do not retry through a different transport to evade the decision. Inspect automatic Git hooks before any authorized commit because they may transmit metadata. Git publication to `origin/develop` follows the *Owner publication and scope decision (2026-12-07)* in §2, not this paragraph.
 
 ## 4. Choose verification according to risk
 
