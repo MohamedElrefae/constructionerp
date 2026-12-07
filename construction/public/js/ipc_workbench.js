@@ -1202,6 +1202,229 @@
 		});
 	}
 
+	function callLifecycleAction(frm, method, extraArgs) {
+		if (typeof frappe === "undefined" || typeof frappe.call !== "function") {
+			return;
+		}
+		const baseArg =
+			frm.doctype === "IPC Contract Certificate"
+				? { cert_name: frm.doc.name }
+				: { ipc_name: frm.doc.name };
+		const args = Object.assign(baseArg, extraArgs || {});
+		frappe.call({
+			method,
+			args,
+			callback: function () {
+				if (typeof frm.reload_doc === "function") {
+					frm.reload_doc();
+				}
+			},
+		});
+	}
+
+	function openReasonPrompt(frm, titleText, fieldLabel, submitLabel, method) {
+		if (typeof frappe === "undefined" || typeof frappe.prompt !== "function") {
+			return;
+		}
+		frappe.prompt(
+			[
+				{
+					fieldname: "reason",
+					fieldtype: "Small Text",
+					label: fieldLabel,
+					reqd: 1,
+				},
+			],
+			function (values) {
+				callLifecycleAction(frm, method, { reason: values.reason });
+			},
+			titleText,
+			submitLabel
+		);
+	}
+
+	function openConsultantCertPrompt(frm, method) {
+		if (typeof frappe === "undefined" || typeof frappe.prompt !== "function") {
+			return;
+		}
+		frappe.prompt(
+			[
+				{
+					fieldname: "owner_ipc_reference",
+					fieldtype: "Data",
+					label: __("Reference"),
+					reqd: 1,
+					default: frm.doc.owner_ipc_reference || "",
+				},
+				{
+					fieldname: "consultant_certified_date",
+					fieldtype: "Date",
+					label: __("Date"),
+					reqd: 1,
+					default: frm.doc.consultant_certified_date || "",
+				},
+				{
+					fieldname: "owner_ipc_document",
+					fieldtype: "Attach",
+					label: __("Owner Signed IPC Document"),
+					reqd: 1,
+					default: frm.doc.owner_ipc_document || "",
+				},
+			],
+			function (values) {
+				callLifecycleAction(frm, method, {
+					owner_ipc_reference: values.owner_ipc_reference,
+					consultant_certified_date: values.consultant_certified_date,
+					owner_ipc_document: values.owner_ipc_document,
+				});
+			},
+			__("Owner Signed IPC Document"),
+			__("Save")
+		);
+	}
+
+	function addLifecycleWorkflowButtons(frm) {
+		if (!frm || !frm.doc || typeof frm.add_custom_button !== "function") {
+			return;
+		}
+		const terminalStates = new Set([
+			"Commercial Approved",
+			"Opening Locked",
+			"Rejected",
+			"Superseded",
+		]);
+		const status = frm.doc.status || "";
+		const isMemberCalc =
+			frm.doctype === "IPC Calculation" && Boolean(frm.doc.contract_certificate);
+		if (terminalStates.has(status) || isMemberCalc) {
+			return;
+		}
+
+		const isCert = frm.doctype === "IPC Contract Certificate";
+		const isOpening = Number(frm.doc.is_opening_baseline || 0) === 1;
+		const groupLabel = __("Workflow");
+
+		if (isOpening && status === "Draft") {
+			if (!frm.doc.finance_verified_by) {
+				const verifyMethod = isCert
+					? "construction.api.ipc_api.verify_contract_certificate_finance"
+					: "construction.api.ipc_api.verify_opening_baseline_finance";
+				frm.add_custom_button(
+					__("Verify Finance"),
+					function () {
+						callLifecycleAction(frm, verifyMethod);
+					},
+					groupLabel
+				);
+			} else {
+				const lockMethod = isCert
+					? "construction.api.ipc_api.lock_contract_opening_certificate"
+					: "construction.api.ipc_api.lock_opening_baseline_ipc";
+				frm.add_custom_button(
+					__("Opening Locked"),
+					function () {
+						callLifecycleAction(frm, lockMethod);
+					},
+					groupLabel
+				);
+			}
+			return;
+		}
+		if (isOpening) {
+			return;
+		}
+
+		const submitMethod = isCert
+			? "construction.api.ipc_api.submit_contract_certificate"
+			: "construction.api.ipc_api.submit_ipc_for_certification";
+		const consultantMethod = isCert
+			? "construction.api.ipc_api.record_contract_consultant_certification"
+			: "construction.api.ipc_api.record_consultant_certification";
+		const returnMethod = isCert
+			? "construction.api.ipc_api.return_contract_certificate_to_draft"
+			: "construction.api.ipc_api.return_ipc_to_draft";
+		const approveMethod = isCert
+			? "construction.api.ipc_api.approve_contract_certificate_commercial"
+			: "construction.api.ipc_api.approve_ipc_commercial";
+		const rejectMethod = isCert
+			? "construction.api.ipc_api.reject_contract_certificate"
+			: "construction.api.ipc_api.reject_ipc_calculation";
+
+		if (status === "Draft" || status === "Returned") {
+			frm.add_custom_button(
+				__("Submitted for Certification"),
+				function () {
+					callLifecycleAction(frm, submitMethod);
+				},
+				groupLabel
+			);
+		} else if (status === "Submitted for Certification") {
+			frm.add_custom_button(
+				__("Owner Signed IPC Document"),
+				function () {
+					openConsultantCertPrompt(frm, consultantMethod);
+				},
+				groupLabel
+			);
+			frm.add_custom_button(
+				__("Returned"),
+				function () {
+					openReasonPrompt(frm, __("Returned"), __("Reason"), __("Save"), returnMethod);
+				},
+				groupLabel
+			);
+		} else if (status === "Consultant Signed — Pending Commercial Approval") {
+			frm.add_custom_button(
+				__("Owner Signed IPC Document"),
+				function () {
+					openConsultantCertPrompt(frm, consultantMethod);
+				},
+				groupLabel
+			);
+			frm.add_custom_button(
+				__("Commercial Approved"),
+				function () {
+					callLifecycleAction(frm, approveMethod);
+				},
+				groupLabel
+			);
+			frm.add_custom_button(
+				__("Reject"),
+				function () {
+					openReasonPrompt(
+						frm,
+						__("Reject"),
+						__("Rejection Reason"),
+						__("Reject"),
+						rejectMethod
+					);
+				},
+				groupLabel
+			);
+		} else if (status === "Pending Reconciliation") {
+			frm.add_custom_button(
+				__("Commercial Approved"),
+				function () {
+					callLifecycleAction(frm, approveMethod);
+				},
+				groupLabel
+			);
+			frm.add_custom_button(
+				__("Reject"),
+				function () {
+					openReasonPrompt(
+						frm,
+						__("Reject"),
+						__("Rejection Reason"),
+						__("Reject"),
+						rejectMethod
+					);
+				},
+				groupLabel
+			);
+		}
+	}
+
 	function configureCertificateForm(frm) {
 		if (!frm || !frm.doc) return;
 		const terminalStates = new Set([
@@ -1292,6 +1515,8 @@
 					frappe.new_doc("IPC Adjustment", defaults);
 				});
 			}
+
+			addLifecycleWorkflowButtons(frm);
 		}
 	}
 
@@ -1312,6 +1537,7 @@
 		attachPdfIframeSafe,
 		openNativeDialog,
 		mountWorkbench,
+		addLifecycleWorkflowButtons,
 		configureCertificateForm,
 	};
 

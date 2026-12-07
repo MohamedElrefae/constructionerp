@@ -177,7 +177,7 @@
       "label": "VAT Rate %"
     },
     {
-      "default": "Historical 5% Schedule Tax",
+      "default": "Law 157/2025 General (14%)",
       "fieldname": "vat_regime",
       "fieldtype": "Select",
       "label": "VAT Regime",

@@ -647,3 +647,174 @@ test("IPC Calculation, IPC Contract Certificate, and IPC Adjustment form scripts
 	assert.equal(adjApprovedFrm._wrapper.attributes.readOnly, "1");
 	assert.equal(adjApprovedFrm._buttons["Approve Adjustment"], undefined);
 });
+
+test("Desk Workflow transition buttons dispatch exact IPC Calculation & Contract Certificate APIs", () => {
+	const { handlers, calls, doc } = loadWorkbenchHarness();
+	const makeWfFrm = (doctype, docData) => {
+		const buttons = {};
+		const wrapper = new FakeElement("div", doc);
+		return {
+			doctype,
+			doc: docData,
+			is_new: () => false,
+			layout: { wrapper: [wrapper] },
+			add_custom_button: (label, fn, group) => {
+				buttons[label] = { fn, group };
+			},
+			set_read_only: () => {},
+			reload_doc: () => {},
+			_buttons: buttons,
+		};
+	};
+
+	// 1. Opening Baseline IPC-000: Verify Finance -> Opening Locked
+	const openUnverifiedCalc = makeWfFrm("IPC Calculation", {
+		name: "IPC-SA-000",
+		status: "Draft",
+		is_opening_baseline: 1,
+		finance_verified_by: "",
+	});
+	handlers["IPC Calculation"].refresh(openUnverifiedCalc);
+	assert.equal(openUnverifiedCalc._buttons["Verify Finance"].group, "Workflow");
+	assert.equal(openUnverifiedCalc._buttons["Opening Locked"], undefined);
+	openUnverifiedCalc._buttons["Verify Finance"].fn();
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), { ipc_name: "IPC-SA-000" });
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.verify_opening_baseline_finance");
+
+	const openVerifiedCert = makeWfFrm("IPC Contract Certificate", {
+		name: "IPCC-000",
+		status: "Draft",
+		is_opening_baseline: 1,
+		finance_verified_by: "fin@example.com",
+	});
+	handlers["IPC Contract Certificate"].refresh(openVerifiedCert);
+	assert.equal(openVerifiedCert._buttons["Opening Locked"].group, "Workflow");
+	openVerifiedCert._buttons["Opening Locked"].fn();
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), { cert_name: "IPCC-000" });
+	assert.equal(
+		calls.at(-1).method,
+		"construction.api.ipc_api.lock_contract_opening_certificate"
+	);
+
+	// 2. Regular Draft & Returned -> Submitted for Certification
+	const draftCalc = makeWfFrm("IPC Calculation", {
+		name: "IPC-SA-001",
+		status: "Draft",
+		is_opening_baseline: 0,
+	});
+	handlers["IPC Calculation"].refresh(draftCalc);
+	assert.equal(draftCalc._buttons["Submitted for Certification"].group, "Workflow");
+	draftCalc._buttons["Submitted for Certification"].fn();
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.submit_ipc_for_certification");
+
+	const returnedCert = makeWfFrm("IPC Contract Certificate", {
+		name: "IPCC-001",
+		status: "Returned",
+		is_opening_baseline: 0,
+	});
+	handlers["IPC Contract Certificate"].refresh(returnedCert);
+	returnedCert._buttons["Submitted for Certification"].fn();
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.submit_contract_certificate");
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), { cert_name: "IPCC-001" });
+
+	// 3. Submitted for Certification -> Owner Signed IPC Document & Returned
+	const submittedCalc = makeWfFrm("IPC Calculation", {
+		name: "IPC-SA-001",
+		status: "Submitted for Certification",
+		is_opening_baseline: 0,
+	});
+	handlers["IPC Calculation"].refresh(submittedCalc);
+	submittedCalc._buttons["Owner Signed IPC Document"].fn();
+	const certPrompt = calls.at(-1);
+	assert.equal(certPrompt.prompt, true);
+	certPrompt.cb({
+		owner_ipc_reference: "OWN-001",
+		consultant_certified_date: "2026-12-07",
+		owner_ipc_document: "/private/files/own_001.pdf",
+	});
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.record_consultant_certification");
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), {
+		ipc_name: "IPC-SA-001",
+		owner_ipc_reference: "OWN-001",
+		consultant_certified_date: "2026-12-07",
+		owner_ipc_document: "/private/files/own_001.pdf",
+	});
+
+	submittedCalc._buttons["Returned"].fn();
+	const retPrompt = calls.at(-1);
+	assert.equal(retPrompt.prompt, true);
+	retPrompt.cb({ reason: "Fix qty" });
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.return_ipc_to_draft");
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), {
+		ipc_name: "IPC-SA-001",
+		reason: "Fix qty",
+	});
+
+	// 4. Consultant Signed — Pending Commercial Approval (Contract Certificate)
+	const signedCert = makeWfFrm("IPC Contract Certificate", {
+		name: "IPCC-002",
+		status: "Consultant Signed — Pending Commercial Approval",
+		is_opening_baseline: 0,
+	});
+	handlers["IPC Contract Certificate"].refresh(signedCert);
+	signedCert._buttons["Owner Signed IPC Document"].fn();
+	calls.at(-1).cb({
+		owner_ipc_reference: "OWN-002",
+		consultant_certified_date: "2026-12-07",
+		owner_ipc_document: "/private/files/own_002.pdf",
+	});
+	assert.equal(
+		calls.at(-1).method,
+		"construction.api.ipc_api.record_contract_consultant_certification"
+	);
+	signedCert._buttons["Commercial Approved"].fn();
+	assert.equal(
+		calls.at(-1).method,
+		"construction.api.ipc_api.approve_contract_certificate_commercial"
+	);
+	signedCert._buttons["Reject"].fn();
+	calls.at(-1).cb({ reason: "Duplicate filing" });
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.reject_contract_certificate");
+	assert.deepEqual(Object.assign({}, calls.at(-1).args), {
+		cert_name: "IPCC-002",
+		reason: "Duplicate filing",
+	});
+
+	// 5. Pending Reconciliation -> Commercial Approved & Reject
+	const reconCalc = makeWfFrm("IPC Calculation", {
+		name: "IPC-SA-003",
+		status: "Pending Reconciliation",
+		is_opening_baseline: 0,
+	});
+	handlers["IPC Calculation"].refresh(reconCalc);
+	reconCalc._buttons["Commercial Approved"].fn();
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.approve_ipc_commercial");
+	reconCalc._buttons["Reject"].fn();
+	calls.at(-1).cb({ reason: "Disputed" });
+	assert.equal(calls.at(-1).method, "construction.api.ipc_api.reject_ipc_calculation");
+
+	// 6. Terminal states and contract-bound members register zero workflow buttons
+	for (const st of ["Commercial Approved", "Opening Locked", "Rejected", "Superseded"]) {
+		const termFrm = makeWfFrm("IPC Calculation", {
+			name: "IPC-TERM",
+			status: st,
+			is_opening_baseline: st === "Opening Locked" ? 1 : 0,
+		});
+		handlers["IPC Calculation"].refresh(termFrm);
+		assert.equal(
+			Object.values(termFrm._buttons).filter((b) => b.group === "Workflow").length,
+			0
+		);
+	}
+	const memberFrm = makeWfFrm("IPC Calculation", {
+		name: "IPC-MEM",
+		status: "Draft",
+		is_opening_baseline: 0,
+		contract_certificate: "IPCC-001",
+	});
+	handlers["IPC Calculation"].refresh(memberFrm);
+	assert.equal(
+		Object.values(memberFrm._buttons).filter((b) => b.group === "Workflow").length,
+		0
+	);
+});
