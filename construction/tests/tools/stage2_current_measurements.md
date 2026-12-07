@@ -446,3 +446,26 @@ timestamp; `runtime_digest` unchanged).
 
 The `stage2-current-contract/2026-11-25-p3s2` (M1H) block is preserved verbatim
 under `previous_frozen_contract_kept_as_history`. **Review status: PENDING.**
+
+---
+
+## 2026-12-07 — re-measurement after Phase 2 IPC (M1K)
+
+Phase 2 IPC (`develop` `a9ff3fa`, `0a9a299`, `2b31fed`, `b6ee161`) added Arabic
+catalog entries and new scanned source / JSON-label files, so `ar.po` and
+`localization_manifest.json` drifted from the `2026-12-02-phase1` pins and the
+frozen counts could no longer be trusted. Re-measured with
+`GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-07-phase2` |
+| gate | `catalog=2071 files=419 wrapped=1826 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, vendor catalog baseline, inventory manifest |
+| raw artifact | `construction/tests/tools/measurements/2026-12-07-phase2/source_scan.txt` |
+| environment | local `develop` working tree; unpatched vendor (frappe `2871914b`), so the raw artifact records the expected `vendor-delta` line |
+
+The `stage2-current-contract/2026-12-02-phase1` block is preserved verbatim
+under `previous_frozen_contract_kept_as_history`. **Review status: PENDING.**

@@ -1681,7 +1681,23 @@ LEGACY_SOURCE_PINS = {}
 #
 # Recorded as measurement M1I in stage2_current_measurements.json.
 # Phase 1 counts and source pins were measured with the reviewed private CI vendor.
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-02-phase1"
+#
+# 2026-12-07 — re-measurement after Phase 2 IPC (develop a9ff3fa, 0a9a299, 2b31fed, b6ee161).
+#
+# Phase 2 IPC added Arabic catalog entries and new scanned source / JSON-label files, so
+# ar.po and localization_manifest.json drifted from the 2026-12-02-phase1 pins. Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=2071 files=419 wrapped=1826 json_labels=89 missing=0 (csv_rows 4337, raw_text 7/0/2)
+#
+# The only gate error in that run was the expected local vendor-delta (frappe HEAD
+# 2871914b != pinned af440917); CI applies the reviewed private vendor divergence.
+# Source pins re-recorded for ar.po and localization_manifest.json only; the approved CSV,
+# vendor_catalog_baseline.json and stage2_inventory_manifest.json are unchanged. Module set,
+# module counts, aggregate (283) and dry-run (4337/0/0/4337/0) are unchanged.
+#
+# Recorded as measurement M1K in stage2_current_measurements.json. Review status: PENDING.
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-07-phase2"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -1696,10 +1712,10 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 1516,
-    "files": 370,
-    "wrapped": 1298,
-    "json_labels": 80,
+    "catalog": 2071,
+    "files": 419,
+    "wrapped": 1826,
+    "json_labels": 89,
     "missing": 0,
 }
 # The current contract is tied to the real source artifacts the counts were
@@ -1707,12 +1723,12 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5"),
+    "construction/locale/ar.po": ("b3cdb9fb279f53eec48d3663b24a5ca8ca5d95a1e3c3c1045b05873f301ab1dd"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "2050a6d5694a8943de15c0d8c4c8752d67dce292c6103457e43cbc055a272715"
+        "c54cdfea51d3188e5e78f17def33af8dbb240e10a5cbfd742f555fb08d2023f0"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit
