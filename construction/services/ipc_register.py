@@ -165,9 +165,9 @@ def _resolve_scope_boundary(user: str, filters: frappe._dict) -> tuple[str | Non
 def _enforce_report_reader(user: str) -> None:
     if user == "Administrator":
         return
-    can_read_ipc = bool(frappe.has_permission(SOURCE_IPC_CALCULATION, "read", user=user))
-    can_read_cert = bool(frappe.has_permission(SOURCE_CONTRACT_CERTIFICATE, "read", user=user))
-    if not (can_read_ipc or can_read_cert):
+    if not frappe.has_permission(SOURCE_IPC_CALCULATION, "read", user=user) and not frappe.has_permission(
+        SOURCE_CONTRACT_CERTIFICATE, "read", user=user
+    ):
         frappe.throw(
             _("You do not have permission to view the IPC Register & Contract Financial Status report."),
             frappe.PermissionError,

@@ -664,7 +664,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
         resolved_stage_nodes[st.name] = st_loc
 
     if user != "Administrator":
-        pm_perm_cache: dict[str, bool] = {}
+        permitted_pms: set[str] = set()
         for pm_map in (cutoff_existence_pms_by_pair, pre_opening_pms_by_pair):
             for (item_id, st_id), pm_names in pm_map.items():
                 if item_id not in existent_item_ids:
@@ -672,12 +672,10 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
                 if st_id is not None and st_id not in existent_stage_ids:
                     continue
                 for pm_name in pm_names:
-                    if pm_name not in pm_perm_cache:
-                        pm_perm_cache[pm_name] = bool(
-                            frappe.has_permission("Progress Measurement", "read", doc=pm_name)
-                        )
-                    if not pm_perm_cache[pm_name]:
-                        _deny_unpermitted_handoff()
+                    if pm_name not in permitted_pms:
+                        if not frappe.has_permission("Progress Measurement", "read", doc=pm_name):
+                            _deny_unpermitted_handoff()
+                        permitted_pms.add(pm_name)
 
     late_activity = [
         entry
