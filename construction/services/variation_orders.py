@@ -196,6 +196,8 @@ def get_revised_variation_rows(boq_header):
 
 
 def _get_stage_totals(item_names):
+    from construction.services.ipc_service import is_ipc_certification_locked
+
     rows = frappe.db.sql(
         """
         select
@@ -209,4 +211,28 @@ def _get_stage_totals(item_names):
         {"item_names": tuple(item_names)},
         as_dict=True,
     )
-    return {row.boq_item: row for row in rows}
+    by_item = {row.boq_item: frappe._dict(row) for row in rows}
+    item_rows = frappe.db.sql(
+        """
+        select
+            name as boq_item,
+            boq_header,
+            coalesce(quantity_certified, 0) as quantity_certified
+        from `tabBOQ Item`
+        where name in %(item_names)s
+        """,
+        {"item_names": tuple(item_names)},
+        as_dict=True,
+    )
+    header_lock_cache = {}
+    for item_row in item_rows:
+        hdr = item_row.boq_header
+        if hdr not in header_lock_cache:
+            header_lock_cache[hdr] = is_ipc_certification_locked(hdr)
+        if header_lock_cache[hdr]:
+            entry = by_item.setdefault(
+                item_row.boq_item,
+                frappe._dict({"boq_item": item_row.boq_item, "measured_qty": 0.0, "certified_qty": 0.0}),
+            )
+            entry.certified_qty = flt(item_row.quantity_certified)
+    return by_item

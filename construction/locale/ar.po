@@ -6308,3 +6308,1832 @@ msgstr "غير مصرّح بقبول قياس الإنجاز '{0}' لأن سجل
 #: construction/construction/doctype/progress_measurement/progress_measurement.py
 msgid "Cannot save an Accepted Progress Measurement with restricted balances."
 msgstr "لا يمكن حفظ قياس إنجاز مقبول عندما تكون صلاحية الاطلاع على الأرصدة مقيّدة."
+
+#: construction/services/ipc_service.py
+msgid "An active Opening Baseline ({0}) already exists for BOQ Header '{1}'."
+msgstr "يوجد بالفعل خط أساس افتتاحي نشط ({0}) لترويسة جدول الكميات '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "An open IPC Calculation ({0} — {1}) already exists for BOQ Header '{2}'."
+msgstr "توجد بالفعل شهادة مستخلص مفتوحة ({0} — {1}) لترويسة جدول الكميات '{2}'."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Cannot delete IPC Calculation '{0}' in terminal state '{1}'."
+msgstr "لا يمكن حذف شهادة المستخلص '{0}' في الحالة النهائية '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "Cannot reject IPC Calculation in status '{0}'."
+msgstr "لا يمكن رفض شهادة المستخلص في الحالة '{0}'."
+
+#: construction/services/ipc_service.py
+msgid "Cannot return IPC Calculation from status '{0}'."
+msgstr "لا يمكن إرجاع شهادة المستخلص من الحالة '{0}'."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Company '{0}' does not match Project company '{1}'."
+msgstr "الشركة '{0}' لا تطابق شركة المشروع '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "Consultant certification can only be recorded after 'Submitted for Certification'."
+msgstr "يمكن تسجيل اعتماد الاستشاري فقط بعد حالة 'مُقدّم للاعتماد'."
+
+#: construction/services/ipc_service.py
+msgid "Contract Commercial Profile '{0}' must be Active before creating IPC-000."
+msgstr "يجب تفعيل الملف التجاري للعقد '{0}' قبل إنشاء المستخلص الافتتاحي IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Contract Commercial Profile '{0}' must be Active before preparing an IPC."
+msgstr "يجب تفعيل الملف التجاري للعقد '{0}' قبل إعداد مستخلص جديد."
+
+#: construction/services/ipc_service.py
+msgid "Contract Commercial Profile is required for BOQ Header '{0}'."
+msgstr "الملف التجاري للعقد مطلوب لترويسة جدول الكميات '{0}'."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Duplicate BOQ Item '{0}' in IPC Calculation Items."
+msgstr "بند جدول الكميات '{0}' مكرر في بنود شهادة المستخلص."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Field '{0}' can only be updated by governed IPC workflow transitions."
+msgstr "لا يمكن تحديث الحقل '{0}' إلا عبر مسار اعتماد المستخلص المحكوم."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Field '{0}' is server-controlled and cannot be set directly."
+msgstr "الحقل '{0}' مُدار من الخادم ولا يمكن تعيينه مباشرة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Final Retention Policy Reference must have type 'Final Retention'."
+msgstr "مرجع سياسة الاستبقاء النهائي يجب أن يكون من نوع 'استبقاء نهائي'."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Financial Deduction Mode is locked to 'Manual Verified Summary' in Phase 2."
+msgstr "وضع الاستقطاعات المالية مقفل على 'ملخص يدوي مُتحقّق' في المرحلة الثانية."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "IPC Calculation '{0}' is frozen in '{1}' state and cannot be modified."
+msgstr "شهادة المستخلص '{0}' مجمدة في الحالة '{1}' ولا يمكن تعديلها."
+
+#: construction/services/ipc_service.py
+msgid "IPC Calculation '{0}' was modified or superseded concurrently. Reload and inspect."
+msgstr "تم تعديل شهادة المستخلص '{0}' أو استبدالها بشكل متزامن. أعد التحميل والمراجعة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Initial Retention Policy Reference must have type 'Initial Retention'."
+msgstr "مرجع سياسة الاستبقاء الأولي يجب أن يكون من نوع 'استبقاء أولي'."
+
+#: construction/services/ipc_service.py
+msgid "Item '{0}' has an override variance (qty {1}, value {2}); override_reason_code and override_reason are required."
+msgstr "البند '{0}' به فرق تجاوز (كمية {1}، قيمة {2})؛ رمز وسبب التجاوز مطلوبان."
+
+#: construction/services/ipc_service.py
+msgid "Item '{0}' has negative period movement; negative_classification is required."
+msgstr "البند '{0}' له حركة فترة سالبة؛ تصنيف الحركة السالبة مطلوب."
+
+#: construction/services/ipc_service.py
+msgid "Item '{0}': {1}"
+msgstr "البند '{0}': {1}"
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "New IPC Calculations must start in 'Draft' status."
+msgstr "يجب أن تبدأ شهادات المستخلص الجديدة بحالة 'مسودة'."
+
+#: construction/construction/doctype/retention_policy/retention_policy.py
+msgid "Retention Type must be 'Initial Retention' or 'Final Retention'."
+msgstr "يجب أن يكون نوع الاستبقاء 'استبقاء أولي' أو 'استبقاء نهائي'."
+
+#: construction/services/ipc_service.py
+msgid "A Return Reason is required."
+msgstr "سبب الإرجاع مطلوب."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Advance Recovery Policy must belong to the same BOQ Header."
+msgstr "يجب أن تنتمي سياسة استرداد الدفعة المقدمة إلى نفس ترويسة جدول الكميات."
+
+#: construction/construction/doctype/advance_recovery_policy/advance_recovery_policy.py
+msgid "Advance amounts cannot be negative."
+msgstr "لا يمكن أن تكون مبالغ الدفعة المقدمة سالبة."
+
+#: construction/services/ipc_service.py
+msgid "An approved/locked IPC-000 opening baseline is required before preparing IPC-001."
+msgstr "مطلوب خط أساس افتتاحي IPC-000 معتمد ومقفل قبل إعداد المستخلص IPC-001."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Approval State changes must go through the governed activation workflow."
+msgstr "يجب أن تتم تغييرات حالة الاعتماد عبر مسار التفعيل المحكوم."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header must be Locked before creating IPC-000."
+msgstr "يجب أن تكون ترويسة جدول الكميات مقفلة قبل إنشاء المستخلص الافتتاحي IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header must be Locked before preparing an IPC."
+msgstr "يجب أن تكون ترويسة جدول الكميات مقفلة قبل إعداد المستخلص."
+
+#: construction/construction/doctype/boq_item/boq_item.py
+msgid "BOQ Item Quantity Certified is maintained by approved IPC Calculations only."
+msgstr "تُحدّث الكمية المعتمدة لبند جدول الكميات من خلال شهادات المستخلص المعتمدة فقط."
+
+#: construction/services/ipc_service.py
+msgid "Consultant Certified Date is required."
+msgstr "تاريخ اعتماد الاستشاري مطلوب."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Contract Commercial Profile is required."
+msgstr "الملف التجاري للعقد مطلوب."
+
+#: construction/services/ipc_service.py
+msgid "Contract Commercial Profile must be Active before submitting an IPC."
+msgstr "يجب أن يكون الملف التجاري للعقد نشطاً قبل تقديم المستخلص."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Contract Commercial Profile must be created in Draft state and activated via workflow."
+msgstr "يجب إنشاء الملف التجاري للعقد في حالة مسودة وتفعيله عبر مسار العمل."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Contract Commercial Profile must belong to the selected BOQ Header."
+msgstr "يجب أن ينتمي الملف التجاري للعقد إلى ترويسة جدول الكميات المحددة."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Contract Commercial Profile {0} does not exist."
+msgstr "الملف التجاري للعقد {0} غير موجود."
+
+#: construction/services/ipc_service.py
+msgid "Contract Quantity Tolerance Policy is required before activating Contract Commercial Profile."
+msgstr "سياسة سماحية الكميات التعاقدية مطلوبة قبل تفعيل الملف التجاري للعقد."
+
+#: construction/construction/doctype/retention_policy/retention_policy.py
+msgid "Cumulative Retention Balance is maintained by governed IPC approvals only."
+msgstr "يُحفظ رصيد الاستبقاء التراكمي عبر اعتمادات المستخلصات المحكومة فقط."
+
+#: construction/services/ipc_service.py
+msgid "Customer is required before activating Contract Commercial Profile."
+msgstr "العميل مطلوب قبل تفعيل الملف التجاري للعقد."
+
+#: construction/construction/doctype/contract_quantity_tolerance_policy/contract_quantity_tolerance_policy.py
+msgid "Decrease Tolerance % cannot exceed 100%."
+msgstr "نسبة سماحية النقصان لا يمكن أن تتجاوز 100%."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Deduction Mode must be one of: {0}."
+msgstr "وضع الاستقطاع يجب أن يكون أحد: {0}."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Effective To date cannot precede Effective From date."
+msgstr "تاريخ انتهاء السريان لا يمكن أن يسبق تاريخ بدء السريان."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before creating IPCs."
+msgstr "فعّل اعتماد المستخلصات في إعدادات الإنشاءات قبل إنشاء المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before preparing IPCs."
+msgstr "فعّل اعتماد المستخلصات في إعدادات الإنشاءات قبل إعداد المستخلصات."
+
+#: construction/construction/doctype/construction_settings/construction_settings.py
+msgid "Enable Progress Measurement Ledger must be enabled before activating IPC Certification."
+msgstr "يجب تفعيل سجل قياسات الإنجاز قبل تفعيل اعتماد المستخلصات."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Every IPC Calculation Item row must specify a BOQ Item."
+msgstr "يجب أن يحدد كل صف في بنود المستخلص بند جدول كميات."
+
+#: construction/services/ipc_service.py
+msgid "Explicit Accountant or Accounts Manager role is required."
+msgstr "مطلوب دور محاسب أو مدير حسابات صريح."
+
+#: construction/services/ipc_service.py
+msgid "Explicit Contracts Manager or Construction Owner role is required."
+msgstr "مطلوب دور مدير عقود أو مالك إنشاءات صريح."
+
+#: construction/services/ipc_service.py
+msgid "Explicit QS Engineer role is required for QS reconciliation stamp."
+msgstr "مطلوب دور مهندس حصر كميات صريح لاعتماد التسوية الفنية."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Final Retention Policy must belong to the same BOQ Header."
+msgstr "يجب أن تنتمي سياسة الاستبقاء النهائي إلى نفس ترويسة جدول الكميات."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Final Retention Policy {0} does not exist."
+msgstr "سياسة الاستبقاء النهائي {0} غير موجودة."
+
+#: construction/services/ipc_service.py
+msgid "Finance verification is required before locking IPC-000."
+msgstr "التحقق المالي مطلوب قبل إقفال المستخلص الافتتاحي IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Financial Summary arithmetic does not tie out to Approved Net Payable."
+msgstr "حسابات الملخص المالي لا تتطابق مع صافي المستحق المعتمد."
+
+#: construction/services/ipc_service.py
+msgid "IPC Calculation must be Consultant Signed before Commercial Approval (current: {0})."
+msgstr "يجب أن يكون المستخلص موقعاً من الاستشاري قبل الاعتماد التجاري (الحالي: {0})."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "IPC Period End cannot precede IPC Period Start."
+msgstr "نهاية فترة المستخلص لا يمكن أن تسبق بداية فترة المستخلص."
+
+#: construction/services/ipc_service.py
+msgid "IPC Period Start ({0}) must be strictly after previous approved IPC period end ({1})."
+msgstr "بداية فترة المستخلص ({0}) يجب أن تكون بعد نهاية فترة المستخلص المعتمد السابق ({1})."
+
+#: construction/services/ipc_service.py
+msgid "IPC-000 must be Draft before locking."
+msgstr "يجب أن يكون IPC-000 في حالة مسودة قبل الإقفال."
+
+#: construction/services/ipc_service.py
+msgid "IPC-000 must be in Draft state for Finance verification."
+msgstr "يجب أن يكون IPC-000 في حالة مسودة للتحقق المالي."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Initial Retention Policy must belong to the same BOQ Header."
+msgstr "يجب أن تنتمي سياسة الاستبقاء الأولي إلى نفس ترويسة جدول الكميات."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Initial Retention Policy {0} does not exist."
+msgstr "سياسة الاستبقاء الأولي {0} غير موجودة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Initial Retention and Final Retention must reference separate Retention Policy records."
+msgstr "يجب أن يشير الاستبقاء الأولي والاستبقاء النهائي إلى سجلّي سياسة استبقاء منفصلين."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Is Opening Baseline cannot be changed after creation."
+msgstr "لا يمكن تغيير علامة خط الأساس الافتتاحي بعد الإنشاء."
+
+#: construction/construction/doctype/boq_item_stage/boq_item_stage.py
+msgid "Legacy BOQ Item Stage certification is locked while IPC Certification is enabled or IPC records exist. Certify through IPC Calculation instead."
+msgstr "اعتماد مراحل بنود جدول الكميات القديم مقفل أثناء تفعيل اعتماد المستخلصات أو وجود سجلات مستخلصات. اعتمد عبر شهادة المستخلص بدلاً من ذلك."
+
+#: construction/construction/doctype/retention_policy/retention_policy.py
+msgid "Maximum Withheld Amount cannot be negative."
+msgstr "الحد الأقصى للمبلغ المستبقى لا يمكن أن يكون سالباً."
+
+#: construction/services/ipc_service.py
+msgid "Negative IPC approval requires independent QS and Finance reconciliation stamps first (DEC-09)."
+msgstr "يتطلب اعتماد المستخلص السالب توقيعي التسوية المستقلين من حصر الكميات والمالية أولاً (DEC-09)."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Negative IPC invoicing remains disabled until Finance confirms FD-06."
+msgstr "تبقى فوترة المستخلصات السالبة معطلة حتى تؤكد الإدارة المالية FD-06."
+
+#: construction/services/ipc_service.py
+msgid "Net Override Reason Code and Net Override Reason are required when approved net diverges from owner certified net."
+msgstr "رمز التجاوز وسببه مطلوبان عندما يختلف صافي المستحق المعتمد عن صافي شهادة المالك."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to activate Contract Commercial Profile."
+msgstr "غير مصرّح بتفعيل الملف التجاري للعقد."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to create IPC-000 opening baseline."
+msgstr "غير مصرّح بإنشاء خط الأساس الافتتاحي IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to prepare IPC Calculations."
+msgstr "غير مصرّح بإعداد شهادات المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to record external consultant certification."
+msgstr "غير مصرّح بتسجيل اعتماد الاستشاري الخارجي."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to reject IPC Calculations."
+msgstr "غير مصرّح برفض شهادات المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to return IPC Calculations."
+msgstr "غير مصرّح بإرجاع شهادات المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to submit IPC Calculations."
+msgstr "غير مصرّح بتقديم شهادات المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Only Draft IPC Calculations can be refreshed."
+msgstr "يمكن تحديث شهادات المستخلصات المسودة فقط."
+
+#: construction/services/ipc_service.py
+msgid "Only Draft IPC Calculations can be submitted for certification."
+msgstr "يمكن تقديم شهادات المستخلصات المسودة للاعتماد فقط."
+
+#: construction/services/ipc_service.py
+msgid "Only IPC-000 can transition to Opening Locked."
+msgstr "يمكن فقط للمستخلص الافتتاحي IPC-000 الانتقال إلى حالة الإقفال الافتتاحي."
+
+#: construction/services/ipc_service.py
+msgid "Only IPC-000 opening baseline uses Finance opening verification."
+msgstr "يُستخدم التحقق المالي الافتتاحي فقط لخط الأساس الافتتاحي IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Only an explicit Accountant or Accounts Manager can verify IPC-000 balances."
+msgstr "يمكن فقط لمحاسب أو مدير حسابات صريح التحقق من أرصدة IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Only an explicit Contracts Manager or Construction Owner can grant Commercial Approval."
+msgstr "يمكن فقط لمدير عقود أو مالك إنشاءات صريح منح الاعتماد التجاري."
+
+#: construction/services/ipc_service.py
+msgid "Only an explicit Contracts Manager or Construction Owner can lock IPC-000."
+msgstr "يمكن فقط لمدير عقود أو مالك إنشاءات صريح إقفال IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "Opening Baseline IPC-000 cannot be refreshed from progress handoff."
+msgstr "لا يمكن تحديث خط الأساس الافتتاحي IPC-000 من تسليم قياسات الإنجاز."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Opening Baseline IPC-000 must have sequence_no = 0."
+msgstr "يجب أن يكون الرقم التسلسلي لخط الأساس الافتتاحي IPC-000 يساوي 0."
+
+#: construction/construction/doctype/advance_recovery_policy/advance_recovery_policy.py
+msgid "Opening Recovered Amount cannot exceed Original Advance Amount."
+msgstr "مبلغ الاسترداد الافتتاحي لا يمكن أن يتجاوز مبلغ الدفعة المقدمة الأصلي."
+
+#: construction/services/ipc_service.py
+msgid "Opening certified quantity cannot be negative for {0}."
+msgstr "الكمية المعتمدة الافتتاحية لا يمكن أن تكون سالبة للبند {0}."
+
+#: construction/services/ipc_service.py
+msgid "Owner IPC Reference is required."
+msgstr "مرجع مستخلص المالك مطلوب."
+
+#: construction/services/ipc_service.py
+msgid "Owner Signed IPC Document SHA-256 mismatch; re-upload the signed certificate."
+msgstr "عدم تطابق بصمة SHA-256 لمستند مستخلص المالك الموقّع؛ أعد رفع الشهادة الموقّعة."
+
+#: construction/services/ipc_service.py
+msgid "Owner Signed IPC Document"
+msgstr "مستند مستخلص المالك الموقّع"
+
+#: construction/services/ipc_service.py
+msgid "Pre-Opening Exception Note is required because pre_opening_history_unavailable is flagged (FD-13)."
+msgstr "ملاحظة استثناء ما قبل الافتتاح مطلوبة لأن علامة عدم توفر السجل السابق مفعّلة (FD-13)."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Quantity Tolerance Policy must belong to the same BOQ Header."
+msgstr "يجب أن تنتمي سياسة سماحية الكميات إلى نفس ترويسة جدول الكميات."
+
+#: construction/services/ipc_service.py
+msgid "Reconciliation stamps apply only to Pending Reconciliation IPCs."
+msgstr "أختام التسوية تنطبق فقط على المستخلصات قيد التسوية."
+
+#: construction/construction/doctype/advance_recovery_policy/advance_recovery_policy.py
+msgid "Recovery Percentage must be between 0 and 100."
+msgstr "يجب أن تكون نسبة الاسترداد بين 0 و 100."
+
+#: construction/construction/doctype/ipc_calculation/ipc_calculation.py
+msgid "Regular IPC Calculations must have sequence_no >= 1."
+msgstr "يجب أن يكون الرقم التسلسلي للمستخلصات الدورية أكبر من أو يساوي 1."
+
+#: construction/construction/doctype/advance_recovery_policy/advance_recovery_policy.py
+msgid "Remaining Advance Balance is maintained by governed IPC approvals only."
+msgstr "يُحفظ رصيد الدفعة المقدمة المتبقي عبر اعتمادات المستخلصات المحكومة فقط."
+
+#: construction/construction/doctype/retention_policy/retention_policy.py
+msgid "Retention Percentage must be between 0 and 100."
+msgstr "يجب أن تكون نسبة الاستبقاء بين 0 و 100."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Rounding Precision must be one of 0, 2, 3, 4, or 6."
+msgstr "دقة التقريب يجب أن تكون 0 أو 2 أو 3 أو 4 أو 6."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Rounding Tolerance cannot be negative."
+msgstr "سماحية التقريب لا يمكن أن تكون سالبة."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Progress Deduction % must be between 0 and 100."
+msgstr "الصف {0}: نسبة التعلية يجب أن تكون بين 0 و 100."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Progress Deduction % must be numeric."
+msgstr "الصف {0}: نسبة التعلية يجب أن تكون رقمية."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation across negative reconciliation stamps."
+msgstr "مخالفة فصل المهام عبر أختام تسوية المستخلص السالب."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: Commercial Approver cannot be the preparer, submitter, or consultant-certificate recorder."
+msgstr "مخالفة فصل المهام: لا يمكن للمعتمد التجاري أن يكون المُعد أو المُقدّم أو مُسجّل شهادة الاستشاري."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: Commercial Approver must differ from QS and Finance stamps."
+msgstr "مخالفة فصل المهام: يجب أن يختلف المعتمد التجاري عن أختام حصر الكميات والمالية."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: Finance verifier cannot also lock IPC-000."
+msgstr "مخالفة فصل المهام: لا يمكن للمدقق المالي إقفال IPC-000 أيضاً."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: IPC submitter cannot reject their own IPC."
+msgstr "مخالفة فصل المهام: لا يمكن لمُقدّم المستخلص رفض مستخلصه."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: IPC-000 preparer cannot also lock non-zero opening balances."
+msgstr "مخالفة فصل المهام: لا يمكن لمُعد IPC-000 إقفال أرصدة افتتاحية غير صفرية."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: profile drafter cannot activate the profile."
+msgstr "مخالفة فصل المهام: لا يمكن لمنشئ مسودة الملف التجاري تفعيله."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Unsupported Rounding Mode."
+msgstr "وضع التقريب غير مدعوم."
+
+#: construction/services/ipc_service.py
+msgid "Use lock_opening_baseline_ipc for IPC-000."
+msgstr "استخدم إقفال خط الأساس الافتتاحي لـ IPC-000."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "VAT Rate % must be between 0 and 100."
+msgstr "نسبة ضريبة القيمة المضافة يجب أن تكون بين 0 و 100."
+
+#: construction/services/ipc_handoff.py
+msgid "You do not have permission to read Progress Measurement history for IPC preparation."
+msgstr "ليس لديك صلاحية قراءة سجل قياسات الإنجاز لإعداد المستخلص."
+
+#: construction/services/ipc_service.py
+msgid "role_type must be one of QS, Commercial, or Finance."
+msgstr "يجب أن يكون نوع الدور QS أو Commercial أو Finance."
+
+#: construction/construction/doctype/contract_quantity_tolerance_policy/contract_quantity_tolerance_policy.py
+msgid "{0} cannot be negative."
+msgstr "{0} لا يمكن أن يكون سالباً."
+
+#: construction/services/ipc_service.py
+msgid "An active Opening Contract Certificate ({0}) already exists for Project '{1}'."
+msgstr "توجد بالفعل شهادة عقد افتتاحية نشطة ({0}) للمشروع '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "An open Contract Certificate ({0} — {1}) already exists for Project '{2}'."
+msgstr "توجد بالفعل شهادة عقد مفتوحة ({0} — {1}) للمشروع '{2}'."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header '{0}' already has active Opening Baseline '{1}'."
+msgstr "ترويسة جدول الكميات '{0}' لديها بالفعل خط أساس افتتاحي نشط '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header '{0}' already has open IPC Calculation '{1}'."
+msgstr "ترويسة جدول الكميات '{0}' لديها بالفعل شهادة مستخلص مفتوحة '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header '{0}' has incompatible company/customer/currency/VAT/rounding profile with lead header '{1}'."
+msgstr "ترويسة جدول الكميات '{0}' لديها ملف شركة/عميل/عملة/ضريبة قيمة مضافة/تقريب غير متوافق مع الترويسة الرئيسية '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "BOQ Header '{0}' must be Locked before contract certification."
+msgstr "يجب إقفال ترويسة جدول الكميات '{0}' قبل اعتماد شهادة العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Cannot delete IPC Contract Certificate '{0}' in terminal state '{1}'."
+msgstr "لا يمكن حذف شهادة مستخلص العقد '{0}' في الحالة النهائية '{1}'."
+
+#: construction/services/ipc_service.py
+msgid "Cannot reject Contract Certificate in status '{0}'."
+msgstr "لا يمكن رفض شهادة العقد في الحالة '{0}'."
+
+#: construction/services/ipc_service.py
+msgid "Cannot return Contract Certificate from status '{0}'."
+msgstr "لا يمكن إرجاع شهادة العقد من الحالة '{0}'."
+
+#: construction/services/ipc_service.py
+msgid "Contract Certificate '{0}' was modified concurrently. Reload and inspect."
+msgstr "تم تعديل شهادة العقد '{0}' بشكل متزامن. أعد التحميل والفحص."
+
+#: construction/services/ipc_service.py
+msgid "Contract Certificate membership mismatch: expected {0} matching previous approved certificate '{1}', received {2}."
+msgstr "عدم تطابق أعضاء شهادة العقد: المتوقع {0} مطابقاً للشهادة المعتمدة السابقة '{1}'، وتم استلام {2}."
+
+#: construction/services/ipc_service.py
+msgid "Contract Commercial Profile '{0}' must be Active."
+msgstr "يجب أن يكون الملف التجاري للعقد '{0}' نشطاً."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Duplicate BOQ Header '{0}' in contract certificate members."
+msgstr "ترويسة جدول كميات مكررة '{0}' في أعضاء شهادة العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Duplicate IPC Calculation '{0}' in contract certificate members."
+msgstr "شهادة مستخلص مكررة '{0}' في أعضاء شهادة العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Field '{0}' can only be updated by governed contract certificate transitions."
+msgstr "لا يمكن تحديث الحقل '{0}' إلا عبر انتقالات شهادة العقد المحكومة."
+
+#: construction/services/ipc_service.py
+msgid "IPC Calculation '{0}' belongs to Contract Certificate '{1}'; execute '{2}' through the Contract Certificate workflow."
+msgstr "تنتمي شهادة المستخلص '{0}' إلى شهادة العقد '{1}'؛ نفّذ '{2}' عبر سير عمل شهادة العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "IPC Contract Certificate '{0}' is frozen in '{1}' state and cannot be modified."
+msgstr "شهادة مستخلص العقد '{0}' مجمدة في الحالة '{1}' ولا يمكن تعديلها."
+
+#: construction/services/ipc_service.py
+msgid "Lead BOQ Header '{0}' must be included in boq_headers."
+msgstr "يجب تضمين ترويسة جدول الكميات الرئيسية '{0}' في قائمة ترويسات العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Lead BOQ Header '{0}' must be included in contract certificate members."
+msgstr "يجب تضمين ترويسة جدول الكميات الرئيسية '{0}' في أعضاء شهادة العقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "New IPC Contract Certificates must start in 'Draft' status."
+msgstr "يجب أن تبدأ شهادات مستخلصات العقود الجديدة بحالة 'مسودة'."
+
+#: construction/services/ipc_service.py
+msgid "Pre-Opening Exception Note is required on '{0}' because pre_opening_history_unavailable is flagged."
+msgstr "ملاحظة استثناء ما قبل الافتتاح مطلوبة على '{0}' لأن علامة عدم توفر السجل السابق مفعّلة."
+
+#: construction/services/ipc_service.py
+msgid "All member BOQ Headers in a Contract Certificate must belong to the same Project."
+msgstr "يجب أن تنتمي جميع ترويسات جداول الكميات الأعضاء في شهادة العقد إلى نفس المشروع."
+
+#: construction/services/ipc_service.py
+msgid "An approved/locked Opening Contract Certificate (IPC-000) is required before preparing periods."
+msgstr "مطلوب شهادة عقد افتتاحية معتمدة/مقفلة (IPC-000) قبل إعداد الفترات."
+
+#: construction/services/ipc_service.py
+msgid "At least one BOQ Header is required."
+msgstr "مطلوب ترويسة جدول كميات واحدة على الأقل."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "At least one member BOQ Header IPC Calculation is required."
+msgstr "مطلوب شهادة مستخلص ترويسة جدول كميات عضو واحدة على الأقل."
+
+#: construction/services/ipc_service.py
+msgid "Contract Certificate Financial Summary arithmetic does not tie out to Approved Net Payable."
+msgstr "حسابات الملخص المالي لشهادة العقد لا تتطابق مع صافي المستحق المعتمد."
+
+#: construction/services/ipc_service.py
+msgid "Contract Certificate must be Consultant Signed before Commercial Approval (current: {0})."
+msgstr "يجب أن تكون شهادة العقد موقّعة من الاستشاري قبل الاعتماد التجاري (الحالي: {0})."
+
+#: construction/services/ipc_service.py
+msgid "Contract Certificate must be in Draft state for Finance verification."
+msgstr "يجب أن تكون شهادة العقد في حالة مسودة للتحقق المالي."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before creating Contract Certificates."
+msgstr "فعّل اعتماد المستخلصات في إعدادات الإنشاءات قبل إنشاء شهادات العقود."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before preparing Contract Certificates."
+msgstr "فعّل اعتماد المستخلصات في إعدادات الإنشاءات قبل إعداد شهادات العقود."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Every contract certificate member must specify BOQ Header and IPC Calculation."
+msgstr "يجب أن يحدد كل عضو في شهادة العقد ترويسة جدول الكميات وشهادة المستخلص."
+
+#: construction/services/ipc_service.py
+msgid "Finance verification is required before locking Contract Certificate IPC-000."
+msgstr "التحقق المالي مطلوب قبل إقفال شهادة العقد الافتتاحية IPC-000."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Lead BOQ Header does not belong to the selected Project."
+msgstr "ترويسة جدول الكميات الرئيسية لا تنتمي إلى المشروع المحدد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Lead BOQ Header is required."
+msgstr "ترويسة جدول الكميات الرئيسية مطلوبة."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Lead Commercial Profile is required."
+msgstr "الملف التجاري الرئيسي مطلوب."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Lead Commercial Profile must belong to Lead BOQ Header."
+msgstr "يجب أن ينتمي الملف التجاري الرئيسي إلى ترويسة جدول الكميات الرئيسية."
+
+#: construction/services/ipc_service.py
+msgid "Negative Contract Certificate approval requires QS and Finance reconciliation stamps first."
+msgstr "يتطلب اعتماد شهادة العقد السالبة توقيعي تسوية حصر الكميات والمالية أولاً."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to manage Contract Certificates."
+msgstr "غير مصرّح بإدارة شهادات العقود."
+
+#: construction/services/ipc_service.py
+msgid "Only Draft Contract Certificates can be submitted for certification."
+msgstr "يمكن تقديم شهادات العقود المسودة للاعتماد فقط."
+
+#: construction/services/ipc_service.py
+msgid "Only IPC-000 Contract Certificate can transition to Opening Locked."
+msgstr "يمكن فقط لشهادة العقد الافتتاحية IPC-000 الانتقال إلى حالة الإقفال الافتتاحي."
+
+#: construction/services/ipc_service.py
+msgid "Only opening baseline Contract Certificate uses Finance opening verification."
+msgstr "يُستخدم التحقق المالي الافتتاحي فقط لشهادة العقد ذات خط الأساس الافتتاحي."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Opening Baseline Contract Certificate (IPC-000) must have sequence_no = 0."
+msgstr "يجب أن يكون الرقم التسلسلي لشهادة العقد الافتتاحية (IPC-000) يساوي 0."
+
+#: construction/services/ipc_service.py
+msgid "Opening Contract Certificate must be Draft before locking."
+msgstr "يجب أن تكون شهادة العقد الافتتاحية في حالة مسودة قبل الإقفال."
+
+#: construction/services/ipc_service.py
+msgid "Period Start ({0}) must be strictly after previous approved Contract Certificate end ({1})."
+msgstr "بداية الفترة ({0}) يجب أن تكون بعد نهاية شهادة العقد المعتمدة السابقة ({1})."
+
+#: construction/services/ipc_service.py
+msgid "Reconciliation stamps apply only to Pending Reconciliation Contract Certificates."
+msgstr "أختام التسوية تنطبق فقط على شهادات العقود قيد التسوية."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Regular Contract Certificates must have sequence_no >= 1."
+msgstr "يجب أن يكون الرقم التسلسلي لشهادات العقود الدورية أكبر من أو يساوي 1."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Node Reference Rate cannot be negative."
+msgstr "الصف {0}: السعر المرجعي للعقدة لا يمكن أن يكون سالباً."
+
+#: construction/construction/doctype/progress_measurement/progress_measurement.py
+msgid "Row {0}: Node Reference Rate must be numeric."
+msgstr "الصف {0}: السعر المرجعي للعقدة يجب أن يكون رقمياً."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: Contract Certificate submitter cannot reject their own certificate."
+msgstr "مخالفة فصل المهام: لا يمكن لمُقدّم شهادة العقد رفض شهادته."
+
+#: construction/services/ipc_service.py
+msgid "Segregation of Duties violation: IPC-000 preparer cannot lock non-zero opening balances."
+msgstr "مخالفة فصل المهام: لا يمكن لمُعد IPC-000 إقفال أرصدة افتتاحية غير صفرية."
+
+#: construction/services/ipc_service.py
+msgid "Use lock_contract_opening_certificate for IPC-000."
+msgstr "استخدم إقفال شهادة العقد الافتتاحية لـ IPC-000."
+
+#: construction/services/ipc_service.py
+msgid "An active Opening Contract Certificate ({0}) already exists for Contract '{1}' (Project '{2}')."
+msgstr "توجد بالفعل شهادة عقد افتتاحية نشطة ({0}) للعقد '{1}' (المشروع '{2}')."
+
+#: construction/services/ipc_service.py
+msgid "An open Contract Certificate ({0} — {1}) already exists for Contract '{2}' (Project '{3}')."
+msgstr "توجد بالفعل شهادة عقد مفتوحة ({0} — {1}) للعقد '{2}' (المشروع '{3}')."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "BOQ Header '{0}' belongs to contract '{1}', not '{2}'."
+msgstr "ترويسة جدول الكميات '{0}' تنتمي إلى العقد '{1}'، وليس '{2}'."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Contract Reference '{0}' does not match Lead BOQ Header contract identity '{1}'."
+msgstr "مرجع العقد '{0}' لا يطابق هوية عقد ترويسة جدول الكميات الرئيسية '{1}'."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Contract Reference cannot be changed after '{0}' has been bound to a Contract Certificate."
+msgstr "لا يمكن تغيير مرجع العقد بعد ربط '{0}' بشهادة عقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "IPC Calculation '{0}' belongs to BOQ Header '{1}', not '{2}'."
+msgstr "شهادة المستخلص '{0}' تنتمي إلى ترويسة جدول الكميات '{1}'، وليس '{2}'."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Member BOQ Header '{0}' does not belong to Project '{1}'."
+msgstr "ترويسة جدول الكميات العضو '{0}' لا تنتمي إلى المشروع '{1}'."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Member commercial profile '{0}' does not match BOQ Header '{1}' profile '{2}'."
+msgstr "الملف التجاري للعضو '{0}' لا يطابق ملف ترويسة جدول الكميات '{1}' ({2})."
+
+#: construction/services/ipc_service.py
+msgid "{0} '{1}' belongs to contract '{2}', not '{3}'."
+msgstr "{0} '{1}' ينتمي إلى العقد '{2}'، وليس '{3}'."
+
+#: construction/services/ipc_service.py
+msgid "{0} '{1}' commercial profile does not match BOQ Header '{2}'."
+msgstr "الملف التجاري لـ {0} '{1}' لا يطابق ترويسة جدول الكميات '{2}'."
+
+#: construction/services/ipc_service.py
+msgid "{0} '{1}' does not belong to Contract '{2}' (Project '{3}')."
+msgstr "{0} '{1}' لا ينتمي إلى العقد '{2}' (المشروع '{3}')."
+
+#: construction/services/ipc_service.py
+msgid "Advance Recovery Policy {0} does not exist."
+msgstr "سياسة استرداد الدفعة المقدمة {0} غير موجودة."
+
+#: construction/services/ipc_service.py
+msgid "Advance Recovery Policy"
+msgstr "سياسة استرداد الدفعة المقدمة"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Contract Reference cannot be changed while Contract Commercial Profile is Active."
+msgstr "لا يمكن تغيير مرجع العقد أثناء نشاط الملف التجاري للعقد."
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.py
+msgid "Contract Reference is required."
+msgstr "مرجع العقد مطلوب."
+
+#: construction/services/ipc_service.py
+msgid "Final Retention Policy"
+msgstr "سياسة الاستبقاء النهائي"
+
+#: construction/services/ipc_service.py
+msgid "Initial Retention Policy"
+msgstr "سياسة الاستبقاء الأولي"
+
+#: construction/construction/doctype/ipc_calculation_item/ipc_calculation_item.json
+msgid "Committee Cap Applied"
+msgstr "تطبيق سقف اللجنة"
+
+#: construction/services/ipc_service.py
+msgid "Item '{0}' certifies qty {1} without an active committee cap while accepted measured qty is {2}; override_reason_code and override_reason are required."
+msgstr "يعتمد البند '{0}' الكمية {1} دون سقف لجنة نشط بينما الكمية المقاسة المقبولة هي {2}؛ يلزم إدخال رمز وسبب التجاوز."
+
+
+#: construction/print_format/bilingual_ipc_calculation/bilingual_ipc_calculation.json
+msgid "Construction Bilingual IPC Calculation"
+msgstr "مستخلص المقايسة ثنائي اللغة (إنشائي)"
+
+#: construction/print_format/bilingual_ipc_contract_certificate/bilingual_ipc_contract_certificate.json
+msgid "Construction Bilingual IPC Contract Certificate"
+msgstr "شهادة مستخلص العقد ثنائية اللغة (إنشائي)"
+
+#: construction/print_format/bilingual_ipc_calculation/bilingual_ipc_calculation.json
+msgid "IPC Calculation"
+msgstr "شهادة المستخلص"
+
+#: construction/print_format/bilingual_ipc_contract_certificate/bilingual_ipc_contract_certificate.json
+msgid "IPC Contract Certificate"
+msgstr "شهادة مستخلص العقد"
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Approved snapshot SHA-256 verification failed for {0} '{1}'."
+msgstr "فشل التحقق من بصمة SHA-256 للنسخة المعتمدة من {0} '{1}'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Certificate '{0}' has invalid invoicing status '{1}' for Sales Invoice linking."
+msgstr "حالة الفوترة '{1}' للشهادة '{0}' غير صالحة للربط بفاتورة مبيعات."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Certificate '{0}' is 'Zero-Net Closed' and does not require a Sales Invoice."
+msgstr "الشهادة '{0}' مغلقة بصافي صفري ('Zero-Net Closed') ولا تتطلب فاتورة مبيعات."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Certificate '{0}' is 'Zero-Net Closed' with zero certified work and cannot be invoiced."
+msgstr "الشهادة '{0}' مغلقة بصافي صفري بأعمال معتمدة صفرية ولا يمكن فوترتها."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-01 violation: {0} '{1}' is already linked to another active Sales Invoice."
+msgstr "مخالفة DEC-01: {0} '{1}' مرتبط بالفعل بفاتورة مبيعات نشطة أخرى."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-01 violation: {0} '{1}' is locked to active Sales Invoice '{2}'."
+msgstr "مخالفة DEC-01: {0} '{1}' مقفل على فاتورة المبيعات النشطة '{2}'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-04 violation on row {0}: construction field '{1}' is forbidden on an IPC Sales Invoice."
+msgstr "مخالفة DEC-04 في السطر {0}: الحقل الإنشائي '{1}' محظور في فاتورة مبيعات المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-10 violation: {0} '{1}' must be 'Commercial Approved' before invoicing (current: {2})."
+msgstr "مخالفة DEC-10: يجب اعتماد {0} '{1}' تجارياً ('Commercial Approved') قبل الفوترة (الحالة الحالية: {2})."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-11 violation: Opening baseline IPC-000 ('{0}') can never be invoiced."
+msgstr "مخالفة DEC-11: لا يمكن أبداً فوترة شهادة الأساس الافتتاحي IPC-000 ('{0}')."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "FD-12 violation: zero-work / zero-cash certificate '{0}' cannot be invoiced."
+msgstr "مخالفة FD-12: لا يمكن فوترة الشهادة ذات الأعمال الصفرية والنقد الصفري '{0}'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Calculation '{0}' belongs to Contract Certificate '{1}'; link the Contract Certificate instead."
+msgstr "شهادة المستخلص '{0}' تابعة لشهادة العقد '{1}'؛ اربط شهادة العقد بدلاً منها."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Calculation is required when Source Certificate Type is 'IPC Calculation'."
+msgstr "يلزم تحديد شهادة المستخلص عندما يكون نوع الشهادة المصدر 'IPC Calculation'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Contract Certificate is required when Source Certificate Type is 'IPC Contract Certificate'."
+msgstr "يلزم تحديد شهادة مستخلص العقد عندما يكون نوع الشهادة المصدر 'IPC Contract Certificate'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Summary Source Certificate Type must be '{0}' or '{1}'."
+msgstr "يجب أن يكون نوع الشهادة المصدر في ملخص المستخلص '{0}' أو '{1}'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Invalid Source Certificate Type '{0}'."
+msgstr "نوع الشهادة المصدر '{0}' غير صالح."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Member IPC Calculation '{0}' is not Commercial Approved."
+msgstr "شهادة المستخلص العضو '{0}' غير معتمدة تجارياً."
+
+#: construction/services/ipc_print.py
+msgid "Print context supports only 'IPC Contract Certificate' or 'IPC Calculation'."
+msgstr "يدعم سياق الطباعة فقط 'IPC Contract Certificate' أو 'IPC Calculation'."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Sales Invoice Company '{0}' must match certificate Company '{1}'."
+msgstr "يجب أن تطابق الشركة '{0}' في فاتورة المبيعات الشركة '{1}' في الشهادة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Sales Invoice Currency '{0}' must match certificate Currency '{1}'."
+msgstr "يجب أن تطابق العملة '{0}' في فاتورة المبيعات العملة '{1}' في الشهادة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Sales Invoice Customer '{0}' must match certificate Customer '{1}'."
+msgstr "يجب أن يطابق العميل '{0}' في فاتورة المبيعات العميل '{1}' في الشهادة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Sales Invoice Project '{0}' must match certificate Project '{1}'."
+msgstr "يجب أن يطابق المشروع '{0}' في فاتورة المبيعات المشروع '{1}' في الشهادة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "VAT Withholding Regime must be 'None' when VAT Withholding Applies is unchecked."
+msgstr "يجب أن يكون نظام استقطاع ضريبة القيمة المضافة 'None' عند عدم تفعيل استقطاع ضريبة القيمة المضافة."
+
+#: construction/services/ipc_service.py
+msgid "{0} '{1}' field '{2}' is frozen in 'Commercial Approved' state."
+msgstr "الحقل '{2}' في {0} '{1}' مجمد في حالة الاعتماد التجاري ('Commercial Approved')."
+
+#: construction/services/ipc_service.py
+msgid "{0} '{1}' is frozen in 'Commercial Approved' state and cannot modify '{2}'."
+msgstr "{0} '{1}' مجمد في حالة الاعتماد التجاري ولا يمكن تعديل '{2}'."
+
+#: construction/services/ipc_print.py
+msgid "Authentication is required to print IPC certificates."
+msgstr "المصادقة مطلوبة لطباعة شهادات المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Cannot modify historical rows in Invoice Link Audit."
+msgstr "لا يمكن تعديل السطور التاريخية في سجل تدقيق ربط الفواتير."
+
+#: construction/services/ipc_service.py
+msgid "Cannot remove historical rows from Invoice Link Audit."
+msgstr "لا يمكن حذف السطور التاريخية من سجل تدقيق ربط الفواتير."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Company, Project, Customer, and Currency are required to list invoiceable IPC certificates."
+msgstr "الشركة والمشروع والعميل والعملة مطلوبة لعرض شهادات المستخلصات القابلة للفوترة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-01 violation: an IPC Sales Invoice must reference exactly 1 approved IPC certificate."
+msgstr "مخالفة DEC-01: يجب أن تشير فاتورة مبيعات المستخلص إلى شهادة مستخلص معتمدة واحدة بالضبط."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-01 violation: cannot submit an IPC Sales Invoice without exactly 1 IPC Summary row."
+msgstr "مخالفة DEC-01: لا يمكن ترحيل فاتورة مبيعات مستخلص دون سطر واحد بالضبط في ملخص المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-04 violation on row {0}: Progress Billing detail cannot be placed on an IPC Sales Invoice."
+msgstr "مخالفة DEC-04 في السطر {0}: لا يمكن إدراج تفاصيل فواتير التقدم في فاتورة مبيعات المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "DEC-09 / FD-06 gate: negative IPC invoicing is disabled until Finance confirms Credit Note treatment."
+msgstr "بوابة DEC-09 / FD-06: فوترة المستخلص السالب معطلة حتى تعتمد المالية معالجة إشعار الدائن."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Enable IPC Certification in Construction Settings before invoicing IPC certificates."
+msgstr "فعّل اعتماد المستخلصات في إعدادات الإنشاءات قبل فوترة شهادات المستخلصات."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Cancellation Reason is required when cancelling an IPC Sales Invoice."
+msgstr "يلزم إدخال سبب إلغاء المستخلص عند إلغاء فاتورة مبيعات مستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Sales Invoice requires at least one summary income item row."
+msgstr "تتطلب فاتورة مبيعات المستخلص سطر إيراد مجمّل واحد على الأقل."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "IPC Summary snapshot hash does not match the approved certificate snapshot."
+msgstr "بصمة ملخص المستخلص لا تطابق بصمة النسخة المعتمدة من الشهادة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Is IPC Invoice must be enabled when Sales Invoice IPC Summary rows are present."
+msgstr "يجب تفعيل خيار 'فاتورة مستخلص' عند وجود سطور في ملخص مستخلص فاتورة المبيعات."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Leave IPC Contract Certificate blank when linking a standalone IPC Calculation."
+msgstr "اترك شهادة مستخلص العقد فارغة عند ربط شهادة مستخلص مستقلة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Leave standalone IPC Calculation blank when linking an IPC Contract Certificate."
+msgstr "اترك شهادة المستخلص المستقلة فارغة عند ربط شهادة مستخلص العقد."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Only an explicit Accountant or Accounts Manager may cancel an IPC Sales Invoice."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات المعين صراحةً بإلغاء فاتورة مبيعات المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Only an explicit Accountant or Accounts Manager may inspect IPC invoice summary payloads."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات المعين صراحةً بالاطلاع على بيانات ملخص فاتورة المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Only an explicit Accountant or Accounts Manager may link or post an IPC Sales Invoice."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات المعين صراحةً بربط أو ترحيل فاتورة مبيعات المستخلص."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Only an explicit Accountant or Accounts Manager may query invoiceable IPC certificates."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات المعين صراحةً بالاستعلام عن شهادات المستخلصات القابلة للفوترة."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "Segregation of Duties violation: Commercial Approver cannot submit the Sales Invoice for their own IPC."
+msgstr "مخالفة فصل المهام: لا يجوز للمعتمد التجاري ترحيل فاتورة المبيعات لنفس المستخلص الذي اعتمده."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "Select an active VAT Withholding Regime when VAT Withholding Applies is checked."
+msgstr "اختر نظام استقطاع ضريبة قيمة مضافة نشط عند تفعيل تطبيق الاستقطاع."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.py
+msgid "VAT Regime must be one of: {0}."
+msgstr "يجب أن يكون نظام ضريبة القيمة المضافة واحداً من: {0}."
+
+#: construction/services/ipc_invoice_bridge.py
+msgid "{0} {1} does not exist."
+msgstr "{0} {1} غير موجود."
+
+#: construction/construction/doctype/sales_invoice_ipc_summary/sales_invoice_ipc_summary.json
+msgid "Sales Invoice IPC Summary"
+msgstr "ملخص مستخلص فاتورة المبيعات"
+
+#: construction/construction/doctype/ipc_invoice_link_audit/ipc_invoice_link_audit.json
+msgid "IPC Invoice Link Audit"
+msgstr "سجل تدقيق ربط فواتير المستخلص"
+
+#: construction/install.py
+msgid "Is IPC Invoice"
+msgstr "فاتورة مستخلص"
+
+#: construction/install.py
+msgid "IPC Certificate Summary"
+msgstr "ملخص شهادة المستخلص"
+
+#: construction/install.py
+msgid "IPC Summary"
+msgstr "ملخص المستخلص"
+
+#: construction/install.py
+msgid "IPC Cancellation Reason"
+msgstr "سبب إلغاء المستخلص"
+
+#: construction/install.py
+msgid "Active IPC Lock"
+msgstr "قفل المستخلص النشط"
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.json
+msgid "Closing Advance Balance Snapshot"
+msgstr "لقطة الرصيد الختامي للدفعة المقدمة"
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.json
+msgid "Closing Initial Retention Balance Snapshot"
+msgstr "لقطة الرصيد الختامي للاستبقاء الأولي"
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.json
+msgid "Closing Final Retention Balance Snapshot"
+msgstr "لقطة الرصيد الختامي للاستبقاء النهائي"
+
+#: construction/construction/doctype/ipc_contract_certificate/ipc_contract_certificate.json
+msgid "Closing Balances Snapshotted"
+msgstr "تم أخذ لقطة الأرصدة الختامية"
+
+
+# Phase 2 Slice 2C IPC Workbench, Finance Picker & Adjustment Strings
+msgid "Adjustment Reason is required."
+msgstr "سبب التسوية مطلوب."
+
+msgid "Adjustment Supporting Evidence"
+msgstr "المستند المؤيد للتسوية"
+
+msgid "Adjustment would result in a negative Remaining Advance Balance ({0})."
+msgstr "ستؤدي التسوية إلى رصيد متبقٍ سالب للدفعة المقدمة ({0})."
+
+msgid "Adjustment would result in a negative {0} balance ({1})."
+msgstr "ستؤدي التسوية إلى رصيد سالب في {0} ({1})."
+
+msgid "Advance Recovery Delta cannot be applied without an Advance Recovery Policy."
+msgstr "لا يمكن تطبيق فرق استرداد الدفعة المقدمة دون سياسة استرداد الدفعة المقدمة."
+
+msgid "Approve Adjustment"
+msgstr "اعتماد التسوية"
+
+msgid "Approved"
+msgstr "المعتمد"
+
+msgid "Approved Gross"
+msgstr "الإجمالي المعتمد"
+
+msgid "Approved Invoiceable IPC Certificates"
+msgstr "شهادات المستخلصات المعتمدة القابلة للفوترة"
+
+msgid "Approved Net Payable"
+msgstr "صافي المستحق المعتمد"
+
+msgid "BOQ Item & Header"
+msgstr "بند المقايسة ورأس المقايسة"
+
+msgid "BOQ Item Reconciliation Schedule"
+msgstr "جدول مطابقة بنود المقايسة"
+
+msgid "BOQ Revisions"
+msgstr "مراجعات المقايسة"
+
+msgid "Cannot approve IPC Adjustment '{0}' in status '{1}'."
+msgstr "لا يمكن اعتماد تسوية المستخلص '{0}' في الحالة '{1}'."
+
+msgid "Cannot delete IPC Adjustment '{0}' in terminal state '{1}'."
+msgstr "لا يمكن حذف تسوية المستخلص '{0}' في الحالة النهائية '{1}'."
+
+msgid "Cannot reject IPC Adjustment in status '{0}'."
+msgstr "لا يمكن رفض تسوية المستخلص في الحالة '{0}'."
+
+msgid "Cannot supersede certificate '{0}' while an active or draft Sales Invoice is linked. Cancel or delete the Sales Invoice first."
+msgstr "لا يمكن إلغاء وإحلال الشهادة '{0}' أثناء ربطها بفاتورة مبيعات نشطة أو مسودة. قم بإلغاء أو حذف فاتورة المبيعات أولاً."
+
+msgid "Cannot supersede while open IPC Calculation '{0}' exists."
+msgstr "لا يمكن الإحلال أثناء وجود حساب مستخلص مفتوح '{0}'."
+
+msgid "Cannot verify Finance stamp for IPC Adjustment in status '{0}'."
+msgstr "لا يمكن التحقق من ختم المالية لتسوية المستخلص في الحالة '{0}'."
+
+msgid "Case 1 Negative Lines: {0}"
+msgstr "الحالة 1 السطور السالبة: {0}"
+
+msgid "Case 2 Negative Net Status: {0}"
+msgstr "الحالة 2 حالة الصافي السالب: {0}"
+
+msgid "Case 3 Zero-Net / FD-12 Status: {0}"
+msgstr "الحالة 3 حالة الصافي الصفري: {0}"
+
+msgid "Case 4 Linked IPC Adjustments ({0})"
+msgstr "الحالة 4 تسويات المستخلص المرتبطة ({0})"
+
+msgid "Certificate"
+msgstr "الشهادة"
+
+msgid "Certificate '{0}' has already been superseded."
+msgstr "تم إلغاء وإحلال الشهادة '{0}' بالفعل."
+
+msgid "Certified Cum Qty"
+msgstr "الكمية المعتمدة التراكمية"
+
+msgid "Commercial Reconciliation KPIs"
+msgstr "مؤشرات المطابقة التجارية"
+
+msgid "Commercial Reconciliation Workbench"
+msgstr "منصة المطابقة التجارية"
+
+msgid "Committee Cap Qty (leave blank to clear)"
+msgstr "سقف اللجنة للكمية (اتركه فارغاً للإزالة)"
+
+msgid "Component"
+msgstr "المكون"
+
+msgid "Contract Revised Value"
+msgstr "قيمة العقد المعدلة"
+
+msgid "Create IPC Adjustment"
+msgstr "إنشاء تسوية مستخلص"
+
+msgid "Cum Accepted"
+msgstr "المقبول تراكمياً"
+
+msgid "Cumulative Accepted Measured Value"
+msgstr "القيمة التراكمية للمنفذ المقبول"
+
+msgid "D12 Negative & Adjustment Governance"
+msgstr "حوكمة الحركات السالبة والتسويات D12"
+
+msgid "D12 Negative Classification"
+msgstr "تصنيف الحركة السالبة D12"
+
+msgid "DEC-04: Cleared construction BOQ fields from {0} Sales Invoice Item row(s)."
+msgstr "DEC-04: تم مسح حقول المقايسة الإنشائية من {0} سطر في فاتورة المبيعات."
+
+msgid "DEC-04: Construction BOQ/Progress Billing detail cannot be entered on an IPC Sales Invoice and was cleared."
+msgstr "DEC-04: لا يجوز إدخال تفاصيل المقايسة أو مستخلصات التنفيذ في فاتورة مستخلص وتم مسحها."
+
+msgid "DEC-09 / FD-06 gate: negative supplementary/credit invoice adjustments are disabled until Finance confirms Credit Note treatment."
+msgstr "بوابة DEC-09 / FD-06: تسويات الفواتير الإضافية أو الدائنة السالبة معطلة حتى تؤكد المالية معالجة الإشعار الدائن."
+
+msgid "Disable Rounded Total must be checked on an IPC Sales Invoice (FD-07 / DEC-03)."
+msgstr "يجب تفعيل تعطيل الإجمالي المقرب في فاتورة المستخلص (FD-07 / DEC-03)."
+
+msgid "Duplicate BOQ Item '{0}' in IPC Adjustment."
+msgstr "بند مقايسة مكرر '{0}' في تسوية المستخلص."
+
+msgid "Edit Item Override"
+msgstr "تعديل التجاوز للبند"
+
+msgid "Enable IPC Certification in Construction Settings before creating IPC Adjustments."
+msgstr "قم بتفعيل اعتماد المستخلصات في إعدادات الإنشاءات قبل إنشاء تسويات المستخلص."
+
+msgid "Enable IPC Certification in Construction Settings before editing Workbench overrides."
+msgstr "قم بتفعيل اعتماد المستخلصات في إعدادات الإنشاءات قبل تعديل تجاوزات منصة المطابقة."
+
+msgid "Every IPC Adjustment Item must specify a BOQ Item."
+msgstr "يجب أن يحدد كل بند في تسوية المستخلص بند مقايسة."
+
+msgid "Evidence"
+msgstr "الأدلة"
+
+msgid "FD-06 Blocked"
+msgstr "محظور وفق FD-06"
+
+msgid "FD-06 gate: Negative IPC invoicing is locked (negative_ipc_invoicing_enabled = 0) until Finance confirms Credit Note / ETA rules."
+msgstr "بوابة FD-06: فوترة المستخلصات السالبة مقفلة حتى تؤكد المالية قواعد الإشعار الدائن والضرائب."
+
+msgid "FD-06 notice: Negative supplementary/credit invoices stay blocked unless negative_ipc_invoicing_enabled = 1 on Contract Commercial Profile."
+msgstr "تنبيه FD-06: تظل الفواتير الدائنة أو السالبة محظورة ما لم يتم تفعيل فوترة المستخلصات السالبة في الملف التجاري للعقد."
+
+msgid "Field '{0}' can only be updated by governed IPC Adjustment workflows."
+msgstr "لا يمكن تحديث الحقل '{0}' إلا عبر مسارات عمل تسوية المستخلص المحكومة."
+
+msgid "Filter by item or structure..."
+msgstr "تصفية حسب البند أو الهيكل..."
+
+msgid "Final Retention Held"
+msgstr "الاستبقاء النهائي المحتجز"
+
+msgid "Finance verification stamp is required before approving this IPC Adjustment."
+msgstr "مطلوب ختم تحقق المالية قبل اعتماد تسوية المستخلص هذه."
+
+msgid "Financial Summary Reconciliation"
+msgstr "مطابقة الملخص المالي"
+
+msgid "Financial Summary Reconciliation (AD-07)"
+msgstr "مطابقة الملخص المالي (AD-07)"
+
+msgid "From Qty"
+msgstr "من كمية"
+
+msgid "Frozen Measurement Snapshot"
+msgstr "لقطة القياس المجمدة"
+
+msgid "Grand Total ({0}) differs from Gross Due incl. VAT ({1}) by {2}."
+msgstr "يختلف إجمالي الفاتورة ({0}) عن الإجمالي المستحق شامل الضريبة ({1}) بمقدار {2}."
+
+msgid "Gross Due incl. VAT"
+msgstr "الإجمالي المستحق شامل الضريبة"
+
+msgid "Gross Due incl. VAT: {0} | Settlement Bridge Deductions: {1} | Approved Net Payable: {2} | Reconciled Cash Due: {3}"
+msgstr "الإجمالي شامل الضريبة: {0} | خصومات التسوية: {1} | صافي المستحق المعتمد: {2} | النقدي المطابق: {3}"
+
+msgid "IPC Adjustment '{0}' is frozen in '{1}' state and cannot be modified."
+msgstr "تسوية المستخلص '{0}' مجمدة في حالة '{1}' ولا يمكن تعديلها."
+
+msgid "IPC Adjustments only apply to 'Commercial Approved' or 'Opening Locked' certificates (current: {0})."
+msgstr "تطبق تسويات المستخلص فقط على الشهادات المعتمدة تجارياً أو الأرصدة الافتتاحية المقفلة (الحالية: {0})."
+
+msgid "IPC Calculation '{0}' does not exist."
+msgstr "حساب المستخلص '{0}' غير موجود."
+
+msgid "IPC Contract Certificate '{0}' does not exist."
+msgstr "شهادة مستخلص العقد '{0}' غير موجودة."
+
+msgid "Initial Retention Held"
+msgstr "الاستبقاء الأولي المحتجز"
+
+msgid "Inspect IPC Evidence & Signed PDF"
+msgstr "فحص مستندات المستخلص وملف PDF الموقع"
+
+msgid "Leave Original Contract Certificate blank for standalone IPC adjustments."
+msgstr "اترك شهادة مستخلص العقد الأصلية فارغة لتسويات المستخلص المنفرد."
+
+msgid "Leave Original IPC Calculation blank for Contract Certificate adjustments."
+msgstr "اترك حساب المستخلص الأصلي فارغاً لتسويات شهادة مستخلص العقد."
+
+msgid "Link Approved IPC"
+msgstr "ربط مستخلص معتمد"
+
+msgid "Link Approved IPC Certificate"
+msgstr "ربط شهادة مستخلص معتمدة"
+
+msgid "Link Certificate"
+msgstr "ربط الشهادة"
+
+msgid "Location / WBS"
+msgstr "الموقع / هيكل التنفيذ"
+
+msgid "Measured / Prior / Certified"
+msgstr "المنفذ / السابق / المعتمد"
+
+msgid "Measurement & PDF Evidence Drill-Down"
+msgstr "استعراض القياسات وملف PDF الموقع"
+
+msgid "Negative Line"
+msgstr "سطر سالب"
+
+msgid "Net Total ({0}) differs from Ex-VAT Certified Work ({1}) by {2}."
+msgstr "يختلف صافي الفاتورة ({0}) عن الأعمال المعتمدة قبل الضريبة ({1}) بمقدار {2}."
+
+msgid "New IPC Adjustments must start in 'Draft' status."
+msgstr "يجب أن تبدأ تسويات المستخلص الجديدة في حالة مسودة."
+
+msgid "No BOQ items match the active filters."
+msgstr "لا توجد بنود مقايسة تطابق عوامل التصفية النشطة."
+
+msgid "No Commercial Approved uninvoiced IPC certificates match this invoice."
+msgstr "لا توجد شهادات مستخلصات معتمدة تجارياً وغير مفوترة تطابق هذه الفاتورة."
+
+msgid "No governed IPC Adjustments linked."
+msgstr "لا توجد تسويات مستخلص مرتبطة."
+
+msgid "No measurement snapshot rows recorded."
+msgstr "لا توجد سطور لقطة قياس مسجلة."
+
+msgid "No signed consultant PDF attached yet."
+msgstr "لم يتم إرفاق ملف PDF الموقع من الاستشاري بعد."
+
+msgid "Not Triggered"
+msgstr "غير مفعل"
+
+msgid "Not permitted to access IPC Adjustment."
+msgstr "غير مصرح بالوصول إلى تسوية المستخلص."
+
+msgid "Only an explicit Accountant or Accounts Manager may verify IPC Adjustments."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات بالتحقق من تسويات المستخلص."
+
+msgid "Only an explicit Accountant, Accounts Manager, Contracts Manager, or Construction Owner may reject IPC Adjustments."
+msgstr "يسمح فقط للمحاسب أو مدير الحسابات أو مدير العقود أو مالك الإنشاءات برفض تسويات المستخلص."
+
+msgid "Only an explicit Contracts Manager or Construction Owner can approve IPC Adjustments."
+msgstr "يسمح فقط لمدير العقود أو مالك الإنشاءات باعتماد تسويات المستخلص."
+
+msgid "Only non-opening 'Commercial Approved' certificates can undergo Full Certificate Supersession."
+msgstr "الشهادات المعتمدة تجارياً غير الافتتاحية فقط يمكن إخضاعها للإحلال الكامل للشهادة."
+
+msgid "Only the latest approved Contract Certificate for contract '{0}' can be superseded."
+msgstr "يمكن إحلال أحدث شهادة مستخلص عقد معتمدة فقط للعقد '{0}'."
+
+msgid "Only the latest approved IPC Calculation on '{0}' can be superseded."
+msgstr "يمكن إحلال أحدث حساب مستخلص معتمد فقط على '{0}'."
+
+msgid "Opening baseline IPC-000 cannot be superseded; use a governed opening adjustment instead."
+msgstr "لا يمكن إحلال الرصيد الافتتاحي IPC-000؛ استخدم تسوية افتتاحية محكومة بدلاً من ذلك."
+
+msgid "Original Contract Certificate is required."
+msgstr "شهادة مستخلص العقد الأصلية مطلوبة."
+
+msgid "Original IPC Calculation is required."
+msgstr "حساب المستخلص الأصلي مطلوب."
+
+msgid "Override"
+msgstr "تجاوز"
+
+msgid "Override Reason"
+msgstr "سبب التجاوز"
+
+msgid "Override Reason Code"
+msgstr "رمز سبب التجاوز"
+
+msgid "Owner"
+msgstr "المالك"
+
+msgid "Owner Certified Gross"
+msgstr "إجمالي اعتماد المالك"
+
+msgid "Owner Certified Value"
+msgstr "قيمة اعتماد المالك"
+
+msgid "Owner Signed IPC Document Preview"
+msgstr "معاينة مستند المستخلص الموقع من المالك"
+
+msgid "Owner Signed PDF Reference"
+msgstr "مرجع ملف PDF الموقع من المالك"
+
+msgid "Pending 3-Party Reconciliation"
+msgstr "بانتظار المطابقة الثلاثية"
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "Preview Owner Signed PDF"
+msgstr "معاينة ملف PDF الموقع"
+
+msgid "Print Bilingual Certificate"
+msgstr "طباعة الشهادة ثنائية اللغة"
+
+msgid "Prior -> Current Cum"
+msgstr "التراكمي السابق والحالي"
+
+msgid "Progress Ded %"
+msgstr "نسبة تعلية التنفيذ %"
+
+msgid "Progress Measurements"
+msgstr "حصر الكميات"
+
+msgid "Rate Bands"
+msgstr "شرائح الأسعار"
+
+msgid "Rate Bands Valuation Breakdown"
+msgstr "تفصيل تقييم شرائح الأسعار"
+
+msgid "Reconciled Cash Due ({0}) differs from Approved Net Payable ({1}) by {2}."
+msgstr "يختلف النقدي المستحق المطابق ({0}) عن الصافي المعتمد ({1}) بمقدار {2}."
+
+msgid "Reconciled — IPC {0} ties to Sales Invoice"
+msgstr "مطابق — المستخلص {0} متطابق مع فاتورة المبيعات"
+
+msgid "Record Commercial Stamp"
+msgstr "تسجيل ختم العقود"
+
+msgid "Record Finance Stamp"
+msgstr "تسجيل ختم المالية"
+
+msgid "Record QS Stamp"
+msgstr "تسجيل ختم حصر الكميات"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Refresh Workbench"
+msgstr "تحديث منصة المطابقة"
+
+msgid "Reject Adjustment"
+msgstr "رفض التسوية"
+
+msgid "Reject IPC Adjustment"
+msgstr "رفض تسوية المستخلص"
+
+msgid "Remaining Advance Balance"
+msgstr "الرصيد المتبقي للدفعة المقدمة"
+
+msgid "Save Override"
+msgstr "حفظ التجاوز"
+
+msgid "Search BOQ items"
+msgstr "البحث في بنود المقايسة"
+
+msgid "Segregation of Duties violation: Commercial Approver must differ from preparer and Finance verifier."
+msgstr "مخالفة فصل المهام: يجب أن يختلف المعتمد التجاري عن المعد والمحقق المالي."
+
+msgid "Segregation of Duties violation: Finance verifier must differ from preparer and commercial approver."
+msgstr "مخالفة فصل المهام: يجب أن يختلف المحقق المالي عن المعد والمعتمد التجاري."
+
+msgid "Select Company, Project, Customer, and Currency before linking an approved IPC."
+msgstr "اختر الشركة والمشروع والعميل والعملة قبل ربط مستخلص معتمد."
+
+msgid "Show Only Items With Variance"
+msgstr "إظهار البنود ذات الفروق فقط"
+
+msgid "Show Only Negative / D12 Lines"
+msgstr "إظهار السطور السالبة فقط"
+
+msgid "Show Only Uncertified WIP > 0"
+msgstr "إظهار الأعمال غير المعتمدة فقط"
+
+msgid "Show Only VO Attention Required"
+msgstr "إظهار البنود التي تتطلب أمر تغيير فقط"
+
+msgid "Showing {0} of {1} items"
+msgstr "عرض {0} من {1} بند"
+
+msgid "Source Certificate Type must be 'IPC Calculation' or 'IPC Contract Certificate'."
+msgstr "يجب أن يكون نوع الشهادة المصدر حساب مستخلص أو شهادة مستخلص عقد."
+
+msgid "Stage / Node"
+msgstr "المرحلة / العقدة"
+
+msgid "Supporting Evidence PDF SHA-256 mismatch; re-upload the signed authorization."
+msgstr "عدم تطابق بصمة SHA-256 للمستند المؤيد؛ يرجى إعادة رفع الاعتماد الموقع."
+
+msgid "System"
+msgstr "النظام"
+
+msgid "System / Owner / Approved"
+msgstr "النظام / المالك / المعتمد"
+
+msgid "System Calculated Gross"
+msgstr "الإجمالي المحسوب بالنظام"
+
+msgid "Target certificate '{0}' is no longer in an approved state (current: {1})."
+msgstr "لم تعد الشهادة المستهدفة '{0}' في حالة معتمدة (الحالية: {1})."
+
+msgid "Taxes Total ({0}) differs from VAT Added ({1}) by {2}."
+msgstr "يختلف إجمالي الضرائب ({0}) عن ضريبة القيمة المضافة المضافة ({1}) بمقدار {2}."
+
+msgid "To Qty"
+msgstr "إلى كمية"
+
+msgid "Tolerance Ceiling"
+msgstr "حد السماحية الأعلى"
+
+msgid "Tolerance Ref / Ceiling"
+msgstr "المرجع / حد السماحية"
+
+msgid "Total Override Variance"
+msgstr "إجمالي فروق التجاوز"
+
+msgid "Total Uncertified WIP Value"
+msgstr "إجمالي قيمة الأعمال غير المعتمدة"
+
+msgid "Uncertified WIP"
+msgstr "أعمال منفذة غير معتمدة"
+
+msgid "Uniform contract rate: {0} ({1})"
+msgstr "فئة عقد موحدة: {0} ({1})"
+
+msgid "Unit Rate"
+msgstr "فئة الوحدة"
+
+msgid "VO Attention Required"
+msgstr "يتطلب مراجعة أمر تغيير"
+
+msgid "Variance"
+msgstr "الفرق"
+
+msgid "Variance Detected — Server Submit Will Block Until Reconciled ({0})"
+msgstr "تم رصد فرق — سيمنع الخادم الترحيل حتى المطابقة ({0})"
+
+msgid "Verify Finance"
+msgstr "تحقق المالية"
+
+msgid "Workbench Item Filters"
+msgstr "عوامل تصفية بنود منصة المطابقة"
+
+msgid "Workbench overrides can only be saved on editable non-opening certificates before approval."
+msgstr "يمكن حفظ تجاوزات منصة المطابقة فقط على الشهادات القابلة للتعديل قبل الاعتماد."
+
+msgid "Workbench supports 'IPC Calculation' or 'IPC Contract Certificate' only."
+msgstr "تدعم منصة المطابقة حساب المستخلص أو شهادة مستخلص العقد فقط."
+
+msgid "{0} '{1}' does not exist."
+msgstr "{0} '{1}' غير موجود."
+
+msgid "{0} '{1}' field '{2}' cannot be altered during supersession."
+msgstr "لا يمكن تعديل الحقل '{2}' في {0} '{1}' أثناء عملية الإحلال."
+
+msgid "{0} '{1}' is frozen in '{2}' state and cannot modify '{3}'."
+msgstr "{0} '{1}' مجمد في حالة '{2}' ولا يمكن تعديل '{3}'."
+
+msgid "{0} Delta cannot be applied without a linked Retention Policy."
+msgstr "لا يمكن تطبيق فرق {0} دون ربط سياسة الاستبقاء."
+
+msgid "Cannot approve IPC Adjustment while open Contract Certificate '{0}' exists."
+msgstr "لا يمكن اعتماد تسوية المستخلص أثناء وجود شهادة عقد مفتوحة '{0}'."
+
+msgid "Cannot approve IPC Adjustment while open IPC Calculation '{0}' exists."
+msgstr "لا يمكن اعتماد تسوية المستخلص أثناء وجود مستخلص مفتوح '{0}'."
+
+msgid "Finance verification snapshot is out of date; re-verify the IPC Adjustment before approval."
+msgstr "لقطة مراجعة المالية أصبحت قديمة؛ يرجى إعادة اعتماد المراجعة المالية لتسوية المستخلص قبل الاعتماد."
+
+msgid "Manual Adjusted Net Payable"
+msgstr "إدخال صافي المستحق المعدل يدوياً"
+
+msgid "% of Revised Contract"
+msgstr "نسبة الإنجاز من العقد المعدل"
+
+msgid "AR Reconciliation Status"
+msgstr "حالة مطابقة الذمم المدينة"
+
+msgid "Active Approved Certificates"
+msgstr "الشهادات المعتمدة النشطة"
+
+msgid "Aggregated on Contract Certificate"
+msgstr "مجمعة في شهادة مستخلص العقد"
+
+msgid "BOQ Header(s)"
+msgstr "جدول/جداول الكميات"
+
+msgid "Certificate '{0}' points to missing Sales Invoice '{1}'."
+msgstr "الشهادة '{0}' تشير إلى فاتورة مبيعات مفقودة '{1}'."
+
+msgid "Certificate Doc"
+msgstr "مستند الشهادة"
+
+msgid "Certificate Scope"
+msgstr "نطاق الشهادة"
+
+msgid "Certificate active_invoice_lock '{0}' diverges from linked_sales_invoice '{1}'."
+msgstr "قفل الفاتورة النشطة '{0}' في الشهادة يختلف عن فاتورة المبيعات المرتبطة '{1}'."
+
+msgid "Certificates Shown"
+msgstr "الشهادات المعروضة"
+
+msgid "Commercial Approved"
+msgstr "معتمد تجارياً"
+
+msgid "Conflicting active Sales Invoice lock(s): {0}."
+msgstr "تعارض في أقفال فواتير المبيعات النشطة: {0}."
+
+msgid "Consultant Signed — Pending Commercial Approval"
+msgstr "موقّع من الاستشاري — بانتظار الاعتماد التجاري"
+
+msgid "Contract Certificate"
+msgstr "شهادة مستخلص العقد"
+
+msgid "Contract Certificates Only"
+msgstr "شهادات العقود فقط"
+
+msgid "Contract Reference"
+msgstr "مرجع العقد"
+
+msgid "Contract Type"
+msgstr "نوع العقد"
+
+msgid "Cum. Accepted Measured Value"
+msgstr "تراكمي قيمة الحصر المعتمد فنياً"
+
+msgid "Cum. Approved Gross"
+msgstr "تراكمي إجمالي الأعمال المعتمدة"
+
+msgid "Cum. Final Retention Held"
+msgstr "تراكمي الاستبقاء النهائي المحتجز"
+
+msgid "Cum. Initial Retention Held"
+msgstr "تراكمي الاستبقاء الأولي المحتجز"
+
+msgid "Cum. System Calculated Gross"
+msgstr "تراكمي الإجمالي المحسوب آلياً"
+
+msgid "Currency"
+msgstr "العملة"
+
+msgid "Currency Totals"
+msgstr "إجماليات العملات"
+
+msgid "Customer"
+msgstr "العميل"
+
+msgid "Cutoff Date"
+msgstr "تاريخ القطع"
+
+msgid "Draft Invoice Linked"
+msgstr "مسودة فاتورة مرتبطة"
+
+msgid "Draft Linked (Reconciled)"
+msgstr "مسودة مرتبطة (متطابقة)"
+
+msgid "ERPNext AR Outstanding"
+msgstr "الرصيد المستحق بالذمم المدينة (ERPNext AR)"
+
+msgid "Expected Invoice Total"
+msgstr "إجمالي الفاتورة المتوقع"
+
+msgid "FD-06 gate: linked Sales Invoice exists while negative IPC invoicing is disabled on Contract Commercial Profile."
+msgstr "بوابة FD-06: توجد فاتورة مبيعات مرتبطة بينما فوترة المستخلص السالب معطلة في الملف التجاري للعقد."
+
+msgid "FD-12 mismatch: certificate with non-zero work/cash is Zero-Net Closed."
+msgstr "عدم تطابق FD-12: شهادة ذات أعمال أو مستحقات غير صفرية مغلقة بحالة صافي صفري."
+
+msgid "From Cutoff Date"
+msgstr "من تاريخ القطع"
+
+msgid "Government Direct (Indicative BOQ)"
+msgstr "إسناد مباشر حكومي (كميات استرشادية)"
+
+msgid "IPC Calculation (Contract Member)"
+msgstr "حساب مستخلص (عضو شهادة عقد)"
+
+msgid "IPC Number"
+msgstr "رقم المستخلص"
+
+msgid "IPC Status"
+msgstr "حالة المستخلص"
+
+msgid "Include Member IPCs"
+msgstr "تضمين المستخلصات الأعضاء"
+
+msgid "Invalid Certificate Scope filter '{0}'."
+msgstr "قيمة تصفية نطاق الشهادة غير صالحة '{0}'."
+
+msgid "Invoice Cancelled — Re-issue Required"
+msgstr "الفاتورة ملغاة — يلزم إعادة الإصدار"
+
+msgid "Invoice Posting Date"
+msgstr "تاريخ ترحيل الفاتورة"
+
+msgid "Invoice Total"
+msgstr "إجمالي الفاتورة"
+
+msgid "Invoice Variance"
+msgstr "فرق الفاتورة"
+
+msgid "Invoiced"
+msgstr "تمت الفوترة"
+
+msgid "Invoiced (Reconciled)"
+msgstr "مفوترة (متطابقة)"
+
+msgid "Invoiced — Paid (Reconciled)"
+msgstr "مفوترة — مسددة (متطابقة)"
+
+msgid "Invoiced — Partially Paid (Reconciled)"
+msgstr "مفوترة — مسددة جزئياً (متطابقة)"
+
+msgid "Invoiced — Unpaid (Reconciled)"
+msgstr "مفوترة — غير مسددة (متطابقة)"
+
+msgid "Invoicing Status"
+msgstr "حالة الفوترة"
+
+msgid "Invoicing status '{0}' still retains a Sales Invoice link or active lock."
+msgstr "حالة الفوترة '{0}' لا تزال تحتفظ بربط فاتورة مبيعات أو قفل نشط."
+
+msgid "Linked Sales Invoice"
+msgstr "فاتورة المبيعات المرتبطة"
+
+msgid "Live ERPNext AR outstanding_amount ({0}) is out of bounds [0, {1}]."
+msgstr "الرصيد المستحق الحي في الذمم المدينة ({0}) خارج النطاق [0، {1}]."
+
+msgid "Lump Sum"
+msgstr "مبلغ مقطوع"
+
+msgid "Mismatch — Active Invoice on Non-Approved IPC"
+msgstr "عدم تطابق — فاتورة نشطة على مستخلص غير معتمد"
+
+msgid "Mismatch — Invalid Invoicing Status"
+msgstr "عدم تطابق — حالة فوترة غير صالحة"
+
+msgid "Mismatch — Invoice / AR Discrepancy"
+msgstr "عدم تطابق — فرق في الفاتورة أو الذمم المدينة"
+
+msgid "Mismatch — Missing Linked Sales Invoice"
+msgstr "عدم تطابق — فاتورة المبيعات المرتبطة مفقودة"
+
+msgid "Mismatch — Opening IPC Linked"
+msgstr "عدم تطابق — ربط فاتورة على الرصيد الافتتاحي"
+
+msgid "Mismatch — Unexpected Invoice Lock"
+msgstr "عدم تطابق — قفل فاتورة غير متوقع"
+
+msgid "Mismatch — Zero-Net Closed Conflict"
+msgstr "عدم تطابق — تعارض مع الإغلاق الصفري"
+
+msgid "Mixed Currencies ({0}) — Filter by Company or Currency"
+msgstr "عملات مختلطة ({0}) — يرجى التصفية حسب الشركة أو العملة"
+
+msgid "Non-approved certificate has an active Sales Invoice link or lock."
+msgstr "الشهادة غير المعتمدة تحتوي على ربط أو قفل فاتورة مبيعات نشط."
+
+msgid "Not Applicable (Opening)"
+msgstr "لا ينطبق (رصيد افتتاحي)"
+
+msgid "Opening Baseline (Not Invoiced)"
+msgstr "الرصيد الافتتاحي (غير مفوتر)"
+
+msgid "Opening Locked"
+msgstr "رصيد افتتاحي مقفل"
+
+msgid "Opening baseline IPC-000 cannot hold a Sales Invoice link or lock."
+msgstr "لا يمكن للرصيد الافتتاحي IPC-000 أن يرتبط بفاتورة مبيعات أو قفل نشط."
+
+msgid "Opening baseline has unexpected invoicing status '{0}'."
+msgstr "الرصيد الافتتاحي يحمل حالة فوترة غير متوقعة '{0}'."
+
+msgid "Original Contract Value"
+msgstr "قيمة التعاقد الأصلية"
+
+msgid "Override Variance Total"
+msgstr "إجمالي فروق التجاوزات"
+
+msgid "Paid Amount"
+msgstr "المبلغ المسدد"
+
+msgid "Pending Commercial Approval"
+msgstr "بانتظار الاعتماد التجاري"
+
+msgid "Pending Invoice"
+msgstr "بانتظار الفاتورة"
+
+msgid "Pending Reconciliation"
+msgstr "بانتظار المطابقة"
+
+msgid "Period Advance Recovery"
+msgstr "استرداد الدفعة المقدمة للفترة"
+
+msgid "Period Approved Gross"
+msgstr "إجمالي الأعمال المعتمدة للفترة"
+
+msgid "Period End"
+msgstr "نهاية الفترة"
+
+msgid "Period Final Retention"
+msgstr "الاستبقاء النهائي للفترة"
+
+msgid "Period Initial Retention"
+msgstr "الاستبقاء الأولي للفترة"
+
+msgid "Period Other / Tax Summary"
+msgstr "ملخص الضرائب والتسويات الأخرى للفترة"
+
+msgid "Period Start"
+msgstr "بداية الفترة"
+
+msgid "Private Fixed BOQ"
+msgstr "عقد قطاع خاص (كميات ثابتة)"
+
+msgid "Re-measured Unit Price"
+msgstr "عقد أسعار وحدات (إعادة قياس)"
+
+msgid "Reconciliation Mismatches"
+msgstr "حالات عدم التطابق"
+
+msgid "Reconciliation Notes"
+msgstr "ملاحظات المطابقة"
+
+msgid "Rejected (No Invoice)"
+msgstr "مرفوض (بلا فاتورة)"
+
+msgid "Returned"
+msgstr "مرتجع للتعديل"
+
+msgid "Revised Contract Value"
+msgstr "قيمة التعاقد المعدلة"
+
+msgid "Sales Invoice '{0}' active_ipc_lock does not match '{1}'."
+msgstr "قفل الفاتورة النشطة في فاتورة المبيعات '{0}' لا يطابق '{1}'."
+
+msgid "Sales Invoice '{0}' docstatus is {1}, expected {2} for '{3}'."
+msgstr "حالة مستند فاتورة المبيعات '{0}' هي {1}، والمتوقع {2} لحالة '{3}'."
+
+msgid "Sales Invoice Company does not match certificate Company."
+msgstr "شركة فاتورة المبيعات لا تطابق شركة الشهادة."
+
+msgid "Sales Invoice Currency does not match certificate Currency."
+msgstr "عملة فاتورة المبيعات لا تطابق عملة الشهادة."
+
+msgid "Sales Invoice Customer does not match certificate Customer."
+msgstr "عميل فاتورة المبيعات لا يطابق عميل الشهادة."
+
+msgid "Seq"
+msgstr "م"
+
+msgid "Standalone IPC"
+msgstr "مستخلص منفرد"
+
+msgid "Standalone IPCs Only"
+msgstr "المستخلصات المنفردة فقط"
+
+msgid "Submitted for Certification"
+msgstr "مقدم للاعتماد"
+
+msgid "Superseded"
+msgstr "مُستبدل بالإحلال"
+
+msgid "Superseded (Historical)"
+msgstr "مُستبدل بالإحلال (تاريخي)"
+
+msgid "The selected scope does not permit this project."
+msgstr "النطاق المحدد لا يسمح بالوصول إلى هذا المشروع."
+
+msgid "To Cutoff Date"
+msgstr "إلى تاريخ القطع"
+
+msgid "Top-Level Certificates"
+msgstr "الشهادات الرئيسية فقط"
+
+msgid "Total Approved Net Payable"
+msgstr "إجمالي صافي المستحق المعتمد للدفع"
+
+msgid "Total Invoiced Gross"
+msgstr "إجمالي الفواتير المصدرة"
+
+msgid "Total Open AR Outstanding"
+msgstr "إجمالي الأرصدة المفتوحة بالذمم المدينة"
+
+msgid "Total Period Approved Gross"
+msgstr "إجمالي الأعمال المعتمدة للفترات"
+
+msgid "Unavailable (not snapshotted)"
+msgstr "غير متاح (لم تُحفظ اللقطة)"
+
+msgid "Uncertified WIP Value"
+msgstr "قيمة الأعمال غير المعتمدة (تحت التنفيذ)"
+
+msgid "Unknown or invalid invoicing status '{0}'."
+msgstr "حالة فوترة غير معروفة أو غير صالحة '{0}'."
+
+msgid "Workflow Status"
+msgstr "حالة سير العمل"
+
+msgid "You do not have permission to view the IPC Register & Contract Financial Status report."
+msgstr "ليست لديك صلاحية عرض تقرير سجل المستخلصات والحالة المالية للعقود."
+
+msgid "Zero-Net Closed"
+msgstr "مغلق بصافي صفري"
+
+msgid "Zero-Net Closed (Reconciled)"
+msgstr "مغلق بصافي صفري (متطابق)"
+
+msgid "Zero-Net Closed certificate must not carry a Sales Invoice link or lock."
+msgstr "الشهادة المغلقة بصافي صفري لا يجوز أن تحمل ربط فاتورة مبيعات أو قفل نشط."
+
+msgid "AR Currency"
+msgstr "عملة الذمم المدينة"
+
+msgid "Cannot reconcile ERPNext AR in '{0}' because Sales Invoice '{1}' has no base_grand_total or positive conversion_rate."
+msgstr "تعذرت مطابقة الذمم المدينة بالعملة '{0}' لأن فاتورة المبيعات '{1}' لا تحتوي على الإجمالي الأساسي أو سعر صرف موجب."
+
+msgid "ERPNext AR Outstanding (AR Currency)"
+msgstr "الرصيد المستحق بالذمم المدينة (بعملة الذمم)"
+
+msgid "Invoice Total (AR Currency)"
+msgstr "إجمالي الفاتورة (بعملة الذمم)"
+
+msgid "Live ERPNext AR outstanding_amount ({0}) is out of bounds [0, {1}] in {2}."
+msgstr "الرصيد المستحق الحي في الذمم المدينة ({0}) خارج النطاق [0، {1}] بعملة {2}."
+
+msgid "Mixed AR Currencies ({0})"
+msgstr "عملات ذمم مدينة مختلطة ({0})"
+
+msgid "Paid Amount (AR Currency)"
+msgstr "المبلغ المسدد (بعملة الذمم)"
+
+msgid "Receivable account currency '{0}' matches neither invoice currency '{1}' nor company currency '{2}'."
+msgstr "عملة حساب الذمم المدينة '{0}' لا تطابق عملة الفاتورة '{1}' ولا عملة الشركة '{2}'."

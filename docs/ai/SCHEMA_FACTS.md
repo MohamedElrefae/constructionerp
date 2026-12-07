@@ -2,37 +2,51 @@
 
 > Generated from live DocType JSON by `scripts/schema_drift_checker.py --update`.
 > Do not hand-edit field tables. Update the DocType JSON, then regenerate this file.
-> Last verified: 2026-12-01
+> Last verified: 2026-12-07
 
 ## Summary
 
-- Schema-owning DocTypes: 28
+- Schema-owning DocTypes: 42
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
 | Folder | DocType | JSON | Fields | Notes |
 |---|---|---|---:|---|
+| `advance_recovery_policy` | Advance Recovery Policy | `advance_recovery_policy.json` | 18 |  |
 | `boq_cost_analysis` | BOQ Cost Analysis | `boq_cost_analysis.json` | 33 |  |
 | `boq_cost_analysis_detail` | BOQ Cost Analysis Detail | `boq_cost_analysis_detail.json` | 11 | Child table |
-| `boq_header` | BOQ Header | `boq_header.json` | 17 |  |
+| `boq_header` | BOQ Header | `boq_header.json` | 19 |  |
 | `boq_import_batch` | BOQ Import Batch | `boq_import_batch.json` | 18 |  |
 | `boq_item` | BOQ Item | `boq_item.json` | 62 |  |
 | `boq_item_stage` | BOQ Item Stage | `boq_item_stage.json` | 22 |  |
 | `boq_quantity_revision` | BOQ Quantity Revision | `boq_quantity_revision.json` | 61 |  |
 | `boq_structure` | BOQ Structure | `boq_structure.json` | 32 |  |
-| `construction_settings` | Construction Settings | `construction_settings.json` | 32 |  |
+| `construction_settings` | Construction Settings | `construction_settings.json` | 33 |  |
 | `construction_theme` | Construction Theme | `construction_theme.json` | 94 |  |
+| `contract_commercial_profile` | Contract Commercial Profile | `contract_commercial_profile.json` | 44 |  |
+| `contract_quantity_tolerance_policy` | Contract Quantity Tolerance Policy | `contract_quantity_tolerance_policy.json` | 16 |  |
 | `costitem` | CostItem | `cost_item.json` | 9 |  |
 | `direct_labor_designation` | Direct Labor Designation | `direct_labor_designation.json` | 2 | Child table |
 | `execution_breakdown_node` | Execution Breakdown Node | `execution_breakdown_node.json` | 9 |  |
 | `execution_code_counter` | Execution Code Counter | `execution_code_counter.json` | 2 |  |
 | `execution_mapping_audit` | Execution Mapping Audit | `execution_mapping_audit.json` | 29 |  |
 | `form_layout_profile` | Form Layout Profile | `form_layout_profile.json` | 13 |  |
+| `ipc_adjustment` | IPC Adjustment | `ipc_adjustment.json` | 47 |  |
+| `ipc_adjustment_item` | IPC Adjustment Item | `ipc_adjustment_item.json` | 10 | Child table |
+| `ipc_calculation` | IPC Calculation | `ipc_calculation.json` | 91 |  |
+| `ipc_calculation_item` | IPC Calculation Item | `ipc_calculation_item.json` | 68 | Child table |
+| `ipc_contract_certificate` | IPC Contract Certificate | `ipc_contract_certificate.json` | 83 |  |
+| `ipc_contract_certificate_member` | IPC Contract Certificate Member | `ipc_contract_certificate_member.json` | 9 | Child table |
+| `ipc_financial_summary` | IPC Financial Summary | `ipc_financial_summary.json` | 12 | Child table |
+| `ipc_invoice_link_audit` | IPC Invoice Link Audit | `ipc_invoice_link_audit.json` | 7 | Child table |
+| `ipc_measurement_snapshot` | IPC Measurement Snapshot | `ipc_measurement_snapshot.json` | 28 | Child table |
 | `modern_theme_settings` | Modern Theme Settings | `modern_theme_settings.json` | 10 |  |
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
 | `progress_measurement` | Progress Measurement | `progress_measurement.json` | 27 |  |
-| `progress_measurement_line` | Progress Measurement Line | `progress_measurement_line.json` | 22 | Child table |
+| `progress_measurement_line` | Progress Measurement Line | `progress_measurement_line.json` | 27 | Child table |
 | `resource_price_history` | Resource Price History | `resource_price_history.json` | 22 |  |
+| `retention_policy` | Retention Policy | `retention_policy.json` | 18 |  |
+| `sales_invoice_ipc_summary` | Sales Invoice IPC Summary | `sales_invoice_ipc_summary.json` | 23 | Child table |
 | `scope_report_access_log` | Scope Report Access Log | `scope_report_access_log.json` | 12 |  |
 | `stage_plan_revision` | Stage Plan Revision | `stage_plan_revision.json` | 23 |  |
 | `stage_plan_revision_line` | Stage Plan Revision Line | `stage_plan_revision_line.json` | 12 | Child table |
@@ -51,6 +65,29 @@
 - `journal_entry` is override-only in this app; its schema belongs to ERPNext core.
 
 ## Field Snapshot
+
+### Advance Recovery Policy (`advance_recovery_policy/advance_recovery_policy.json`) - 18 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_header` | Link | BOQ Header | reqd |
+| `project` | Link | Project | reqd, read_only |
+| `commercial_profile` | Link | Contract Commercial Profile |  |
+| `recovery_percentage` | Percent |  |  |
+| `calculation_base` | Select | Period Certified Work / Gross Certified Value / Manual Verified |  |
+| `recovery_method` | Data |  |  |
+| `cb_amounts` | Column Break |  |  |
+| `original_advance_amount` | Currency |  |  |
+| `opening_recovered_amount` | Currency |  |  |
+| `remaining_advance_balance` | Currency |  | read_only |
+| `recovery_ceiling` | Currency |  |  |
+| `stop_condition` | Data |  |  |
+| `sb_treatments` | Section Break |  |  |
+| `tax_treatment` | Data |  |  |
+| `gl_treatment` | Data |  |  |
+| `cb_requirements` | Column Break |  |  |
+| `approval_requirement` | Small Text |  |  |
+| `evidence_requirement` | Small Text |  |  |
 
 ### BOQ Cost Analysis (`boq_cost_analysis/boq_cost_analysis.json`) - 33 fields
 
@@ -106,7 +143,7 @@
 | `supplier` | Link | Supplier |  |
 | `remarks` | Small Text |  |  |
 
-### BOQ Header (`boq_header/boq_header.json`) - 17 fields
+### BOQ Header (`boq_header/boq_header.json`) - 19 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -125,6 +162,8 @@
 | `total_budgeted_cost` | Currency |  | read_only |
 | `total_revised_budget_cost` | Currency |  | read_only |
 | `total_revised_value` | Currency |  | read_only |
+| `total_certified_value` | Currency |  | read_only |
+| `last_approved_ipc` | Link | IPC Calculation | read_only |
 | `locked_by` | Link | User | hidden, read_only |
 | `locked_date` | Datetime |  | hidden, read_only |
 
@@ -207,7 +246,7 @@
 | `calculated_sell_price` | Currency |  | read_only |
 | `est_line_total` | Currency |  | read_only |
 | `quantity_executed` | Float |  | read_only |
-| `quantity_certified` | Float |  | hidden, read_only |
+| `quantity_certified` | Float |  | read_only |
 | `sb_future_bidding` | Section Break |  | hidden |
 | `sb_future_cost_control` | Section Break |  | hidden |
 | `sb_future_progress` | Section Break |  | hidden |
@@ -348,7 +387,7 @@
 | `rgt` | Int |  | hidden, read_only |
 | `old_parent` | Link | BOQ Structure | hidden |
 
-### Construction Settings (`construction_settings/construction_settings.json`) - 32 fields
+### Construction Settings (`construction_settings/construction_settings.json`) - 33 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -373,6 +412,7 @@
 | `enable_variation_orders` | Check |  |  |
 | `enable_stage_plan_revisions` | Check |  |  |
 | `enable_progress_measurement_ledger` | Check |  |  |
+| `enable_ipc_certification` | Check |  |  |
 | `global_export_menu_section` | Section Break |  |  |
 | `enable_global_export_menu` | Check |  |  |
 | `vfc_form_config_section` | Section Break |  |  |
@@ -484,6 +524,76 @@
 | `hide_sidebar` | Check |  |  |
 | `custom_css` | Code | CSS |  |
 
+### Contract Commercial Profile (`contract_commercial_profile/contract_commercial_profile.json`) - 44 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_identity` | Section Break |  |  |
+| `boq_header` | Link | BOQ Header | reqd, unique |
+| `project` | Link | Project | reqd, read_only |
+| `contract_reference` | Data |  |  |
+| `company` | Link | Company | reqd |
+| `customer` | Link | Customer |  |
+| `cb_identity` | Column Break |  |  |
+| `currency` | Link | Currency | reqd |
+| `contract_type` | Select | Government Direct (Indicative BOQ) / Private Fixed BOQ / Re-measured Unit Price / Lump Sum | reqd |
+| `priced_per_unit` | Check |  |  |
+| `unit_count` | Int |  |  |
+| `approval_state` | Select | Draft / Active / Amended | reqd, read_only |
+| `sb_valuation_tax` | Section Break |  |  |
+| `deduction_mode` | Select | none / weighted | reqd |
+| `deduction_calculation_mode` | Select | Manual Verified Summary | reqd, read_only |
+| `prices_include_vat` | Check |  |  |
+| `vat_rate_pct` | Percent |  |  |
+| `vat_regime` | Select | Historical 5% Schedule Tax / Law 157/2025 Existing (36% x 14%) / Law 157/2025 General (14%) / Exempt / Other |  |
+| `vat_withholding_applies` | Check |  |  |
+| `vat_withholding_regime` | Select | None / Full Employer Withholding (100%) / Government Direct Remittance (20% of VAT) |  |
+| `cb_rounding` | Column Break |  |  |
+| `rounding_precision` | Int |  | reqd |
+| `rounding_mode` | Select | ROUND_HALF_UP / ROUND_HALF_EVEN | reqd |
+| `rounding_tolerance` | Float |  |  |
+| `tax_policy_reference` | Data |  |  |
+| `negative_ipc_invoicing_enabled` | Check |  | read_only |
+| `require_pre_opening_exception_note` | Check |  |  |
+| `sb_policies` | Section Break |  |  |
+| `quantity_tolerance_policy` | Link | Contract Quantity Tolerance Policy |  |
+| `advance_recovery_policy_reference` | Link | Advance Recovery Policy |  |
+| `initial_retention_policy_reference` | Link | Retention Policy |  |
+| `final_retention_policy_reference` | Link | Retention Policy |  |
+| `cb_governance` | Column Break |  |  |
+| `ipc_numbering_policy` | Data |  | reqd |
+| `ipc_approval_policy` | Small Text |  |  |
+| `effective_from` | Date |  | reqd |
+| `effective_to` | Date |  |  |
+| `sb_audit` | Section Break |  |  |
+| `drafted_by` | Link | User | read_only |
+| `activated_by` | Link | User | read_only |
+| `activated_on` | Datetime |  | read_only |
+| `cb_audit` | Column Break |  |  |
+| `finance_reviewed_by` | Link | User | read_only |
+| `finance_reviewed_on` | Datetime |  | read_only |
+
+### Contract Quantity Tolerance Policy (`contract_quantity_tolerance_policy/contract_quantity_tolerance_policy.json`) - 16 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_header` | Link | BOQ Header | reqd |
+| `project` | Link | Project | reqd, read_only |
+| `commercial_profile` | Link | Contract Commercial Profile |  |
+| `effective_date` | Date |  | reqd |
+| `cb_limits` | Column Break |  |  |
+| `tolerance_reference_qty` | Select | Original Tender Qty / Baseline Lock Qty / Revised Approved Qty | reqd |
+| `increase_tolerance_pct` | Percent |  | reqd |
+| `decrease_tolerance_pct` | Percent |  | reqd |
+| `vo_attention_threshold` | Percent |  | reqd |
+| `sb_rates` | Section Break |  |  |
+| `rate_treatment_within_tolerance` | Select | Contract Rate Unchanged / Banded Revision Engine | reqd |
+| `rate_treatment_beyond_tolerance` | Select | Require Approved Revised Rate / VO / Allow Authorized Provisional Rate / Contract Rate Until Amended | reqd |
+| `cb_provisional` | Column Break |  |  |
+| `provisional_rate_authorization` | Check |  |  |
+| `provisional_rate_ceiling` | Percent |  |  |
+| `notes` | Small Text |  |  |
+
 ### CostItem (`costitem/cost_item.json`) - 9 fields
 
 | Field | Type | Options | Flags |
@@ -578,6 +688,406 @@
 | `sb_layout` | Section Break |  |  |
 | `sections_json` | JSON |  |  |
 
+### IPC Adjustment (`ipc_adjustment/ipc_adjustment.json`) - 47 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_target` | Section Break |  |  |
+| `source_certificate_type` | Select | IPC Calculation / IPC Contract Certificate | reqd |
+| `original_ipc_calculation` | Link | IPC Calculation |  |
+| `original_contract_certificate` | Link | IPC Contract Certificate |  |
+| `boq_header` | Link | BOQ Header | reqd, read_only |
+| `project` | Link | Project | reqd, read_only |
+| `company` | Link | Company | reqd, read_only |
+| `customer` | Link | Customer | read_only |
+| `currency` | Link | Currency | reqd, read_only |
+| `contract_reference` | Data |  | read_only |
+| `cb_classification` | Column Break |  |  |
+| `adjustment_type` | Select | Item Qty/Value Correction / Financial Deduction/Retention Adjustment / Item Reversal / Full Certificate Supersession | reqd |
+| `financial_effect` | Select | Carry Into Next IPC / Issue Supplementary/Credit Invoice / Supersede Prior Unsettled Invoice | reqd |
+| `status` | Select | Draft / Pending Finance Review / Approved / Rejected | reqd, read_only |
+| `reason` | Small Text |  | reqd |
+| `supporting_evidence` | Attach |  |  |
+| `supporting_evidence_hash` | Data |  | read_only |
+| `rejection_reason` | Small Text |  | read_only |
+| `sb_items` | Section Break |  |  |
+| `affected_boq_items` | Table | IPC Adjustment Item |  |
+| `sb_financials` | Section Break |  |  |
+| `prior_approved_gross` | Currency |  | read_only |
+| `adjusted_gross` | Currency |  | read_only |
+| `gross_variance` | Currency |  | read_only |
+| `prior_approved_net_payable` | Currency |  | read_only |
+| `adjusted_net_payable` | Currency |  |  |
+| `adjusted_net_payable_is_manual` | Check |  |  |
+| `variance` | Currency |  | read_only |
+| `cb_deltas` | Column Break |  |  |
+| `advance_recovery_delta` | Currency |  |  |
+| `initial_retention_delta` | Currency |  |  |
+| `final_retention_delta` | Currency |  |  |
+| `prior_approved_values_json` | Long Text |  | read_only |
+| `adjusted_values_json` | Long Text |  | read_only |
+| `sb_linkage` | Section Break |  |  |
+| `replacement_ipc_calculation` | Link | IPC Calculation | read_only |
+| `replacement_contract_certificate` | Link | IPC Contract Certificate | read_only |
+| `linked_sales_invoice_or_credit_note` | Data |  | read_only |
+| `sb_audit` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `finance_verified_snapshot_sha256` | Data |  | read_only |
+| `cb_audit` | Column Break |  |  |
+| `commercial_approver` | Link | User | read_only |
+| `commercial_approval_time` | Datetime |  | read_only |
+| `approved_snapshot_sha256` | Data |  | read_only |
+
+### IPC Adjustment Item (`ipc_adjustment_item/ipc_adjustment_item.json`) - 10 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_header` | Link | BOQ Header | read_only |
+| `prior_approved_qty` | Float |  | read_only |
+| `adjusted_qty` | Float |  |  |
+| `delta_qty` | Float |  | read_only |
+| `prior_approved_value` | Currency |  | read_only |
+| `adjusted_value` | Currency |  |  |
+| `variance_value` | Currency |  | read_only |
+| `negative_classification` | Select | None / Quantity Movement / Value Movement / Commercial Adjustment |  |
+| `item_reason` | Small Text |  |  |
+
+### IPC Calculation (`ipc_calculation/ipc_calculation.json`) - 91 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_context` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `boq_header` | Link | BOQ Header | reqd |
+| `commercial_profile` | Link | Contract Commercial Profile | reqd |
+| `company` | Link | Company | reqd, read_only |
+| `customer` | Link | Customer | read_only |
+| `currency` | Link | Currency | reqd, read_only |
+| `cb_period` | Column Break |  |  |
+| `ipc_number` | Data |  | reqd |
+| `sequence_no` | Int |  | reqd |
+| `is_opening_baseline` | Check |  |  |
+| `previous_approved_ipc` | Link | IPC Calculation | read_only |
+| `supersedes_ipc` | Link | IPC Calculation | read_only |
+| `superseded_by_ipc` | Link | IPC Calculation | read_only |
+| `ipc_period_start` | Date |  | reqd |
+| `ipc_period_end` | Date |  | reqd |
+| `status` | Select | Draft / Submitted for Certification / Returned / Consultant Signed — Pending Commercial Approval / Pending Reconciliation / Commercial Approved / Opening Locked / Rejected / Superseded | reqd, read_only |
+| `invoicing_status` | Select | Not Applicable (Opening) / Pending Invoice / Draft Invoice Linked / Invoiced / Zero-Net Closed / Invoice Cancelled — Re-issue Required | reqd, read_only |
+| `sb_cutoff` | Section Break |  |  |
+| `cutoff_date` | Date |  |  |
+| `cutoff_end_timestamp` | Datetime |  | read_only |
+| `site_timezone` | Data |  | read_only |
+| `observed_at` | Datetime |  | read_only |
+| `pre_opening_history_unavailable` | Check |  | read_only |
+| `pre_opening_exception_note` | Small Text |  |  |
+| `pre_opening_exception_approved_by` | Link | User | read_only |
+| `cb_profile_snap` | Column Break |  |  |
+| `deduction_mode_snapshot` | Select | none / weighted | read_only |
+| `prices_include_vat_snapshot` | Check |  | read_only |
+| `vat_rate_pct_snapshot` | Percent |  | read_only |
+| `vat_regime_snapshot` | Data |  | read_only |
+| `vat_withholding_applies_snapshot` | Check |  | read_only |
+| `vat_withholding_regime_snapshot` | Data |  | read_only |
+| `rounding_precision_snapshot` | Int |  | read_only |
+| `rounding_mode_snapshot` | Data |  | read_only |
+| `contract_certificate` | Link | IPC Contract Certificate | read_only |
+| `linked_sales_invoice` | Data |  | read_only |
+| `active_invoice_lock` | Data |  | hidden, read_only |
+| `invoice_link_audit` | Table | IPC Invoice Link Audit | read_only |
+| `sb_items` | Section Break |  |  |
+| `items` | Table | IPC Calculation Item | reqd |
+| `sb_financial_summary` | Section Break |  |  |
+| `cumulative_gross_before_deductions` | Currency |  | read_only |
+| `cumulative_progress_deductions` | Currency |  | read_only |
+| `cumulative_net_certified_work` | Currency |  | read_only |
+| `prior_cumulative_net_certified_work` | Currency |  | read_only |
+| `period_net_certified_work` | Currency |  | read_only |
+| `cb_net_totals` | Column Break |  |  |
+| `system_calculated_net_payable` | Currency |  | read_only |
+| `submitted_net_payable` | Currency |  | read_only |
+| `owner_certified_net_payable` | Currency |  |  |
+| `approved_net_payable` | Currency |  |  |
+| `cumulative_prior_net_payable` | Currency |  | read_only |
+| `cumulative_current_net_payable` | Currency |  | read_only |
+| `closing_advance_balance_snapshot` | Currency |  | read_only |
+| `closing_initial_retention_balance_snapshot` | Currency |  | read_only |
+| `closing_final_retention_balance_snapshot` | Currency |  | read_only |
+| `closing_balances_snapshotted` | Check |  | hidden, read_only |
+| `financial_summary` | Table | IPC Financial Summary | reqd |
+| `sb_owner_evidence` | Section Break |  |  |
+| `owner_ipc_reference` | Data |  |  |
+| `owner_ipc_document` | Attach |  |  |
+| `owner_ipc_document_hash` | Data |  | read_only |
+| `consultant_certified_date` | Date |  |  |
+| `cb_override` | Column Break |  |  |
+| `net_override_amount` | Currency |  | read_only |
+| `net_override_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
+| `net_override_reason` | Small Text |  |  |
+| `return_reason` | Small Text |  |  |
+| `rejection_reason` | Small Text |  |  |
+| `sb_snapshots` | Section Break |  |  |
+| `measurement_snapshots` | Table | IPC Measurement Snapshot |  |
+| `source_response_snapshot` | Long Text |  | read_only |
+| `source_response_hash` | Data |  | read_only |
+| `evidence_manifest_hash` | Data |  | read_only |
+| `sb_audit` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `submitted_by` | Link | User | read_only |
+| `submitted_on` | Datetime |  | read_only |
+| `consultant_recorded_by` | Link | User | read_only |
+| `consultant_recorded_on` | Datetime |  | read_only |
+| `cb_approvals` | Column Break |  |  |
+| `qs_reconciled_by` | Link | User | read_only |
+| `qs_reconciled_on` | Datetime |  | read_only |
+| `commercial_approver` | Link | User | read_only |
+| `commercial_approval_time` | Datetime |  | read_only |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `valuation_rule_version` | Data |  | read_only |
+| `applied_adjustment_names_json` | Long Text |  | read_only |
+| `approved_snapshot_sha256` | Data |  | read_only |
+
+### IPC Calculation Item (`ipc_calculation_item/ipc_calculation_item.json`) - 68 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_structure` | Link | BOQ Structure | read_only |
+| `uom` | Link | UOM | read_only |
+| `factor` | Float |  | read_only |
+| `original_qty` | Float |  | read_only |
+| `drawing_revised_qty` | Float |  | read_only |
+| `unit_quantity` | Float |  | read_only |
+| `unit_count` | Int |  | read_only |
+| `contractual_total_qty` | Float |  | read_only |
+| `committee_cap_qty` | Float |  |  |
+| `committee_cap_applied` | Check |  |  |
+| `applicable_rate` | Currency |  | read_only |
+| `contractual_total_value` | Currency |  | read_only |
+| `planning_location_split_summary` | Small Text |  | read_only |
+| `measurement_book_no` | Data |  |  |
+| `measurement_page` | Data |  |  |
+| `owner_note_no` | Data |  |  |
+| `sb_quantities` | Section Break |  |  |
+| `accepted_measured_cum_qty` | Float |  | read_only |
+| `submitted_cum_qty` | Float |  | read_only |
+| `prior_certified_cum_qty` | Float |  | read_only |
+| `period_certified_qty` | Float |  | read_only |
+| `current_certified_cum_qty` | Float |  |  |
+| `uncertified_wip_qty` | Float |  | read_only |
+| `over_under_qty` | Float |  | read_only |
+| `percent_complete` | Percent |  | read_only |
+| `sb_tolerance` | Section Break |  |  |
+| `tolerance_reference_qty` | Float |  | read_only |
+| `tolerance_floor_qty` | Float |  | read_only |
+| `tolerance_ceiling_qty` | Float |  | read_only |
+| `within_tolerance_certifiable_qty` | Float |  | read_only |
+| `beyond_tolerance_exposure_qty` | Float |  | read_only |
+| `vo_attention_required` | Check |  | read_only |
+| `vo_attention_status` | Select | None / Within Tolerance / VO Attention Required / Covered by Approved VO/Revision / Decrease Beyond Tolerance | read_only |
+| `value_at_contract_rate` | Currency |  | read_only |
+| `value_requiring_commercial_decision` | Currency |  | read_only |
+| `sb_valuation` | Section Break |  |  |
+| `rate_basis_snapshot` | Data |  | read_only |
+| `rate_bands_snapshot` | Long Text |  | read_only |
+| `prior_approved_cum_value` | Currency |  | read_only |
+| `gross_certified_value` | Currency |  | read_only |
+| `progress_retention_pct` | Percent |  | read_only |
+| `deduction_value` | Currency |  | read_only |
+| `net_value_after_deduction` | Currency |  | read_only |
+| `system_calculated_value` | Currency |  | read_only |
+| `submitted_value` | Currency |  | read_only |
+| `owner_certified_value` | Currency |  |  |
+| `approved_value` | Currency |  |  |
+| `period_approved_value` | Currency |  | read_only |
+| `sb_audit_engines` | Section Break |  |  |
+| `uncapped_net_b` | Currency |  | read_only |
+| `capped_net_b` | Currency |  | read_only |
+| `cap_artifact` | Currency |  | read_only |
+| `rate_mix_signal` | Currency |  | read_only |
+| `total_variance` | Currency |  | read_only |
+| `m_effective` | Percent |  | read_only |
+| `m_effective_undefined` | Check |  | read_only |
+| `m_effective_reference_basis` | Data |  | read_only |
+| `sb_override` | Section Break |  |  |
+| `variance_qty` | Float |  | read_only |
+| `variance_value` | Currency |  | read_only |
+| `override_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
+| `override_reason` | Small Text |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `override_approver` | Link | User | read_only |
+| `override_approval_time` | Datetime |  | read_only |
+| `negative_classification` | Select | None / Quantity Movement / Value Movement / Commercial Adjustment |  |
+| `pre_opening_history_unavailable` | Check |  | read_only |
+
+### IPC Contract Certificate (`ipc_contract_certificate/ipc_contract_certificate.json`) - 83 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_context` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `contract_reference` | Data |  | reqd |
+| `lead_boq_header` | Link | BOQ Header | reqd |
+| `lead_commercial_profile` | Link | Contract Commercial Profile | reqd |
+| `company` | Link | Company | reqd, read_only |
+| `customer` | Link | Customer | reqd, read_only |
+| `currency` | Link | Currency | reqd, read_only |
+| `cb_period` | Column Break |  |  |
+| `certificate_number` | Data |  | reqd |
+| `sequence_no` | Int |  | reqd |
+| `is_opening_baseline` | Check |  | reqd |
+| `previous_approved_certificate` | Link | IPC Contract Certificate | read_only |
+| `supersedes_certificate` | Link | IPC Contract Certificate | read_only |
+| `superseded_by_certificate` | Link | IPC Contract Certificate | read_only |
+| `ipc_period_start` | Date |  | reqd |
+| `ipc_period_end` | Date |  | reqd |
+| `cutoff_date` | Date |  |  |
+| `status` | Select | Draft / Submitted for Certification / Returned / Consultant Signed — Pending Commercial Approval / Pending Reconciliation / Commercial Approved / Opening Locked / Rejected / Superseded | reqd, read_only |
+| `invoicing_status` | Select | Not Applicable (Opening) / Pending Invoice / Draft Invoice Linked / Invoiced / Zero-Net Closed / Invoice Cancelled — Re-issue Required | reqd, read_only |
+| `sb_policies` | Section Break |  |  |
+| `advance_recovery_policy` | Link | Advance Recovery Policy |  |
+| `initial_retention_policy` | Link | Retention Policy |  |
+| `final_retention_policy` | Link | Retention Policy |  |
+| `cb_policy_snap` | Column Break |  |  |
+| `prices_include_vat_snapshot` | Check |  | read_only |
+| `vat_rate_pct_snapshot` | Percent |  | read_only |
+| `vat_regime_snapshot` | Data |  | read_only |
+| `vat_withholding_applies_snapshot` | Check |  | read_only |
+| `vat_withholding_regime_snapshot` | Data |  | read_only |
+| `rounding_precision_snapshot` | Int |  | read_only |
+| `rounding_mode_snapshot` | Data |  | read_only |
+| `linked_sales_invoice` | Data |  | read_only |
+| `active_invoice_lock` | Data |  | hidden, read_only |
+| `invoice_link_audit` | Table | IPC Invoice Link Audit | read_only |
+| `sb_members` | Section Break |  |  |
+| `members` | Table | IPC Contract Certificate Member | reqd |
+| `sb_totals` | Section Break |  |  |
+| `cumulative_gross_before_deductions` | Currency |  | read_only |
+| `cumulative_progress_deductions` | Currency |  | read_only |
+| `cumulative_net_certified_work` | Currency |  | read_only |
+| `prior_cumulative_net_certified_work` | Currency |  | read_only |
+| `period_net_certified_work` | Currency |  | read_only |
+| `cb_net_totals` | Column Break |  |  |
+| `system_calculated_net_payable` | Currency |  | read_only |
+| `submitted_net_payable` | Currency |  | read_only |
+| `owner_certified_net_payable` | Currency |  | read_only |
+| `approved_net_payable` | Currency |  | read_only |
+| `cumulative_prior_net_payable` | Currency |  | read_only |
+| `cumulative_current_net_payable` | Currency |  | read_only |
+| `closing_advance_balance_snapshot` | Currency |  | read_only |
+| `closing_initial_retention_balance_snapshot` | Currency |  | read_only |
+| `closing_final_retention_balance_snapshot` | Currency |  | read_only |
+| `closing_balances_snapshotted` | Check |  | hidden, read_only |
+| `financial_summary` | Table | IPC Financial Summary |  |
+| `sb_owner_evidence` | Section Break |  |  |
+| `owner_ipc_reference` | Data |  |  |
+| `owner_ipc_document` | Attach |  |  |
+| `owner_ipc_document_hash` | Data |  | read_only |
+| `consultant_certified_date` | Date |  |  |
+| `cb_override` | Column Break |  |  |
+| `net_override_amount` | Currency |  | read_only |
+| `net_override_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
+| `net_override_reason` | Small Text |  |  |
+| `return_reason` | Small Text |  |  |
+| `rejection_reason` | Small Text |  |  |
+| `sb_audit` | Section Break |  |  |
+| `evidence_manifest_hash` | Data |  | read_only |
+| `prepared_by` | Link | User | read_only |
+| `submitted_by` | Link | User | read_only |
+| `submitted_on` | Datetime |  | read_only |
+| `consultant_recorded_by` | Link | User | read_only |
+| `consultant_recorded_on` | Datetime |  | read_only |
+| `cb_approvals` | Column Break |  |  |
+| `qs_reconciled_by` | Link | User | read_only |
+| `qs_reconciled_on` | Datetime |  | read_only |
+| `commercial_approver` | Link | User | read_only |
+| `commercial_approval_time` | Datetime |  | read_only |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `valuation_rule_version` | Data |  | read_only |
+| `applied_adjustment_names_json` | Long Text |  | read_only |
+| `approved_snapshot_sha256` | Data |  | read_only |
+
+### IPC Contract Certificate Member (`ipc_contract_certificate_member/ipc_contract_certificate_member.json`) - 9 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_header` | Link | BOQ Header | reqd |
+| `commercial_profile` | Link | Contract Commercial Profile | read_only |
+| `ipc_calculation` | Link | IPC Calculation | reqd, read_only |
+| `deduction_mode_snapshot` | Data |  | read_only |
+| `cumulative_gross_before_deductions` | Currency |  | read_only |
+| `cumulative_progress_deductions` | Currency |  | read_only |
+| `cumulative_net_certified_work` | Currency |  | read_only |
+| `prior_cumulative_net_certified_work` | Currency |  | read_only |
+| `period_net_certified_work` | Currency |  | read_only |
+
+### IPC Financial Summary (`ipc_financial_summary/ipc_financial_summary.json`) - 12 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `component_type` | Select | Gross Certified Work (Original) / Gross Certified Work (Variations) / Gross Certified Value (Total) / Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference / Approved Net Payable | reqd |
+| `direction` | Select | Addition / Deduction / Subtotal / Net Total | reqd, read_only |
+| `system_calculated_amount` | Currency |  | read_only |
+| `owner_certified_amount` | Currency |  |  |
+| `approved_amount` | Currency |  |  |
+| `variance_amount` | Currency |  | read_only |
+| `variance_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
+| `variance_reason` | Small Text |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `approval_status` | Select | Pending / Verified / Approved / Rejected |  |
+| `cumulative_previous_amount` | Currency |  | read_only |
+| `cumulative_current_amount` | Currency |  | read_only |
+
+### IPC Invoice Link Audit (`ipc_invoice_link_audit/ipc_invoice_link_audit.json`) - 7 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `event_type` | Select | Draft Linked / Submitted / Cancelled / Unlinked (Draft Deleted) | reqd, read_only |
+| `sales_invoice` | Data |  | reqd, read_only |
+| `actor` | Link | User | reqd, read_only |
+| `event_timestamp` | Datetime |  | reqd, read_only |
+| `invoice_grand_total` | Currency |  | read_only |
+| `approved_net_payable` | Currency |  | read_only |
+| `reason` | Small Text |  | read_only |
+
+### IPC Measurement Snapshot (`ipc_measurement_snapshot/ipc_measurement_snapshot.json`) - 28 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_item` | Link | BOQ Item | reqd, read_only |
+| `node_type` | Select | Stage / BOQ Item | reqd, read_only |
+| `boq_item_stage` | Link | BOQ Item Stage | read_only |
+| `execution_breakdown_node_id` | Link | Execution Breakdown Node | read_only |
+| `location_ref` | Data |  | read_only |
+| `wbs_path_snapshot` | Small Text |  | read_only |
+| `stage_plan_status_snapshot` | Data |  | read_only |
+| `planned_qty` | Float |  | read_only |
+| `cum_accepted_qty` | Float |  | read_only |
+| `opening_balance_qty` | Float |  | read_only |
+| `late_accepted_qty` | Float |  | read_only |
+| `percent_complete` | Percent |  | read_only |
+| `percent_retention` | Percent |  | read_only |
+| `retention_is_explicit` | Check |  | read_only |
+| `effective_retention_line_id` | Data |  | read_only |
+| `reference_rate` | Currency |  | read_only |
+| `reference_rate_is_explicit` | Check |  | read_only |
+| `node_net_value_b` | Currency |  | read_only |
+| `sb_manifest` | Section Break |  |  |
+| `progress_measurement_ids` | Long Text |  | read_only |
+| `measurement_line_ids` | Long Text |  | read_only |
+| `measurement_dates` | Long Text |  | read_only |
+| `qs_acceptance_dates` | Long Text |  | read_only |
+| `cutoff_date` | Date |  | read_only |
+| `rate_band_version` | Data |  | read_only |
+| `revision_ids` | Long Text |  | read_only |
+| `source_response_hash` | Data |  | read_only |
+| `evidence_manifest_hash` | Data |  | read_only |
+
 ### Modern Theme Settings (`modern_theme_settings/modern_theme_settings.json`) - 10 fields
 
 | Field | Type | Options | Flags |
@@ -635,7 +1145,7 @@
 | `qs_accepted_on` | Datetime |  | read_only |
 | `rejection_reason` | Small Text |  | read_only |
 
-### Progress Measurement Line (`progress_measurement_line/progress_measurement_line.json`) - 22 fields
+### Progress Measurement Line (`progress_measurement_line/progress_measurement_line.json`) - 27 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -660,6 +1170,11 @@
 | `reference_measurement_line` | Data |  |  |
 | `adjustment_reason` | Small Text |  |  |
 | `opening_target_key` | Data |  | hidden, read_only |
+| `location_ref` | Data |  |  |
+| `percent_retention` | Percent |  |  |
+| `retention_note_ref` | Data |  |  |
+| `reference_rate` | Currency |  |  |
+| `reference_rate_is_explicit` | Check |  |  |
 | `remarks` | Data |  |  |
 
 ### Resource Price History (`resource_price_history/resource_price_history.json`) - 22 fields
@@ -688,6 +1203,57 @@
 | `cancelled_by` | Data |  | read_only |
 | `cancelled_on` | Datetime |  | read_only |
 | `remarks` | Small Text |  |  |
+
+### Retention Policy (`retention_policy/retention_policy.json`) - 18 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_header` | Link | BOQ Header | reqd |
+| `project` | Link | Project | reqd, read_only |
+| `commercial_profile` | Link | Contract Commercial Profile |  |
+| `retention_type` | Select | Initial Retention / Final Retention | reqd |
+| `percentage` | Percent |  |  |
+| `calculation_base` | Select | Period Certified Work / Gross Certified Value / Post-Advance Value / Manual Verified |  |
+| `cb_caps` | Column Break |  |  |
+| `withholding_method` | Data |  |  |
+| `maximum_withheld_amount` | Currency |  |  |
+| `cumulative_balance` | Currency |  | read_only |
+| `release_trigger` | Data |  |  |
+| `release_method` | Data |  |  |
+| `sb_treatments` | Section Break |  |  |
+| `tax_treatment` | Data |  |  |
+| `gl_treatment` | Data |  |  |
+| `cb_requirements` | Column Break |  |  |
+| `release_evidence` | Small Text |  |  |
+| `approval_requirement` | Small Text |  |  |
+
+### Sales Invoice IPC Summary (`sales_invoice_ipc_summary/sales_invoice_ipc_summary.json`) - 23 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `source_certificate_type` | Select | IPC Contract Certificate / IPC Calculation | reqd |
+| `ipc_contract_certificate` | Link | IPC Contract Certificate |  |
+| `ipc_calculation` | Link | IPC Calculation |  |
+| `ipc_number` | Data |  | reqd, read_only |
+| `ipc_period_start` | Date |  | reqd, read_only |
+| `ipc_period_end` | Date |  | reqd, read_only |
+| `contract_reference` | Data |  | read_only |
+| `boq_header` | Link | BOQ Header | reqd, read_only |
+| `project` | Link | Project | reqd, read_only |
+| `gross_certified_value` | Currency |  | reqd, read_only |
+| `vat_added_summary` | Currency |  | read_only |
+| `gross_due_incl_vat` | Currency |  | reqd, read_only |
+| `vat_withheld_summary` | Currency |  | read_only |
+| `tax_withholding_summary` | Currency |  | read_only |
+| `advance_recovery_summary` | Currency |  | read_only |
+| `initial_retention_summary` | Currency |  | read_only |
+| `final_retention_summary` | Currency |  | read_only |
+| `other_deductions_additions_summary` | Currency |  | read_only |
+| `tax_treatment_reference` | Data |  | read_only |
+| `approved_net_payable` | Currency |  | reqd, read_only |
+| `commercial_approval_status` | Data |  | reqd, read_only |
+| `commercial_approved_by` | Link | User | reqd, read_only |
+| `approved_snapshot_sha256` | Data |  | reqd, hidden, read_only |
 
 ### Scope Report Access Log (`scope_report_access_log/scope_report_access_log.json`) - 12 fields
 

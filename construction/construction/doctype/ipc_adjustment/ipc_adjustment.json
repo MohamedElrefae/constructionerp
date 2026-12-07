@@ -1,0 +1,471 @@
+{
+  "actions": [],
+  "autoname": "format:IPCA-{boq_header}-{#####}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "description": "Governed IPC Adjustment / Correction & Full Certificate Supersession (Section 11).",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "sb_target",
+    "source_certificate_type",
+    "original_ipc_calculation",
+    "original_contract_certificate",
+    "boq_header",
+    "project",
+    "company",
+    "customer",
+    "currency",
+    "contract_reference",
+    "cb_classification",
+    "adjustment_type",
+    "financial_effect",
+    "status",
+    "reason",
+    "supporting_evidence",
+    "supporting_evidence_hash",
+    "rejection_reason",
+    "sb_items",
+    "affected_boq_items",
+    "sb_financials",
+    "prior_approved_gross",
+    "adjusted_gross",
+    "gross_variance",
+    "prior_approved_net_payable",
+    "adjusted_net_payable",
+    "adjusted_net_payable_is_manual",
+    "variance",
+    "cb_deltas",
+    "advance_recovery_delta",
+    "initial_retention_delta",
+    "final_retention_delta",
+    "prior_approved_values_json",
+    "adjusted_values_json",
+    "sb_linkage",
+    "replacement_ipc_calculation",
+    "replacement_contract_certificate",
+    "linked_sales_invoice_or_credit_note",
+    "sb_audit",
+    "prepared_by",
+    "finance_verified_by",
+    "finance_verified_on",
+    "finance_verified_snapshot_sha256",
+    "cb_audit",
+    "commercial_approver",
+    "commercial_approval_time",
+    "approved_snapshot_sha256"
+  ],
+  "fields": [
+    {
+      "fieldname": "sb_target",
+      "fieldtype": "Section Break",
+      "label": "Target Certificate & Context"
+    },
+    {
+      "default": "IPC Calculation",
+      "fieldname": "source_certificate_type",
+      "fieldtype": "Select",
+      "label": "Source Certificate Type",
+      "options": "IPC Calculation\nIPC Contract Certificate",
+      "reqd": 1
+    },
+    {
+      "fieldname": "original_ipc_calculation",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "Original IPC Calculation",
+      "options": "IPC Calculation"
+    },
+    {
+      "fieldname": "original_contract_certificate",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Original Contract Certificate",
+      "options": "IPC Contract Certificate"
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Company",
+      "options": "Company",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Customer",
+      "options": "Customer",
+      "read_only": 1
+    },
+    {
+      "default": "EGP",
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Currency",
+      "options": "Currency",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "label": "Contract Reference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_classification",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "adjustment_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Adjustment Type",
+      "options": "Item Qty/Value Correction\nFinancial Deduction/Retention Adjustment\nItem Reversal\nFull Certificate Supersession",
+      "reqd": 1
+    },
+    {
+      "default": "Carry Into Next IPC",
+      "fieldname": "financial_effect",
+      "fieldtype": "Select",
+      "label": "Financial Effect",
+      "options": "Carry Into Next IPC\nIssue Supplementary/Credit Invoice\nSupersede Prior Unsettled Invoice",
+      "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Draft\nPending Finance Review\nApproved\nRejected",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason",
+      "reqd": 1
+    },
+    {
+      "fieldname": "supporting_evidence",
+      "fieldtype": "Attach",
+      "label": "Supporting Evidence (Private PDF)"
+    },
+    {
+      "fieldname": "supporting_evidence_hash",
+      "fieldtype": "Data",
+      "label": "Supporting Evidence SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "rejection_reason",
+      "fieldtype": "Small Text",
+      "label": "Rejection Reason",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_items",
+      "fieldtype": "Section Break",
+      "label": "Affected BOQ Items"
+    },
+    {
+      "fieldname": "affected_boq_items",
+      "fieldtype": "Table",
+      "label": "Affected BOQ Items",
+      "options": "IPC Adjustment Item"
+    },
+    {
+      "fieldname": "sb_financials",
+      "fieldtype": "Section Break",
+      "label": "Financial Impact & Policy Deltas"
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_approved_gross",
+      "fieldtype": "Currency",
+      "label": "Prior Approved Gross",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "adjusted_gross",
+      "fieldtype": "Currency",
+      "label": "Adjusted Gross",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "gross_variance",
+      "fieldtype": "Currency",
+      "label": "Gross Variance",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_approved_net_payable",
+      "fieldtype": "Currency",
+      "label": "Prior Approved Net Payable",
+      "read_only": 1
+    },
+    {
+      "fieldname": "adjusted_net_payable",
+      "fieldtype": "Currency",
+      "label": "Adjusted Net Payable"
+    },
+    {
+      "default": "0",
+      "description": "Checked when Adjusted Net Payable was explicitly entered instead of auto-calculated from baseline and deltas.",
+      "fieldname": "adjusted_net_payable_is_manual",
+      "fieldtype": "Check",
+      "label": "Manual Adjusted Net Payable"
+    },
+    {
+      "default": "0",
+      "fieldname": "variance",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Net Variance",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_deltas",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "advance_recovery_delta",
+      "fieldtype": "Currency",
+      "label": "Advance Recovery Delta"
+    },
+    {
+      "default": "0",
+      "fieldname": "initial_retention_delta",
+      "fieldtype": "Currency",
+      "label": "Initial Retention Delta"
+    },
+    {
+      "default": "0",
+      "fieldname": "final_retention_delta",
+      "fieldtype": "Currency",
+      "label": "Final Retention Delta"
+    },
+    {
+      "fieldname": "prior_approved_values_json",
+      "fieldtype": "Long Text",
+      "label": "Prior Approved Values Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "adjusted_values_json",
+      "fieldtype": "Long Text",
+      "label": "Adjusted Values Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_linkage",
+      "fieldtype": "Section Break",
+      "label": "Supersession & Financial Linkage"
+    },
+    {
+      "fieldname": "replacement_ipc_calculation",
+      "fieldtype": "Link",
+      "label": "Replacement IPC Calculation",
+      "no_copy": 1,
+      "options": "IPC Calculation",
+      "read_only": 1
+    },
+    {
+      "fieldname": "replacement_contract_certificate",
+      "fieldtype": "Link",
+      "label": "Replacement Contract Certificate",
+      "no_copy": 1,
+      "options": "IPC Contract Certificate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "linked_sales_invoice_or_credit_note",
+      "fieldtype": "Data",
+      "label": "Linked Sales Invoice / Credit Note",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_audit",
+      "fieldtype": "Section Break",
+      "label": "Segregation of Duties & Approval Trail"
+    },
+    {
+      "fieldname": "prepared_by",
+      "fieldtype": "Link",
+      "label": "Prepared By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_by",
+      "fieldtype": "Link",
+      "label": "Finance Verified By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_on",
+      "fieldtype": "Datetime",
+      "label": "Finance Verified On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_snapshot_sha256",
+      "fieldtype": "Data",
+      "label": "Finance Verified Snapshot SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_audit",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "commercial_approver",
+      "fieldtype": "Link",
+      "label": "Commercial Approver",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "commercial_approval_time",
+      "fieldtype": "Datetime",
+      "label": "Commercial Approval Time",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_snapshot_sha256",
+      "fieldtype": "Data",
+      "label": "Approved Snapshot SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Adjustment",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer",
+      "write": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

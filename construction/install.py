@@ -175,6 +175,8 @@ TRANSACTION_PRINT_FORMAT_SLUGS = (
     "bilingual_sales_invoice",
     "bilingual_stock_entry",
     "bilingual_material_request",
+    "bilingual_ipc_contract_certificate",
+    "bilingual_ipc_calculation",
 )
 
 
@@ -499,6 +501,101 @@ def setup_boq_indexes():
                 frappe.get_traceback(),
                 f"Failed to add BOQ cascade index {index_name}",
             )
+
+
+def setup_ipc_sales_invoice_integration():
+    """Idempotently provision summary-only IPC bridge fields and fail-closed unique lock on Sales Invoice."""
+    if not frappe.db.exists("DocType", "Custom Field") or not frappe.db.exists("DocType", "Sales Invoice"):
+        return
+
+    from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+
+    field_defs = (
+        {
+            "fieldname": "is_ipc_invoice",
+            "fieldtype": "Check",
+            "label": "Is IPC Invoice",
+            "default": "0",
+            "insert_after": "project",
+            "description": "Enable to link this Sales Invoice to 1 Commercial Approved IPC certificate (summary-only).",
+        },
+        {
+            "fieldname": "sb_ipc_summary",
+            "fieldtype": "Section Break",
+            "label": "IPC Certificate Summary",
+            "insert_after": "is_ipc_invoice",
+            "depends_on": "eval:doc.is_ipc_invoice == 1",
+        },
+        {
+            "fieldname": "ipc_summary",
+            "fieldtype": "Table",
+            "label": "IPC Summary",
+            "options": "Sales Invoice IPC Summary",
+            "insert_after": "sb_ipc_summary",
+            "depends_on": "eval:doc.is_ipc_invoice == 1",
+            "mandatory_depends_on": "eval:doc.is_ipc_invoice == 1",
+        },
+        {
+            "fieldname": "ipc_cancellation_reason",
+            "fieldtype": "Small Text",
+            "label": "IPC Cancellation Reason",
+            "insert_after": "ipc_summary",
+            "depends_on": "eval:doc.is_ipc_invoice == 1",
+            "allow_on_submit": 1,
+            "no_copy": 1,
+            "description": "Mandatory reason recorded before cancelling a submitted IPC Sales Invoice.",
+        },
+        {
+            "fieldname": "active_ipc_lock",
+            "fieldtype": "Data",
+            "label": "Active IPC Lock",
+            "insert_after": "ipc_cancellation_reason",
+            "hidden": 1,
+            "read_only": 1,
+            "no_copy": 1,
+            "allow_on_submit": 1,
+        },
+    )
+
+    meta = frappe.get_meta("Sales Invoice", cached=False)
+    for field in field_defs:
+        field_def = field.copy()
+        field_def["insert_after"] = _resolve_insert_after(meta, field_def.get("insert_after"))
+        _sync_custom_field("Sales Invoice", field_def, create_custom_field)
+        frappe.clear_cache(doctype="Sales Invoice")
+        meta = frappe.get_meta("Sales Invoice", cached=False)
+
+    if not frappe.db.table_exists("Sales Invoice") or not frappe.db.has_column(
+        "Sales Invoice", "active_ipc_lock"
+    ):
+        raise RuntimeError(
+            "Sales Invoice.active_ipc_lock column is missing after Custom Field sync; cannot establish uq_si_active_ipc_lock."
+        )
+
+    if not _unique_single_column_index_exists("Sales Invoice", "uq_si_active_ipc_lock", "active_ipc_lock"):
+        frappe.db.add_unique("Sales Invoice", ["active_ipc_lock"], "uq_si_active_ipc_lock")
+
+    if not _unique_single_column_index_exists("Sales Invoice", "uq_si_active_ipc_lock", "active_ipc_lock"):
+        raise RuntimeError(
+            "Required unique constraint uq_si_active_ipc_lock on Sales Invoice.active_ipc_lock could not be verified."
+        )
+
+
+def _unique_single_column_index_exists(doctype, index_name, column_name):
+    rows = frappe.db.sql(
+        """
+        SELECT column_name AS col_name
+        FROM information_schema.statistics
+        WHERE table_schema = DATABASE()
+          AND table_name = %(table_name)s
+          AND index_name = %(index_name)s
+          AND non_unique = 0
+        ORDER BY seq_in_index ASC
+        """,
+        {"table_name": f"tab{doctype}", "index_name": index_name},
+        as_dict=True,
+    )
+    return [row.get("col_name") for row in rows] == [column_name]
 
 
 def _index_exists(doctype, index_name):
@@ -1667,6 +1764,10 @@ CONSTRUCTION_ROLES = (
     (
         "QS Engineer",
         "Quantity Surveying role; reviews, accepts, or rejects field Progress Measurements for assigned projects.",
+    ),
+    (
+        "Contracts Manager",
+        "Commercial/Contracts role; reconciles owner IPC overrides and grants independent Commercial Approval.",
     ),
     (
         "Cost Database Maintainer",

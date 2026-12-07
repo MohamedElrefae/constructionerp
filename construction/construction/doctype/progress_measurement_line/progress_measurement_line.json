@@ -26,6 +26,11 @@
     "reference_measurement_line",
     "adjustment_reason",
     "opening_target_key",
+    "location_ref",
+    "percent_retention",
+    "retention_note_ref",
+    "reference_rate",
+    "reference_rate_is_explicit",
     "remarks"
   ],
   "fields": [
@@ -173,6 +178,35 @@
       "label": "Opening Target Key",
       "no_copy": 1,
       "read_only": 1
+    },
+    {
+      "fieldname": "location_ref",
+      "fieldtype": "Data",
+      "label": "Location Ref"
+    },
+    {
+      "description": "QS-layer progress deduction ratio (تعلية %); leave blank if unassessed, 0 if cleared.",
+      "fieldname": "percent_retention",
+      "fieldtype": "Percent",
+      "label": "Progress Deduction % (تعلية)"
+    },
+    {
+      "fieldname": "retention_note_ref",
+      "fieldtype": "Data",
+      "label": "QS Note Ref"
+    },
+    {
+      "description": "Optional reference unit rate for bottom-up Engine B node diagnostic; leave blank to use BOQ Item rate.",
+      "fieldname": "reference_rate",
+      "fieldtype": "Currency",
+      "label": "Node Reference Rate"
+    },
+    {
+      "default": "0",
+      "description": "Tracks whether Node Reference Rate was explicitly entered (distinguishing explicit 0 from omitted or pre-existing blank lines).",
+      "fieldname": "reference_rate_is_explicit",
+      "fieldtype": "Check",
+      "label": "Node Reference Rate Entered"
     },
     {
       "fieldname": "remarks",

@@ -1,0 +1,86 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "event_type",
+    "sales_invoice",
+    "actor",
+    "event_timestamp",
+    "invoice_grand_total",
+    "approved_net_payable",
+    "reason"
+  ],
+  "fields": [
+    {
+      "fieldname": "event_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Event Type",
+      "options": "Draft Linked\nSubmitted\nCancelled\nUnlinked (Draft Deleted)",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "sales_invoice",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Sales Invoice",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "actor",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Actor",
+      "options": "User",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "event_timestamp",
+      "fieldtype": "Datetime",
+      "in_list_view": 1,
+      "label": "Event Timestamp",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "invoice_grand_total",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Invoice Grand Total",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "approved_net_payable",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Approved Net Payable",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Invoice Link Audit",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

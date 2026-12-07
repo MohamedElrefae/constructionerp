@@ -1,0 +1,207 @@
+{
+  "actions": [],
+  "autoname": "format:CQTP-{#####}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_header",
+    "project",
+    "commercial_profile",
+    "effective_date",
+    "cb_limits",
+    "tolerance_reference_qty",
+    "increase_tolerance_pct",
+    "decrease_tolerance_pct",
+    "vo_attention_threshold",
+    "sb_rates",
+    "rate_treatment_within_tolerance",
+    "rate_treatment_beyond_tolerance",
+    "cb_provisional",
+    "provisional_rate_authorization",
+    "provisional_rate_ceiling",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Contract Commercial Profile",
+      "options": "Contract Commercial Profile"
+    },
+    {
+      "default": "Today",
+      "fieldname": "effective_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Effective Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "cb_limits",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "Original Tender Qty",
+      "fieldname": "tolerance_reference_qty",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Tolerance Reference Qty",
+      "options": "Original Tender Qty\nBaseline Lock Qty\nRevised Approved Qty",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "increase_tolerance_pct",
+      "fieldtype": "Percent",
+      "in_list_view": 1,
+      "label": "Increase Tolerance %",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "decrease_tolerance_pct",
+      "fieldtype": "Percent",
+      "label": "Decrease Tolerance %",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vo_attention_threshold",
+      "fieldtype": "Percent",
+      "label": "VO Attention Threshold %",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_rates",
+      "fieldtype": "Section Break",
+      "label": "Rate & Provisional Authorization"
+    },
+    {
+      "default": "Contract Rate Unchanged",
+      "fieldname": "rate_treatment_within_tolerance",
+      "fieldtype": "Select",
+      "label": "Rate Treatment Within Tolerance",
+      "options": "Contract Rate Unchanged\nBanded Revision Engine",
+      "reqd": 1
+    },
+    {
+      "default": "Require Approved Revised Rate / VO",
+      "fieldname": "rate_treatment_beyond_tolerance",
+      "fieldtype": "Select",
+      "label": "Rate Treatment Beyond Tolerance",
+      "options": "Require Approved Revised Rate / VO\nAllow Authorized Provisional Rate\nContract Rate Until Amended",
+      "reqd": 1
+    },
+    {
+      "fieldname": "cb_provisional",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "provisional_rate_authorization",
+      "fieldtype": "Check",
+      "label": "Provisional Rate Authorization"
+    },
+    {
+      "default": "0",
+      "fieldname": "provisional_rate_ceiling",
+      "fieldtype": "Percent",
+      "label": "Provisional Rate Ceiling %"
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Notes"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Quantity Tolerance Policy",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "write": 1
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

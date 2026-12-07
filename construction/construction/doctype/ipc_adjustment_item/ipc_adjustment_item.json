@@ -1,0 +1,105 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_item",
+    "boq_header",
+    "prior_approved_qty",
+    "adjusted_qty",
+    "delta_qty",
+    "prior_approved_value",
+    "adjusted_value",
+    "variance_value",
+    "negative_classification",
+    "item_reason"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_item",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "BOQ Item",
+      "options": "BOQ Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_approved_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Prior Approved Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "adjusted_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Adjusted Qty"
+    },
+    {
+      "default": "0",
+      "fieldname": "delta_qty",
+      "fieldtype": "Float",
+      "label": "Delta Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_approved_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Prior Approved Value",
+      "read_only": 1
+    },
+    {
+      "fieldname": "adjusted_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Adjusted Value"
+    },
+    {
+      "default": "0",
+      "fieldname": "variance_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Variance Value",
+      "read_only": 1
+    },
+    {
+      "default": "None",
+      "fieldname": "negative_classification",
+      "fieldtype": "Select",
+      "label": "Negative Classification",
+      "options": "None\nQuantity Movement\nValue Movement\nCommercial Adjustment"
+    },
+    {
+      "fieldname": "item_reason",
+      "fieldtype": "Small Text",
+      "label": "Item Adjustment Reason"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Adjustment Item",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

@@ -298,8 +298,7 @@ class BOQItemStage(Document):
             )
 
     def enforce_certification_role(self):
-        if self._user_can_certify():
-            return
+        from construction.services.ipc_service import is_ipc_certification_locked
 
         old_doc = None if self.is_new() else self.get_doc_before_save()
         old_certified_qty = flt(old_doc.certified_qty) if old_doc else 0
@@ -307,6 +306,19 @@ class BOQItemStage(Document):
         setting_certified_status = self.stage_status == "Certified" and (
             not old_doc or old_doc.stage_status != "Certified"
         )
+
+        if (certified_qty_changed or setting_certified_status) and is_ipc_certification_locked(
+            self.boq_header
+        ):
+            frappe.throw(
+                _(
+                    "Legacy BOQ Item Stage certification is locked while IPC Certification is enabled or IPC records exist. Certify through IPC Calculation instead."
+                ),
+                frappe.ValidationError,
+            )
+
+        if self._user_can_certify():
+            return
 
         if certified_qty_changed or setting_certified_status:
             frappe.throw(

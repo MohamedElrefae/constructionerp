@@ -88,8 +88,25 @@ class BOQItem(Document):
         if not self.is_new():
             enforce_boq_item_mapping_guard(self)
         self.validate_cost_provenance()
+        self.validate_certified_rollup_guard()
         for step in self.PHASE1_STEPS:
             getattr(self, step)()
+
+    def validate_certified_rollup_guard(self):
+        """Protect quantity_certified against manual writes once IPC certification is active."""
+        from construction.services.ipc_service import is_ipc_certification_locked, is_ipc_rollup_guard
+
+        if not self.boq_header or is_ipc_rollup_guard(self.boq_header):
+            return
+        if not is_ipc_certification_locked(self.boq_header):
+            return
+        old_doc = None if self.is_new() else self.get_doc_before_save()
+        old_val = flt(old_doc.quantity_certified) if old_doc else 0.0
+        if abs(flt(self.quantity_certified) - old_val) > 0.000001:
+            frappe.throw(
+                _("BOQ Item Quantity Certified is maintained by approved IPC Calculations only."),
+                frappe.ValidationError,
+            )
 
     def after_insert(self):
         record_pending_mapping_audit(self)

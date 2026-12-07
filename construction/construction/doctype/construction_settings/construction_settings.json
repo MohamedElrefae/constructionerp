@@ -27,6 +27,7 @@
     "enable_variation_orders",
     "enable_stage_plan_revisions",
     "enable_progress_measurement_ledger",
+    "enable_ipc_certification",
     "global_export_menu_section",
     "enable_global_export_menu",
     "vfc_form_config_section",
@@ -183,6 +184,13 @@
       "fieldname": "enable_progress_measurement_ledger",
       "fieldtype": "Check",
       "label": "Enable Progress Measurement Ledger"
+    },
+    {
+      "default": "0",
+      "description": "Allows Phase 2 BOQ-Item-level Interim Payment Certificate (IPC) certification and locks legacy stage certification.",
+      "fieldname": "enable_ipc_certification",
+      "fieldtype": "Check",
+      "label": "Enable IPC Certification"
     },
     {
       "fieldname": "global_export_menu_section",

@@ -107,6 +107,8 @@ doctype_js = {
     # Stage 3 bilingual pilot — path is resolved from the app module folder
     # (frappe.get_app_path), so it must NOT repeat the leading "construction/".
     "Account": "public/js/bilingual/account_form.js",
+    # Phase 2 Slice 2C Finance "Link Approved IPC" Picker & Live Variance Banner
+    "Sales Invoice": "public/js/ipc_sales_invoice.js",
 }
 
 doctype_list_js = {
@@ -135,6 +137,8 @@ app_include_css = [
     "/assets/construction/css/vite_list_override.css?v=1.3",
     # Phase 2: Form Layout Engine section card styles
     "/assets/construction/css/vfc_sections.css?v=1.6",
+    # Phase 2 Slice 2C Commercial Reconciliation Workbench & Finance Tie-Out Banner styles
+    "/assets/construction/css/ipc_workbench.css?v=1",
 ]
 
 # Global JS includes (raw asset path — loaded directly, not bundled)
@@ -200,6 +204,8 @@ app_include_js = [
     "/assets/construction/js/filter_fix.js?v=11",
     # Must load last: native Frappe affordances remain available after theme styling
     "/assets/construction/js/native_frappe_controls_compat.js?v=9",
+    # Phase 2 Slice 2C Commercial Reconciliation Workbench
+    "/assets/construction/js/ipc_workbench.js?v=1",
     # ─── Vite UI Phase 2: Form Config — auto-attaches to every form. MUST load LAST ───
     "/assets/construction/js/vite_layout_controls.js?v=1.29.1",
     # Phase 2: Generic Layout Engine — re-parents field wrappers per Form Layout Profile.
@@ -239,6 +245,9 @@ pdf_footer_html = "construction.api.theme_api.get_pdf_footer"
 jinja = {
     "filters": [
         "construction.services.narrative_sanitizer.bdi_join",
+    ],
+    "methods": [
+        "construction.services.ipc_print.get_ipc_print_context",
     ],
 }
 
@@ -310,7 +319,19 @@ doc_events = {
             "construction.services.boq_journal_project.validate_document",
         ]
     },
-    "Sales Invoice": {"validate": "construction.services.boq_transaction_validation.validate_document"},
+    "Sales Invoice": {
+        "validate": [
+            # Enforce DEC-01..DEC-04 / DEC-10 / FD-07 / FD-12 on IPC invoices BEFORE
+            # the shared BOQ transaction validator runs on non-IPC lines.
+            "construction.services.ipc_invoice_bridge.validate_sales_invoice",
+            "construction.services.boq_transaction_validation.validate_document",
+        ],
+        "on_update": "construction.services.ipc_invoice_bridge.on_update_sales_invoice",
+        "before_submit": "construction.services.ipc_invoice_bridge.before_submit_sales_invoice",
+        "on_submit": "construction.services.ipc_invoice_bridge.on_submit_sales_invoice",
+        "on_cancel": "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice",
+        "on_trash": "construction.services.ipc_invoice_bridge.on_trash_sales_invoice",
+    },
     "Material Request": {"validate": "construction.services.boq_transaction_validation.validate_document"},
     "BOQ Item Stage": {"before_delete": "construction.services.boq_lifecycle.before_delete_boq_item_stage"},
     # Stage 3 P0: Arabic account-name writes are confined to the governed
@@ -429,6 +450,13 @@ permission_query_conditions = {
             "Variation Order",
             "Stage Plan Revision",
             "Progress Measurement",
+            "Contract Commercial Profile",
+            "Contract Quantity Tolerance Policy",
+            "Advance Recovery Policy",
+            "Retention Policy",
+            "IPC Calculation",
+            "IPC Contract Certificate",
+            "IPC Adjustment",
         )
     },
 }
@@ -453,6 +481,13 @@ has_permission = {
         "Variation Order",
         "Stage Plan Revision",
         "Progress Measurement",
+        "Contract Commercial Profile",
+        "Contract Quantity Tolerance Policy",
+        "Advance Recovery Policy",
+        "Retention Policy",
+        "IPC Calculation",
+        "IPC Contract Certificate",
+        "IPC Adjustment",
     )
 }
 
@@ -496,6 +531,7 @@ after_install = [
     "construction.install.create_system_themes",
     "construction.install.setup_boq_integration",
     "construction.install.setup_transaction_print_formats",
+    "construction.install.setup_ipc_sales_invoice_integration",
     "construction.install.setup_branch_company_field",
     "construction.install.setup_variation_order_custom_field",
     "construction.install.setup_erpnext_standard_filters",
@@ -520,6 +556,7 @@ after_migrate = [
     "construction.install.verify_workspace_visibility",
     "construction.install.setup_boq_integration",
     "construction.install.setup_transaction_print_formats",
+    "construction.install.setup_ipc_sales_invoice_integration",
     "construction.install.setup_branch_company_field",
     "construction.install.setup_variation_order_custom_field",
     "construction.install.setup_erpnext_standard_filters",
@@ -562,4 +599,18 @@ translated_doctypes = {
     "Progress Measurement Line": ["ar"],
     "Execution Breakdown Node": ["ar"],
     "Execution Code Counter": ["ar"],
+    "Contract Commercial Profile": ["ar"],
+    "Contract Quantity Tolerance Policy": ["ar"],
+    "Advance Recovery Policy": ["ar"],
+    "Retention Policy": ["ar"],
+    "IPC Calculation": ["ar"],
+    "IPC Calculation Item": ["ar"],
+    "IPC Financial Summary": ["ar"],
+    "IPC Measurement Snapshot": ["ar"],
+    "IPC Contract Certificate": ["ar"],
+    "IPC Contract Certificate Member": ["ar"],
+    "Sales Invoice IPC Summary": ["ar"],
+    "IPC Invoice Link Audit": ["ar"],
+    "IPC Adjustment": ["ar"],
+    "IPC Adjustment Item": ["ar"],
 }

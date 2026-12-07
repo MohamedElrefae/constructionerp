@@ -1,0 +1,680 @@
+"""Phase 2 Slice 2C Commercial Reconciliation Workbench Backend Service (Section 18 & D12).
+
+Enforces:
+- Whole-IPC fail-closed §15 authorization via caller session (``frappe.has_permission``).
+- Exact ``Decimal`` KPIs, rate-band breakdowns, and Slice 2B immutable balance resolution
+  (never reading mutable live policy records for approved historical certificates).
+- Frozen ``IPC Measurement Snapshot`` drill-down with clickable ``Progress Measurement`` and
+  ``BOQ Quantity Revision`` references plus private Owner Signed PDF metadata.
+- Governed inline override reconciliation reusing authoritative server validators.
+"""
+
+from __future__ import annotations
+
+import json
+
+import frappe
+from frappe import _
+from frappe.utils import cint
+
+from construction.services.feature_flags import is_enabled
+from construction.services.ipc_engine import (
+    ONE,
+    ZERO,
+    compute_ipc_invoice_bridge_totals,
+    compute_period_movement,
+    dec_str,
+    round_currency,
+    to_decimal,
+    value_quantity_from_bands,
+)
+from construction.services.ipc_print import UNAVAILABLE_BALANCE_DISPLAY, _resolve_print_policy_balances
+from construction.services.ipc_service import (
+    COMMERCIAL_APPROVER_ROLES,
+    IPC_PREPARER_ROLES,
+    _contract_cert_transition_context,
+    _contract_header_summaries_from_docs,
+    _enforce_authenticated_active_user,
+    _enforce_ipc_project_access,
+    _enforce_standalone_ipc_not_contract_bound,
+    _has_explicit_role,
+    _ipc_transition_context,
+    _load_and_validate_contract_headers,
+    _load_contract_policies_from_cert,
+    _load_profile_and_policies,
+    _lock_contract_certificate_chain,
+    _lock_ipc_chain,
+    _reconcile_ipc_items_from_overrides,
+    _reconcile_summary_bridge_rows,
+    _tolerance_policy_dict,
+)
+
+SOURCE_IPC_CALCULATION = "IPC Calculation"
+SOURCE_CONTRACT_CERTIFICATE = "IPC Contract Certificate"
+WORKBENCH_DOCTYPES = frozenset({SOURCE_IPC_CALCULATION, SOURCE_CONTRACT_CERTIFICATE})
+EDITABLE_WORKBENCH_STATUSES = frozenset(
+    {
+        "Draft",
+        "Returned",
+        "Submitted for Certification",
+        "Consultant Signed — Pending Commercial Approval",
+        "Pending Reconciliation",
+    }
+)
+
+
+def _safe_json_load(raw, default):
+    if raw is None or raw == "":
+        return default
+    if isinstance(raw, list | dict):
+        return raw
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, type(default)) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _can_edit_workbench(doctype: str, doc, user: str) -> bool:
+    if cint(doc.get("is_opening_baseline")) == 1:
+        return False
+    if doc.get("status") not in EDITABLE_WORKBENCH_STATUSES:
+        return False
+    if doctype == SOURCE_IPC_CALCULATION and (doc.get("contract_certificate") or "").strip():
+        return False
+    if user != "Administrator" and not _has_explicit_role(
+        user, IPC_PREPARER_ROLES | COMMERCIAL_APPROVER_ROLES | frozenset({"System Manager"})
+    ):
+        return False
+    return bool(frappe.has_permission(doctype, "write", doc=doc, user=user))
+
+
+def _load_workbench_adjustments(doctype: str, docname: str, user: str) -> list[dict]:
+    target_field = (
+        "original_contract_certificate"
+        if doctype == SOURCE_CONTRACT_CERTIFICATE
+        else "original_ipc_calculation"
+    )
+    adj_names = frappe.get_all(
+        "IPC Adjustment",
+        filters={"source_certificate_type": doctype, target_field: docname},
+        pluck="name",
+        order_by="creation desc",
+        ignore_permissions=True,
+    )
+    rows: list[dict] = []
+    for adj_name in adj_names or ():
+        adj = frappe.get_doc("IPC Adjustment", adj_name)
+        if not frappe.has_permission("IPC Adjustment", "read", doc=adj, user=user):
+            continue
+        rows.append(
+            {
+                "name": adj.name,
+                "adjustment_type": adj.adjustment_type,
+                "financial_effect": adj.financial_effect,
+                "status": adj.status,
+                "gross_variance": dec_str(to_decimal(adj.get("gross_variance"))),
+                "variance": dec_str(to_decimal(adj.get("variance"))),
+                "reason": adj.get("reason") or "",
+                "replacement_ipc_calculation": adj.get("replacement_ipc_calculation") or "",
+                "replacement_contract_certificate": adj.get("replacement_contract_certificate") or "",
+                "supporting_evidence": adj.get("supporting_evidence") or "",
+                "supporting_evidence_hash": adj.get("supporting_evidence_hash") or "",
+            }
+        )
+    return rows
+
+
+def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
+    """Return full caller-authorized Commercial Reconciliation Workbench payload (Section 18)."""
+    user = _enforce_authenticated_active_user()
+    if doctype not in WORKBENCH_DOCTYPES:
+        frappe.throw(
+            _("Workbench supports 'IPC Calculation' or 'IPC Contract Certificate' only."),
+            frappe.ValidationError,
+        )
+    if not frappe.db.exists(doctype, docname):
+        frappe.throw(_("{0} '{1}' does not exist.").format(doctype, docname), frappe.DoesNotExistError)
+
+    doc = frappe.get_doc(doctype, docname)
+    frappe.has_permission(doctype, "read", doc=doc, user=user, throw=True)
+    is_cert = doctype == SOURCE_CONTRACT_CERTIFICATE
+
+    if is_cert:
+        member_docs = []
+        for m_row in doc.get("members") or ():
+            m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
+            frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user, throw=True)
+            member_docs.append(m_doc)
+        prof_name = doc.lead_commercial_profile
+        header_names = [m.boq_header for m in member_docs] or [doc.lead_boq_header]
+        cert_number = doc.certificate_number
+    else:
+        member_docs = [doc]
+        prof_name = doc.commercial_profile
+        header_names = [doc.boq_header]
+        cert_number = doc.ipc_number
+
+    profile = (
+        frappe.get_doc("Contract Commercial Profile", prof_name)
+        if prof_name and frappe.db.exists("Contract Commercial Profile", prof_name)
+        else None
+    )
+    precision = cint(
+        doc.get("rounding_precision_snapshot") or (profile.get("rounding_precision") if profile else 2) or 2
+    )
+    rounding_mode = (
+        doc.get("rounding_mode_snapshot")
+        or (profile.get("rounding_mode") if profile else "ROUND_HALF_UP")
+        or "ROUND_HALF_UP"
+    )
+
+    contract_revised_value = ZERO
+    for h_name in sorted({h for h in header_names if h}):
+        h_vals = frappe.db.get_value(
+            "BOQ Header",
+            h_name,
+            ["total_revised_value", "total_contract_value"],
+            as_dict=True,
+        )
+        if h_vals:
+            val = h_vals.get("total_revised_value")
+            if val in (None, "") or to_decimal(val) == ZERO:
+                val = h_vals.get("total_contract_value")
+            contract_revised_value = round_currency(
+                contract_revised_value + to_decimal(val),
+                precision=precision,
+                rounding_mode=rounding_mode,
+            )
+
+    adv_rem, init_held, final_held = _resolve_print_policy_balances(
+        doc,
+        is_contract_cert=is_cert,
+        profile=profile,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+
+    items_payload: list[dict] = []
+    snapshots_by_item: dict[str, list[dict]] = {}
+    cum_measured_val = ZERO
+    system_gross_total = ZERO
+    owner_gross_total = ZERO
+    approved_gross_total = ZERO
+    total_wip_qty = ZERO
+    total_wip_value = ZERO
+    negative_line_count = 0
+
+    for m_doc in member_docs:
+        for row in m_doc.get("items") or ():
+            rate_bands = _safe_json_load(row.get("rate_bands_snapshot"), [])
+            factor = to_decimal(row.get("factor") or ONE)
+            unit_price = to_decimal(row.get("applicable_rate"))
+            measured_cum = to_decimal(row.get("accepted_measured_cum_qty"))
+            cert_cum = to_decimal(row.get("current_certified_cum_qty"))
+            wip_qty = to_decimal(row.get("uncertified_wip_qty"))
+            period_qty = to_decimal(row.get("period_certified_qty"))
+            period_app_val = to_decimal(row.get("period_approved_value"))
+            var_qty = to_decimal(row.get("variance_qty"))
+            var_val = to_decimal(row.get("variance_value"))
+
+            measured_gross = (
+                value_quantity_from_bands(
+                    measured_cum,
+                    rate_bands=rate_bands,
+                    contract_unit_price=unit_price,
+                    factor=factor,
+                    precision=precision,
+                    rounding_mode=rounding_mode,
+                )["gross_value"]
+                if measured_cum >= ZERO
+                else round_currency(
+                    measured_cum * unit_price * factor,
+                    precision=precision,
+                    rounding_mode=rounding_mode,
+                )
+            )
+            cert_gross = to_decimal(row.get("gross_certified_value"))
+            item_wip_val = round_currency(
+                max(ZERO, measured_gross - cert_gross),
+                precision=precision,
+                rounding_mode=rounding_mode,
+            )
+            cum_measured_val = round_currency(
+                cum_measured_val + measured_gross, precision=precision, rounding_mode=rounding_mode
+            )
+            system_gross_total = round_currency(
+                system_gross_total + to_decimal(row.get("system_calculated_value")),
+                precision=precision,
+                rounding_mode=rounding_mode,
+            )
+            owner_gross_total = round_currency(
+                owner_gross_total + to_decimal(row.get("owner_certified_value")),
+                precision=precision,
+                rounding_mode=rounding_mode,
+            )
+            approved_gross_total = round_currency(
+                approved_gross_total + to_decimal(row.get("approved_value")),
+                precision=precision,
+                rounding_mode=rounding_mode,
+            )
+            total_wip_qty = total_wip_qty + wip_qty
+            total_wip_value = round_currency(
+                total_wip_value + item_wip_val, precision=precision, rounding_mode=rounding_mode
+            )
+
+            neg_cls = (row.get("negative_classification") or "None").strip() or "None"
+            is_negative_line = bool(period_qty < ZERO or period_app_val < ZERO or neg_cls != "None")
+            if is_negative_line:
+                negative_line_count += 1
+
+            items_payload.append(
+                {
+                    "boq_item": row.boq_item,
+                    "boq_header": m_doc.boq_header,
+                    "member_ipc_calculation": m_doc.name,
+                    "boq_structure": row.get("boq_structure") or "",
+                    "uom": row.get("uom") or "",
+                    "wbs_path_summary": row.get("planning_location_split_summary") or "",
+                    "original_qty": dec_str(to_decimal(row.get("original_qty"))),
+                    "contractual_total_qty": dec_str(to_decimal(row.get("contractual_total_qty"))),
+                    "tolerance_reference_qty": dec_str(to_decimal(row.get("tolerance_reference_qty"))),
+                    "tolerance_floor_qty": dec_str(to_decimal(row.get("tolerance_floor_qty"))),
+                    "tolerance_ceiling_qty": dec_str(to_decimal(row.get("tolerance_ceiling_qty"))),
+                    "accepted_measured_cum_qty": dec_str(measured_cum),
+                    "prior_certified_cum_qty": dec_str(to_decimal(row.get("prior_certified_cum_qty"))),
+                    "submitted_cum_qty": dec_str(to_decimal(row.get("submitted_cum_qty"))),
+                    "current_certified_cum_qty": dec_str(cert_cum),
+                    "period_certified_qty": dec_str(period_qty),
+                    "uncertified_wip_qty": dec_str(wip_qty),
+                    "uncertified_wip_value": dec_str(item_wip_val),
+                    "within_tolerance_certifiable_qty": dec_str(
+                        to_decimal(row.get("within_tolerance_certifiable_qty"))
+                    ),
+                    "beyond_tolerance_exposure_qty": dec_str(
+                        to_decimal(row.get("beyond_tolerance_exposure_qty"))
+                    ),
+                    "vo_attention_required": cint(row.get("vo_attention_required")),
+                    "vo_attention_status": row.get("vo_attention_status") or "None",
+                    "applicable_rate": dec_str(unit_price),
+                    "rate_basis_snapshot": row.get("rate_basis_snapshot") or "",
+                    "rate_bands": rate_bands,
+                    "gross_certified_value": dec_str(cert_gross),
+                    "progress_retention_pct": dec_str(to_decimal(row.get("progress_retention_pct"))),
+                    "deduction_value": dec_str(to_decimal(row.get("deduction_value"))),
+                    "system_calculated_value": dec_str(to_decimal(row.get("system_calculated_value"))),
+                    "owner_certified_value": dec_str(to_decimal(row.get("owner_certified_value"))),
+                    "approved_value": dec_str(to_decimal(row.get("approved_value"))),
+                    "period_approved_value": dec_str(period_app_val),
+                    "variance_qty": dec_str(var_qty),
+                    "variance_value": dec_str(var_val),
+                    "override_reason_code": row.get("override_reason_code") or "",
+                    "override_reason": row.get("override_reason") or "",
+                    "committee_cap_qty": (
+                        dec_str(to_decimal(row.get("committee_cap_qty")))
+                        if row.get("committee_cap_qty") not in (None, "")
+                        else None
+                    ),
+                    "committee_cap_applied": cint(row.get("committee_cap_applied")),
+                    "negative_classification": neg_cls,
+                    "measurement_book_no": row.get("measurement_book_no") or "",
+                    "measurement_page": row.get("measurement_page") or "",
+                    "owner_note_no": row.get("owner_note_no") or "",
+                    "has_variance": bool(var_qty != ZERO or var_val != ZERO),
+                    "has_wip": bool(wip_qty > ZERO),
+                    "is_vo_attention": bool(cint(row.get("vo_attention_required"))),
+                    "is_negative_line": is_negative_line,
+                }
+            )
+
+        for snap in m_doc.get("measurement_snapshots") or ():
+            pm_ids = _safe_json_load(snap.get("progress_measurement_ids"), [])
+            line_ids = _safe_json_load(snap.get("measurement_line_ids"), [])
+            m_dates = _safe_json_load(snap.get("measurement_dates"), [])
+            qs_dates = _safe_json_load(snap.get("qs_acceptance_dates"), [])
+            rev_ids = _safe_json_load(snap.get("revision_ids"), [])
+            snapshots_by_item.setdefault(snap.boq_item, []).append(
+                {
+                    "boq_header": m_doc.boq_header,
+                    "node_type": snap.get("node_type") or "BOQ Item",
+                    "boq_item_stage": snap.get("boq_item_stage") or "",
+                    "execution_breakdown_node_id": snap.get("execution_breakdown_node_id") or "",
+                    "location_ref": snap.get("location_ref") or "",
+                    "wbs_path_snapshot": snap.get("wbs_path_snapshot") or "",
+                    "stage_plan_status_snapshot": snap.get("stage_plan_status_snapshot") or "",
+                    "planned_qty": dec_str(to_decimal(snap.get("planned_qty"))),
+                    "cum_accepted_qty": dec_str(to_decimal(snap.get("cum_accepted_qty"))),
+                    "opening_balance_qty": dec_str(to_decimal(snap.get("opening_balance_qty"))),
+                    "late_accepted_qty": dec_str(to_decimal(snap.get("late_accepted_qty"))),
+                    "percent_complete": dec_str(to_decimal(snap.get("percent_complete"))),
+                    "percent_retention": dec_str(to_decimal(snap.get("percent_retention"))),
+                    "node_net_value_b": dec_str(to_decimal(snap.get("node_net_value_b"))),
+                    "cutoff_date": str(snap.get("cutoff_date") or ""),
+                    "rate_band_version": snap.get("rate_band_version") or "",
+                    "progress_measurement_ids": pm_ids,
+                    "measurement_line_ids": line_ids,
+                    "measurement_dates": m_dates,
+                    "qs_acceptance_dates": qs_dates,
+                    "revision_ids": rev_ids,
+                }
+            )
+
+    summary_rows: list[dict] = []
+    for sr in doc.get("financial_summary") or ():
+        summary_rows.append(
+            {
+                "component_type": sr.component_type,
+                "direction": sr.direction,
+                "system_calculated_amount": dec_str(to_decimal(sr.get("system_calculated_amount"))),
+                "owner_certified_amount": dec_str(to_decimal(sr.get("owner_certified_amount"))),
+                "approved_amount": dec_str(to_decimal(sr.get("approved_amount"))),
+                "variance_amount": dec_str(to_decimal(sr.get("variance_amount"))),
+                "variance_reason_code": sr.get("variance_reason_code") or "",
+                "variance_reason": sr.get("variance_reason") or "",
+                "approval_status": sr.get("approval_status") or "",
+                "cumulative_previous_amount": dec_str(to_decimal(sr.get("cumulative_previous_amount"))),
+                "cumulative_current_amount": dec_str(to_decimal(sr.get("cumulative_current_amount"))),
+            }
+        )
+
+    bridge_totals = compute_ipc_invoice_bridge_totals(
+        doc.get("financial_summary") or (),
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    approved_net = to_decimal(doc.get("approved_net_payable"))
+    neg_inv_enabled = cint(profile.get("negative_ipc_invoicing_enabled")) if profile else 0
+    is_neg_net = approved_net < ZERO or bridge_totals["expected_invoice_grand_total"] < ZERO
+    adjustments = _load_workbench_adjustments(doctype, doc.name, user)
+
+    owner_doc_url = doc.get("owner_ipc_document") or ""
+    kpis = {
+        "currency": doc.get("currency") or "EGP",
+        "rounding_precision": precision,
+        "contract_revised_value": dec_str(contract_revised_value),
+        "cumulative_accepted_measured_value": dec_str(cum_measured_val),
+        "system_calculated_gross": dec_str(system_gross_total),
+        "owner_certified_gross": dec_str(owner_gross_total),
+        "approved_gross": dec_str(to_decimal(doc.get("cumulative_net_certified_work"))),
+        "gross_override_variance": dec_str(
+            round_currency(
+                approved_gross_total - system_gross_total, precision=precision, rounding_mode=rounding_mode
+            )
+        ),
+        "period_net_certified_work": dec_str(to_decimal(doc.get("period_net_certified_work"))),
+        "system_calculated_net_payable": dec_str(to_decimal(doc.get("system_calculated_net_payable"))),
+        "owner_certified_net_payable": dec_str(to_decimal(doc.get("owner_certified_net_payable"))),
+        "approved_net_payable": dec_str(approved_net),
+        "net_override_amount": dec_str(to_decimal(doc.get("net_override_amount"))),
+        "expected_invoice_grand_total": dec_str(bridge_totals["expected_invoice_grand_total"]),
+        "total_uncertified_wip_qty": dec_str(total_wip_qty),
+        "total_uncertified_wip_value": dec_str(total_wip_value),
+        "remaining_advance_balance": dec_str(adv_rem) if adv_rem is not None else UNAVAILABLE_BALANCE_DISPLAY,
+        "remaining_advance_balance_available": adv_rem is not None,
+        "initial_retention_held": dec_str(init_held)
+        if init_held is not None
+        else UNAVAILABLE_BALANCE_DISPLAY,
+        "initial_retention_held_available": init_held is not None,
+        "final_retention_held": dec_str(final_held)
+        if final_held is not None
+        else UNAVAILABLE_BALANCE_DISPLAY,
+        "final_retention_held_available": final_held is not None,
+    }
+
+    return {
+        "header": {
+            "doctype": doctype,
+            "name": doc.name,
+            "certificate_number": cert_number,
+            "project": doc.get("project") or "",
+            "boq_header": doc.get("lead_boq_header") if is_cert else (doc.get("boq_header") or ""),
+            "company": doc.get("company") or "",
+            "customer": doc.get("customer") or "",
+            "currency": doc.get("currency") or "EGP",
+            "status": doc.get("status") or "",
+            "invoicing_status": doc.get("invoicing_status") or "",
+            "is_opening_baseline": cint(doc.get("is_opening_baseline")),
+            "ipc_period_start": str(doc.get("ipc_period_start") or ""),
+            "ipc_period_end": str(doc.get("ipc_period_end") or ""),
+            "linked_sales_invoice": doc.get("linked_sales_invoice") or "",
+            "supersedes": (doc.get("supersedes_certificate") if is_cert else doc.get("supersedes_ipc")) or "",
+            "superseded_by": (
+                doc.get("superseded_by_certificate") if is_cert else doc.get("superseded_by_ipc")
+            )
+            or "",
+            "owner_ipc_reference": doc.get("owner_ipc_reference") or "",
+            "owner_ipc_document": owner_doc_url,
+            "owner_ipc_document_hash": doc.get("owner_ipc_document_hash") or "",
+            "approved_snapshot_sha256": doc.get("approved_snapshot_sha256") or "",
+            "can_edit_overrides": _can_edit_workbench(doctype, doc, user),
+        },
+        "kpis": kpis,
+        "items": items_payload,
+        "financial_summary": summary_rows,
+        "snapshots_by_item": snapshots_by_item,
+        "adjustments": adjustments,
+        "d12_summary": {
+            "negative_line_count": negative_line_count,
+            "is_negative_net": is_neg_net,
+            "is_zero_net": approved_net == ZERO and not bridge_totals["requires_sales_invoice"],
+            "requires_sales_invoice": bridge_totals["requires_sales_invoice"],
+            "negative_ipc_invoicing_enabled": neg_inv_enabled,
+            "fd06_invoicing_blocked": bool(is_neg_net and neg_inv_enabled != 1),
+            "fd06_block_message": (
+                _(
+                    "FD-06 gate: Negative IPC invoicing is locked (negative_ipc_invoicing_enabled = 0) until Finance confirms Credit Note / ETA rules."
+                )
+                if is_neg_net and neg_inv_enabled != 1
+                else ""
+            ),
+            "qs_reconciled_by": doc.get("qs_reconciled_by") or "",
+            "commercial_approver": doc.get("commercial_approver") or "",
+            "finance_verified_by": doc.get("finance_verified_by") or "",
+            "adjustments_count": len(adjustments),
+        },
+    }
+
+
+def _sync_workbench_d12_state(target_doc, computed_net) -> None:
+    """Invalidate stale D12 negative-reconciliation stamps on edit and keep status accurate."""
+    if target_doc.status == "Pending Reconciliation":
+        target_doc.qs_reconciled_by = None
+        target_doc.qs_reconciled_on = None
+        target_doc.finance_verified_by = None
+        target_doc.finance_verified_on = None
+        target_doc.commercial_approver = None
+        target_doc.commercial_approval_time = None
+        if computed_net >= ZERO and (target_doc.get("consultant_recorded_by") or "").strip():
+            target_doc.status = "Consultant Signed — Pending Commercial Approval"
+    elif target_doc.status == "Consultant Signed — Pending Commercial Approval" and computed_net < ZERO:
+        target_doc.status = "Pending Reconciliation"
+
+
+def save_ipc_workbench_overrides(
+    *,
+    doctype: str,
+    docname: str,
+    item_overrides: list[dict] | dict | None = None,
+    summary_overrides: list[dict] | None = None,
+    net_override_reason_code: str | None = None,
+    net_override_reason: str | None = None,
+) -> dict:
+    """Persist inline Workbench overrides on editable non-terminal IPCs via authoritative reconciliation."""
+    user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _("Enable IPC Certification in Construction Settings before editing Workbench overrides."),
+            frappe.ValidationError,
+        )
+    if doctype not in WORKBENCH_DOCTYPES:
+        frappe.throw(
+            _("Workbench supports 'IPC Calculation' or 'IPC Contract Certificate' only."),
+            frappe.ValidationError,
+        )
+    if not frappe.db.exists(doctype, docname):
+        frappe.throw(_("{0} '{1}' does not exist.").format(doctype, docname), frappe.DoesNotExistError)
+
+    doc = frappe.get_doc(doctype, docname)
+    frappe.has_permission(doctype, "write", doc=doc, user=user, throw=True)
+    if not _can_edit_workbench(doctype, doc, user):
+        frappe.throw(
+            _("Workbench overrides can only be saved on editable non-opening certificates before approval."),
+            frappe.ValidationError,
+        )
+
+    if doctype == SOURCE_IPC_CALCULATION:
+        _enforce_standalone_ipc_not_contract_bound(doc, "save_ipc_workbench_overrides")
+        _enforce_ipc_project_access(user, doc.project, doc.boq_header)
+        _lock_ipc_chain(doc.boq_header)
+        doc = frappe.get_doc(SOURCE_IPC_CALCULATION, docname)
+        profile, tol_policy, adv_policy, _init_ret, _final_ret = _load_profile_and_policies(doc.boq_header)
+        precision = cint(doc.rounding_precision_snapshot or profile.rounding_precision or 2)
+        rounding_mode = doc.rounding_mode_snapshot or profile.rounding_mode or "ROUND_HALF_UP"
+        deduction_mode = doc.deduction_mode_snapshot or profile.deduction_mode or "none"
+        tol_cfg = _tolerance_policy_dict(tol_policy)
+        item_list = item_overrides if isinstance(item_overrides, list) else []
+
+        rec = _reconcile_ipc_items_from_overrides(
+            doc,
+            item_overrides=item_list,
+            tol_cfg=tol_cfg,
+            precision=precision,
+            rounding_mode=rounding_mode,
+            deduction_mode=deduction_mode,
+        )
+        adv_rem_before = to_decimal(adv_policy.remaining_advance_balance) if adv_policy else None
+        bridge_res = _reconcile_summary_bridge_rows(
+            doc.financial_summary,
+            orig_period_gross=rec["orig_period_gross"],
+            var_period_gross=rec["var_period_gross"],
+            summary_overrides=summary_overrides,
+            prices_include_vat=bool(cint(doc.prices_include_vat_snapshot)),
+            vat_withholding_applies=bool(cint(doc.vat_withholding_applies_snapshot)),
+            advance_remaining_before=adv_rem_before,
+            prior_cum_net_payable=to_decimal(doc.cumulative_prior_net_payable),
+            system_net_payable=to_decimal(doc.system_calculated_net_payable),
+            net_override_reason_code=net_override_reason_code,
+            net_override_reason=net_override_reason,
+            doc_net_override_reason_code=doc.net_override_reason_code,
+            doc_net_override_reason=doc.net_override_reason,
+            has_item_reasons=rec["has_item_reasons"],
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        period_net_work = round_currency(
+            rec["cum_net_after"] - to_decimal(doc.prior_cumulative_net_certified_work),
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        computed_net = bridge_res["computed_net"]
+        with _ipc_transition_context(doc.name):
+            doc.cumulative_gross_before_deductions = dec_str(rec["cum_gross_before"])
+            doc.cumulative_progress_deductions = dec_str(rec["cum_progress_ded"])
+            doc.cumulative_net_certified_work = dec_str(rec["cum_net_after"])
+            doc.period_net_certified_work = dec_str(period_net_work)
+            doc.owner_certified_net_payable = dec_str(bridge_res["owner_net"])
+            doc.approved_net_payable = dec_str(computed_net)
+            doc.cumulative_current_net_payable = dec_str(bridge_res["curr_cum_net_payable"])
+            doc.net_override_amount = dec_str(bridge_res["net_override_amt"])
+            if net_override_reason_code is not None:
+                doc.net_override_reason_code = net_override_reason_code
+            if net_override_reason is not None:
+                doc.net_override_reason = net_override_reason
+            doc.set("financial_summary", bridge_res["final_summary_rows"])
+            _sync_workbench_d12_state(doc, computed_net)
+            doc.save()
+        return get_ipc_workbench_data(SOURCE_IPC_CALCULATION, docname)
+
+    member_headers = [m.boq_header for m in (doc.members or ())]
+    ctx = _load_and_validate_contract_headers(
+        member_headers,
+        user=user,
+        allowed_roles=IPC_PREPARER_ROLES | COMMERCIAL_APPROVER_ROLES | frozenset({"System Manager"}),
+        lead_boq_header=doc.lead_boq_header,
+        contract_reference=doc.contract_reference,
+    )
+    _lock_contract_certificate_chain(doc.project, doc.contract_reference, member_headers)
+    cert_doc = frappe.get_doc(SOURCE_CONTRACT_CERTIFICATE, docname)
+    precision = cint(cert_doc.rounding_precision_snapshot or 2)
+    rounding_mode = cert_doc.rounding_mode_snapshot or "ROUND_HALF_UP"
+    ov_by_hdr = item_overrides if isinstance(item_overrides, dict) else {}
+
+    member_docs = []
+    orig_period_sum = ZERO
+    var_period_sum = ZERO
+    has_any_item_reason = False
+
+    for m_row in cert_doc.members or ():
+        m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
+        profile, tol_policy, _adv, _init, _final = ctx["profiles"][m_doc.boq_header]
+        rec = _reconcile_ipc_items_from_overrides(
+            m_doc,
+            item_overrides=ov_by_hdr.get(m_doc.boq_header) or [],
+            tol_cfg=_tolerance_policy_dict(tol_policy),
+            precision=precision,
+            rounding_mode=rounding_mode,
+            deduction_mode=profile.deduction_mode or "none",
+        )
+        m_period_net = compute_period_movement(
+            rec["cum_net_after"],
+            to_decimal(m_doc.prior_cumulative_net_certified_work),
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        with _ipc_transition_context(m_doc.name):
+            m_doc.cumulative_gross_before_deductions = dec_str(rec["cum_gross_before"])
+            m_doc.cumulative_progress_deductions = dec_str(rec["cum_progress_ded"])
+            m_doc.cumulative_net_certified_work = dec_str(rec["cum_net_after"])
+            m_doc.period_net_certified_work = dec_str(m_period_net)
+            m_doc.save()
+        member_docs.append(m_doc)
+        orig_period_sum = round_currency(
+            orig_period_sum + rec["orig_period_gross"], precision=precision, rounding_mode=rounding_mode
+        )
+        var_period_sum = round_currency(
+            var_period_sum + rec["var_period_gross"], precision=precision, rounding_mode=rounding_mode
+        )
+        has_any_item_reason = has_any_item_reason or rec["has_item_reasons"]
+
+    adv_pol, _init_ret, _final_ret = _load_contract_policies_from_cert(cert_doc)
+    adv_rem_before = to_decimal(adv_pol.remaining_advance_balance) if adv_pol else None
+    bridge_res = _reconcile_summary_bridge_rows(
+        cert_doc.financial_summary,
+        orig_period_gross=orig_period_sum,
+        var_period_gross=var_period_sum,
+        summary_overrides=summary_overrides,
+        prices_include_vat=bool(cint(cert_doc.prices_include_vat_snapshot)),
+        vat_withholding_applies=bool(cint(cert_doc.vat_withholding_applies_snapshot)),
+        advance_remaining_before=adv_rem_before,
+        prior_cum_net_payable=to_decimal(cert_doc.cumulative_prior_net_payable),
+        system_net_payable=to_decimal(cert_doc.system_calculated_net_payable),
+        net_override_reason_code=net_override_reason_code,
+        net_override_reason=net_override_reason,
+        doc_net_override_reason_code=cert_doc.net_override_reason_code,
+        doc_net_override_reason=cert_doc.net_override_reason,
+        has_item_reasons=has_any_item_reason,
+        precision=precision,
+        rounding_mode=rounding_mode,
+        header_summaries=_contract_header_summaries_from_docs(member_docs, precision, rounding_mode),
+    )
+    agg = bridge_res["agg"]
+    computed_net = bridge_res["computed_net"]
+    with _contract_cert_transition_context(cert_doc.name):
+        cert_doc.cumulative_gross_before_deductions = dec_str(agg["cumulative_gross_before_deductions"])
+        cert_doc.cumulative_progress_deductions = dec_str(agg["cumulative_progress_deductions"])
+        cert_doc.cumulative_net_certified_work = dec_str(agg["cumulative_net_certified_work"])
+        cert_doc.prior_cumulative_net_certified_work = dec_str(agg["prior_cumulative_net_certified_work"])
+        cert_doc.period_net_certified_work = dec_str(agg["period_net_certified_work"])
+        cert_doc.owner_certified_net_payable = dec_str(bridge_res["owner_net"])
+        cert_doc.approved_net_payable = dec_str(computed_net)
+        cert_doc.cumulative_current_net_payable = dec_str(bridge_res["curr_cum_net_payable"])
+        cert_doc.net_override_amount = dec_str(bridge_res["net_override_amt"])
+        if net_override_reason_code is not None:
+            cert_doc.net_override_reason_code = net_override_reason_code
+        if net_override_reason is not None:
+            cert_doc.net_override_reason = net_override_reason
+        cert_doc.set("financial_summary", bridge_res["final_summary_rows"])
+        _sync_workbench_d12_state(cert_doc, computed_net)
+        cert_doc.save()
+
+    return get_ipc_workbench_data(SOURCE_CONTRACT_CERTIFICATE, docname)

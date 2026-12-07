@@ -21,7 +21,6 @@ class TestBOQHookRegression(FrappeTestCase):
             "Purchase Receipt",
             "Purchase Invoice",
             "Stock Entry",
-            "Sales Invoice",
             "Material Request",
         ):
             with self.subTest(doctype=doctype):
@@ -29,6 +28,31 @@ class TestBOQHookRegression(FrappeTestCase):
                     hooks.doc_events[doctype]["validate"],
                     "construction.services.boq_transaction_validation.validate_document",
                 )
+
+    def test_sales_invoice_hook_order(self):
+        """Sales Invoice runs the IPC bridge validator before the shared BOQ validator."""
+        import construction.hooks as hooks
+
+        si_hooks = hooks.doc_events["Sales Invoice"]
+        self.assertEqual(
+            si_hooks["validate"],
+            [
+                "construction.services.ipc_invoice_bridge.validate_sales_invoice",
+                "construction.services.boq_transaction_validation.validate_document",
+            ],
+        )
+        for event_name, handler in (
+            ("on_update", "construction.services.ipc_invoice_bridge.on_update_sales_invoice"),
+            ("before_submit", "construction.services.ipc_invoice_bridge.before_submit_sales_invoice"),
+            ("on_submit", "construction.services.ipc_invoice_bridge.on_submit_sales_invoice"),
+            ("on_cancel", "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice"),
+            ("on_trash", "construction.services.ipc_invoice_bridge.on_trash_sales_invoice"),
+        ):
+            self.assertEqual(si_hooks[event_name], handler)
+        self.assertIn(
+            "construction.services.ipc_print.get_ipc_print_context",
+            hooks.jinja["methods"],
+        )
 
     def test_timesheet_validate_hook_order(self):
         """The Timesheet validation order is the EXACT ordered list."""

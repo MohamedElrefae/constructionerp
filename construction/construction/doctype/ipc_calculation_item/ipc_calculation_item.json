@@ -1,0 +1,543 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_item",
+    "boq_structure",
+    "uom",
+    "factor",
+    "original_qty",
+    "drawing_revised_qty",
+    "unit_quantity",
+    "unit_count",
+    "contractual_total_qty",
+    "committee_cap_qty",
+    "committee_cap_applied",
+    "applicable_rate",
+    "contractual_total_value",
+    "planning_location_split_summary",
+    "measurement_book_no",
+    "measurement_page",
+    "owner_note_no",
+    "sb_quantities",
+    "accepted_measured_cum_qty",
+    "submitted_cum_qty",
+    "prior_certified_cum_qty",
+    "period_certified_qty",
+    "current_certified_cum_qty",
+    "uncertified_wip_qty",
+    "over_under_qty",
+    "percent_complete",
+    "sb_tolerance",
+    "tolerance_reference_qty",
+    "tolerance_floor_qty",
+    "tolerance_ceiling_qty",
+    "within_tolerance_certifiable_qty",
+    "beyond_tolerance_exposure_qty",
+    "vo_attention_required",
+    "vo_attention_status",
+    "value_at_contract_rate",
+    "value_requiring_commercial_decision",
+    "sb_valuation",
+    "rate_basis_snapshot",
+    "rate_bands_snapshot",
+    "prior_approved_cum_value",
+    "gross_certified_value",
+    "progress_retention_pct",
+    "deduction_value",
+    "net_value_after_deduction",
+    "system_calculated_value",
+    "submitted_value",
+    "owner_certified_value",
+    "approved_value",
+    "period_approved_value",
+    "sb_audit_engines",
+    "uncapped_net_b",
+    "capped_net_b",
+    "cap_artifact",
+    "rate_mix_signal",
+    "total_variance",
+    "m_effective",
+    "m_effective_undefined",
+    "m_effective_reference_basis",
+    "sb_override",
+    "variance_qty",
+    "variance_value",
+    "override_reason_code",
+    "override_reason",
+    "supporting_evidence",
+    "override_approver",
+    "override_approval_time",
+    "negative_classification",
+    "pre_opening_history_unavailable"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_item",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item",
+      "options": "BOQ Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_structure",
+      "fieldtype": "Link",
+      "label": "BOQ Structure",
+      "options": "BOQ Structure",
+      "read_only": 1
+    },
+    {
+      "fieldname": "uom",
+      "fieldtype": "Link",
+      "label": "UOM",
+      "options": "UOM",
+      "read_only": 1
+    },
+    {
+      "default": "1",
+      "fieldname": "factor",
+      "fieldtype": "Float",
+      "label": "Factor",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "original_qty",
+      "fieldtype": "Float",
+      "label": "Original Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "drawing_revised_qty",
+      "fieldtype": "Float",
+      "label": "Drawing Revised Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "unit_quantity",
+      "fieldtype": "Float",
+      "label": "Unit Quantity",
+      "read_only": 1
+    },
+    {
+      "default": "1",
+      "fieldname": "unit_count",
+      "fieldtype": "Int",
+      "label": "Unit Count",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "contractual_total_qty",
+      "fieldtype": "Float",
+      "label": "Contractual Total Qty (F)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "committee_cap_qty",
+      "fieldtype": "Float",
+      "label": "Committee Cap Qty"
+    },
+    {
+      "default": "0",
+      "description": "Tracks whether Committee Cap Qty was explicitly set (distinguishing an explicit 0 cap from uncapped rows after MariaDB Float default coercion).",
+      "fieldname": "committee_cap_applied",
+      "fieldtype": "Check",
+      "label": "Committee Cap Applied"
+    },
+    {
+      "default": "0",
+      "fieldname": "applicable_rate",
+      "fieldtype": "Currency",
+      "label": "Applicable Rate (G)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "contractual_total_value",
+      "fieldtype": "Currency",
+      "label": "Contractual Total Value (H)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "planning_location_split_summary",
+      "fieldtype": "Small Text",
+      "label": "Planning Location Split Summary",
+      "read_only": 1
+    },
+    {
+      "fieldname": "measurement_book_no",
+      "fieldtype": "Data",
+      "label": "Measurement Book No (Q)"
+    },
+    {
+      "fieldname": "measurement_page",
+      "fieldtype": "Data",
+      "label": "Measurement Page (R)"
+    },
+    {
+      "fieldname": "owner_note_no",
+      "fieldtype": "Data",
+      "label": "Owner Note No (O)"
+    },
+    {
+      "fieldname": "sb_quantities",
+      "fieldtype": "Section Break",
+      "label": "Quantities & WIP"
+    },
+    {
+      "default": "0",
+      "fieldname": "accepted_measured_cum_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Accepted Measured Cum Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "submitted_cum_qty",
+      "fieldtype": "Float",
+      "label": "Submitted Cum Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_certified_cum_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Prior Certified Cum Qty (I)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "period_certified_qty",
+      "fieldtype": "Float",
+      "label": "Period Certified Qty (J)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "current_certified_cum_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Current Certified Cum Qty (K)"
+    },
+    {
+      "default": "0",
+      "fieldname": "uncertified_wip_qty",
+      "fieldtype": "Float",
+      "label": "Uncertified WIP Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "over_under_qty",
+      "fieldtype": "Float",
+      "label": "Over / Under Qty (K - F)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "percent_complete",
+      "fieldtype": "Percent",
+      "label": "Percent Complete",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_tolerance",
+      "fieldtype": "Section Break",
+      "label": "Contract Quantity Tolerance (AD-04)"
+    },
+    {
+      "default": "0",
+      "fieldname": "tolerance_reference_qty",
+      "fieldtype": "Float",
+      "label": "Tolerance Reference Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "tolerance_floor_qty",
+      "fieldtype": "Float",
+      "label": "Tolerance Floor Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "tolerance_ceiling_qty",
+      "fieldtype": "Float",
+      "label": "Tolerance Ceiling Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "within_tolerance_certifiable_qty",
+      "fieldtype": "Float",
+      "label": "Within-Tolerance Certifiable Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "beyond_tolerance_exposure_qty",
+      "fieldtype": "Float",
+      "label": "Beyond-Tolerance Exposure Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vo_attention_required",
+      "fieldtype": "Check",
+      "label": "VO Attention Required",
+      "read_only": 1
+    },
+    {
+      "default": "None",
+      "fieldname": "vo_attention_status",
+      "fieldtype": "Select",
+      "label": "VO Attention Status",
+      "options": "None\nWithin Tolerance\nVO Attention Required\nCovered by Approved VO/Revision\nDecrease Beyond Tolerance",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "value_at_contract_rate",
+      "fieldtype": "Currency",
+      "label": "Value At Contract Rate",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "value_requiring_commercial_decision",
+      "fieldtype": "Currency",
+      "label": "Value Requiring Commercial Decision",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_valuation",
+      "fieldtype": "Section Break",
+      "label": "Engine A Valuation & Multi-Value Control (AD-06)"
+    },
+    {
+      "fieldname": "rate_basis_snapshot",
+      "fieldtype": "Data",
+      "label": "Rate Basis Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "rate_bands_snapshot",
+      "fieldtype": "Long Text",
+      "label": "Rate Bands Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_approved_cum_value",
+      "fieldtype": "Currency",
+      "label": "Prior Approved Cum Value",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "gross_certified_value",
+      "fieldtype": "Currency",
+      "label": "Gross Certified Value (L)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "progress_retention_pct",
+      "fieldtype": "Percent",
+      "label": "Progress Retention % (M)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "deduction_value",
+      "fieldtype": "Currency",
+      "label": "Progress Deduction Value (N)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "net_value_after_deduction",
+      "fieldtype": "Currency",
+      "label": "Net Value After Deduction (P)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "system_calculated_value",
+      "fieldtype": "Currency",
+      "label": "System Calculated Value",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "submitted_value",
+      "fieldtype": "Currency",
+      "label": "Submitted Value",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "owner_certified_value",
+      "fieldtype": "Currency",
+      "label": "Owner Certified Value"
+    },
+    {
+      "default": "0",
+      "fieldname": "approved_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Approved Value"
+    },
+    {
+      "default": "0",
+      "fieldname": "period_approved_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Period Approved Value",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_audit_engines",
+      "fieldtype": "Section Break",
+      "label": "Engine B / C Report-Only Audit & Decomposition"
+    },
+    {
+      "default": "0",
+      "fieldname": "uncapped_net_b",
+      "fieldtype": "Currency",
+      "label": "Engine B Uncapped Net",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "capped_net_b",
+      "fieldtype": "Currency",
+      "label": "Engine B Capped Net",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cap_artifact",
+      "fieldtype": "Currency",
+      "label": "Cap Artifact",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "rate_mix_signal",
+      "fieldtype": "Currency",
+      "label": "Rate-Mix Signal",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "total_variance",
+      "fieldtype": "Currency",
+      "label": "Total Variance (A - Uncapped B)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "m_effective",
+      "fieldtype": "Percent",
+      "label": "M Effective (Engine C)",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "m_effective_undefined",
+      "fieldtype": "Check",
+      "label": "M Effective Undefined (L = 0)",
+      "read_only": 1
+    },
+    {
+      "default": "capped_net_b",
+      "fieldname": "m_effective_reference_basis",
+      "fieldtype": "Data",
+      "label": "M Effective Reference Basis",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_override",
+      "fieldtype": "Section Break",
+      "label": "Override & D12 Audit"
+    },
+    {
+      "default": "0",
+      "fieldname": "variance_qty",
+      "fieldtype": "Float",
+      "label": "Variance Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "variance_value",
+      "fieldtype": "Currency",
+      "label": "Variance Value",
+      "read_only": 1
+    },
+    {
+      "fieldname": "override_reason_code",
+      "fieldtype": "Select",
+      "label": "Override Reason Code",
+      "options": "\nConsultant Disputed Qty\nRate Pending\nOwner Deduction Format\nRetention Adjustment\nRounding\nCommittee Cap\nAdvance Adjustment\nOther"
+    },
+    {
+      "fieldname": "override_reason",
+      "fieldtype": "Small Text",
+      "label": "Override Reason"
+    },
+    {
+      "fieldname": "supporting_evidence",
+      "fieldtype": "Attach",
+      "label": "Supporting Evidence"
+    },
+    {
+      "fieldname": "override_approver",
+      "fieldtype": "Link",
+      "label": "Override Approver",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "override_approval_time",
+      "fieldtype": "Datetime",
+      "label": "Override Approval Time",
+      "read_only": 1
+    },
+    {
+      "default": "None",
+      "fieldname": "negative_classification",
+      "fieldtype": "Select",
+      "label": "Negative Classification",
+      "options": "None\nQuantity Movement\nValue Movement\nCommercial Adjustment"
+    },
+    {
+      "default": "0",
+      "fieldname": "pre_opening_history_unavailable",
+      "fieldtype": "Check",
+      "label": "Pre-Opening History Unavailable",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Calculation Item",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

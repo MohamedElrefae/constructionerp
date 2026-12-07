@@ -1,0 +1,213 @@
+{
+  "actions": [],
+  "autoname": "format:RETP-{#####}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_header",
+    "project",
+    "commercial_profile",
+    "retention_type",
+    "percentage",
+    "calculation_base",
+    "cb_caps",
+    "withholding_method",
+    "maximum_withheld_amount",
+    "cumulative_balance",
+    "release_trigger",
+    "release_method",
+    "sb_treatments",
+    "tax_treatment",
+    "gl_treatment",
+    "cb_requirements",
+    "release_evidence",
+    "approval_requirement"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Contract Commercial Profile",
+      "options": "Contract Commercial Profile"
+    },
+    {
+      "fieldname": "retention_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Retention Type",
+      "options": "Initial Retention\nFinal Retention",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "percentage",
+      "fieldtype": "Percent",
+      "in_list_view": 1,
+      "label": "Percentage"
+    },
+    {
+      "default": "Manual Verified",
+      "fieldname": "calculation_base",
+      "fieldtype": "Select",
+      "label": "Calculation Base",
+      "options": "Period Certified Work\nGross Certified Value\nPost-Advance Value\nManual Verified"
+    },
+    {
+      "fieldname": "cb_caps",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "withholding_method",
+      "fieldtype": "Data",
+      "label": "Withholding Method"
+    },
+    {
+      "default": "0",
+      "fieldname": "maximum_withheld_amount",
+      "fieldtype": "Currency",
+      "label": "Maximum Withheld Amount"
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_balance",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Cumulative Balance",
+      "read_only": 1
+    },
+    {
+      "fieldname": "release_trigger",
+      "fieldtype": "Data",
+      "label": "Release Trigger"
+    },
+    {
+      "fieldname": "release_method",
+      "fieldtype": "Data",
+      "label": "Release Method"
+    },
+    {
+      "fieldname": "sb_treatments",
+      "fieldtype": "Section Break",
+      "label": "Tax, GL & Release Evidence"
+    },
+    {
+      "fieldname": "tax_treatment",
+      "fieldtype": "Data",
+      "label": "Tax Treatment"
+    },
+    {
+      "fieldname": "gl_treatment",
+      "fieldtype": "Data",
+      "label": "GL Treatment"
+    },
+    {
+      "fieldname": "cb_requirements",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "release_evidence",
+      "fieldtype": "Small Text",
+      "label": "Release Evidence"
+    },
+    {
+      "fieldname": "approval_requirement",
+      "fieldtype": "Small Text",
+      "label": "Approval Requirement"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Retention Policy",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "write": 1
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

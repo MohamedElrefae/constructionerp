@@ -1,0 +1,102 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_header",
+    "commercial_profile",
+    "ipc_calculation",
+    "deduction_mode_snapshot",
+    "cumulative_gross_before_deductions",
+    "cumulative_progress_deductions",
+    "cumulative_net_certified_work",
+    "prior_cumulative_net_certified_work",
+    "period_net_certified_work"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Commercial Profile",
+      "options": "Contract Commercial Profile",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ipc_calculation",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "IPC Calculation",
+      "options": "IPC Calculation",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "deduction_mode_snapshot",
+      "fieldtype": "Data",
+      "label": "Deduction Mode Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_gross_before_deductions",
+      "fieldtype": "Currency",
+      "label": "Cumulative Gross Before Progress Deductions",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_progress_deductions",
+      "fieldtype": "Currency",
+      "label": "Cumulative Progress Deductions",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_net_certified_work",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Cumulative Net Certified Work",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_cumulative_net_certified_work",
+      "fieldtype": "Currency",
+      "label": "Prior Cumulative Net Certified Work",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "period_net_certified_work",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Period Net Certified Work",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Contract Certificate Member",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

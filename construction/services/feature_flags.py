@@ -12,6 +12,7 @@ IMPROVE_NOW_FLAGS = frozenset(
         "enable_variation_orders",
         "enable_stage_plan_revisions",
         "enable_progress_measurement_ledger",
+        "enable_ipc_certification",
     }
 )
 

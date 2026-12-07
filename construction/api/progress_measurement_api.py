@@ -91,6 +91,11 @@ def get_safe_docinfo(doc=None, doctype=None, name=None):
 
     supplied = frappe.parse_json(doc) if isinstance(doc, str) else doc
     supplied_doctype = supplied.get("doctype") if supplied else doctype
+    if supplied_doctype in ("IPC Calculation", "IPC Contract Certificate"):
+        docname = supplied.get("name") if supplied else name
+        ipc = frappe.get_doc(supplied_doctype, docname)
+        ipc.check_permission("read")
+        return get_docinfo(doc=ipc)
     if supplied_doctype != "Progress Measurement":
         return get_docinfo(doc=doc, doctype=doctype, name=name)
 

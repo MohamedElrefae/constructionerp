@@ -1,0 +1,425 @@
+{
+  "actions": [],
+  "autoname": "format:CCP-{boq_header}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "sb_identity",
+    "boq_header",
+    "project",
+    "contract_reference",
+    "company",
+    "customer",
+    "cb_identity",
+    "currency",
+    "contract_type",
+    "priced_per_unit",
+    "unit_count",
+    "approval_state",
+    "sb_valuation_tax",
+    "deduction_mode",
+    "deduction_calculation_mode",
+    "prices_include_vat",
+    "vat_rate_pct",
+    "vat_regime",
+    "vat_withholding_applies",
+    "vat_withholding_regime",
+    "cb_rounding",
+    "rounding_precision",
+    "rounding_mode",
+    "rounding_tolerance",
+    "tax_policy_reference",
+    "negative_ipc_invoicing_enabled",
+    "require_pre_opening_exception_note",
+    "sb_policies",
+    "quantity_tolerance_policy",
+    "advance_recovery_policy_reference",
+    "initial_retention_policy_reference",
+    "final_retention_policy_reference",
+    "cb_governance",
+    "ipc_numbering_policy",
+    "ipc_approval_policy",
+    "effective_from",
+    "effective_to",
+    "sb_audit",
+    "drafted_by",
+    "activated_by",
+    "activated_on",
+    "cb_audit",
+    "finance_reviewed_by",
+    "finance_reviewed_on"
+  ],
+  "fields": [
+    {
+      "fieldname": "sb_identity",
+      "fieldtype": "Section Break",
+      "label": "Contract Identity"
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "description": "Shared contract identifier grouping BOQ Headers governed by the same Contract Certificate sequence (defaults to BOQ Header when left blank).",
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "Contract Reference"
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Company",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Customer",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "cb_identity",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "EGP",
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Currency",
+      "options": "Currency",
+      "reqd": 1
+    },
+    {
+      "default": "Government Direct (Indicative BOQ)",
+      "fieldname": "contract_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Contract Type",
+      "options": "Government Direct (Indicative BOQ)\nPrivate Fixed BOQ\nRe-measured Unit Price\nLump Sum",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "priced_per_unit",
+      "fieldtype": "Check",
+      "label": "Priced Per Unit"
+    },
+    {
+      "default": "1",
+      "fieldname": "unit_count",
+      "fieldtype": "Int",
+      "label": "Unit Count",
+      "non_negative": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "approval_state",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Approval State",
+      "options": "Draft\nActive\nAmended",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_valuation_tax",
+      "fieldtype": "Section Break",
+      "label": "Deduction Mode, VAT & Rounding"
+    },
+    {
+      "default": "none",
+      "fieldname": "deduction_mode",
+      "fieldtype": "Select",
+      "label": "Progress Deduction Mode",
+      "options": "none\nweighted",
+      "reqd": 1
+    },
+    {
+      "default": "Manual Verified Summary",
+      "fieldname": "deduction_calculation_mode",
+      "fieldtype": "Select",
+      "label": "Financial Deduction Mode",
+      "options": "Manual Verified Summary",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prices_include_vat",
+      "fieldtype": "Check",
+      "label": "BOQ Prices Include VAT"
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_rate_pct",
+      "fieldtype": "Percent",
+      "label": "VAT Rate %"
+    },
+    {
+      "default": "Historical 5% Schedule Tax",
+      "fieldname": "vat_regime",
+      "fieldtype": "Select",
+      "label": "VAT Regime",
+      "options": "Historical 5% Schedule Tax\nLaw 157/2025 Existing (36% x 14%)\nLaw 157/2025 General (14%)\nExempt / Other"
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_withholding_applies",
+      "fieldtype": "Check",
+      "label": "VAT Withholding Applies"
+    },
+    {
+      "default": "None",
+      "fieldname": "vat_withholding_regime",
+      "fieldtype": "Select",
+      "label": "VAT Withholding Regime",
+      "options": "None\nFull Employer Withholding (100%)\nGovernment Direct Remittance (20% of VAT)"
+    },
+    {
+      "fieldname": "cb_rounding",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "2",
+      "fieldname": "rounding_precision",
+      "fieldtype": "Int",
+      "label": "Rounding Precision",
+      "reqd": 1
+    },
+    {
+      "default": "ROUND_HALF_UP",
+      "fieldname": "rounding_mode",
+      "fieldtype": "Select",
+      "label": "Rounding Mode",
+      "options": "ROUND_HALF_UP\nROUND_HALF_EVEN",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "rounding_tolerance",
+      "fieldtype": "Float",
+      "label": "Rounding Tolerance"
+    },
+    {
+      "fieldname": "tax_policy_reference",
+      "fieldtype": "Data",
+      "label": "Tax Policy Reference"
+    },
+    {
+      "default": "0",
+      "fieldname": "negative_ipc_invoicing_enabled",
+      "fieldtype": "Check",
+      "label": "Negative IPC Invoicing Enabled",
+      "read_only": 1
+    },
+    {
+      "default": "1",
+      "fieldname": "require_pre_opening_exception_note",
+      "fieldtype": "Check",
+      "label": "Require Pre-Opening Exception Note"
+    },
+    {
+      "fieldname": "sb_policies",
+      "fieldtype": "Section Break",
+      "label": "Linked Contract Policies"
+    },
+    {
+      "fieldname": "quantity_tolerance_policy",
+      "fieldtype": "Link",
+      "label": "Quantity Tolerance Policy",
+      "options": "Contract Quantity Tolerance Policy"
+    },
+    {
+      "fieldname": "advance_recovery_policy_reference",
+      "fieldtype": "Link",
+      "label": "Advance Recovery Policy Reference",
+      "options": "Advance Recovery Policy"
+    },
+    {
+      "fieldname": "initial_retention_policy_reference",
+      "fieldtype": "Link",
+      "label": "Initial Retention Policy Reference",
+      "options": "Retention Policy"
+    },
+    {
+      "fieldname": "final_retention_policy_reference",
+      "fieldtype": "Link",
+      "label": "Final Retention Policy Reference",
+      "options": "Retention Policy"
+    },
+    {
+      "fieldname": "cb_governance",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "IPC-{boq_header}-{###}",
+      "fieldname": "ipc_numbering_policy",
+      "fieldtype": "Data",
+      "label": "IPC Numbering Policy",
+      "reqd": 1
+    },
+    {
+      "fieldname": "ipc_approval_policy",
+      "fieldtype": "Small Text",
+      "label": "IPC Approval Policy"
+    },
+    {
+      "default": "Today",
+      "fieldname": "effective_from",
+      "fieldtype": "Date",
+      "label": "Effective From",
+      "reqd": 1
+    },
+    {
+      "fieldname": "effective_to",
+      "fieldtype": "Date",
+      "label": "Effective To"
+    },
+    {
+      "fieldname": "sb_audit",
+      "fieldtype": "Section Break",
+      "label": "Governance & Audit"
+    },
+    {
+      "fieldname": "drafted_by",
+      "fieldtype": "Link",
+      "label": "Drafted By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activated_by",
+      "fieldtype": "Link",
+      "label": "Activated By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activated_on",
+      "fieldtype": "Datetime",
+      "label": "Activated On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_audit",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "finance_reviewed_by",
+      "fieldtype": "Link",
+      "label": "Finance Reviewed By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_reviewed_on",
+      "fieldtype": "Datetime",
+      "label": "Finance Reviewed On",
+      "no_copy": 1,
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Commercial Profile",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "write": 1
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

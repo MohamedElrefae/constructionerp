@@ -1,0 +1,241 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_item",
+    "node_type",
+    "boq_item_stage",
+    "execution_breakdown_node_id",
+    "location_ref",
+    "wbs_path_snapshot",
+    "stage_plan_status_snapshot",
+    "planned_qty",
+    "cum_accepted_qty",
+    "opening_balance_qty",
+    "late_accepted_qty",
+    "percent_complete",
+    "percent_retention",
+    "retention_is_explicit",
+    "effective_retention_line_id",
+    "reference_rate",
+    "reference_rate_is_explicit",
+    "node_net_value_b",
+    "sb_manifest",
+    "progress_measurement_ids",
+    "measurement_line_ids",
+    "measurement_dates",
+    "qs_acceptance_dates",
+    "cutoff_date",
+    "rate_band_version",
+    "revision_ids",
+    "source_response_hash",
+    "evidence_manifest_hash"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_item",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item",
+      "options": "BOQ Item",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "BOQ Item",
+      "fieldname": "node_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Node Type",
+      "options": "Stage\nBOQ Item",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_item_stage",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Item Stage",
+      "options": "BOQ Item Stage",
+      "read_only": 1
+    },
+    {
+      "fieldname": "execution_breakdown_node_id",
+      "fieldtype": "Link",
+      "label": "Execution Breakdown Node",
+      "options": "Execution Breakdown Node",
+      "read_only": 1
+    },
+    {
+      "fieldname": "location_ref",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Location Ref",
+      "read_only": 1
+    },
+    {
+      "fieldname": "wbs_path_snapshot",
+      "fieldtype": "Small Text",
+      "label": "WBS Path Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "stage_plan_status_snapshot",
+      "fieldtype": "Data",
+      "label": "Stage Plan Status Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "planned_qty",
+      "fieldtype": "Float",
+      "label": "Planned Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cum_accepted_qty",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Cumulative Accepted Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "opening_balance_qty",
+      "fieldtype": "Float",
+      "label": "Opening Balance Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "late_accepted_qty",
+      "fieldtype": "Float",
+      "label": "Late Accepted Qty",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "percent_complete",
+      "fieldtype": "Percent",
+      "label": "Percent Complete",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "percent_retention",
+      "fieldtype": "Percent",
+      "in_list_view": 1,
+      "label": "Percent Retention",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "retention_is_explicit",
+      "fieldtype": "Check",
+      "label": "Retention Is Explicit",
+      "read_only": 1
+    },
+    {
+      "fieldname": "effective_retention_line_id",
+      "fieldtype": "Data",
+      "label": "Effective Retention Line ID",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "reference_rate",
+      "fieldtype": "Currency",
+      "label": "Reference Rate",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "reference_rate_is_explicit",
+      "fieldtype": "Check",
+      "label": "Reference Rate Is Explicit",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "node_net_value_b",
+      "fieldtype": "Currency",
+      "label": "Node Net Value (Engine B)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_manifest",
+      "fieldtype": "Section Break",
+      "label": "Evidence Manifest"
+    },
+    {
+      "fieldname": "progress_measurement_ids",
+      "fieldtype": "Long Text",
+      "label": "Progress Measurement IDs",
+      "read_only": 1
+    },
+    {
+      "fieldname": "measurement_line_ids",
+      "fieldtype": "Long Text",
+      "label": "Measurement Line IDs",
+      "read_only": 1
+    },
+    {
+      "fieldname": "measurement_dates",
+      "fieldtype": "Long Text",
+      "label": "Measurement Dates",
+      "read_only": 1
+    },
+    {
+      "fieldname": "qs_acceptance_dates",
+      "fieldtype": "Long Text",
+      "label": "QS Acceptance Dates",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cutoff_date",
+      "fieldtype": "Date",
+      "label": "Cutoff Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "rate_band_version",
+      "fieldtype": "Data",
+      "label": "Rate Band Version",
+      "read_only": 1
+    },
+    {
+      "fieldname": "revision_ids",
+      "fieldtype": "Long Text",
+      "label": "Revision IDs",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_response_hash",
+      "fieldtype": "Data",
+      "label": "Source Response Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "evidence_manifest_hash",
+      "fieldtype": "Data",
+      "label": "Evidence Manifest Hash",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Measurement Snapshot",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

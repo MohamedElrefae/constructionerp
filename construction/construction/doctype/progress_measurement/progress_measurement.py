@@ -144,6 +144,15 @@ class ProgressMeasurement(Document):
             row.reference_measurement_line or "",
             row.adjustment_reason or "",
             row.opening_target_key or "",
+            row.get("location_ref") or "",
+            ""
+            if row.get("percent_retention") in (None, "")
+            else str(Decimal(str(row.get("percent_retention")))),
+            row.get("retention_note_ref") or "",
+            cint(row.get("reference_rate_is_explicit")),
+            None
+            if not cint(row.get("reference_rate_is_explicit")) or row.get("reference_rate") in (None, "")
+            else Decimal(str(row.get("reference_rate"))),
             row.remarks or "",
         )
 
@@ -301,6 +310,8 @@ class ProgressMeasurement(Document):
         delta_by_item: dict[str, float] = {}
         reversal_by_ref_line: dict[str, float] = {}
 
+        prev_doc = self.get_doc_before_save()
+        prev_lines_by_name = {r.name: r for r in (prev_doc.lines or ()) if r.get("name")} if prev_doc else {}
         for idx, line in enumerate(self.lines, start=1):
             if line.opening_target_key:
                 frappe.throw(
@@ -499,6 +510,51 @@ class ProgressMeasurement(Document):
             line.previous_accepted_qty = prev_accepted
             line.period_qty_delta = delta
             line.resulting_cumulative_qty = resulting
+
+            raw_ret = line.get("percent_retention")
+            if raw_ret is not None and raw_ret != "":
+                try:
+                    ret_dec = Decimal(str(raw_ret))
+                except (InvalidOperation, ValueError):
+                    frappe.throw(
+                        _("Row {0}: Progress Deduction % must be numeric.").format(idx),
+                        frappe.ValidationError,
+                    )
+                if not ret_dec.is_finite() or ret_dec < Decimal("0") or ret_dec > Decimal("100"):
+                    frappe.throw(
+                        _("Row {0}: Progress Deduction % must be between 0 and 100.").format(idx),
+                        frappe.ValidationError,
+                    )
+
+            prev_line = prev_lines_by_name.get(line.get("name")) if line.get("name") else None
+            prev_explicit = cint(prev_line.get("reference_rate_is_explicit")) if prev_line is not None else 0
+            explicit_flag = cint(line.get("reference_rate_is_explicit"))
+            raw_rate = line.get("reference_rate")
+            if raw_rate is None or raw_rate == "":
+                if explicit_flag == 1 and prev_explicit == 0:
+                    line.reference_rate = 0
+                    line.reference_rate_is_explicit = 1
+                else:
+                    line.reference_rate_is_explicit = 0
+            else:
+                try:
+                    rate_dec = Decimal(str(raw_rate))
+                except (InvalidOperation, ValueError):
+                    frappe.throw(
+                        _("Row {0}: Node Reference Rate must be numeric.").format(idx),
+                        frappe.ValidationError,
+                    )
+                if not rate_dec.is_finite() or rate_dec < Decimal("0"):
+                    frappe.throw(
+                        _("Row {0}: Node Reference Rate cannot be negative.").format(idx),
+                        frappe.ValidationError,
+                    )
+                if rate_dec > Decimal("0"):
+                    line.reference_rate_is_explicit = 1
+                elif prev_line is None:
+                    line.reference_rate_is_explicit = 1
+                else:
+                    line.reference_rate_is_explicit = 1 if explicit_flag else 0
 
             delta_by_item[item.name] = delta_by_item.get(item.name, 0.0) + delta
 

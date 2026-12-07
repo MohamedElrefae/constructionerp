@@ -75,7 +75,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
         }
       ],
       "permission_record": {
@@ -218,7 +218,40 @@
           "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
           "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
         },
-        "reviewed_source_manifest_sha256": "41a7addd48f70697f58d6da5f474fe1d670b4f8a1f104295404f1abd01a5e6dd"
+        "renewal_review_2026_12_07_ipc_slice_2a": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "1dbf78ca2c921c8c3e9b8434c157722676edf8a6c14ae68b97f00f9f4b04423c"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A IPC DocType permission_query_conditions, has_permission, and translated_doctypes registrations only; Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "dbfa568734408d6b4c59cfddfbe1a33fa8d65da2a05ea6cbfb90bbe41c7ed9d3",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2b": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "6b74afa24b9dad5b10ab9ea883d2e00cec320fed38e1665650247d095caf4938"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B IPC registrations only (jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "e1570de42279cbb050a1658ecced7f922bba31e23d3b66f268fefb0c33f390a5",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2c": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B+2C IPC registrations only (Sales Invoice doctype_js, ipc_workbench.css/js, jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "d736f7687d2aae2c2f32f88a4da43459c7616b8eb6e76cc1f05525cb41edeeb6"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -304,7 +337,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
         }
       ],
       "permission_record": {
@@ -447,7 +480,40 @@
           "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
           "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
         },
-        "reviewed_source_manifest_sha256": "2a84453f2d6c6b2e7d18cb124c67dc5bb730c708f44f0610d62cbe3dd34b8c2e"
+        "renewal_review_2026_12_07_ipc_slice_2a": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "1dbf78ca2c921c8c3e9b8434c157722676edf8a6c14ae68b97f00f9f4b04423c"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A IPC DocType permission_query_conditions, has_permission, and translated_doctypes registrations only; Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "dbfa568734408d6b4c59cfddfbe1a33fa8d65da2a05ea6cbfb90bbe41c7ed9d3",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2b": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "6b74afa24b9dad5b10ab9ea883d2e00cec320fed38e1665650247d095caf4938"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B IPC registrations only (jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "e1570de42279cbb050a1658ecced7f922bba31e23d3b66f268fefb0c33f390a5",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2c": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B+2C IPC registrations only (Sales Invoice doctype_js, ipc_workbench.css/js, jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "55f19509c824223a1994ff09cd752df18a6946089d92c6b9e90f2284930f5176"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -485,7 +551,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "168ba3fbc51400b45b1bc65271ae8f3ec4881eae52a4836c6d0815199d3ba330"
+          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -636,7 +702,40 @@
           "reviewed_patch_scope": "Desk document-info method override for Progress Measurement history visibility; other document types delegate to the Frappe method.",
           "reviewed_patch_sha256": "0d75c4c7573b9433a47ccff3ea715967a98f4516324987478e611d47cd9db839"
         },
-        "reviewed_source_manifest_sha256": "c0bbdccb5c7e7d4ba10e7865a30fafc1e9322b5f8390486b70a172e1635cf89a"
+        "renewal_review_2026_12_07_ipc_slice_2a": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "1dbf78ca2c921c8c3e9b8434c157722676edf8a6c14ae68b97f00f9f4b04423c"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A IPC DocType permission_query_conditions, has_permission, and translated_doctypes registrations only; Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "dbfa568734408d6b4c59cfddfbe1a33fa8d65da2a05ea6cbfb90bbe41c7ed9d3",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2b": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "6b74afa24b9dad5b10ab9ea883d2e00cec320fed38e1665650247d095caf4938"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B IPC registrations only (jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "e1570de42279cbb050a1658ecced7f922bba31e23d3b66f268fefb0c33f390a5",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "renewal_review_2026_12_07_ipc_slice_2c": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          },
+          "renewed_on": "2026-12-07",
+          "reviewed_base_commit": "ba73f9e1f986795f2914712e6da0ba05fa77b2ef",
+          "reviewed_patch_scope": "construction/hooks.py Slice 2A+2B+2C IPC registrations only (Sales Invoice doctype_js, ipc_workbench.css/js, jinja methods, Sales Invoice IPC bridge hooks, setup_ipc_sales_invoice_integration install/migrate hooks, permission_query_conditions, has_permission, translated_doctypes); Form Layout Profile, User Desk Theme, and User Scope Context hook chains unchanged",
+          "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
+          "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "960a0683a4524ad0488de04ccbc7a2e45239ceffc56e58f60961d523a9984a9d"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

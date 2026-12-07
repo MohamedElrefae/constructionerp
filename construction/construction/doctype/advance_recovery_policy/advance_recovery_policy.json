@@ -1,0 +1,213 @@
+{
+  "actions": [],
+  "autoname": "format:ARP-{#####}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_header",
+    "project",
+    "commercial_profile",
+    "recovery_percentage",
+    "calculation_base",
+    "recovery_method",
+    "cb_amounts",
+    "original_advance_amount",
+    "opening_recovered_amount",
+    "remaining_advance_balance",
+    "recovery_ceiling",
+    "stop_condition",
+    "sb_treatments",
+    "tax_treatment",
+    "gl_treatment",
+    "cb_requirements",
+    "approval_requirement",
+    "evidence_requirement"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Contract Commercial Profile",
+      "options": "Contract Commercial Profile"
+    },
+    {
+      "default": "0",
+      "fieldname": "recovery_percentage",
+      "fieldtype": "Percent",
+      "in_list_view": 1,
+      "label": "Recovery Percentage"
+    },
+    {
+      "default": "Manual Verified",
+      "fieldname": "calculation_base",
+      "fieldtype": "Select",
+      "label": "Calculation Base",
+      "options": "Period Certified Work\nGross Certified Value\nManual Verified"
+    },
+    {
+      "fieldname": "recovery_method",
+      "fieldtype": "Data",
+      "label": "Recovery Method"
+    },
+    {
+      "fieldname": "cb_amounts",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "original_advance_amount",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Original Advance Amount"
+    },
+    {
+      "default": "0",
+      "fieldname": "opening_recovered_amount",
+      "fieldtype": "Currency",
+      "label": "Opening Recovered Amount"
+    },
+    {
+      "default": "0",
+      "fieldname": "remaining_advance_balance",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Remaining Advance Balance",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "recovery_ceiling",
+      "fieldtype": "Currency",
+      "label": "Recovery Ceiling"
+    },
+    {
+      "fieldname": "stop_condition",
+      "fieldtype": "Data",
+      "label": "Stop Condition"
+    },
+    {
+      "fieldname": "sb_treatments",
+      "fieldtype": "Section Break",
+      "label": "Tax, GL & Evidence Governance"
+    },
+    {
+      "fieldname": "tax_treatment",
+      "fieldtype": "Data",
+      "label": "Tax Treatment"
+    },
+    {
+      "fieldname": "gl_treatment",
+      "fieldtype": "Data",
+      "label": "GL Treatment"
+    },
+    {
+      "fieldname": "cb_requirements",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "approval_requirement",
+      "fieldtype": "Small Text",
+      "label": "Approval Requirement"
+    },
+    {
+      "fieldname": "evidence_requirement",
+      "fieldtype": "Small Text",
+      "label": "Evidence Requirement"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Advance Recovery Policy",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "write": 1
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer"
+    },
+    {
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

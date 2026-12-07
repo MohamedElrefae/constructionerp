@@ -1,0 +1,1283 @@
+/* Phase 2 Slice 2C Commercial Reconciliation Workbench (Section 18 & D12) */
+(function (root) {
+	"use strict";
+
+	const ALLOWED_SANITIZER_ELEMENTS = [
+		"div",
+		"section",
+		"header",
+		"h1",
+		"h2",
+		"h3",
+		"h4",
+		"p",
+		"span",
+		"strong",
+		"em",
+		"code",
+		"ul",
+		"ol",
+		"li",
+		"table",
+		"caption",
+		"thead",
+		"tbody",
+		"tr",
+		"th",
+		"td",
+		"a",
+		"button",
+		"label",
+		"input",
+		"select",
+		"option",
+		"textarea",
+		"form",
+		"br",
+	];
+	const ALLOWED_SANITIZER_ATTRIBUTES = [
+		"class",
+		"id",
+		"role",
+		"tabindex",
+		"type",
+		"value",
+		"name",
+		"for",
+		"href",
+		"target",
+		"rel",
+		"scope",
+		"colspan",
+		"disabled",
+		"required",
+		"selected",
+		"checked",
+		"rows",
+		"step",
+		"placeholder",
+		"aria-label",
+		"aria-labelledby",
+		"aria-describedby",
+		"aria-pressed",
+		"data-label",
+		"data-action",
+		"data-boq-item",
+		"data-boq-header",
+		"data-filter-key",
+		"data-tone",
+		"data-role-type",
+		"data-source-type",
+		"data-cert-name",
+	];
+
+	const __ =
+		typeof root !== "undefined" && typeof root.__ === "function"
+			? root.__
+			: function (text, args) {
+					if (!Array.isArray(args)) {
+						return text;
+					}
+					return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
+						return args[Number(idx)] !== undefined ? String(args[Number(idx)]) : "";
+					});
+			  };
+
+	function escapeHtml(val) {
+		if (val === null || val === undefined) {
+			return "";
+		}
+		return String(val)
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;")
+			.replace(/"/g, "&quot;")
+			.replace(/'/g, "&#39;");
+	}
+
+	function sanitizeUntrustedHtml(rawHtml) {
+		let html = String(rawHtml || "");
+		html = html.replace(/<\s*(script|object|embed|applet|base|meta)\b[\s\S]*?<\/\s*\1\s*>/gi, "");
+		html = html.replace(/<\s*(script|object|embed|applet|base|meta|iframe)\b[^>]*\/?>/gi, "");
+		html = html.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+		html = html.replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, '$1=$2#$2');
+		return html;
+	}
+
+	function safeSetHtml(el, rawHtml) {
+		if (!el) return;
+		const clean = sanitizeUntrustedHtml(rawHtml);
+		if (
+			typeof Element !== "undefined" &&
+			"setHTML" in Element.prototype &&
+			typeof el.setHTML === "function"
+		) {
+			try {
+				el.setHTML(clean, {
+					sanitizer: {
+						elements: ALLOWED_SANITIZER_ELEMENTS,
+						attributes: ALLOWED_SANITIZER_ATTRIBUTES,
+					},
+				});
+				return;
+			} catch (_err) {
+				// Fallback to strict pre-escaped DOM assignment below
+			}
+		}
+		el.innerHTML = clean;
+	}
+
+	function isSafeSameOriginUrl(url) {
+		if (!url || typeof url !== "string") return false;
+		const trimmed = url.trim();
+		if (trimmed.startsWith("/files/") || trimmed.startsWith("/private/files/")) {
+			return true;
+		}
+		return trimmed.startsWith("/api/method/");
+	}
+
+	function formatAmount(val, currency, precision) {
+		if (val === null || val === undefined || val === "") {
+			return "—";
+		}
+		const str = String(val);
+		if (Number.isNaN(Number(str))) {
+			return escapeHtml(str);
+		}
+		const prec = Number.isInteger(precision) ? precision : 2;
+		const num = Number(str);
+		const formatted = num.toLocaleString("en-US", {
+			minimumFractionDigits: prec,
+			maximumFractionDigits: prec,
+		});
+		return currency ? `${escapeHtml(currency)} ${formatted}` : formatted;
+	}
+
+	function filterWorkbenchItems(items, activeFilters) {
+		const list = Array.isArray(items) ? items : [];
+		const f = activeFilters || {};
+		const query = (f.searchText || "").trim().toLowerCase();
+		return list.filter(function (row) {
+			if (f.varianceOnly && !row.has_variance) return false;
+			if (f.wipOnly && !row.has_wip) return false;
+			if (f.voAttentionOnly && !row.is_vo_attention) return false;
+			if (f.negativeOnly && !row.is_negative_line) return false;
+			if (query) {
+				const haystack = [
+					row.boq_item,
+					row.boq_header,
+					row.boq_structure,
+					row.wbs_path_summary,
+					row.override_reason_code,
+				]
+					.join(" ")
+					.toLowerCase();
+				if (!haystack.includes(query)) return false;
+			}
+			return true;
+		});
+	}
+
+	function computeWorkbenchBadgeSummary(data) {
+		const items = Array.isArray(data && data.items) ? data.items : [];
+		return {
+			total: items.length,
+			variance: items.filter((r) => !!r.has_variance).length,
+			wip: items.filter((r) => !!r.has_wip).length,
+			voAttention: items.filter((r) => !!r.is_vo_attention).length,
+			negative: items.filter((r) => !!r.is_negative_line).length,
+		};
+	}
+
+	function renderKpiRibbonHtml(data) {
+		const k = (data && data.kpis) || {};
+		const cur = k.currency || "EGP";
+		const prec = Number(k.rounding_precision || 2);
+		const cards = [
+			{
+				label: __("Contract Revised Value"),
+				value: formatAmount(k.contract_revised_value, cur, prec),
+				tone: "info",
+			},
+			{
+				label: __("Cumulative Accepted Measured Value"),
+				value: formatAmount(k.cumulative_accepted_measured_value, cur, prec),
+				tone: "info",
+			},
+			{
+				label: __("System Calculated Gross"),
+				value: formatAmount(k.system_calculated_gross, cur, prec),
+				tone: "info",
+			},
+			{
+				label: __("Owner Certified Gross"),
+				value: formatAmount(k.owner_certified_gross, cur, prec),
+				tone: "info",
+			},
+			{
+				label: __("Approved Gross"),
+				value: formatAmount(k.approved_gross, cur, prec),
+				tone: "success",
+			},
+			{
+				label: __("Total Override Variance"),
+				value: formatAmount(k.gross_override_variance, cur, prec),
+				tone: Number(k.gross_override_variance || 0) !== 0 ? "warning" : "info",
+			},
+			{
+				label: __("Approved Net Payable"),
+				value: formatAmount(k.approved_net_payable, cur, prec),
+				tone: Number(k.approved_net_payable || 0) < 0 ? "danger" : "success",
+			},
+			{
+				label: __("Total Uncertified WIP Value"),
+				value: formatAmount(k.total_uncertified_wip_value, cur, prec),
+				tone: Number(k.total_uncertified_wip_value || 0) > 0 ? "warning" : "info",
+			},
+			{
+				label: __("Remaining Advance Balance"),
+				value: k.remaining_advance_balance_available
+					? formatAmount(k.remaining_advance_balance, cur, prec)
+					: escapeHtml(k.remaining_advance_balance),
+				tone: k.remaining_advance_balance_available ? "info" : "warning",
+			},
+			{
+				label: __("Initial Retention Held"),
+				value: k.initial_retention_held_available
+					? formatAmount(k.initial_retention_held, cur, prec)
+					: escapeHtml(k.initial_retention_held),
+				tone: k.initial_retention_held_available ? "info" : "warning",
+			},
+			{
+				label: __("Final Retention Held"),
+				value: k.final_retention_held_available
+					? formatAmount(k.final_retention_held, cur, prec)
+					: escapeHtml(k.final_retention_held),
+				tone: k.final_retention_held_available ? "info" : "warning",
+			},
+		];
+		return (
+			'<section class="ct-ipc-kpi-grid" aria-label="' +
+			escapeHtml(__("Commercial Reconciliation KPIs")) +
+			'">' +
+			cards
+				.map(function (c) {
+					return (
+						'<div class="ct-ipc-kpi-card" data-tone="' +
+						escapeHtml(c.tone) +
+						'">' +
+						'<div class="ct-ipc-kpi-label">' +
+						escapeHtml(c.label) +
+						"</div>" +
+						'<div class="ct-ipc-kpi-value">' +
+						c.value +
+						"</div>" +
+						"</div>"
+					);
+				})
+				.join("") +
+			"</section>"
+		);
+	}
+
+	function renderItemsTableHtml(items, options) {
+		const list = Array.isArray(items) ? items : [];
+		const opts = options || {};
+		const cur = opts.currency || "EGP";
+		const prec = Number(opts.precision || 2);
+		const canEdit = Boolean(opts.canEditOverrides);
+
+		if (list.length === 0) {
+			return '<p class="text-muted">' + escapeHtml(__("No BOQ items match the active filters.")) + "</p>";
+		}
+
+		const rowsHtml = list
+			.map(function (row) {
+				const rowClasses = [
+					row.has_variance ? "is-variance" : "",
+					row.is_negative_line ? "is-negative" : "",
+				]
+					.filter(Boolean)
+					.join(" ");
+				const badges = [];
+				if (row.is_vo_attention) {
+					badges.push(
+						'<span class="ct-ipc-badge is-vo">' +
+							escapeHtml(__("VO Attention Required")) +
+							"</span>"
+					);
+				}
+				if (row.is_negative_line) {
+					badges.push(
+						'<span class="ct-ipc-badge is-neg">' +
+							escapeHtml(row.negative_classification || __("Negative Line")) +
+							"</span>"
+					);
+				}
+				const overrideBtn = canEdit
+					? '<button type="button" class="ct-ipc-action-btn" data-action="edit-override" data-boq-item="' +
+					  escapeHtml(row.boq_item) +
+					  '" data-boq-header="' +
+					  escapeHtml(row.boq_header) +
+					  '">' +
+					  escapeHtml(__("Override")) +
+					  "</button>"
+					: "";
+
+				return (
+					'<tr class="' +
+					rowClasses +
+					'">' +
+					'<th scope="row">' +
+					escapeHtml(row.boq_item) +
+					(row.boq_header ? ' <div class="text-muted">' + escapeHtml(row.boq_header) + "</div>" : "") +
+					(badges.length ? "<div>" + badges.join(" ") + "</div>" : "") +
+					"</th>" +
+					'<td data-label="' +
+					escapeHtml(__("Measured / Prior / Certified")) +
+					'" class="is-num">' +
+					escapeHtml(row.accepted_measured_cum_qty) +
+					" / " +
+					escapeHtml(row.prior_certified_cum_qty) +
+					" / <strong>" +
+					escapeHtml(row.current_certified_cum_qty) +
+					"</strong></td>" +
+					'<td data-label="' +
+					escapeHtml(__("Uncertified WIP")) +
+					'" class="is-num">' +
+					escapeHtml(row.uncertified_wip_qty) +
+					" (" +
+					formatAmount(row.uncertified_wip_value, cur, prec) +
+					")</td>" +
+					'<td data-label="' +
+					escapeHtml(__("Tolerance Ceiling")) +
+					'" class="is-num">' +
+					escapeHtml(row.tolerance_reference_qty) +
+					" / " +
+					escapeHtml(row.tolerance_ceiling_qty) +
+					(Number(row.beyond_tolerance_exposure_qty || 0) > 0
+						? ' <span class="ct-ipc-badge is-vo">+' +
+						  escapeHtml(row.beyond_tolerance_exposure_qty) +
+						  "</span>"
+						: "") +
+					"</td>" +
+					'<td data-label="' +
+					escapeHtml(__("System / Owner / Approved")) +
+					'" class="is-num">' +
+					formatAmount(row.system_calculated_value, cur, prec) +
+					" / " +
+					formatAmount(row.owner_certified_value, cur, prec) +
+					" / <strong>" +
+					formatAmount(row.approved_value, cur, prec) +
+					"</strong></td>" +
+					'<td data-label="' +
+					escapeHtml(__("Variance")) +
+					'" class="is-num">' +
+					escapeHtml(row.variance_qty) +
+					" qty / " +
+					formatAmount(row.variance_value, cur, prec) +
+					(row.override_reason_code ? "<div>" + escapeHtml(row.override_reason_code) + "</div>" : "") +
+					"</td>" +
+					'<td data-label="' +
+					escapeHtml(__("Actions")) +
+					'">' +
+					'<button type="button" class="ct-ipc-action-btn" data-action="inspect-evidence" data-boq-item="' +
+					escapeHtml(row.boq_item) +
+					'">' +
+					escapeHtml(__("Evidence")) +
+					"</button> " +
+					'<button type="button" class="ct-ipc-action-btn" data-action="inspect-bands" data-boq-item="' +
+					escapeHtml(row.boq_item) +
+					'">' +
+					escapeHtml(__("Rate Bands")) +
+					"</button> " +
+					overrideBtn +
+					"</td>" +
+					"</tr>"
+				);
+			})
+			.join("");
+
+		return (
+			'<div tabindex="0" role="region" aria-labelledby="ct-ipc-items-caption" class="ct-ipc-table-wrapper">' +
+			'<table class="ct-ipc-table">' +
+			'<caption id="ct-ipc-items-caption">' +
+			escapeHtml(__("BOQ Item Reconciliation Schedule")) +
+			"</caption>" +
+			"<thead><tr>" +
+			'<th scope="col">' +
+			escapeHtml(__("BOQ Item & Header")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Measured / Prior / Certified")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Uncertified WIP")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Tolerance Ref / Ceiling")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("System / Owner / Approved")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Variance")) +
+			"</th>" +
+			'<th scope="col">' +
+			escapeHtml(__("Actions")) +
+			"</th>" +
+			"</tr></thead>" +
+			"<tbody>" +
+			rowsHtml +
+			"</tbody></table></div>"
+		);
+	}
+
+	function renderFinancialSummaryHtml(summaryRows, currency, precision) {
+		const rows = Array.isArray(summaryRows) ? summaryRows : [];
+		const cur = currency || "EGP";
+		const prec = Number(precision || 2);
+		return (
+			'<section class="ct-ipc-panel">' +
+			"<h3>" +
+			escapeHtml(__("Financial Summary Reconciliation (AD-07)")) +
+			"</h3>" +
+			'<div tabindex="0" role="region" aria-label="' +
+			escapeHtml(__("Financial Summary Reconciliation")) +
+			'" class="ct-ipc-table-wrapper">' +
+			'<table class="ct-ipc-table">' +
+			"<thead><tr>" +
+			'<th scope="col">' +
+			escapeHtml(__("Component")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("System")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Owner")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Approved")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Variance")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Prior -> Current Cum")) +
+			"</th>" +
+			"</tr></thead><tbody>" +
+			rows
+				.map(function (r) {
+					return (
+						"<tr>" +
+						'<th scope="row">' +
+						escapeHtml(r.component_type) +
+						"</th>" +
+						'<td data-label="' +
+						escapeHtml(__("System")) +
+						'" class="is-num">' +
+						formatAmount(r.system_calculated_amount, cur, prec) +
+						"</td>" +
+						'<td data-label="' +
+						escapeHtml(__("Owner")) +
+						'" class="is-num">' +
+						formatAmount(r.owner_certified_amount, cur, prec) +
+						"</td>" +
+						'<td data-label="' +
+						escapeHtml(__("Approved")) +
+						'" class="is-num"><strong>' +
+						formatAmount(r.approved_amount, cur, prec) +
+						"</strong></td>" +
+						'<td data-label="' +
+						escapeHtml(__("Variance")) +
+						'" class="is-num">' +
+						formatAmount(r.variance_amount, cur, prec) +
+						"</td>" +
+						'<td data-label="' +
+						escapeHtml(__("Prior -> Current Cum")) +
+						'" class="is-num">' +
+						formatAmount(r.cumulative_previous_amount, cur, prec) +
+						" -> " +
+						formatAmount(r.cumulative_current_amount, cur, prec) +
+						"</td></tr>"
+					);
+				})
+				.join("") +
+			"</tbody></table></div></section>"
+		);
+	}
+
+	function renderD12StatusPanelHtml(data) {
+		const header = (data && data.header) || {};
+		const d12 = (data && data.d12_summary) || {};
+		const adjustments = Array.isArray(data && data.adjustments) ? data.adjustments : [];
+		const canStamp = header.status === "Pending Reconciliation" && d12.is_negative_net;
+
+		const fd06Notice = d12.fd06_invoicing_blocked
+			? '<p class="ct-ipc-badge is-neg" role="status">' +
+			  escapeHtml(d12.fd06_block_message) +
+			  "</p>"
+			: "";
+
+		const stampButtons = canStamp
+			? '<div class="ct-ipc-wb-toolbar">' +
+			  '<button type="button" class="ct-ipc-action-btn" data-action="d12-stamp" data-role-type="QS">' +
+			  escapeHtml(__("Record QS Stamp")) +
+			  "</button>" +
+			  '<button type="button" class="ct-ipc-action-btn" data-action="d12-stamp" data-role-type="Commercial">' +
+			  escapeHtml(__("Record Commercial Stamp")) +
+			  "</button>" +
+			  '<button type="button" class="ct-ipc-action-btn" data-action="d12-stamp" data-role-type="Finance">' +
+			  escapeHtml(__("Record Finance Stamp")) +
+			  "</button>" +
+			  "</div>"
+			: "";
+
+		const adjHtml =
+			adjustments.length > 0
+				? "<ul>" +
+				  adjustments
+						.map(function (a) {
+							return (
+								"<li><a href=\"/app/ipc-adjustment/" +
+								encodeURIComponent(a.name) +
+								'">' +
+								escapeHtml(a.name) +
+								"</a> — " +
+								escapeHtml(a.adjustment_type) +
+								" (" +
+								escapeHtml(a.status) +
+								", " +
+								escapeHtml(a.variance) +
+								")</li>"
+							);
+						})
+						.join("") +
+				  "</ul>"
+				: '<p class="text-muted">' + escapeHtml(__("No governed IPC Adjustments linked.")) + "</p>";
+
+		return (
+			'<section class="ct-ipc-panel">' +
+			"<h3>" +
+			escapeHtml(__("D12 Negative & Adjustment Governance")) +
+			"</h3>" +
+			"<ul>" +
+			"<li>" +
+			escapeHtml(__("Case 1 Negative Lines: {0}", [d12.negative_line_count || 0])) +
+			"</li>" +
+			"<li>" +
+			escapeHtml(
+				__("Case 2 Negative Net Status: {0}", [
+					d12.is_negative_net ? __("Pending 3-Party Reconciliation") : __("Not Triggered"),
+				])
+			) +
+			" (QS: " +
+			escapeHtml(d12.qs_reconciled_by || "—") +
+			" | Comm: " +
+			escapeHtml(d12.commercial_approver || "—") +
+			" | Fin: " +
+			escapeHtml(d12.finance_verified_by || "—") +
+			")</li>" +
+			"<li>" +
+			escapeHtml(
+				__("Case 3 Zero-Net / FD-12 Status: {0}", [header.invoicing_status || "Pending Invoice"])
+			) +
+			"</li>" +
+			"</ul>" +
+			fd06Notice +
+			stampButtons +
+			"<h4>" +
+			escapeHtml(__("Case 4 Linked IPC Adjustments ({0})", [adjustments.length])) +
+			"</h4>" +
+			adjHtml +
+			"</section>"
+		);
+	}
+
+	function renderEvidenceDrawerContent(item, snapshots, header) {
+		const snapList = Array.isArray(snapshots) ? snapshots : [];
+		const h = header || {};
+		const snapRows = snapList
+			.map(function (s) {
+				const pmLinks = (s.progress_measurement_ids || [])
+					.map(function (pm) {
+						return (
+							'<a href="/app/progress-measurement/' +
+							encodeURIComponent(pm) +
+							'" target="_blank" rel="noopener">' +
+							escapeHtml(pm) +
+							"</a>"
+						);
+					})
+					.join(", ");
+				const revLinks = (s.revision_ids || [])
+					.map(function (rev) {
+						return (
+							'<a href="/app/boq-quantity-revision/' +
+							encodeURIComponent(rev) +
+							'" target="_blank" rel="noopener">' +
+							escapeHtml(rev) +
+							"</a>"
+						);
+					})
+					.join(", ");
+				return (
+					"<tr>" +
+					'<th scope="row">' +
+					escapeHtml(s.boq_item_stage || s.node_type) +
+					"</th>" +
+					"<td>" +
+					escapeHtml(s.location_ref || s.wbs_path_snapshot || "—") +
+					"</td>" +
+					'<td class="is-num">' +
+					escapeHtml(s.cum_accepted_qty) +
+					"</td>" +
+					'<td class="is-num">' +
+					escapeHtml(s.percent_retention) +
+					"%</td>" +
+					"<td>" +
+					(pmLinks || "—") +
+					"</td>" +
+					"<td>" +
+					(revLinks || "—") +
+					"</td></tr>"
+				);
+			})
+			.join("");
+
+		const pdfMeta = h.owner_ipc_document
+			? "<p><strong>" +
+			  escapeHtml(__("Owner Signed PDF Reference")) +
+			  ":</strong> " +
+			  escapeHtml(h.owner_ipc_reference || "—") +
+			  "<br><strong>SHA-256:</strong> <code>" +
+			  escapeHtml(h.owner_ipc_document_hash || "—") +
+			  "</code></p>"
+			: '<p class="text-muted">' +
+			  escapeHtml(__("No signed consultant PDF attached yet.")) +
+			  "</p>";
+
+		return (
+			"<p><strong>" +
+			escapeHtml(item ? item.boq_item : "") +
+			"</strong> — " +
+			escapeHtml((item && item.wbs_path_summary) || "") +
+			"</p>" +
+			'<div tabindex="0" role="region" aria-label="' +
+			escapeHtml(__("Frozen Measurement Snapshot")) +
+			'" class="ct-ipc-table-wrapper">' +
+			'<table class="ct-ipc-table"><thead><tr>' +
+			'<th scope="col">' +
+			escapeHtml(__("Stage / Node")) +
+			"</th>" +
+			'<th scope="col">' +
+			escapeHtml(__("Location / WBS")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Cum Accepted")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Progress Ded %")) +
+			"</th>" +
+			'<th scope="col">' +
+			escapeHtml(__("Progress Measurements")) +
+			"</th>" +
+			'<th scope="col">' +
+			escapeHtml(__("BOQ Revisions")) +
+			"</th>" +
+			"</tr></thead><tbody>" +
+			(snapRows ||
+				'<tr><td colspan="6">' +
+					escapeHtml(__("No measurement snapshot rows recorded.")) +
+					"</td></tr>") +
+			"</tbody></table></div>" +
+			pdfMeta +
+			'<div class="ct-ipc-pdf-slot"></div>'
+		);
+	}
+
+	function renderRateBandsContent(item) {
+		const bands = Array.isArray(item && item.rate_bands) ? item.rate_bands : [];
+		if (bands.length === 0) {
+			return (
+				"<p>" +
+				escapeHtml(
+					__("Uniform contract rate: {0} ({1})", [
+						(item && item.applicable_rate) || "0",
+						(item && item.rate_basis_snapshot) || "Contract Rate Unchanged",
+					])
+				) +
+				"</p>"
+			);
+		}
+		return (
+			"<p><strong>" +
+			escapeHtml((item && item.rate_basis_snapshot) || "") +
+			"</strong></p>" +
+			'<table class="ct-ipc-table"><thead><tr>' +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("From Qty")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("To Qty")) +
+			"</th>" +
+			'<th scope="col" class="is-num">' +
+			escapeHtml(__("Unit Rate")) +
+			"</th>" +
+			"</tr></thead><tbody>" +
+			bands
+				.map(function (b) {
+					return (
+						"<tr>" +
+						'<td class="is-num">' +
+						escapeHtml(b.from_qty !== undefined ? b.from_qty : b.start_qty || "0") +
+						"</td>" +
+						'<td class="is-num">' +
+						escapeHtml(b.to_qty !== undefined && b.to_qty !== null ? b.to_qty : "∞") +
+						"</td>" +
+						'<td class="is-num">' +
+						escapeHtml(b.rate !== undefined ? b.rate : b.unit_price || "0") +
+						"</td></tr>"
+					);
+				})
+				.join("") +
+			"</tbody></table>"
+		);
+	}
+
+	function attachPdfIframeSafe(containerEl, pdfUrl, titleText) {
+		if (!containerEl || !isSafeSameOriginUrl(pdfUrl)) return;
+		const slot = containerEl.querySelector(".ct-ipc-pdf-slot");
+		if (!slot) return;
+		slot.textContent = "";
+		const iframe = document.createElement("iframe");
+		iframe.title = titleText || "Owner Signed IPC Document";
+		iframe.src = pdfUrl;
+		iframe.style.width = "100%";
+		iframe.style.height = "360px";
+		iframe.style.border = "1px solid var(--border-color, #cbd5e1)";
+		iframe.style.borderRadius = "6px";
+		slot.appendChild(iframe);
+	}
+
+	function openNativeDialog(opts) {
+		const doc = typeof document !== "undefined" ? document : null;
+		if (!doc || !doc.body || typeof doc.createElement !== "function") {
+			return null;
+		}
+		const dialogId = (opts && opts.id) || "ct-ipc-modal-dialog";
+		const existing = doc.getElementById(dialogId);
+		if (existing) existing.remove();
+
+		const dialog = doc.createElement("dialog");
+		dialog.id = dialogId;
+		dialog.className = "ct-ipc-dialog";
+		const titleId = `${dialogId}-title`;
+		dialog.setAttribute("aria-labelledby", titleId);
+		if (opts && opts.allowBackdropClose) {
+			dialog.setAttribute("closedby", "any");
+		}
+
+		const headerEl = doc.createElement("div");
+		headerEl.className = "ct-ipc-dialog-header";
+		const h1 = doc.createElement("h1");
+		h1.id = titleId;
+		h1.textContent = (opts && opts.title) || "";
+		const closeBtn = doc.createElement("button");
+		closeBtn.type = "button";
+		closeBtn.className = "ct-ipc-action-btn";
+		closeBtn.textContent = __("Close");
+		closeBtn.addEventListener("click", function () {
+			if (typeof dialog.close === "function") dialog.close("close");
+		});
+		headerEl.appendChild(h1);
+		headerEl.appendChild(closeBtn);
+
+		const bodyEl = doc.createElement("div");
+		bodyEl.className = "ct-ipc-dialog-body";
+		if (opts && opts.bodyHtml) {
+			safeSetHtml(bodyEl, opts.bodyHtml);
+		}
+		if (opts && typeof opts.onBuildDom === "function") {
+			opts.onBuildDom(bodyEl, dialog);
+		}
+
+		dialog.appendChild(headerEl);
+		dialog.appendChild(bodyEl);
+		doc.body.appendChild(dialog);
+
+		if (
+			opts &&
+			opts.allowBackdropClose &&
+			typeof HTMLDialogElement !== "undefined" &&
+			!("closedBy" in HTMLDialogElement.prototype)
+		) {
+			let pressedOutside = false;
+			const outside = function (e) {
+				const r = dialog.getBoundingClientRect();
+				return (
+					e.clientX < r.left ||
+					e.clientX > r.right ||
+					e.clientY < r.top ||
+					e.clientY > r.bottom
+				);
+			};
+			dialog.addEventListener("pointerdown", function (e) {
+				pressedOutside = outside(e);
+			});
+			dialog.addEventListener("pointerup", function (e) {
+				if (pressedOutside && outside(e) && typeof dialog.close === "function") {
+					dialog.close("backdrop");
+				}
+			});
+		}
+
+		dialog.addEventListener("close", function () {
+			const retVal = dialog.returnValue || "";
+			dialog.returnValue = "";
+			if (opts && typeof opts.onClose === "function") {
+				opts.onClose(retVal);
+			}
+			dialog.remove();
+		});
+
+		if (typeof dialog.showModal === "function") {
+			dialog.showModal();
+		} else {
+			dialog.setAttribute("open", "");
+		}
+		return dialog;
+	}
+
+	function renderWorkbenchShellHtml(data, activeFilters) {
+		const counts = computeWorkbenchBadgeSummary(data);
+		const filtered = filterWorkbenchItems(data.items, activeFilters);
+		const f = activeFilters || {};
+		const h = (data && data.header) || {};
+		const cur = (data && data.kpis && data.kpis.currency) || h.currency || "EGP";
+		const prec = Number((data && data.kpis && data.kpis.rounding_precision) || 2);
+
+		const filterBtn = function (key, label, count) {
+			const pressed = f[key] ? "true" : "false";
+			return (
+				'<button type="button" class="ct-ipc-filter-btn" data-filter-key="' +
+				key +
+				'" aria-pressed="' +
+				pressed +
+				'">' +
+				escapeHtml(label) +
+				" (" +
+				count +
+				")</button>"
+			);
+		};
+
+		return (
+			'<div class="ct-ipc-wb-header">' +
+			'<h2 class="ct-ipc-wb-title">' +
+			escapeHtml(__("Commercial Reconciliation Workbench")) +
+			" — " +
+			escapeHtml(h.certificate_number || h.name || "") +
+			"</h2>" +
+			'<span class="text-muted">' +
+			escapeHtml(__("Showing {0} of {1} items", [filtered.length, counts.total])) +
+			"</span>" +
+			"</div>" +
+			renderKpiRibbonHtml(data) +
+			'<div class="ct-ipc-wb-toolbar" role="toolbar" aria-label="' +
+			escapeHtml(__("Workbench Item Filters")) +
+			'">' +
+			filterBtn("varianceOnly", __("Show Only Items With Variance"), counts.variance) +
+			filterBtn("wipOnly", __("Show Only Uncertified WIP > 0"), counts.wip) +
+			filterBtn("voAttentionOnly", __("Show Only VO Attention Required"), counts.voAttention) +
+			filterBtn("negativeOnly", __("Show Only Negative / D12 Lines"), counts.negative) +
+			'<label class="sr-only" for="ct-ipc-wb-search">' +
+			escapeHtml(__("Search BOQ items")) +
+			"</label>" +
+			'<input id="ct-ipc-wb-search" class="ct-ipc-search-input" type="search" value="' +
+			escapeHtml(f.searchText || "") +
+			'" placeholder="' +
+			escapeHtml(__("Filter by item or structure...")) +
+			'">' +
+			"</div>" +
+			renderItemsTableHtml(filtered, {
+				currency: cur,
+				precision: prec,
+				canEditOverrides: h.can_edit_overrides,
+			}) +
+			'<div class="ct-ipc-panels-grid">' +
+			renderFinancialSummaryHtml(data.financial_summary, cur, prec) +
+			renderD12StatusPanelHtml(data) +
+			"</div>"
+		);
+	}
+
+	function getWorkbenchMountNode(frm) {
+		if (!frm || !frm.fields_dict || typeof document === "undefined") return null;
+		const anchor =
+			(frm.layout && frm.layout.wrapper && frm.layout.wrapper[0]) ||
+			(frm.$wrapper && frm.$wrapper[0]);
+		if (!anchor) return null;
+		let host = anchor.querySelector(".ct-ipc-workbench");
+		if (!host) {
+			host = document.createElement("div");
+			host.className = "ct-ipc-workbench";
+			const formMain = anchor.querySelector(".form-page") || anchor;
+			formMain.prepend(host);
+		}
+		return host;
+	}
+
+	function openInlineOverrideModal(frm, doctype, row, onSaved) {
+		const isCert = doctype === "IPC Contract Certificate";
+		const bodyHtml =
+			'<form class="ct-ipc-override-form">' +
+			"<p><strong>" +
+			escapeHtml(row.boq_item) +
+			"</strong> (" +
+			escapeHtml(row.boq_header) +
+			")</p>" +
+			'<div class="form-group">' +
+			'<label for="ct-ov-qty">' +
+			escapeHtml(__("Certified Cum Qty")) +
+			"</label>" +
+			'<input id="ct-ov-qty" name="current_certified_cum_qty" type="number" step="any" class="form-control" value="' +
+			escapeHtml(row.current_certified_cum_qty) +
+			'"></div>' +
+			'<div class="form-group">' +
+			'<label for="ct-ov-cap">' +
+			escapeHtml(__("Committee Cap Qty (leave blank to clear)")) +
+			"</label>" +
+			'<input id="ct-ov-cap" name="committee_cap_qty" type="number" step="any" class="form-control" value="' +
+			escapeHtml(row.committee_cap_qty === null ? "" : row.committee_cap_qty) +
+			'"></div>' +
+			'<div class="form-group">' +
+			'<label for="ct-ov-val">' +
+			escapeHtml(__("Owner Certified Value")) +
+			"</label>" +
+			'<input id="ct-ov-val" name="owner_certified_value" type="number" step="any" class="form-control" value="' +
+			escapeHtml(row.owner_certified_value) +
+			'"></div>' +
+			'<div class="form-group">' +
+			'<label for="ct-ov-code">' +
+			escapeHtml(__("Override Reason Code")) +
+			"</label>" +
+			'<select id="ct-ov-code" name="override_reason_code" class="form-control">' +
+			[
+				"",
+				"Consultant Disputed Qty",
+				"Rate Pending",
+				"Owner Deduction Format",
+				"Retention Adjustment",
+				"Rounding",
+				"Committee Cap",
+				"Advance Adjustment",
+				"Other",
+			]
+				.map(function (c) {
+					const sel = c === (row.override_reason_code || "") ? " selected" : "";
+					return '<option value="' + escapeHtml(c) + '"' + sel + ">" + escapeHtml(c || "—") + "</option>";
+				})
+				.join("") +
+			"</select></div>" +
+			'<div class="form-group">' +
+			'<label for="ct-ov-reason">' +
+			escapeHtml(__("Override Reason")) +
+			"</label>" +
+			'<textarea id="ct-ov-reason" name="override_reason" rows="2" class="form-control">' +
+			escapeHtml(row.override_reason || "") +
+			"</textarea></div>" +
+			'<div class="form-group">' +
+			'<label for="ct-ov-neg">' +
+			escapeHtml(__("D12 Negative Classification")) +
+			"</label>" +
+			'<select id="ct-ov-neg" name="negative_classification" class="form-control">' +
+			["None", "Quantity Movement", "Value Movement", "Commercial Adjustment"]
+				.map(function (c) {
+					const sel = c === (row.negative_classification || "None") ? " selected" : "";
+					return '<option value="' + escapeHtml(c) + '"' + sel + ">" + escapeHtml(c) + "</option>";
+				})
+				.join("") +
+			"</select></div>" +
+			'<button type="submit" class="btn btn-primary btn-sm">' +
+			escapeHtml(__("Save Override")) +
+			"</button>" +
+			"</form>";
+
+		openNativeDialog({
+			id: "ct-ipc-override-dialog",
+			title: __("Edit Item Override"),
+			bodyHtml,
+			allowBackdropClose: false,
+			onBuildDom: function (bodyEl, dialogEl) {
+				const form = bodyEl.querySelector(".ct-ipc-override-form");
+				if (!form) return;
+				form.addEventListener("submit", function (e) {
+					e.preventDefault();
+					const qtyVal = form.querySelector("#ct-ov-qty").value;
+					const capVal = form.querySelector("#ct-ov-cap").value;
+					const valVal = form.querySelector("#ct-ov-val").value;
+					const entry = {
+						boq_item: row.boq_item,
+						current_certified_cum_qty: qtyVal,
+						committee_cap_qty: capVal === "" ? null : capVal,
+						owner_certified_value: valVal,
+						approved_value: valVal,
+						override_reason_code: form.querySelector("#ct-ov-code").value,
+						override_reason: form.querySelector("#ct-ov-reason").value,
+						negative_classification: form.querySelector("#ct-ov-neg").value,
+					};
+					const payload = isCert ? { [row.boq_header]: [entry] } : [entry];
+					frappe.call({
+						method: "construction.api.ipc_api.save_ipc_workbench_overrides",
+						args: {
+							doctype,
+							docname: frm.doc.name,
+							item_overrides: JSON.stringify(payload),
+						},
+						callback: function (r) {
+							if (typeof dialogEl.close === "function") dialogEl.close("saved");
+							if (r && r.message && typeof onSaved === "function") {
+								onSaved(r.message);
+							}
+							if (typeof frm.reload_doc === "function") {
+								frm.reload_doc();
+							}
+						},
+					});
+				});
+			},
+		});
+	}
+
+	function mountWorkbench(frm, doctype) {
+		if (!frm || !frm.doc || (typeof frm.is_new === "function" && frm.is_new())) {
+			return;
+		}
+		const host = getWorkbenchMountNode(frm);
+		if (!host || typeof frappe === "undefined" || typeof frappe.call !== "function") {
+			return;
+		}
+		const state = (frm.__ct_workbench_state = frm.__ct_workbench_state || {
+			filters: {
+				varianceOnly: false,
+				wipOnly: false,
+				voAttentionOnly: false,
+				negativeOnly: false,
+				searchText: "",
+			},
+			data: null,
+		});
+
+		function redraw() {
+			if (!state.data) return;
+			safeSetHtml(host, renderWorkbenchShellHtml(state.data, state.filters));
+		}
+
+		if (!host.dataset.ctBound) {
+			host.dataset.ctBound = "1";
+			host.addEventListener("click", function (e) {
+				const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+				if (!btn || !state.data) return;
+				const filterKey = btn.getAttribute("data-filter-key");
+				if (filterKey && filterKey in state.filters) {
+					state.filters[filterKey] = !state.filters[filterKey];
+					redraw();
+					return;
+				}
+				const action = btn.getAttribute("data-action");
+				const boqItem = btn.getAttribute("data-boq-item");
+				if (action === "inspect-evidence" && boqItem) {
+					const row = (state.data.items || []).find((x) => x.boq_item === boqItem);
+					const snaps = (state.data.snapshots_by_item || {})[boqItem] || [];
+					openNativeDialog({
+						id: "ct-ipc-evidence-dialog",
+						title: __("Measurement & PDF Evidence Drill-Down"),
+						bodyHtml: renderEvidenceDrawerContent(row, snaps, state.data.header),
+						allowBackdropClose: true,
+						onBuildDom: function (bodyEl) {
+							if (state.data.header && state.data.header.owner_ipc_document) {
+								attachPdfIframeSafe(
+									bodyEl,
+									state.data.header.owner_ipc_document,
+									__("Owner Signed IPC Document Preview")
+								);
+							}
+						},
+					});
+				} else if (action === "inspect-bands" && boqItem) {
+					const row = (state.data.items || []).find((x) => x.boq_item === boqItem);
+					openNativeDialog({
+						id: "ct-ipc-bands-dialog",
+						title: __("Rate Bands Valuation Breakdown"),
+						bodyHtml: renderRateBandsContent(row),
+						allowBackdropClose: true,
+					});
+				} else if (action === "edit-override" && boqItem) {
+					const row = (state.data.items || []).find((x) => x.boq_item === boqItem);
+					if (row) {
+						openInlineOverrideModal(frm, doctype, row, function (freshData) {
+							state.data = freshData;
+							redraw();
+						});
+					}
+				} else if (action === "d12-stamp") {
+					const roleType = btn.getAttribute("data-role-type");
+					const method =
+						doctype === "IPC Contract Certificate"
+							? "construction.api.ipc_api.record_contract_negative_reconciliation_stamp"
+							: "construction.api.ipc_api.record_negative_reconciliation_stamp";
+					const args =
+						doctype === "IPC Contract Certificate"
+							? { cert_name: frm.doc.name, role_type: roleType }
+							: { ipc_name: frm.doc.name, role_type: roleType };
+					frappe.call({
+						method,
+						args,
+						callback: function () {
+							if (typeof frm.reload_doc === "function") frm.reload_doc();
+						},
+					});
+				}
+			});
+			host.addEventListener("input", function (e) {
+				if (e.target && e.target.id === "ct-ipc-wb-search") {
+					state.filters.searchText = e.target.value || "";
+					redraw();
+					const inputEl = host.querySelector("#ct-ipc-wb-search");
+					if (inputEl && typeof inputEl.focus === "function") {
+						inputEl.focus();
+					}
+				}
+			});
+		}
+
+		frappe.call({
+			type: "GET",
+			method: "construction.api.ipc_api.get_ipc_workbench_data",
+			args: { doctype, docname: frm.doc.name },
+			callback: function (r) {
+				if (r && r.message) {
+					state.data = r.message;
+					redraw();
+				}
+			},
+		});
+	}
+
+	function configureCertificateForm(frm) {
+		if (!frm || !frm.doc) return;
+		const terminalStates = new Set([
+			"Commercial Approved",
+			"Opening Locked",
+			"Rejected",
+			"Superseded",
+		]);
+		if (terminalStates.has(frm.doc.status) && typeof frm.set_read_only === "function") {
+			frm.set_read_only();
+		}
+		if (typeof frm.is_new === "function" && frm.is_new()) {
+			return;
+		}
+		mountWorkbench(frm, frm.doctype);
+
+		if (typeof frm.add_custom_button === "function") {
+			frm.add_custom_button(__("Refresh Workbench"), function () {
+				mountWorkbench(frm, frm.doctype);
+			});
+
+			const printFormat =
+				frm.doctype === "IPC Contract Certificate"
+					? "Construction Bilingual IPC Contract Certificate"
+					: "Construction Bilingual IPC Calculation";
+			frm.add_custom_button(__("Print Bilingual Certificate"), function () {
+				if (typeof frappe !== "undefined" && frappe.utils && typeof frappe.utils.print === "function") {
+					frappe.utils.print(frm.doctype, frm.doc.name, printFormat);
+				} else if (typeof window !== "undefined" && window.open) {
+					const url =
+						"/printview?doctype=" +
+						encodeURIComponent(frm.doctype) +
+						"&name=" +
+						encodeURIComponent(frm.doc.name) +
+						"&format=" +
+						encodeURIComponent(printFormat);
+					window.open(url, "_blank", "noopener");
+				}
+			});
+
+			if (frm.doc.owner_ipc_document) {
+				frm.add_custom_button(__("Preview Owner Signed PDF"), function () {
+					openNativeDialog({
+						id: "ct-ipc-owner-pdf-dialog",
+						title: __("Owner Signed IPC Document"),
+						bodyHtml:
+							"<p><strong>" +
+							escapeHtml(__("Reference")) +
+							":</strong> " +
+							escapeHtml(frm.doc.owner_ipc_reference || "—") +
+							"<br><strong>SHA-256:</strong> <code>" +
+							escapeHtml(frm.doc.owner_ipc_document_hash || "—") +
+							'</code></p><div class="ct-ipc-pdf-slot"></div>',
+						allowBackdropClose: true,
+						onBuildDom: function (bodyEl) {
+							attachPdfIframeSafe(
+								bodyEl,
+								frm.doc.owner_ipc_document,
+								__("Owner Signed IPC Document Preview")
+							);
+						},
+					});
+				});
+			}
+
+			if (
+				frm.doc.status === "Commercial Approved" &&
+				Number(frm.doc.is_opening_baseline || 0) === 0 &&
+				(frm.doctype !== "IPC Calculation" || !frm.doc.contract_certificate) &&
+				typeof frappe !== "undefined" &&
+				typeof frappe.new_doc === "function"
+			) {
+				frm.add_custom_button(__("Create IPC Adjustment"), function () {
+					const defaults =
+						frm.doctype === "IPC Contract Certificate"
+							? {
+									source_certificate_type: "IPC Contract Certificate",
+									original_contract_certificate: frm.doc.name,
+							  }
+							: {
+									source_certificate_type: "IPC Calculation",
+									original_ipc_calculation: frm.doc.name,
+							  };
+					frappe.new_doc("IPC Adjustment", defaults);
+				});
+			}
+		}
+	}
+
+	const exported = {
+		escapeHtml,
+		sanitizeUntrustedHtml,
+		safeSetHtml,
+		isSafeSameOriginUrl,
+		filterWorkbenchItems,
+		computeWorkbenchBadgeSummary,
+		renderKpiRibbonHtml,
+		renderItemsTableHtml,
+		renderFinancialSummaryHtml,
+		renderD12StatusPanelHtml,
+		renderEvidenceDrawerContent,
+		renderRateBandsContent,
+		renderWorkbenchShellHtml,
+		attachPdfIframeSafe,
+		openNativeDialog,
+		mountWorkbench,
+		configureCertificateForm,
+	};
+
+	if (typeof root !== "undefined") {
+		root.ConstructionIPCWorkbench = exported;
+	}
+	if (typeof module !== "undefined" && module.exports) {
+		module.exports = exported;
+	}
+})(typeof window !== "undefined" ? window : globalThis);

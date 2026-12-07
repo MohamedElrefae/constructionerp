@@ -1,0 +1,635 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const WORKBENCH_JS = path.resolve(__dirname, "..", "public", "js", "ipc_workbench.js");
+const IPC_CALC_JS = path.resolve(
+	__dirname,
+	"..",
+	"construction",
+	"doctype",
+	"ipc_calculation",
+	"ipc_calculation.js"
+);
+const IPC_CERT_JS = path.resolve(
+	__dirname,
+	"..",
+	"construction",
+	"doctype",
+	"ipc_contract_certificate",
+	"ipc_contract_certificate.js"
+);
+const IPC_ADJ_JS = path.resolve(
+	__dirname,
+	"..",
+	"construction",
+	"doctype",
+	"ipc_adjustment",
+	"ipc_adjustment.js"
+);
+
+class FakeElement {
+	constructor(tagName, ownerDocument) {
+		this.tagName = String(tagName || "div").toUpperCase();
+		this.ownerDocument = ownerDocument;
+		this.id = "";
+		this.className = "";
+		this.attributes = {};
+		this.children = [];
+		this.parentNode = null;
+		this.listeners = {};
+		this.style = {};
+		this.returnValue = "";
+		this._innerHTML = "";
+		this._textContent = "";
+		this.src = "";
+		this.title = "";
+		this.type = "";
+		this.shownModal = false;
+	}
+	set innerHTML(val) {
+		this._innerHTML = String(val || "");
+		if (this._innerHTML.includes('class="ct-ipc-pdf-slot"')) {
+			const slot = new FakeElement("div", this.ownerDocument);
+			slot.className = "ct-ipc-pdf-slot";
+			this.appendChild(slot);
+		}
+	}
+	get innerHTML() {
+		return this._innerHTML;
+	}
+	set textContent(val) {
+		this._textContent = String(val || "");
+		if (this._textContent === "") {
+			this.children = [];
+		}
+	}
+	get textContent() {
+		return this._textContent;
+	}
+	setAttribute(k, v) {
+		this.attributes[k] = String(v);
+	}
+	getAttribute(k) {
+		return this.attributes[k];
+	}
+	appendChild(child) {
+		child.parentNode = this;
+		this.children.push(child);
+		return child;
+	}
+	remove() {
+		if (this.parentNode) {
+			this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+			this.parentNode = null;
+		}
+	}
+	addEventListener(type, fn) {
+		(this.listeners[type] ||= []).push(fn);
+	}
+	dispatchEvent(type, ev) {
+		for (const fn of this.listeners[type] || []) {
+			fn(ev || { target: this });
+		}
+	}
+	querySelector(sel) {
+		const cls = sel.startsWith(".") ? sel.slice(1) : null;
+		for (const child of this.children) {
+			if (cls && child.className.split(/\s+/).includes(cls)) {
+				return child;
+			}
+			const nested = child.querySelector(sel);
+			if (nested) return nested;
+		}
+		return null;
+	}
+	showModal() {
+		this.shownModal = true;
+		this.attributes.open = "";
+	}
+	close(val) {
+		this.shownModal = false;
+		if (val !== undefined) this.returnValue = val;
+		this.dispatchEvent("close", { type: "close" });
+	}
+	getBoundingClientRect() {
+		return { left: 100, right: 500, top: 100, bottom: 500 };
+	}
+}
+
+function createFakeDocument() {
+	const doc = {
+		body: null,
+		createElement(tag) {
+			return new FakeElement(tag, doc);
+		},
+		getElementById(id) {
+			const stack = [...(doc.body ? doc.body.children : [])];
+			while (stack.length) {
+				const node = stack.shift();
+				if (node.id === id) return node;
+				stack.push(...node.children);
+			}
+			return null;
+		},
+	};
+	doc.body = new FakeElement("body", doc);
+	return doc;
+}
+
+function loadWorkbenchHarness({ callHandler } = {}) {
+	const handlers = {};
+	const calls = [];
+	const newDocs = [];
+	const prints = [];
+	const doc = createFakeDocument();
+
+	const frappeStub = {
+		ui: {
+			form: {
+				on(doctype, cfg) {
+					handlers[doctype] = cfg;
+				},
+			},
+		},
+		utils: {
+			print(dt, dn, fmt) {
+				prints.push({ dt, dn, fmt });
+			},
+		},
+		call(opts) {
+			calls.push(opts);
+			if (typeof callHandler === "function") return callHandler(opts);
+		},
+		new_doc(dt, defaults) {
+			newDocs.push({ dt, defaults });
+		},
+		prompt(fields, cb, title, label) {
+			calls.push({ prompt: true, fields, cb, title, label });
+		},
+		show_alert() {},
+	};
+
+	const __ = (text, args) => {
+		if (!Array.isArray(args)) return text;
+		return String(text).replace(/\{(\d+)\}/g, (_m, idx) =>
+			args[Number(idx)] !== undefined ? String(args[Number(idx)]) : ""
+		);
+	};
+
+	const windowObj = {
+		document: doc,
+		__: __,
+		frappe: frappeStub,
+		Element: function Element() {},
+		HTMLDialogElement: function HTMLDialogElement() {},
+		console,
+	};
+	windowObj.window = windowObj;
+	windowObj.globalThis = windowObj;
+
+	const ctx = vm.createContext(windowObj);
+	vm.runInContext(fs.readFileSync(WORKBENCH_JS, "utf8"), ctx, { filename: WORKBENCH_JS });
+	vm.runInContext(fs.readFileSync(IPC_CALC_JS, "utf8"), ctx, { filename: IPC_CALC_JS });
+	vm.runInContext(fs.readFileSync(IPC_CERT_JS, "utf8"), ctx, { filename: IPC_CERT_JS });
+	vm.runInContext(fs.readFileSync(IPC_ADJ_JS, "utf8"), ctx, { filename: IPC_ADJ_JS });
+
+	return {
+		wb: windowObj.ConstructionIPCWorkbench,
+		handlers,
+		calls,
+		newDocs,
+		prints,
+		doc,
+		frappeStub,
+	};
+}
+
+function sampleWorkbenchPayload() {
+	return {
+		header: {
+			doctype: "IPC Calculation",
+			name: "IPC-BOQ-SA-002",
+			certificate_number: "IPC-BOQ-SA-002",
+			status: "Commercial Approved",
+			invoicing_status: "Pending Invoice",
+			owner_ipc_reference: "OWN-002",
+			owner_ipc_document: "/private/files/ipc002_signed.pdf",
+			owner_ipc_document_hash: "a".repeat(64),
+			can_edit_overrides: true,
+		},
+		kpis: {
+			currency: "EGP",
+			rounding_precision: 2,
+			contract_revised_value: "150000.00",
+			cumulative_accepted_measured_value: "65000.00",
+			system_calculated_gross: "47625.00",
+			owner_certified_gross: "45625.00",
+			approved_gross: "45625.00",
+			gross_override_variance: "-2000.00",
+			expected_invoice_grand_total: "47924.50",
+			approved_net_payable: "37883.35",
+			total_uncertified_wip_qty: "5.00",
+			total_uncertified_wip_value: "6500.00",
+			remaining_advance_balance: "7175.00",
+			remaining_advance_balance_available: true,
+			initial_retention_held: "2281.25",
+			initial_retention_held_available: true,
+			final_retention_held: "Unavailable (not snapshotted)",
+			final_retention_held_available: false,
+		},
+		items: [
+			{
+				boq_item: "ITEM-RC-01",
+				boq_header: "BOQ-SA",
+				boq_structure: "1.1",
+				wbs_path_summary: "Zone A / Villa 1",
+				accepted_measured_cum_qty: "80",
+				prior_certified_cum_qty: "50",
+				current_certified_cum_qty: "75",
+				uncertified_wip_qty: "5",
+				uncertified_wip_value: "6500.00",
+				tolerance_reference_qty: "100",
+				tolerance_ceiling_qty: "125",
+				beyond_tolerance_exposure_qty: "0",
+				system_calculated_value: "42250.00",
+				owner_certified_value: "32500.00",
+				approved_value: "32500.00",
+				variance_qty: "-5",
+				variance_value: "-9750.00",
+				override_reason_code: "COMMITTEE_CAP",
+				rate_basis_snapshot: "Two-Band Rate",
+				rate_bands: [
+					{ from_qty: "0", to_qty: "100", rate: "1300.00" },
+					{ from_qty: "100", to_qty: null, rate: "1100.00" },
+				],
+				has_variance: true,
+				has_wip: true,
+				is_vo_attention: false,
+				is_negative_line: false,
+			},
+			{
+				boq_item: "ITEM-PIPE-02",
+				boq_header: "BOQ-TA",
+				boq_structure: "2.1",
+				wbs_path_summary: "External Mains",
+				accepted_measured_cum_qty: "130",
+				prior_certified_cum_qty: "100",
+				current_certified_cum_qty: "130",
+				uncertified_wip_qty: "0",
+				uncertified_wip_value: "0.00",
+				tolerance_reference_qty: "100",
+				tolerance_ceiling_qty: "125",
+				beyond_tolerance_exposure_qty: "5",
+				system_calculated_value: "13125.00",
+				owner_certified_value: "13125.00",
+				approved_value: "13125.00",
+				variance_qty: "0",
+				variance_value: "0.00",
+				override_reason_code: "",
+				rate_basis_snapshot: "Contract Rate Unchanged",
+				rate_bands: [],
+				has_variance: false,
+				has_wip: false,
+				is_vo_attention: true,
+				is_negative_line: false,
+			},
+			{
+				boq_item: "ITEM-ADJ-03",
+				boq_header: "BOQ-SA",
+				boq_structure: "1.2",
+				wbs_path_summary: "Backfill Reversal",
+				accepted_measured_cum_qty: "18",
+				prior_certified_cum_qty: "20",
+				current_certified_cum_qty: "18",
+				uncertified_wip_qty: "0",
+				uncertified_wip_value: "0.00",
+				tolerance_reference_qty: "50",
+				tolerance_ceiling_qty: "62.5",
+				beyond_tolerance_exposure_qty: "0",
+				system_calculated_value: "-500.00",
+				owner_certified_value: "-500.00",
+				approved_value: "-500.00",
+				variance_qty: "0",
+				variance_value: "0.00",
+				negative_classification: "Quantity Movement",
+				has_variance: false,
+				has_wip: false,
+				is_vo_attention: false,
+				is_negative_line: true,
+			},
+		],
+		financial_summary: [
+			{
+				component_type: "Gross Certified Value (Total)",
+				direction: "Subtotal",
+				system_calculated_amount: "45625.00",
+				owner_certified_amount: "45625.00",
+				approved_amount: "45625.00",
+				variance_amount: "0.00",
+				cumulative_previous_amount: "50000.00",
+				cumulative_current_amount: "95625.00",
+			},
+			{
+				component_type: "Approved Net Payable",
+				direction: "Net Total",
+				system_calculated_amount: "37883.35",
+				owner_certified_amount: "37883.35",
+				approved_amount: "37883.35",
+				variance_amount: "0.00",
+				cumulative_previous_amount: "40000.00",
+				cumulative_current_amount: "77883.35",
+			},
+		],
+		snapshots_by_item: {
+			"ITEM-RC-01": [
+				{
+					boq_item_stage: "STG-1",
+					location_ref: "Villa 1",
+					cum_accepted_qty: "80",
+					percent_retention: "5",
+					progress_measurement_ids: ["PM-0001"],
+					revision_ids: ["BQR-0001"],
+				},
+			],
+		},
+		adjustments: [
+			{
+				name: "IPCA-BOQ-SA-00001",
+				adjustment_type: "Item Qty/Value Correction",
+				status: "Approved",
+				variance: "-500.00",
+			},
+		],
+		d12_summary: {
+			negative_line_count: 1,
+			is_negative_net: true,
+			fd06_invoicing_blocked: true,
+			fd06_block_message: "FD-06 gate active",
+			qs_reconciled_by: "qs@test.local",
+			commercial_approver: "",
+			finance_verified_by: "",
+		},
+	};
+}
+
+test("Workbench filters, badges, KPI cards, and legacy unavailable display render accurately", () => {
+	const { wb } = loadWorkbenchHarness();
+	const data = sampleWorkbenchPayload();
+
+	const summary = wb.computeWorkbenchBadgeSummary(data);
+	assert.deepEqual(JSON.parse(JSON.stringify(summary)), {
+		total: 3,
+		variance: 1,
+		wip: 1,
+		voAttention: 1,
+		negative: 1,
+	});
+
+	assert.equal(wb.filterWorkbenchItems(data.items, { varianceOnly: true }).length, 1);
+	assert.equal(wb.filterWorkbenchItems(data.items, { wipOnly: true })[0].boq_item, "ITEM-RC-01");
+	assert.equal(wb.filterWorkbenchItems(data.items, { voAttentionOnly: true })[0].boq_item, "ITEM-PIPE-02");
+	assert.equal(wb.filterWorkbenchItems(data.items, { negativeOnly: true })[0].boq_item, "ITEM-ADJ-03");
+	assert.equal(wb.filterWorkbenchItems(data.items, { searchText: "backfill" })[0].boq_item, "ITEM-ADJ-03");
+
+	const kpiHtml = wb.renderKpiRibbonHtml(data);
+	assert.ok(kpiHtml.includes("150,000.00"));
+	assert.ok(kpiHtml.includes("45,625.00"));
+	assert.ok(kpiHtml.includes("37,883.35"));
+	assert.ok(kpiHtml.includes("7,175.00"));
+	assert.ok(kpiHtml.includes("Unavailable (not snapshotted)"));
+
+	const finHtml = wb.renderFinancialSummaryHtml(data.financial_summary, "EGP", 2);
+	assert.ok(finHtml.includes("Gross Certified Value (Total)"));
+	assert.ok(finHtml.includes("95,625.00"));
+});
+
+test("Workbench items table, rate bands, evidence drawer, PDF iframe safety, and D12 panel", () => {
+	const { wb, doc } = loadWorkbenchHarness();
+	const data = sampleWorkbenchPayload();
+
+	const tableHtml = wb.renderItemsTableHtml(data.items, {
+		currency: "EGP",
+		precision: 2,
+		canEditOverrides: true,
+	});
+	assert.ok(tableHtml.includes('role="region"'));
+	assert.ok(tableHtml.includes('tabindex="0"'));
+	assert.ok(tableHtml.includes("<caption"));
+	assert.ok(tableHtml.includes('<th scope="col">'));
+	assert.ok(tableHtml.includes('<th scope="row">'));
+	assert.ok(tableHtml.includes('data-label="Uncertified WIP"'));
+	assert.ok(tableHtml.includes("VO Attention Required"));
+	assert.ok(tableHtml.includes('data-action="edit-override"'));
+
+	const bandHtml = wb.renderRateBandsContent(data.items[0]);
+	assert.ok(bandHtml.includes("Two-Band Rate"));
+	assert.ok(bandHtml.includes("1300.00"));
+	assert.ok(bandHtml.includes("1100.00"));
+
+	const evHtml = wb.renderEvidenceDrawerContent(
+		data.items[0],
+		data.snapshots_by_item["ITEM-RC-01"],
+		data.header
+	);
+	assert.ok(evHtml.includes("/app/progress-measurement/PM-0001"));
+	assert.ok(evHtml.includes("/app/boq-quantity-revision/BQR-0001"));
+	assert.ok(evHtml.includes("a".repeat(64)));
+
+	// Safe same-origin PDF iframe allowed; unsafe external / javascript URLs blocked
+	assert.equal(wb.isSafeSameOriginUrl("/private/files/ipc002_signed.pdf"), true);
+	assert.equal(wb.isSafeSameOriginUrl("/files/public.pdf"), true);
+	assert.equal(wb.isSafeSameOriginUrl("https://evil.example/a.pdf"), false);
+	assert.equal(wb.isSafeSameOriginUrl("javascript:alert(1)"), false);
+
+	const box = doc.createElement("div");
+	box.innerHTML = '<div class="ct-ipc-pdf-slot"></div>';
+	wb.attachPdfIframeSafe(box, "/private/files/ipc002_signed.pdf", "Signed Owner PDF");
+	const slot = box.querySelector(".ct-ipc-pdf-slot");
+	assert.equal(slot.children.length, 1);
+	assert.equal(slot.children[0].tagName, "IFRAME");
+	assert.equal(slot.children[0].src, "/private/files/ipc002_signed.pdf");
+	assert.equal(slot.children[0].title, "Signed Owner PDF");
+
+	wb.attachPdfIframeSafe(box, "https://evil.example/bad.pdf", "Blocked");
+	assert.equal(slot.children.length, 1);
+
+	const d12Html = wb.renderD12StatusPanelHtml({
+		...data,
+		header: { ...data.header, status: "Pending Reconciliation" },
+	});
+	assert.ok(d12Html.includes("FD-06 gate active"));
+	assert.ok(d12Html.includes('data-role-type="QS"'));
+	assert.ok(d12Html.includes("/app/ipc-adjustment/IPCA-BOQ-SA-00001"));
+});
+
+test("XSS sanitization and native dialog lifecycle enforce fail-closed security", () => {
+	const { wb, doc } = loadWorkbenchHarness();
+
+	assert.equal(wb.escapeHtml('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
+	const dirty =
+		'<div onclick="steal()">Safe</div><script>alert(1)</script><iframe src="x"></iframe><a href="javascript:alert(2)">Link</a><img src=x onerror=alert(3)>';
+	const cleaned = wb.sanitizeUntrustedHtml(dirty);
+	assert.ok(!cleaned.includes("<script"));
+	assert.ok(!cleaned.includes("<iframe"));
+	assert.ok(!cleaned.includes("onerror="));
+	assert.ok(!cleaned.includes("onclick="));
+	assert.ok(!cleaned.includes("javascript:"));
+
+	const host = doc.createElement("div");
+	wb.safeSetHtml(host, dirty);
+	assert.ok(!host.innerHTML.includes("<script"));
+
+	let closedReturn = null;
+	const dlg = wb.openNativeDialog({
+		id: "test-wb-dialog",
+		title: "Rate Band Detail",
+		bodyHtml: "<p>Verified</p>",
+		allowBackdropClose: true,
+		onClose: (rv) => {
+			closedReturn = rv;
+		},
+	});
+	assert.equal(dlg.shownModal, true);
+	assert.equal(dlg.getAttribute("closedby"), "any");
+	assert.equal(dlg.getAttribute("aria-labelledby"), "test-wb-dialog-title");
+	assert.ok(doc.getElementById("test-wb-dialog") !== null);
+
+	dlg.close("done");
+	assert.equal(closedReturn, "done");
+	assert.equal(doc.getElementById("test-wb-dialog"), null);
+});
+
+test("IPC Calculation, IPC Contract Certificate, and IPC Adjustment form scripts register cleanly", () => {
+	const { handlers, calls, newDocs, prints, doc } = loadWorkbenchHarness();
+
+	const makeFrm = (doctype, docData) => {
+		const buttons = {};
+		const wrapper = doc.createElement("div");
+		const formPage = doc.createElement("div");
+		formPage.className = "form-page";
+		wrapper.appendChild(formPage);
+		return {
+			doctype,
+			doc: docData,
+			$wrapper: [wrapper],
+			dfProps: [],
+			readOnly: false,
+			headline: null,
+			reloaded: false,
+			is_new: () => !docData.name,
+			add_custom_button: (label, fn) => {
+				buttons[label] = fn;
+			},
+			set_df_property: (fn, p, v) => {
+				wrapper.attributes[`${fn}:${p}`] = String(v);
+			},
+			set_value: (fn, v) => {
+				docData[fn] = v;
+			},
+			set_read_only: () => {
+				wrapper.attributes.readOnly = "1";
+			},
+			reload_doc: () => {},
+			dashboard: {
+				set_headline: (msg, color) => {
+					wrapper.attributes.headline = `${color}:${msg}`;
+				},
+			},
+			_buttons: buttons,
+			_wrapper: wrapper,
+		};
+	};
+
+	const certFrm = makeFrm("IPC Contract Certificate", {
+		name: "IPCC-001",
+		status: "Commercial Approved",
+		is_opening_baseline: 0,
+		owner_ipc_document: "/private/files/cert.pdf",
+	});
+	handlers["IPC Contract Certificate"].refresh(certFrm);
+	assert.ok(typeof certFrm._buttons["Refresh Workbench"] === "function");
+	assert.ok(typeof certFrm._buttons["Print Bilingual Certificate"] === "function");
+	assert.ok(typeof certFrm._buttons["Preview Owner Signed PDF"] === "function");
+	assert.ok(typeof certFrm._buttons["Create IPC Adjustment"] === "function");
+
+	certFrm._buttons["Print Bilingual Certificate"]();
+	assert.equal(prints[0].fmt, "Construction Bilingual IPC Contract Certificate");
+	certFrm._buttons["Create IPC Adjustment"]();
+	assert.equal(newDocs[0].dt, "IPC Adjustment");
+	assert.equal(newDocs[0].defaults.original_contract_certificate, "IPCC-001");
+
+	// Contract-bound IPC Calculation cannot create standalone adjustment button
+	const memberCalcFrm = makeFrm("IPC Calculation", {
+		name: "IPC-SA-001",
+		status: "Commercial Approved",
+		is_opening_baseline: 0,
+		contract_certificate: "IPCC-001",
+	});
+	handlers["IPC Calculation"].refresh(memberCalcFrm);
+	assert.equal(memberCalcFrm._buttons["Create IPC Adjustment"], undefined);
+
+	// IPC Adjustment script enforces terminal read-only, FD-06 notice, and action buttons
+	const adjDraftFrm = makeFrm("IPC Adjustment", {
+		name: "IPCA-BOQ-SA-00001",
+		status: "Pending Finance Review",
+		source_certificate_type: "IPC Calculation",
+		financial_effect: "Issue Supplementary/Credit Invoice",
+		variance: "-500.00",
+		finance_verified_by: "",
+	});
+	handlers["IPC Adjustment"].refresh(adjDraftFrm);
+	assert.ok(adjDraftFrm._wrapper.attributes["original_contract_certificate:hidden"] === "1");
+	assert.ok(String(adjDraftFrm._wrapper.attributes.headline).includes("FD-06 notice"));
+	adjDraftFrm._buttons["Verify Finance"]();
+	assert.ok(calls.some((c) => c.method === "construction.api.ipc_api.verify_ipc_adjustment_finance"));
+
+	const adjReverifyFrm = makeFrm("IPC Adjustment", {
+		name: "IPCA-BOQ-SA-00003",
+		status: "Pending Finance Review",
+		source_certificate_type: "IPC Calculation",
+		finance_verified_by: "finance@example.com",
+		adjusted_net_payable: "800",
+		adjusted_net_payable_is_manual: 0,
+	});
+	handlers["IPC Adjustment"].refresh(adjReverifyFrm);
+	assert.ok(typeof adjReverifyFrm._buttons["Verify Finance"] === "function");
+	handlers["IPC Adjustment"].adjusted_net_payable(adjReverifyFrm);
+	assert.equal(adjReverifyFrm.doc.adjusted_net_payable_is_manual, 1);
+	adjReverifyFrm.doc.adjusted_net_payable = "";
+	handlers["IPC Adjustment"].adjusted_net_payable(adjReverifyFrm);
+	assert.equal(adjReverifyFrm.doc.adjusted_net_payable_is_manual, 0);
+
+	// New draft: entering EGP 800 checks Manual; unchecking Manual clears EGP 800
+	const adjNewDraftFrm = makeFrm("IPC Adjustment", {
+		status: "Draft",
+		source_certificate_type: "IPC Calculation",
+		adjusted_net_payable: "",
+		adjusted_net_payable_is_manual: 0,
+	});
+	adjNewDraftFrm.doc.adjusted_net_payable = "800";
+	handlers["IPC Adjustment"].adjusted_net_payable(adjNewDraftFrm);
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable_is_manual, 1);
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable, "800");
+	adjNewDraftFrm.doc.adjusted_net_payable_is_manual = 0;
+	handlers["IPC Adjustment"].adjusted_net_payable_is_manual(adjNewDraftFrm);
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable, "");
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable_is_manual, 0);
+	adjNewDraftFrm.doc.adjusted_net_payable = "800";
+	handlers["IPC Adjustment"].adjusted_net_payable(adjNewDraftFrm);
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable, "800");
+	assert.equal(adjNewDraftFrm.doc.adjusted_net_payable_is_manual, 1);
+
+	const adjApprovedFrm = makeFrm("IPC Adjustment", {
+		name: "IPCA-BOQ-SA-00002",
+		status: "Approved",
+		source_certificate_type: "IPC Contract Certificate",
+	});
+	handlers["IPC Adjustment"].refresh(adjApprovedFrm);
+	assert.equal(adjApprovedFrm._wrapper.attributes.readOnly, "1");
+	assert.equal(adjApprovedFrm._buttons["Approve Adjustment"], undefined);
+});

@@ -1,0 +1,761 @@
+{
+  "actions": [],
+  "autoname": "format:IPCC-{project}-{#####}",
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "sb_context",
+    "project",
+    "contract_reference",
+    "lead_boq_header",
+    "lead_commercial_profile",
+    "company",
+    "customer",
+    "currency",
+    "cb_period",
+    "certificate_number",
+    "sequence_no",
+    "is_opening_baseline",
+    "previous_approved_certificate",
+    "supersedes_certificate",
+    "superseded_by_certificate",
+    "ipc_period_start",
+    "ipc_period_end",
+    "cutoff_date",
+    "status",
+    "invoicing_status",
+    "sb_policies",
+    "advance_recovery_policy",
+    "initial_retention_policy",
+    "final_retention_policy",
+    "cb_policy_snap",
+    "prices_include_vat_snapshot",
+    "vat_rate_pct_snapshot",
+    "vat_regime_snapshot",
+    "vat_withholding_applies_snapshot",
+    "vat_withholding_regime_snapshot",
+    "rounding_precision_snapshot",
+    "rounding_mode_snapshot",
+    "linked_sales_invoice",
+    "active_invoice_lock",
+    "invoice_link_audit",
+    "sb_members",
+    "members",
+    "sb_totals",
+    "cumulative_gross_before_deductions",
+    "cumulative_progress_deductions",
+    "cumulative_net_certified_work",
+    "prior_cumulative_net_certified_work",
+    "period_net_certified_work",
+    "cb_net_totals",
+    "system_calculated_net_payable",
+    "submitted_net_payable",
+    "owner_certified_net_payable",
+    "approved_net_payable",
+    "cumulative_prior_net_payable",
+    "cumulative_current_net_payable",
+    "closing_advance_balance_snapshot",
+    "closing_initial_retention_balance_snapshot",
+    "closing_final_retention_balance_snapshot",
+    "closing_balances_snapshotted",
+    "financial_summary",
+    "sb_owner_evidence",
+    "owner_ipc_reference",
+    "owner_ipc_document",
+    "owner_ipc_document_hash",
+    "consultant_certified_date",
+    "cb_override",
+    "net_override_amount",
+    "net_override_reason_code",
+    "net_override_reason",
+    "return_reason",
+    "rejection_reason",
+    "sb_audit",
+    "evidence_manifest_hash",
+    "prepared_by",
+    "submitted_by",
+    "submitted_on",
+    "consultant_recorded_by",
+    "consultant_recorded_on",
+    "cb_approvals",
+    "qs_reconciled_by",
+    "qs_reconciled_on",
+    "commercial_approver",
+    "commercial_approval_time",
+    "finance_verified_by",
+    "finance_verified_on",
+    "valuation_rule_version",
+    "applied_adjustment_names_json",
+    "approved_snapshot_sha256"
+  ],
+  "fields": [
+    {
+      "fieldname": "sb_context",
+      "fieldtype": "Section Break",
+      "label": "Contract & Period Identity"
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "reqd": 1
+    },
+    {
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "Contract Reference",
+      "reqd": 1
+    },
+    {
+      "fieldname": "lead_boq_header",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Lead BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "lead_commercial_profile",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Lead Commercial Profile",
+      "options": "Contract Commercial Profile",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Company",
+      "options": "Company",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Customer",
+      "options": "Customer",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Currency",
+      "options": "Currency",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "cb_period",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "certificate_number",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "Contract Certificate Number",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "sequence_no",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Sequence No",
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "is_opening_baseline",
+      "fieldtype": "Check",
+      "label": "Is Opening Baseline (IPC-000)",
+      "reqd": 1
+    },
+    {
+      "fieldname": "previous_approved_certificate",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Previous Approved Contract Certificate",
+      "options": "IPC Contract Certificate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "supersedes_certificate",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Supersedes Contract Certificate",
+      "no_copy": 1,
+      "options": "IPC Contract Certificate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "superseded_by_certificate",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Superseded By Contract Certificate",
+      "no_copy": 1,
+      "options": "IPC Contract Certificate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "ipc_period_start",
+      "fieldtype": "Date",
+      "label": "Period Start",
+      "reqd": 1
+    },
+    {
+      "fieldname": "ipc_period_end",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Period End",
+      "reqd": 1
+    },
+    {
+      "fieldname": "cutoff_date",
+      "fieldtype": "Date",
+      "label": "Cutoff Date"
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Draft\nSubmitted for Certification\nReturned\nConsultant Signed — Pending Commercial Approval\nPending Reconciliation\nCommercial Approved\nOpening Locked\nRejected\nSuperseded",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "Pending Invoice",
+      "fieldname": "invoicing_status",
+      "fieldtype": "Select",
+      "label": "Invoicing Status",
+      "options": "Not Applicable (Opening)\nPending Invoice\nDraft Invoice Linked\nInvoiced\nZero-Net Closed\nInvoice Cancelled — Re-issue Required",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_policies",
+      "fieldtype": "Section Break",
+      "label": "Contract Financial Policies & Frozen Snapshots"
+    },
+    {
+      "fieldname": "advance_recovery_policy",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Advance Recovery Policy",
+      "options": "Advance Recovery Policy"
+    },
+    {
+      "fieldname": "initial_retention_policy",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Initial Retention Policy",
+      "options": "Retention Policy"
+    },
+    {
+      "fieldname": "final_retention_policy",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Final Retention Policy",
+      "options": "Retention Policy"
+    },
+    {
+      "fieldname": "cb_policy_snap",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "prices_include_vat_snapshot",
+      "fieldtype": "Check",
+      "label": "Prices Include VAT Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_rate_pct_snapshot",
+      "fieldtype": "Percent",
+      "label": "VAT Rate % Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "Historical 5% Schedule Tax",
+      "fieldname": "vat_regime_snapshot",
+      "fieldtype": "Data",
+      "label": "VAT Regime Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_withholding_applies_snapshot",
+      "fieldtype": "Check",
+      "label": "VAT Withholding Applies Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "None",
+      "fieldname": "vat_withholding_regime_snapshot",
+      "fieldtype": "Data",
+      "label": "VAT Withholding Regime Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "2",
+      "fieldname": "rounding_precision_snapshot",
+      "fieldtype": "Int",
+      "label": "Rounding Precision Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "ROUND_HALF_UP",
+      "fieldname": "rounding_mode_snapshot",
+      "fieldtype": "Data",
+      "label": "Rounding Mode Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "linked_sales_invoice",
+      "fieldtype": "Data",
+      "label": "Linked Sales Invoice",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "active_invoice_lock",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Active Invoice Lock",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "invoice_link_audit",
+      "fieldtype": "Table",
+      "label": "Invoice Link Audit",
+      "no_copy": 1,
+      "options": "IPC Invoice Link Audit",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sb_members",
+      "fieldtype": "Section Break",
+      "label": "Included BOQ Header Certificates"
+    },
+    {
+      "fieldname": "members",
+      "fieldtype": "Table",
+      "label": "Members",
+      "options": "IPC Contract Certificate Member",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sb_totals",
+      "fieldtype": "Section Break",
+      "label": "Combined Contract Totals & Financial Summary (FD-17)"
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_gross_before_deductions",
+      "fieldtype": "Currency",
+      "label": "Cumulative Gross Before Progress Deductions",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_progress_deductions",
+      "fieldtype": "Currency",
+      "label": "Cumulative Progress Deductions",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_net_certified_work",
+      "fieldtype": "Currency",
+      "label": "Cumulative Net Certified Work",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "prior_cumulative_net_certified_work",
+      "fieldtype": "Currency",
+      "label": "Prior Cumulative Net Certified Work",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "period_net_certified_work",
+      "fieldtype": "Currency",
+      "label": "Period Net Certified Work",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_net_totals",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "system_calculated_net_payable",
+      "fieldtype": "Currency",
+      "label": "System Calculated Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "submitted_net_payable",
+      "fieldtype": "Currency",
+      "label": "Submitted Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "owner_certified_net_payable",
+      "fieldtype": "Currency",
+      "label": "Owner Certified Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "approved_net_payable",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Approved Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_prior_net_payable",
+      "fieldtype": "Currency",
+      "label": "Cumulative Prior Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_current_net_payable",
+      "fieldtype": "Currency",
+      "label": "Cumulative Current Net Payable",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "closing_advance_balance_snapshot",
+      "fieldtype": "Currency",
+      "label": "Closing Advance Balance Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "closing_initial_retention_balance_snapshot",
+      "fieldtype": "Currency",
+      "label": "Closing Initial Retention Balance Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "closing_final_retention_balance_snapshot",
+      "fieldtype": "Currency",
+      "label": "Closing Final Retention Balance Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "closing_balances_snapshotted",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Closing Balances Snapshotted",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "financial_summary",
+      "fieldtype": "Table",
+      "label": "Financial Summary",
+      "options": "IPC Financial Summary"
+    },
+    {
+      "fieldname": "sb_owner_evidence",
+      "fieldtype": "Section Break",
+      "label": "External Consultant Certificate & Reconciliation"
+    },
+    {
+      "fieldname": "owner_ipc_reference",
+      "fieldtype": "Data",
+      "label": "Owner IPC Reference",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "owner_ipc_document",
+      "fieldtype": "Attach",
+      "label": "Owner Signed IPC Document (Private PDF)",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "owner_ipc_document_hash",
+      "fieldtype": "Data",
+      "label": "Owner IPC Document SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "consultant_certified_date",
+      "fieldtype": "Date",
+      "label": "Consultant Certified Date",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "cb_override",
+      "fieldtype": "Column Break"
+    },
+    {
+      "default": "0",
+      "fieldname": "net_override_amount",
+      "fieldtype": "Currency",
+      "label": "Net Override Amount",
+      "read_only": 1
+    },
+    {
+      "fieldname": "net_override_reason_code",
+      "fieldtype": "Select",
+      "label": "Net Override Reason Code",
+      "options": "\nConsultant Disputed Qty\nRate Pending\nOwner Deduction Format\nRetention Adjustment\nRounding\nCommittee Cap\nAdvance Adjustment\nOther"
+    },
+    {
+      "fieldname": "net_override_reason",
+      "fieldtype": "Small Text",
+      "label": "Net Override Reason"
+    },
+    {
+      "fieldname": "return_reason",
+      "fieldtype": "Small Text",
+      "label": "Return Reason",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "rejection_reason",
+      "fieldtype": "Small Text",
+      "label": "Rejection Reason",
+      "no_copy": 1
+    },
+    {
+      "fieldname": "sb_audit",
+      "fieldtype": "Section Break",
+      "label": "Governance & Audit Trail"
+    },
+    {
+      "fieldname": "evidence_manifest_hash",
+      "fieldtype": "Data",
+      "label": "Combined Evidence Manifest SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "prepared_by",
+      "fieldtype": "Link",
+      "label": "Prepared By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "submitted_by",
+      "fieldtype": "Link",
+      "label": "Submitted By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "submitted_on",
+      "fieldtype": "Datetime",
+      "label": "Submitted On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "consultant_recorded_by",
+      "fieldtype": "Link",
+      "label": "Consultant Recorded By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "consultant_recorded_on",
+      "fieldtype": "Datetime",
+      "label": "Consultant Recorded On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cb_approvals",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "qs_reconciled_by",
+      "fieldtype": "Link",
+      "label": "QS Reconciled By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "qs_reconciled_on",
+      "fieldtype": "Datetime",
+      "label": "QS Reconciled On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "commercial_approver",
+      "fieldtype": "Link",
+      "label": "Commercial Approver",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "commercial_approval_time",
+      "fieldtype": "Datetime",
+      "label": "Commercial Approval Time",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_by",
+      "fieldtype": "Link",
+      "label": "Finance Verified By",
+      "no_copy": 1,
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_on",
+      "fieldtype": "Datetime",
+      "label": "Finance Verified On",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "default": "ipc-valuation/v1",
+      "fieldname": "valuation_rule_version",
+      "fieldtype": "Data",
+      "label": "Valuation Rule Version",
+      "read_only": 1
+    },
+    {
+      "fieldname": "applied_adjustment_names_json",
+      "fieldtype": "Long Text",
+      "label": "Applied IPC Adjustments Snapshot",
+      "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_snapshot_sha256",
+      "fieldtype": "Data",
+      "label": "Approved Snapshot SHA-256",
+      "no_copy": 1,
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Contract Certificate",
+  "naming_rule": "Expression",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager",
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "QS Engineer",
+      "write": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager"
+    },
+    {
+      "read": 1,
+      "role": "Read-Only"
+    }
+  ],
+  "sort_field": "sequence_no",
+  "sort_order": "ASC",
+  "states": [],
+  "track_changes": 1
+}

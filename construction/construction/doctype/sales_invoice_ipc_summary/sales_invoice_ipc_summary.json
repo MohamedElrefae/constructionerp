@@ -1,0 +1,222 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "source_certificate_type",
+    "ipc_contract_certificate",
+    "ipc_calculation",
+    "ipc_number",
+    "ipc_period_start",
+    "ipc_period_end",
+    "contract_reference",
+    "boq_header",
+    "project",
+    "gross_certified_value",
+    "vat_added_summary",
+    "gross_due_incl_vat",
+    "vat_withheld_summary",
+    "tax_withholding_summary",
+    "advance_recovery_summary",
+    "initial_retention_summary",
+    "final_retention_summary",
+    "other_deductions_additions_summary",
+    "tax_treatment_reference",
+    "approved_net_payable",
+    "commercial_approval_status",
+    "commercial_approved_by",
+    "approved_snapshot_sha256"
+  ],
+  "fields": [
+    {
+      "default": "IPC Contract Certificate",
+      "fieldname": "source_certificate_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Source Certificate Type",
+      "options": "IPC Contract Certificate\nIPC Calculation",
+      "reqd": 1
+    },
+    {
+      "fieldname": "ipc_contract_certificate",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "IPC Contract Certificate",
+      "options": "IPC Contract Certificate"
+    },
+    {
+      "fieldname": "ipc_calculation",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "in_standard_filter": 0,
+      "label": "IPC Calculation",
+      "options": "IPC Calculation"
+    },
+    {
+      "fieldname": "ipc_number",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "label": "IPC Number",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "ipc_period_start",
+      "fieldtype": "Date",
+      "label": "IPC Period Start",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "ipc_period_end",
+      "fieldtype": "Date",
+      "label": "IPC Period End",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "label": "Contract Reference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "gross_certified_value",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Gross Certified Value",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_added_summary",
+      "fieldtype": "Currency",
+      "label": "VAT Added Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "gross_due_incl_vat",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Gross Due Incl. VAT",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "vat_withheld_summary",
+      "fieldtype": "Currency",
+      "label": "VAT Withheld Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "tax_withholding_summary",
+      "fieldtype": "Currency",
+      "label": "1% Tax Withholding Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "advance_recovery_summary",
+      "fieldtype": "Currency",
+      "label": "Advance Recovery Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "initial_retention_summary",
+      "fieldtype": "Currency",
+      "label": "Initial Retention Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "final_retention_summary",
+      "fieldtype": "Currency",
+      "label": "Final Retention Summary",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "other_deductions_additions_summary",
+      "fieldtype": "Currency",
+      "label": "Other Deductions / Additions Summary",
+      "read_only": 1
+    },
+    {
+      "fieldname": "tax_treatment_reference",
+      "fieldtype": "Data",
+      "label": "Tax Treatment Reference",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "approved_net_payable",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Approved Net Payable",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_approval_status",
+      "fieldtype": "Data",
+      "label": "Commercial Approval Status",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_approved_by",
+      "fieldtype": "Link",
+      "label": "Commercial Approved By",
+      "options": "User",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "approved_snapshot_sha256",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Approved Snapshot SHA-256",
+      "read_only": 1,
+      "reqd": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Sales Invoice IPC Summary",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

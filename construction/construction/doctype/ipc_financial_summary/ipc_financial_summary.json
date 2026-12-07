@@ -1,0 +1,120 @@
+{
+  "actions": [],
+  "creation": "2026-12-07 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "component_type",
+    "direction",
+    "system_calculated_amount",
+    "owner_certified_amount",
+    "approved_amount",
+    "variance_amount",
+    "variance_reason_code",
+    "variance_reason",
+    "supporting_evidence",
+    "approval_status",
+    "cumulative_previous_amount",
+    "cumulative_current_amount"
+  ],
+  "fields": [
+    {
+      "fieldname": "component_type",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Component Type",
+      "options": "Gross Certified Work (Original)\nGross Certified Work (Variations)\nGross Certified Value (Total)\nStockpiled Materials (Net)\nMaterials Price Differences\nVAT Added\nVAT Withheld\nAdvance Recovery\nInitial Retention\nFinal Retention\nInsurance / Social Insurance\nTax Withholding\nPenalty / Liquidated Damages\nCommercial Adjustment\nOther Deductions / Additions\nTax Adjustment / Reference\nApproved Net Payable",
+      "reqd": 1
+    },
+    {
+      "default": "Addition",
+      "fieldname": "direction",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Direction",
+      "options": "Addition\nDeduction\nSubtotal\nNet Total",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "system_calculated_amount",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "System Calculated Amount",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "owner_certified_amount",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Owner Certified Amount"
+    },
+    {
+      "default": "0",
+      "fieldname": "approved_amount",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Approved Amount"
+    },
+    {
+      "default": "0",
+      "fieldname": "variance_amount",
+      "fieldtype": "Currency",
+      "label": "Variance Amount",
+      "read_only": 1
+    },
+    {
+      "fieldname": "variance_reason_code",
+      "fieldtype": "Select",
+      "label": "Variance Reason Code",
+      "options": "\nConsultant Disputed Qty\nRate Pending\nOwner Deduction Format\nRetention Adjustment\nRounding\nCommittee Cap\nAdvance Adjustment\nOther"
+    },
+    {
+      "fieldname": "variance_reason",
+      "fieldtype": "Small Text",
+      "label": "Variance Reason"
+    },
+    {
+      "fieldname": "supporting_evidence",
+      "fieldtype": "Attach",
+      "label": "Supporting Evidence"
+    },
+    {
+      "default": "Pending",
+      "fieldname": "approval_status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Approval Status",
+      "options": "Pending\nVerified\nApproved\nRejected"
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_previous_amount",
+      "fieldtype": "Currency",
+      "label": "Cumulative Previous Amount",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "cumulative_current_amount",
+      "fieldtype": "Currency",
+      "label": "Cumulative Current Amount",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-07 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Financial Summary",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

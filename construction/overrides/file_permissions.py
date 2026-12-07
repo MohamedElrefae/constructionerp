@@ -21,6 +21,9 @@ BOQ_PARENT_DOCTYPES = (
     "BOQ Cost Analysis",
     "Variation Order",
     "VO Line",
+    "IPC Calculation",
+    "IPC Contract Certificate",
+    "IPC Adjustment",
 )
 
 

@@ -7,6 +7,16 @@ from frappe.utils import cint
 class ConstructionSettings(Document):
     def validate(self):
         self._guard_progress_ledger_flag_transition()
+        self._guard_ipc_certification_flag_transition()
+
+    def _guard_ipc_certification_flag_transition(self):
+        if cint(self.get("enable_ipc_certification")) and not cint(
+            self.get("enable_progress_measurement_ledger")
+        ):
+            frappe.throw(
+                _("Enable Progress Measurement Ledger must be enabled before activating IPC Certification."),
+                frappe.ValidationError,
+            )
 
     def _guard_progress_ledger_flag_transition(self):
         from construction.services.progress_measurement import (

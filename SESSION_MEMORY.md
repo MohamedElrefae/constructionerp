@@ -1,5 +1,5 @@
 # Session Memory — Construction ERP
-**LAST UPDATED:** 2026-11-25 (execution-tree get_tree 403 root cause fixed + verified on v16.localhost)
+**LAST UPDATED:** 2026-12-07 (owner accepted Phase 2 Slices 2A, 2B, 2C, and 2D)
 
 ---
 
@@ -79,6 +79,11 @@
 ---
 
 ## 3. In Progress (Active Work — Updated After Every Session)
+
+**IPC:** Owner accepted **Slices 2A, 2B, 2C, and 2D** on 2026-12-07 for the scope verified on `v16.localhost`. Slice 2D live evidence: **29/29 live tests passed** across `construction.tests.test_ipc_slice_2d` (4), `construction.tests.test_ipc_slice_2c` (6), `construction.tests.test_ipc_slice_2b` (5), `construction.tests.test_ipc_slice_2a` (9), and `construction.tests.test_hook_regression` (5) — verifying two-certificate walkthrough replay with live ERPNext `Sales Invoice` & `Payment Entry`, common-currency foreign-currency AR partial settlement (`USD 100` invoice booked at `5,000` in company receivable currency with `2,000` paid leaving `3,000` outstanding) plus `Total Invoiced Gross` (`0` in draft → `100` on submission → `0` after cancellation), 5-vector post-approval historical immutability, and fail-closed whole-IPC / `User Scope Context` / partial-WBS checks. Offline & JS evidence: **435 offline Python tests** passed (with 90 subtests independently reported), **217 JavaScript unit tests passed** across 14 runnable files (`test_ipc_register_report_ui.js` included; live browser UI acceptance remains unverified, `test_browser_scope.js` excluded), **12/12** `ai_context_check.py` checks passed, and `check_sql_suppressions.py` passed (19 reviewed suppressions, 0 outstanding). Deployment verification on `v16.localhost`: clean `migrate` & `clear-cache`, `tabReport` registration (`IPC Register and Contract Financial Status`, `Script Report`, `prepared_report = 0`, 8 roles), live `construction.api.ipc_api.get_ipc_register_report`, preserved unique lock indexes (`uq_*`) & `idx_ipca_*` indexes, and operational runbook (`PHASE2_IPC_OPERATIONAL_RUNBOOK.md`). Carried/deferred conditions: `FD-06` continues to gate negative IPC invoicing (`negative_ipc_invoicing_enabled = 0`); `FD-07` Option 1 / Regime B remains provisional pending licensed Egyptian tax-advisor confirmation prior to live ETA filing; `FD-11` stays open for replay against two genuine consecutive signed certificates from the same contract.
+
+
+Phase 1 VO, stage planning and measurement design reviewed on 2026-12-01. The revised engineering plan records the four decisions and per-slice acceptance gates. Implementation is pending.
 
 ### Execution-tree `get_tree` 403 on Project — naming_series Property Setter (2026-11-25)
 - Root cause (investigated; error reproduced from the user's console traceback shape): every non-Administrator `construction.api.execution_tree_api.get_tree` read denied with `UnsupportedPropertySetter` → `PermissionError` because stock Frappe creates a `Project-naming_series-options` Property Setter (`tabProperty Setter` on `v16.localhost`: name `Project-naming_series-options`, field `naming_series`, property `options`, property_type `Text`, value `PROJ-.####`; created by stock `preserve_naming_series_options_in_property_setter` in `apps/frappe/frappe/core/doctype/doctype/doctype.py`). `cast_property_setter` in `construction/services/execution_tree_rules.py` denied any `options` property not in `SUPPORTED_FIELD_PROPERTY_SETTERS`, and `_read_fields` in `construction/services/execution_tree_access.py` fail-closed on that denial. Admin short-circuits before `_read_fields` (`authorize`, `actor == "Administrator"`), which is why the admin `get_tree` call succeeded on the live site while ordinary users got 403.
@@ -669,6 +674,11 @@ Created `docs/ai/work-items/next feature 07102026/construction_foundation_finali
 ---
 
 ## 6. Session Log (Append-Only — Most Recent First)
+
+**2026-12-07 — Owner accepted the Core IPC Engine.** The Finance-role and committee-cap findings are closed. Acceptance evidence includes 409 offline tests plus 90 subtests, 62 live tests on `v16.localhost`, and zero scoped missing localization strings. Work paused at the Slice 2A boundary. [Decision register and acceptance record](docs/ai/work-items/construction-erp/planning/PHASE2_IPC_PLAN.md#262-slice-2a-acceptance-and-remaining-gates).
+
+
+2026-12-01 · Reviewed the Phase 1 plan against develop at ebde1c2. Schema drift passed. The local context check reported a Timesheet designation client test failure. Planning documents only.
 
 ### Foundation finalization handover — 2026-10-15
 

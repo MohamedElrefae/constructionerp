@@ -414,7 +414,7 @@
       "fieldtype": "Float",
       "label": "Quantity Certified",
       "read_only": 1,
-      "hidden": 1
+      "hidden": 0
     },
     {
       "fieldname": "sb_future_bidding",
@@ -551,6 +551,22 @@
       "read": 1,
       "report": 1,
       "role": "Accountant"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager"
     },
     {
       "read": 1,
