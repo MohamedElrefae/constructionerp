@@ -692,12 +692,12 @@ class TestGenuineAuthorization(FrappeTestCase):
 
         stub = _stub_module([], [])
         prev_scope_enabled = frappe.db.get_single_value("Construction Settings", "enable_scope_context")
-        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
         scope_row = frappe.db.get_value("User Scope Context", {"user": self.accounts_user}, "name")
-        if scope_row:
-            frappe.db.delete("User Scope Context", {"name": scope_row})
-        frappe.set_user(self.accounts_user)
         try:
+            frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+            if scope_row:
+                frappe.db.delete("User Scope Context", {"name": scope_row})
+            frappe.set_user(self.accounts_user)
             with _patched_report_modules({PILOT_REPORTS["Balance Sheet"]: stub}) as resolved:
                 with self.assertRaises(frappe.PermissionError):
                     localized_report(
@@ -714,6 +714,14 @@ class TestGenuineAuthorization(FrappeTestCase):
             stub.execute.assert_not_called()
         finally:
             frappe.set_user("Administrator")
+            if scope_row and not frappe.db.exists("User Scope Context", {"user": self.accounts_user}):
+                frappe.get_doc(
+                    {
+                        "doctype": "User Scope Context",
+                        "user": self.accounts_user,
+                        "company": self.allowed_company,
+                    }
+                ).insert(ignore_permissions=True)
             frappe.db.set_single_value(
                 "Construction Settings", "enable_scope_context", prev_scope_enabled or 0
             )
@@ -725,18 +733,19 @@ class TestGenuineAuthorization(FrappeTestCase):
 
         stub = _stub_module([], [])
         prev_scope_enabled = frappe.db.get_single_value("Construction Settings", "enable_scope_context")
-        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
-        frappe.get_doc(
-            {
-                "doctype": "User Permission",
-                "user": self.accounts_user,
-                "allow": "Company",
-                "for_value": self.denied_company,
-                "apply_to_all_doctypes": 1,
-            }
-        ).insert(ignore_permissions=True)
-        frappe.set_user(self.accounts_user)
+        extra_up = None
         try:
+            frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+            extra_up = frappe.get_doc(
+                {
+                    "doctype": "User Permission",
+                    "user": self.accounts_user,
+                    "allow": "Company",
+                    "for_value": self.denied_company,
+                    "apply_to_all_doctypes": 1,
+                }
+            ).insert(ignore_permissions=True)
+            frappe.set_user(self.accounts_user)
             with _patched_report_modules({PILOT_REPORTS["Balance Sheet"]: stub}) as resolved:
                 with self.assertRaises(frappe.PermissionError):
                     localized_report(
@@ -753,6 +762,9 @@ class TestGenuineAuthorization(FrappeTestCase):
             stub.execute.assert_not_called()
         finally:
             frappe.set_user("Administrator")
+            if extra_up:
+                frappe.delete_doc("User Permission", extra_up.name, ignore_permissions=True, force=True)
+                frappe.clear_cache(user=self.accounts_user)
             frappe.db.set_single_value(
                 "Construction Settings", "enable_scope_context", prev_scope_enabled or 0
             )

@@ -1704,7 +1704,7 @@ class TestOptionBReportAccessGate(unittest.TestCase):
 
             captured = {}
 
-            def _fake_orig(report_name=None, filters=None, **kwargs):
+            def _fake_orig(report_name=None, filters=None, *_args, **kwargs):
                 captured["report_name"] = report_name
                 captured["filters"] = dict(filters or {})
                 captured["bypass_flag"] = getattr(frappe.flags, "scope_report_bypass", None)

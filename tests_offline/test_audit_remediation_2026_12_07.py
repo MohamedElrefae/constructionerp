@@ -516,6 +516,13 @@ class AuditRemediation20261207Tests(unittest.TestCase):
             stored_rows[("Sales Order", "SO-TAMPER")] = {"company": "OtherCo"}
             tampered = types.SimpleNamespace(doctype="Sales Order", name="SO-TAMPER", is_new=lambda: False)
             self.assertFalse(se.has_scope_permission(tampered, "read", "worker@example.com"))
+            for ptype in ("write", "delete", "cancel"):
+                self.assertFalse(se.has_scope_permission(bad_dept, ptype, "worker@example.com"))
+
+            # Unsaved creates defer to validate() for localized PermissionError messages
+            new_bad = types.SimpleNamespace(**{**bad_dept.__dict__, "is_new": lambda: True})
+            self.assertTrue(se.has_scope_permission(new_bad, "create", "worker@example.com"))
+            self.assertFalse(se.has_scope_permission(new_bad, "read", "worker@example.com"))
 
             # SEC-10: validate enforces department boundary
             with self.assertRaises(_PermissionError):

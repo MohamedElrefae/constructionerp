@@ -303,6 +303,12 @@ def has_scope_permission(doc, ptype="read", user=None, **kwargs) -> bool:
     """
     if doc is None or getattr(doc, "doctype", None) == "User Scope Context":
         return True
+    is_new = doc.is_new() if callable(getattr(doc, "is_new", None)) else False
+    if ptype == "create" and is_new:
+        # New-document creation always runs scope_enforcement.validate() before db_insert(),
+        # preserving descriptive localized PermissionError messages while keeping direct
+        # read/write/delete/cancel/submit gates closed on persisted documents.
+        return True
     if _in_system_install() or getattr(frappe.flags, "construction_scope_bypass", False):
         return True
 
