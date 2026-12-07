@@ -1,5 +1,5 @@
 # Session Memory — Construction ERP
-**LAST UPDATED:** 2026-12-07 (owner accepted Phase 2 Slices 2A, 2B, 2C, and 2D)
+**LAST UPDATED:** 2026-12-08 (audit remediation `f9d05ef`; Phase 2 Slices 2A, 2B, 2C, and 2D accepted)
 
 **Posture note (2026-12-07, owner-authorized):** The owner has authorized normal pushes to `origin/develop` on the public `MohamedElrefae/constructionerp` repository. Ten commits `ec10734..5816d98` were pushed on that authorization, so `origin/develop` equals local `develop` at `5816d98` (0 ahead / 0 behind; confirmed with `git ls-remote origin develop`). Statements in this file that describe commits as "unpushed", "strictly no push", or that frame public pushes as exact-commit exceptions were accurate when written and are superseded by this note; they are kept as history and are not rewritten. Current scope is this repository and the local `v16.localhost` site only. Still prohibited: publishing secrets/credentials or runtime state (logs, database dumps, site configuration, `.env`, caches); edits under `apps/frappe` or `apps/erpnext`; history rewrites, force pushes, and remote changes without an explicit owner instruction; deleting or rewriting anything already published; external memory capture without an authorized destination and scope. See `AGENTS.md` §1.1.
 
@@ -82,6 +82,26 @@
 ---
 
 ## 3. In Progress (Active Work — Updated After Every Session)
+
+**2026-12-08 — Audit Remediation (`f9d05ef`: `SEC-01`–`SEC-11` & `F-02`, `F-03`, `F-09`–`F-13`):**
+- **Owner decisions confirmed & implemented (`f9d05ef`):**
+  - **`SEC-01` (S1):** `Construction Settings.enable_option_b_report_access_bypass` now defaults to `"0"` with one-time `patches.txt` `[post_model_sync]` execute hook `construction.overrides.scope_report.disable_option_b_report_bypass_default`; separated `_user_has_active_scope()` (Option A+ filter rewriting) from `_user_has_active_scope_context()` (Option B bypass gate) in `scope_report.py` so natively permitted restricted report users remain scope-filtered when Option B is off.
+  - **`F-12` (S3):** `construction/services/ipc_register.py` now enforces per-invoice `Sales Invoice` `read` permission (plus gated orphan-lock lookup); callers lacking `Sales Invoice` read see redacted invoice/AR totals with `ar_reconciliation_status = "Permission Required"` (`ar_reconciliation_code = "restricted"`).
+  - **`F-04` (S3):** Intentionally kept DocType module casing as-is (`35` `"construction"`, `7` `"Construction"`) to avoid unnecessary churn across 42 DocType JSONs and 5 Semgrep-pinned DocType JSONs. (`F-01` & `F-15` already resolved at `0f52ade` Q2 / `968f261`.)
+- **Other remediations in `f9d05ef`:**
+  - `SEC-02`: `bilingual_reports.py` (`_enforce_active_scope_for_localized_report` inside `_check_report_access`).
+  - `SEC-03` & `SEC-09`: `boq_link_queries.py` (fail-closed `select` permission, `DatabaseQuery.build_match_conditions()`, and active Scope Context across all 7 BOQ link-search endpoints; `get_scope_projects` uses `frappe.get_list` when selectable or exact `active_project` fallback).
+  - `SEC-04` & `SEC-10`: `scope_enforcement.py` (`has_scope_permission` mapped in `hooks.py` via `has_permission |= {...}` across 27 scoped ERPNext DocTypes without `"*"` or `"Project"`, preserving `has_permission` top-level `ast.DictComp`; added `department` boundary check in `validate`).
+  - `SEC-05`: `boq_wbs_health.py` (`run_wbs_health_check` authorization gate; `ensure_wbs_unique_constraint` preserved untouched for `sql-suppression-10`).
+  - `SEC-06`: `boq_permissions.py` (fail closed on blank/missing company in `_scope_allows` & `_scope_allows_header`).
+  - `SEC-07` & `SEC-11`: `scope_query.py` (`frappe.local` request-local caches, deduplicated `SKIP_DOCTYPES`, and `BOQ Header` project→company subquery).
+  - `SEC-08`: `scope_context_api.py` & `hooks.py` (`User Permission` `after_insert`/`on_update`/`on_trash` → `on_user_permission_change`).
+  - `F-02`, `F-03`, `F-09`, `F-10`, `F-11`, `F-13`: `ipc_register.py` docstring accuracy (`F-02`), `hooks.py` JS comment alignment (`F-03`), `ipc_api._parse_json_arg` `ValidationError` (`F-09`), `ipc_engine.evaluate_tolerance_ad04` `IPCValidationError` codes (`F-10`), `validate_financial_summary_bridge` mandatory single `Approved Net Payable` row (`F-11`), and dynamic `year_start` default in `bilingual_report_viewer.js` (`F-13`).
+- **Renewed Security Seals & Tests (`f9d05ef`):**
+  - Renewed `PINNED_HOOK_HASHES["construction"]` (`bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb`) in `execution_tree_access.py` and Entries 1, 3, and 4 in `.github/security/semgrep_review_ledger.json`.
+  - Added `tests_offline/test_audit_remediation_2026_12_07.py` (13 real-module regression tests) and updated live test coverage in `test_option_a_plus.py`, `test_stage7_bilingual_reports.py`, `test_boq_dimension_policy.py`, and `test_ipc_slice_2d.py`.
+- **Verified Offline Gates at `f9d05ef`:** `pytest tests_offline` **449 passed, 94 subtests passed**; `pre-commit run --all-files` Passed; `ai_context_check.py` 12/12 checks + 232 JS tests (15 files) Passed; `schema_drift_checker.py` Match (`42` schema owners, `1` override); `lint_scope_metadata.py` PASS (`40` DocTypes); `check_sql_suppressions.py` 19/19 OK; `test_semgrep_review_ledger.py` 13/13 OK; `test_boq_dimension_policy.py` 20/20; `test_timesheet_project_scope.py` 29/29; `test_boq_journal_project.py` 46/46; `test_stage2_contract_source_agreement.py` 8/8; `test_stage2_evidence_shallow_vendor.py` 6/6; `check_localization_gates.py --ci-source-only` `ar.po=2071`, `files=419`, `wrapped=1826`, `missing=0` (`errors=1` local `vendor-delta`).
+- **Not run in this offline pass & remaining open items:** Live MariaDB site suites (`test_option_a_plus.py`, `test_stage7_bilingual_reports.py`, `test_ipc_slice_2d.py`) remain to be executed on `v16.localhost`. Remaining open items: **`BOQ-01`–`BOQ-20`** (BOQ/WBS domain audit §5.2), **`FD-11`** real-data pilot replay, and Increment 4 `FD-06` (`is_return = 1`) / ETA Regime B XML tag finalization.
 
 **Synthetic Track C saved-IPC browser acceptance, CI green & UI contrast fix (2026-12-07):**
 - Both GitHub Actions workflows passed on `457b1da`: **CI** run `47882402577` (attempt 2: `Server` + `Stage-2 evidence protocol`) and **Linters** run `47901128021` (`Vulnerable Dependency Check` + `Frappe Linter`).

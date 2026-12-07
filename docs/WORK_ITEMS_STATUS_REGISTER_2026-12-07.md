@@ -67,6 +67,8 @@ The IPC programme is not one of the foldered work items; it is tracked in `docs/
 
 Everything else in the IPC lifecycle (opening baseline, certification, commercial approval, invoice bridge, register report, bilingual print, adjustments) has acceptance evidence, including 436 offline tests + 90 subtests (`tests_offline`), 29/29 live Slice 2D tests, `c8a2cf2` Desk Workflow buttons + Regime C default, and synthetic 6-surface browser acceptance on `v16.localhost`.
 
+**Audit remediation update (2026-12-08, `f9d05ef`):** All security findings (`SEC-01`–`SEC-11`) and code/functional findings (`F-02`, `F-03`, `F-09`–`F-13`) from `docs/APP_AUDIT_AND_REVISION_REPORT_2026-12-07.md` were remediated at `f9d05ef` with renewed hook/Semgrep seals (`449 passed, 94 subtests passed` offline, `12/12` AI context checks, `232` JS tests, `19/19` SQL suppressions OK, `13/13` Semgrep ledger tests, CI source localization intact). `F-04` (DocType module casing) was closed as-is by Owner decision, and `F-01` / `F-15` were already resolved at `0f52ade` / `968f261`. Remaining open audit/programme items: **`BOQ-01`–`BOQ-20`** (BOQ/WBS domain S2/S3 cluster in `APP_AUDIT_AND_REVISION_REPORT_2026-12-07.md` §5.2), **`FD-11`** real-data pilot replay, Increment 4 `FD-06` Credit Notes (`is_return = 1`), and live `v16.localhost` re-run of the updated Option B / bilingual report / Slice 2D site suites.
+
 ---
 
 ## 5. Housekeeping observations

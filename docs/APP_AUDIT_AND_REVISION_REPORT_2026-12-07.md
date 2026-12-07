@@ -1,6 +1,7 @@
 # App Audit & Revision Report
 
-**Date:** 2026-12-07 · **Checkout:** `/home/mohamed/frappe-bench/apps/construction`, branch `develop`, HEAD `a0f96a2`
+**Date:** 2026-12-07 · **Checkout:** `/home/mohamed/frappe-bench/apps/construction`, branch `develop`
+**Reconciliation:** the audit started at HEAD `a0f96a2`. While it ran, the owner session advanced the repository to `c8a2cf2` + `0f52ade` and committed this documentation set as `968f261`; the findings were rechecked and the status statements below reconciled against those commits.
 **Mode:** read-only code audit + documentation revision. **No application code was changed.**
 **Scope agreed with owner:** audit + documentation (no code changes), guides revised in place, work-items status register.
 
@@ -10,7 +11,7 @@
 
 The application is in good engineering shape. The automated gates I could run locally all pass, the IPC core is unusually well defended (exact `Decimal` money, non-bypass segregation of duties, database-backed 1:1 locks, frozen snapshots), and the report/print surface is consistent with its guide.
 
-The IPC/report/BOQ-document review found no S1. The delegated security audit found **one S1 design-level issue**: the Option B report-access bypass treats a self-assigned active scope as authorization for protected financial reports. It also reported 3 S2 and 7 S3 items (§5.1). The BOQ/WBS domain audit is recorded in §5.2.
+The IPC/report/BOQ-document review found no S1. The delegated security audit found **one S1 design-level issue**: the Option B report-access bypass treats a self-assigned active scope as authorization for protected financial reports (plus 3 S2 and 7 S3, §5.1). The delegated BOQ/WBS audit found **no S1**, but 6 integrity/concurrency S2 and 14 S3 items (§5.2), the most serious being unguarded BOQ Item valuation fields and a non-atomic header-wide baseline creation.
 
 **Important limit:** this is a one-session audit of a ~129k-line Python / ~43k-line JS application. Section 3 states exactly what was read in full, what was sampled, and what was not covered. It is not a claim that every line was reviewed.
 
@@ -147,9 +148,37 @@ Two deep read-only audits were run in parallel on (a) the permission/security la
 
 ### 5.2 BOQ/WBS domain audit
 
-<!-- BOQ_AUDIT -->
+**S2**
 
-*(If this section reads "pending", the BOQ/WBS audit had not returned when this revision was written; it will be appended when it does.)*
+| ID | Finding | Location | Check |
+|---|---|---|---|
+| BOQ-01 | System-owned BOQ Item valuation fields (`original_qty`, `current_revised_*`, bands, `last_quantity_revision`) are only form-level read-only, and `create_lock_baseline` returns as soon as **any** item has a non-empty `last_quantity_revision` — so an injected value can suppress baseline creation header-wide. `read_boq_totals` then trusts stored bands/value. | `boq_item/boq_item.py:284-298`; `boq_item.json:263-315`; `quantity_revisions.py:358-365`; `boq_transactions.py:91-120` | **verified** |
+| BOQ-02 | `create_lock_baseline` is header-wide all-or-nothing and not internally atomic: a pre-lock approved revision sets the pointer and skips every remaining item's Original Lock baseline; the v7 patch can persist a partial baseline. Downstream VO/rate classification then starts from contract qty 0. | `quantity_revisions.py:352-451`; `vo_line/vo_line.py:145-151`; `patches/v7_0_migrate_quantity_revisions.py:67-77` | **reported** |
+| BOQ-03 | A BOQ Item can point to a BOQ Structure of a different BOQ Header (`validate_leaf_only` checks only `is_group`); header totals and structure rollups then diverge and the item appears in another project's WBS tree. Related: `BOQ Structure.parent_structure` can move across headers on update. | `boq_item/boq_item.py:79-93,143-148`; `boq_permissions.py:82-87`; `boq_structure/boq_structure.py:12-15` | **reported** (header check absence confirmed) |
+| BOQ-04 | Global NestedSet rebuild/mutation is serialized only per BOQ Header, while `rebuild_tree("BOQ Structure")` rewrites `lft/rgt` for all headers and auto-commits: two concurrent VO approvals or drawing registrations on different headers can corrupt the global WBS tree. | `variation_order.py:540`; `quantity_revisions.py:850,1053,1093`; `frappe/nestedset.py:174-201` | **reported** |
+| BOQ-05 | VO lines remain editable after Engineer Approval in fields that drive variation-item creation (`boq_structure`, `wbs_code`, `title`, `unit`, …); the guard compares only qty/price/line type/item. | `variation_order.py:441-477,507-541` | **verified** (guard field list) |
+| BOQ-06 | An older Draft revision can be approved after a newer one and overwrite the current valuation: `_new_projection` skips the pointer-equality check, and the controller's superseded check only applies to previously scope-approved revisions (the qty check misses rate-only changes). | `quantity_revisions.py:161-167,631-643`; `boq_quantity_revision.py:311-333` | **reported** |
+
+**S3**
+
+| ID | Finding | Location |
+|---|---|---|
+| BOQ-07 | Two divergent rollup implementations (header excludes variation items and filters `docstatus < 2`; structure includes them and never maintains `total_revised_value`); the audit misses `total_revised_budget_cost`. | `boq_header/boq_header.py:182-235`; `boq_structure/boq_structure.py:85-114`; `boq_transactions.py:107-120`; `boq_rollup_audit.py:23-30` |
+| BOQ-08 | WBS resequence: `regenerate_all()` bypasses flag/role/Draft checks; `resequence_wbs()` lacks a BOQ Header write check; a parent cycle can leave `__RESEQ__` codes while returning success; cancelled rows consume sequence numbers; unbounded recursion. | `wbs_generator.py:20-59,122-153,187-226`; `boq_migration_service.py:101-106` |
+| BOQ-09 | Stage planning fields (`stage_plan_status`, `plan_effective_date`, `over_plan_qty`, `percent_complete`, `stage_status`) are not protected from non-header writers; `MEASUREMENT_EDITABLE_FIELDS` is unused; auto stage codes are chosen before the distribution lock. | `boq_item_stage/boq_item_stage.py:113-154,248-298`; `boq_operational.py:67-107` |
+| BOQ-10 | An unexecuted Active stage can be deleted from a Locked BOQ without a Stage Plan Revision (guards cover certified/measured/transaction references only); `on_trash` does not lock the header. | `boq_lifecycle.py:17-52`; `boq_item_stage.py:129-135`; `boq_operational.py:330-344` |
+| BOQ-11 | Lock-order inversions (child writers lock Item→Header; header writers lock Header→Items) cause `NOWAIT`/`WAIT 5` aborts under legitimate concurrency. | `stage_plan_revisions.py:324-373`; `execution_mapping.py:501-516,713-724`; `boq_item.py:83-87`; `boq_transactions.py:16-69` |
+| BOQ-12 | Scope-context guards fail open on broad exceptions (a metadata/DB error silently disables scope), unlike `execution_tree_rules.parse_scope_enabled()` which fails closed. | `boq_header.py:39-45`; `boq_item_stage.py:90-95`; `variation_order.py:96-101`; `boq_operational.py:293-299` |
+| BOQ-13 | Derived `has_stages` is client-writable and gates stage-distribution validation; unchecking it allows item quantity changes below the stage total. | `boq_item/boq_item.py:231-232`; `boq_operational.py:26-39`; `boq_item.json:224` |
+| BOQ-14 | Legacy `revised_boq_queries` is NULL-unsafe, returns unfiltered revision statuses, and duplicates live logic without production callers. | `revised_boq_queries.py:27-29,72-73,104-134,210` |
+| BOQ-15 | `evaluate_item_revised_value()` accepts `factor <= 0` (every writer rejects it) and can reprice legacy no-band items at contract rate on a quantity reduction. | `boq_valuation.py:170-182,318-333,351-373`; `boq_transactions.py:82-89` |
+| BOQ-16 | Project is only UI-read-only on a Locked BOQ Header; if no execution mapping exists it can be changed and child `project` fields go stale (BOQ Structure never resyncs). | `boq_header.py:17-23,92-101`; `execution_mapping.py:877-926` |
+| BOQ-17 | Client-approved VO snapshot is validated before `fetch_header_context()` overwrites `project` (and `vo_date`), so a header project change can be persisted on a re-save. | `variation_order.py:37-77,133-136` |
+| BOQ-18 | Stage Plan Revision apply/reject check header authority but not `has_permission` on the SPR document itself. | `stage_plan_revisions.py:303-318,687-693` |
+| BOQ-19 | Transaction BOQ attribution validates existence/status/project/stage but not the caller's read/write on the BOQ Item/Header; decide whether cost capture is intentionally broader. | `boq_accounting.py:79-148` |
+| BOQ-20 | Baseline creation is O(n²)-ish: each baseline revision insert triggers a full header rollup while holding all item locks, risking timeouts on large BOQs at the irreversible lock transition. | `quantity_revisions.py:440-447,656-658`; `boq_header.py:160-235` |
+
+**Areas reviewed and found clean:** `execution_tree.py` / `execution_tree_rules.py` (counter monotonicity, cycle/depth checks, capability model), `execution_mapping.py` (no bypass or audit-integrity defect), `boq_valuation.py` band arithmetic/continuity (only BOQ-15), `boq_rollup_audit.py` (Administrator-gated, recomputes from bands), `boq_accounting.py` historical-attribution binding, `boq_lifecycle.py` guards (gap is BOQ-10), `stage_plan_revisions.py` locking/savepoints/idempotency, and the four main BOQ controllers (no TODO/FIXME/pass stubs).
 
 ---
 
@@ -183,11 +212,12 @@ Two deep read-only audits were run in parallel on (a) the permission/security la
 
 1. **Resolve SEC-01 (S1):** decide whether Option B may treat a self-assigned scope as report authorization. The least disruptive safe option is to default `enable_option_b_report_access_bypass` to `0` until a finance-level grant exists.
 2. **Decide F-01:** how `FD-06` is meant to be unlocked (documented code change vs. governed setting). This affects the tax/finance closure pack.
-3. Close the **Closure Pack Q1–Q6** and select the **FD-11** pilot contract (business gates, not code).
+3. Select the **FD-11** pilot contract and prepare the replay (business gate, not code). `Q1–Q6` were Owner-approved operationally on 2026-12-07; external written Tax Advisor/Finance signatures are not on file and the final Regime B ETA XML tag choice is deferred until ETA integration.
 4. Address SEC-02/SEC-03/SEC-04 (S2) with the security owner: localized report scope, BOQ link-search permissions, and direct-access scope boundary.
-5. Fix the S3 nits in one small batch: F-03 comments, F-09 JSON error handling, F-10 error type, F-11 Net Total requirement, SEC-06 fail-open, SEC-07/08 caches, SEC-09, SEC-10/11.
-6. Decide F-12 (invoice fields visibility) and F-04 (module casing) explicitly.
-7. Add the IPC guide to any customer-facing documentation set after Q1–Q6 are signed.
+5. Address the BOQ S2 cluster (BOQ-01…BOQ-06) before the next irreversible lock on a real contract; BOQ-01/02 (baseline integrity) first, then BOQ-03 (cross-header structure), BOQ-04 (global NestedSet concurrency), BOQ-05 (post-approval VO edits) and BOQ-06 (stale revision approval).
+6. Fix the S3 nits in one small batch: F-03 comments, F-09 JSON error handling, F-10 error type, F-11 Net Total requirement, SEC-06 fail-open, SEC-07/08 caches, SEC-09, SEC-10/11.
+7. Decide F-12 (invoice fields visibility) and F-04 (module casing) explicitly.
+8. Add the IPC guide to any customer-facing documentation set once `FD-11` replays and the ETA integration is confirmed.
 
 ---
 
@@ -200,3 +230,10 @@ Two deep read-only audits were run in parallel on (a) the permission/security la
 - Whether to commit this documentation revision as one commit or split guide-by-guide.
 
 **Update (2026-12-07, post-`0f52ade` & `c8a2cf2`):** Owner operationally approved Closure Pack `Q1–Q6` without external written signatures (`0f52ade`; final Regime B ETA XML tag choice deferred until ETA integration). In `c8a2cf2`, added one-click Desk `Workflow` transition buttons on `IPC Calculation` / `IPC Contract Certificate` and switched `Contract Commercial Profile.vat_regime` UI default to `Law 157/2025 General (14%)`. In the accompanying documentation reconciliation, updated `docs/PHASE2_IPC_USER_GUIDE.md` (`F-15` wording clarified that unlocking `FD-06` Credit Notes requires a reviewed Increment 4 code/schema release; fixed Appendix A test paths/counts in `docs/USER_GUIDE.md` & `docs/PHASE2_IPC_USER_GUIDE.md`). Security audit items `SEC-01`–`SEC-11`, `FD-11`, and the remaining code/bug nits (`F-02`–`F-04`, `F-09`–`F-13`) remain open for Owner prioritization.
+
+**Update (2026-12-08, remediation commit `f9d05ef`):** All security findings (`SEC-01`–`SEC-11`) and code/bug nits (`F-02`, `F-03`, `F-09`–`F-13`) have been remediated in `f9d05ef` alongside `tests_offline/test_audit_remediation_2026_12_07.py` and renewed security seals (`PINNED_HOOK_HASHES["construction"]` in `execution_tree_access.py` and Entries 1, 3, and 4 in `.github/security/semgrep_review_ledger.json`). Owner decisions recorded:
+- **`SEC-01`:** `Construction Settings.enable_option_b_report_access_bypass` defaults to `0` (with one-time `patches.txt` `[post_model_sync]` execute hook `disable_option_b_report_bypass_default`), while `_user_has_active_scope` keeps Option A+ filter rewriting active for natively permitted restricted report users.
+- **`F-12`:** `ipc_register.py` enforces per-invoice `Sales Invoice` `read` permission (plus gated orphan-lock lookup); callers lacking `Sales Invoice` `read` still see their authorized commercial certificate row with redacted invoice/AR totals and status `Permission Required` (`restricted`).
+- **`F-04`:** Closed by Owner decision to leave DocType module casing (`35` `"construction"`, `7` `"Construction"`) as-is to avoid unnecessary churn across 42 JSONs and 5 Semgrep-pinned DocType JSONs.
+- **Verification at `f9d05ef`:** `pytest tests_offline` **449 passed, 94 subtests passed** (including 13 new tests in `test_audit_remediation_2026_12_07.py`), `pre-commit run --all-files` passed, `ai_context_check.py` 12/12 checks + 232/232 JS tests passed, `schema_drift_checker.py` Match, `lint_scope_metadata.py` PASS, `check_sql_suppressions.py` 19/19 OK, `test_semgrep_review_ledger.py` 13/13 OK, standalone suites passed (`test_boq_dimension_policy.py` 20/20, `test_timesheet_project_scope.py` 29/29, `test_boq_journal_project.py` 46/46), and `check_localization_gates.py --ci-source-only` preserved the source contract (`ar.po=2071`, `files=419`, `wrapped=1826`, `missing=0`, `errors=1` expected local `vendor-delta`). Live MariaDB/Frappe site tests (including updated `test_option_a_plus.py`, `test_stage7_bilingual_reports.py`, and `test_ipc_slice_2d.py`) remain to be executed on `v16.localhost`.
+- **Remaining open items:** BOQ/WBS S2/S3 domain audit findings `BOQ-01`–`BOQ-20` (§5.2), `FD-11` real-data pilot replay, and Increment 4 `FD-06` (`is_return = 1`) / ETA Regime B XML tag finalization.

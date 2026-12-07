@@ -405,6 +405,7 @@ Open Desk → **`IPC Register and Contract Financial Status` (`سجل المست
 | `Pending Invoice` | Default | Approved and ready for Finance to link via `Link Approved IPC`. |
 | `Opening Baseline (Not Invoiced)` / `Pending Commercial Approval` / `Superseded (Historical)` / `Rejected (No Invoice)` | Default | Expected non-invoiced lifecycle state. |
 | `Invoice Cancelled — Re-issue Required` / `الفاتورة ملغاة — يلزم إعادة الإصدار` | **Amber** | Prior linked `Sales Invoice` was cancelled; Finance should create & link a replacement `Sales Invoice`. |
+| `Permission Required` | Default | Caller can view the commercial certificate but lacks `Sales Invoice` read permission; linked invoice & AR amounts are redacted (`restricted`) — have `Accountant` / `Accounts Manager` inspect invoice tie-out. |
 | `Mismatch — Invoice / AR Discrepancy` / `عدم تطابق — فرق في الفاتورة أو الذمم المدينة` | **Red** | Read `Reconciliation Notes`: fix `Disable Rounded Total`, summary line/tax amounts (`Invoice Variance`), Company/Customer/Currency mismatch, `active_ipc_lock`, or out-of-bounds AR. |
 | `Mismatch — Missing Linked Sales Invoice` | **Red** | Certificate points to a missing invoice record — audit `IPC Invoice Link Audit` and restore link/status. |
 | `Mismatch — Unexpected Invoice Lock` | **Red** | Status is `Pending Invoice` or `Re-issue Required`, yet a lock/link remains on a `Sales Invoice` — clear orphaned Draft or contact admin. |
@@ -454,11 +455,11 @@ Open Desk → **`IPC Register and Contract Financial Status` (`سجل المست
 
 | Evidence | Location | Result |
 |---|---|---|
-| IPC & app offline suite (`tests_offline`, incl. 90 subtests) | `tests_offline/test_ipc_engine_rules.py`, `test_ipc_service_contracts.py`, `test_ipc_workflow_offline.py`, `test_ipc_slice_2b_offline.py` … `2d_offline.py` | 436 passed + 90 subtests (`tests_offline` full suite at `c8a2cf2`) |
-| IPC live regression on `v16.localhost` | `construction/tests/test_ipc_slice_2a.py` … `test_ipc_slice_2d.py`, `test_hook_regression.py` | 29/29 passed (Slice 2D live acceptance suite) |
+| IPC & app offline suite (`tests_offline`) | `tests_offline/test_ipc_engine_rules.py`, `test_ipc_service_contracts.py`, `test_ipc_workflow_offline.py`, `test_ipc_slice_2b_offline.py` … `2d_offline.py`, `test_audit_remediation_2026_12_07.py` | 449 passed, 94 subtests passed (`tests_offline` full suite at `f9d05ef`; prior `c8a2cf2`: 436 passed + 90 subtests) |
+| IPC live regression on `v16.localhost` | `construction/tests/test_ipc_slice_2a.py` … `test_ipc_slice_2d.py`, `test_hook_regression.py` | 29/29 passed (Slice 2D live acceptance suite at `c8a2cf2` baseline; `test_ipc_slice_2d.py` AR assertions updated for `F-12` at `f9d05ef`, pending next site run) |
 | IPC Register report UI | `construction/tests/test_ipc_register_report_ui.js` | `node --test` pass (`232` JS tests across 15 files) |
 | IPC Workbench / Sales Invoice UI | `construction/tests/test_ipc_workbench_ui.js`, `test_ipc_sales_invoice_ui.js` | `node --test` pass (`9` passed across both IPC UI files at `c8a2cf2`) |
 | Synthetic 6-surface browser acceptance | `PHASE2_IPC_PLAN.md` §26.2C | Saved workbench, both bilingual prints, contract certificate, Draft invoice summary/picker, register report — 0 JS errors |
 | Schema/deployment verification | `PHASE2_IPC_PLAN.md` §26.2 | All three unique lock indexes present; both print formats deployed |
 
-> Counts are the record at their date. Re-run on the current candidate before quoting them as a fresh pass. Closure Pack `Q1–Q6` is Owner-approved operationally (`0f52ade`; final Regime B ETA XML tag choice deferred until ETA integration), and Step 2 CI localization gates pass; this appendix does not close `FD-11`.
+> Counts are the record at their date. Re-run on the current candidate before quoting them as a fresh pass. Closure Pack `Q1–Q6` is Owner-approved operationally (`0f52ade`; final Regime B ETA XML tag choice deferred until ETA integration), Step 2 CI localization gates pass, and security/functional audit findings `SEC-01`–`SEC-11` / `F-02`..`F-13` are remediated at `f9d05ef`; this appendix does not close `FD-11` or `BOQ-01`–`BOQ-20`.
