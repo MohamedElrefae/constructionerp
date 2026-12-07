@@ -8,6 +8,7 @@
 ## 1. Project Snapshot
 - **Total commits:** 383 after this disposition (`git rev-list --count HEAD` is authoritative; 14 unpushed commits on local `develop` from origin)
 - **Current branch:** `develop` (local closure commit; strictly unpushed)
+- **Snapshot note (2026-12-07):** the commit count, the `14 unpushed commits` figure and the `strictly unpushed` label above are historical. `develop` now matches `origin/develop` on the public `MohamedElrefae/constructionerp` repository under the owner-authorized posture; see the posture note at the top of this file and `AGENTS.md` §1.1.
 - **Last session date:** 2026-09-27
 - **Python version:** 3.14 (venv: `/home/mohamed/frappe-bench/env`)
 - **AGENTS.md status:** Rewritten from Scope Context dev report → agent context file
