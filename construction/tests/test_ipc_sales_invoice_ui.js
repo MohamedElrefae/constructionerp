@@ -403,6 +403,16 @@ test("Link Approved IPC picker enforces GET, FD-06 blocking, auto-populate, and 
 	const body = dlg.querySelector(".ct-ipc-dialog-body");
 	assert.ok(body.innerHTML.includes("FD-06 Blocked"));
 	assert.ok(body.innerHTML.includes('data-cert-name="IPC-ST-001"'));
+	assert.ok(body.innerHTML.includes('<th scope="row">'));
+	for (const label of [
+		"Type",
+		"Period",
+		"Gross Due incl. VAT",
+		"Approved Net Payable",
+		"Action",
+	]) {
+		assert.ok(body.innerHTML.includes(`data-label="${label}"`), `missing data-label ${label}`);
+	}
 
 	// Simulate clicking Link Certificate button on IPC-ST-001 -> calls summary GET + populates invoice + clears DEC-04 fields
 	const fakeTarget = {
@@ -430,4 +440,35 @@ test("Link Approved IPC picker enforces GET, FD-06 blocking, auto-populate, and 
 	assert.equal(frm.doc.items[0].boq_item, "");
 	assert.equal(frm.doc.items[0].is_progress_billing, 0);
 	assert.ok(alerts.some((a) => String(a.message).includes("DEC-04")));
+});
+
+test("ipc_workbench.css pairs row-header, action-button, and dark banner foreground/background colors", () => {
+	const cssPath = path.resolve(__dirname, "..", "public", "css", "ipc_workbench.css");
+	const css = fs.readFileSync(cssPath, "utf8");
+
+	assert.equal(css.includes("--subtle-bg"), false);
+	assert.match(
+		css,
+		/\.ct-ipc-filter-btn,\s*\.ct-ipc-action-btn\s*\{[^}]*color:\s*var\(--text-color/s
+	);
+	assert.equal(
+		/\.ct-ipc-filter-btn,\s*\.ct-ipc-action-btn\s*\{[^}]*color:\s*inherit/s.test(css),
+		false
+	);
+	assert.match(
+		css,
+		/\.ct-ipc-table tbody th\[scope="row"\]\s*\{[^}]*color:\s*var\(--text-color/s
+	);
+	assert.match(
+		css,
+		/@container\s*\(width\s*<\s*720px\)[\s\S]*\.ct-ipc-table tbody th\[scope="row"\]\s*\{[^}]*color:\s*var\(--text-color/s
+	);
+	assert.match(
+		css,
+		/html\.ct-enterprise\[data-theme="dark"\]\s+\.ct-ipc-si-banner\.is-reconciled/
+	);
+	assert.match(
+		css,
+		/html\.ct-enterprise\[data-theme="dark"\]\s+\.ct-ipc-si-banner\.is-variance/
+	);
 });

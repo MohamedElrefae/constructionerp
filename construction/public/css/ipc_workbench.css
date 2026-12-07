@@ -86,7 +86,7 @@
   border: 1px solid var(--border-color, #cbd5e1);
   border-radius: 6px;
   background: var(--card-bg, #ffffff);
-  color: inherit;
+  color: var(--text-color, #1e293b);
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
@@ -112,6 +112,8 @@
   padding-inline: 10px;
   border: 1px solid var(--border-color, #cbd5e1);
   border-radius: 6px;
+  background: var(--control-bg, #ffffff);
+  color: var(--text-color, #1e293b);
   font-size: 0.84rem;
 }
 
@@ -143,7 +145,8 @@
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: var(--subtle-bg, #f1f5f9);
+  background: var(--subtle-accent, var(--subtle-fg, #f1f5f9));
+  color: var(--text-color, #1e293b);
 }
 
 .ct-ipc-table th,
@@ -167,7 +170,11 @@
   inset-inline-start: 0;
   z-index: 1;
   background: var(--card-bg, #ffffff);
+  color: var(--text-color, #1e293b);
+  font-size: inherit;
   font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .ct-ipc-table tr.is-variance {
@@ -232,7 +239,8 @@
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
-    background: var(--subtle-bg, #f1f5f9);
+    background: var(--subtle-accent, var(--subtle-fg, #f1f5f9));
+    color: var(--text-color, #1e293b);
   }
 
   .ct-ipc-table td {
@@ -327,6 +335,20 @@ dialog.ct-ipc-dialog::backdrop {
   border-color: #fca5a5;
   border-inline-start-color: #dc2626;
   color: #7f1d1d;
+}
+
+html.ct-enterprise[data-theme="dark"] .ct-ipc-si-banner.is-reconciled {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(74, 222, 128, 0.45);
+  border-inline-start-color: #22c55e;
+  color: #dcfce7;
+}
+
+html.ct-enterprise[data-theme="dark"] .ct-ipc-si-banner.is-variance {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.5);
+  border-inline-start-color: #ef4444;
+  color: #fee2e2;
 }
 
 .ct-ipc-si-banner-head {

@@ -360,28 +360,34 @@
 					);
 					return;
 				}
+				const lblType = escapeHtml(__("Type"));
+				const lblCertificate = escapeHtml(__("Certificate"));
+				const lblPeriod = escapeHtml(__("Period"));
+				const lblGrossDue = escapeHtml(__("Gross Due incl. VAT"));
+				const lblNetPayable = escapeHtml(__("Approved Net Payable"));
+				const lblAction = escapeHtml(__("Action"));
 				const tableHtml =
 					'<div tabindex="0" role="region" aria-label="' +
 					escapeHtml(__("Approved Invoiceable IPC Certificates")) +
 					'" class="ct-ipc-table-wrapper">' +
 					'<table class="ct-ipc-table"><thead><tr>' +
 					'<th scope="col">' +
-					escapeHtml(__("Type")) +
+					lblType +
 					"</th>" +
 					'<th scope="col">' +
-					escapeHtml(__("Certificate")) +
+					lblCertificate +
 					"</th>" +
 					'<th scope="col">' +
-					escapeHtml(__("Period")) +
+					lblPeriod +
 					"</th>" +
 					'<th scope="col" class="is-num">' +
-					escapeHtml(__("Gross Due incl. VAT")) +
+					lblGrossDue +
 					"</th>" +
 					'<th scope="col" class="is-num">' +
-					escapeHtml(__("Approved Net Payable")) +
+					lblNetPayable +
 					"</th>" +
 					'<th scope="col">' +
-					escapeHtml(__("Action")) +
+					lblAction +
 					"</th></tr></thead><tbody>" +
 					rows
 						.map(function (item) {
@@ -401,7 +407,9 @@
 								  "</button>";
 							return (
 								"<tr>" +
-								"<td>" +
+								'<td data-label="' +
+								lblType +
+								'">' +
 								escapeHtml(item.source_certificate_type) +
 								"</td>" +
 								'<th scope="row">' +
@@ -409,18 +417,26 @@
 								" (" +
 								escapeHtml(item.name) +
 								")</th>" +
-								"<td>" +
+								'<td data-label="' +
+								lblPeriod +
+								'">' +
 								escapeHtml(item.ipc_period_start) +
 								" -> " +
 								escapeHtml(item.ipc_period_end) +
 								"</td>" +
-								'<td class="is-num">' +
+								'<td class="is-num" data-label="' +
+								lblGrossDue +
+								'">' +
 								escapeHtml(item.gross_due_incl_vat || "") +
 								"</td>" +
-								'<td class="is-num">' +
+								'<td class="is-num" data-label="' +
+								lblNetPayable +
+								'">' +
 								escapeHtml(item.approved_net_payable) +
 								"</td>" +
-								"<td>" +
+								'<td data-label="' +
+								lblAction +
+								'">' +
 								actionHtml +
 								"</td></tr>"
 							);
