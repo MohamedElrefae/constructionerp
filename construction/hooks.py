@@ -184,9 +184,9 @@ app_include_js = [
     "/assets/construction/js/scope_context_list_filter.js?v=3",
     # Scope Context — form default population for new documents
     "/assets/construction/js/scope_context_form_defaults.js?v=3",
-    # Scope Context — report filter lock and dynamic sync
-    "/assets/construction/js/vfc_config.js?v=2",
     # VFC debug log gating — must load BEFORE vite_layout_controls and vfc_layout_engine
+    "/assets/construction/js/vfc_config.js?v=2",
+    # Scope Context — report filter lock and dynamic sync
     "/assets/construction/js/scope_context_report_filters.js?v=4",
     # CT List View Config — hides like column, collapses level-right, fixes dropdown z-index
     # Must load AFTER list view initializes but BEFORE user interaction
@@ -433,6 +433,11 @@ doc_events = {
             "construction.services.narrative_sanitizer.validate_narrative_fields",
         ]
     },
+    "User Permission": {
+        "after_insert": "construction.api.scope_context_api.on_user_permission_change",
+        "on_update": "construction.api.scope_context_api.on_user_permission_change",
+        "on_trash": "construction.api.scope_context_api.on_user_permission_change",
+    },
 }
 
 # Server-side query injection: applies scope filters to ALL database queries
@@ -488,6 +493,38 @@ has_permission = {
         "IPC Calculation",
         "IPC Contract Certificate",
         "IPC Adjustment",
+    )
+}
+has_permission |= {
+    doctype: "construction.overrides.scope_enforcement.has_scope_permission"
+    for doctype in (
+        "Quotation",
+        "Sales Order",
+        "Delivery Note",
+        "Sales Invoice",
+        "Material Request",
+        "Request for Quotation",
+        "Supplier Quotation",
+        "Purchase Order",
+        "Purchase Receipt",
+        "Purchase Invoice",
+        "Stock Entry",
+        "Stock Reconciliation",
+        "Pick List",
+        "Work Order",
+        "Job Card",
+        "Journal Entry",
+        "Payment Entry",
+        "Payment Request",
+        "Asset",
+        "Asset Movement",
+        "Budget",
+        "Task",
+        "Timesheet",
+        "Employee",
+        "Expense Claim",
+        "Subcontracting Order",
+        "Subcontracting Receipt",
     )
 }
 

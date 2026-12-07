@@ -40,6 +40,20 @@ def _issue(issue_type: str, severity: str, message: str, **context: Any) -> dict
 @frappe.whitelist()
 def run_wbs_health_check(boq_header: str | None = None) -> dict[str, Any]:
     """Return a read-only WBS health report for migration and policy decisions."""
+    in_system_setup = bool(
+        getattr(frappe.flags, "in_install", False)
+        or getattr(frappe.flags, "in_migrate", False)
+        or getattr(frappe.flags, "in_patch", False)
+    )
+    user = frappe.session.user
+    if not in_system_setup and user != "Administrator":
+        if not user or user == "Guest" or not callable(getattr(frappe, "get_roles", None)):
+            frappe.throw(_("Not authorized"), frappe.PermissionError)
+        is_sys_mgr = "System Manager" in (frappe.get_roles(user) or ())
+        if not is_sys_mgr:
+            if not boq_header or not frappe.has_permission("BOQ Header", "read", doc=boq_header, user=user):
+                frappe.throw(_("Not authorized"), frappe.PermissionError)
+
     filters = {}
     if boq_header:
         filters["boq_header"] = boq_header

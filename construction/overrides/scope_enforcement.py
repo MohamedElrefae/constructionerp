@@ -170,6 +170,199 @@ def _enforce_referenced_project_scope(scope, referenced_projects):
             )
 
 
+def _field_value(doc, fieldname: str):
+    if doc is None:
+        return None
+    if hasattr(doc, "get"):
+        return doc.get(fieldname)
+    return getattr(doc, fieldname, None)
+
+
+def _has_scope_column(doctype: str, fieldname: str) -> bool:
+    try:
+        from construction.overrides.scope_query import _has_column
+
+        return bool(_has_column(doctype, fieldname))
+    except Exception:
+        has_col = getattr(getattr(frappe, "db", None), "has_column", None)
+        return bool(has_col(doctype, fieldname)) if callable(has_col) else False
+
+
+def _is_scope_excluded_doctype(doctype: str | None) -> bool:
+    if not doctype:
+        return True
+    try:
+        from construction.overrides.scope_query import SKIP_DOCTYPES, _get_dynamic_exclusions
+
+        return doctype in SKIP_DOCTYPES or doctype in _get_dynamic_exclusions()
+    except Exception:
+        return False
+
+
+def _stored_scope_values(doc):
+    doctype = getattr(doc, "doctype", None)
+    docname = getattr(doc, "name", None)
+    if not doctype or not docname:
+        return None
+    is_new = doc.is_new() if callable(getattr(doc, "is_new", None)) else False
+    if is_new:
+        return None
+    fields = [
+        f
+        for f in (*_SCOPE_DIMENSION_FIELDS, _TIMESHEET_HEADER_PROJECT_FIELD)
+        if _has_scope_column(doctype, f)
+    ]
+    if not fields:
+        return None
+    try:
+        stored = frappe.db.get_value(doctype, docname, fields, as_dict=True)
+    except Exception:
+        return None
+    if not isinstance(stored, dict) or not stored:
+        return None
+    return stored
+
+
+def _timesheet_stored_row_projects(doc) -> list[str]:
+    if getattr(doc, "doctype", None) != _TIMESHEET_DOCTYPE:
+        return []
+    docname = getattr(doc, "name", None)
+    is_new = doc.is_new() if callable(getattr(doc, "is_new", None)) else False
+    if not docname or is_new or not callable(getattr(frappe, "get_all", None)):
+        return []
+    try:
+        rows = frappe.get_all(
+            "Timesheet Detail",
+            filters={"parent": docname, "parenttype": _TIMESHEET_DOCTYPE},
+            pluck=_TIMESHEET_ROW_PROJECT_FIELD,
+            ignore_permissions=True,
+        )
+    except Exception:
+        return []
+    return list(dict.fromkeys(p for p in (rows or ()) if p))
+
+
+def _cost_center_matches(doc_cc_name: str, scope_cc_name: str) -> bool:
+    scope_cc = frappe.db.get_value("Cost Center", scope_cc_name, ["lft", "rgt"], as_dict=True)
+    doc_cc = frappe.db.get_value("Cost Center", doc_cc_name, ["lft", "rgt"], as_dict=True)
+    if scope_cc and doc_cc:
+        s_lft = scope_cc.get("lft") if hasattr(scope_cc, "get") else getattr(scope_cc, "lft", None)
+        s_rgt = scope_cc.get("rgt") if hasattr(scope_cc, "get") else getattr(scope_cc, "rgt", None)
+        d_lft = doc_cc.get("lft") if hasattr(doc_cc, "get") else getattr(doc_cc, "lft", None)
+        d_rgt = doc_cc.get("rgt") if hasattr(doc_cc, "get") else getattr(doc_cc, "rgt", None)
+        if None not in (s_lft, s_rgt, d_lft, d_rgt):
+            return bool(d_lft >= s_lft and d_rgt <= s_rgt)
+    return doc_cc_name == scope_cc_name
+
+
+def _referenced_projects_match(scope, referenced_projects) -> bool:
+    scope_proj = getattr(scope, "project", None)
+    scope_comp = getattr(scope, "company", None)
+    if scope_proj:
+        return all(project == scope_proj for project in referenced_projects)
+    if not scope_comp:
+        return True
+    for project_company in _referenced_project_companies(referenced_projects).values():
+        if not project_company or project_company != scope_comp:
+            return False
+    return True
+
+
+def _doc_scope_values_match(doc_like, scope, *, referenced_projects=()) -> bool:
+    doc_company = _field_value(doc_like, "company")
+    scope_company = getattr(scope, "company", None)
+    if doc_company and scope_company and doc_company != scope_company:
+        return False
+
+    doc_project = _field_value(doc_like, "project")
+    scope_project = getattr(scope, "project", None)
+    if doc_project and scope_project and doc_project != scope_project:
+        return False
+
+    if referenced_projects and not _referenced_projects_match(scope, referenced_projects):
+        return False
+
+    doc_cc = _field_value(doc_like, "cost_center")
+    scope_cc = getattr(scope, "cost_center", None)
+    if doc_cc and scope_cc and not _cost_center_matches(doc_cc, scope_cc):
+        return False
+
+    doc_dept = _field_value(doc_like, "department")
+    scope_dept = getattr(scope, "department", None)
+    if doc_dept and scope_dept and doc_dept != scope_dept:
+        return False
+
+    return True
+
+
+def has_scope_permission(doc, ptype="read", user=None, **kwargs) -> bool:
+    """Enforce active Scope Context on direct read/write/delete/cancel for scoped DocTypes (SEC-04).
+
+    Returning True lets Frappe's native role/User Permission checks proceed.
+    Returning False fails closed cleanly on out-of-scope or tampered documents.
+    """
+    if doc is None or getattr(doc, "doctype", None) == "User Scope Context":
+        return True
+    if _in_system_install() or getattr(frappe.flags, "construction_scope_bypass", False):
+        return True
+
+    user = user or frappe.session.user
+    if user == "Administrator":
+        return True
+    try:
+        if "System Manager" in frappe.get_roles(user):
+            return True
+    except Exception:
+        return False
+
+    try:
+        enabled = bool(frappe.db.get_single_value("Construction Settings", "enable_scope_context") or False)
+    except Exception:
+        return False
+    if not enabled:
+        return True
+
+    if _is_scope_excluded_doctype(getattr(doc, "doctype", None)):
+        return True
+
+    stored = _stored_scope_values(doc)
+    referenced_projects = list(_timesheet_project_references(doc))
+    stored_row_projects = _timesheet_stored_row_projects(doc)
+    for proj in stored_row_projects:
+        if proj and proj not in referenced_projects:
+            referenced_projects.append(proj)
+    stored_header_project = _field_value(stored, _TIMESHEET_HEADER_PROJECT_FIELD)
+    stored_ref_projects = list(stored_row_projects)
+    if stored_header_project and stored_header_project not in stored_ref_projects:
+        stored_ref_projects.append(stored_header_project)
+
+    has_in_memory_scope = any(_field_value(doc, f) for f in _SCOPE_DIMENSION_FIELDS) or bool(
+        referenced_projects
+    )
+    has_stored_scope = bool(
+        stored
+        and (any(_field_value(stored, f) for f in _SCOPE_DIMENSION_FIELDS) or bool(stored_ref_projects))
+    )
+    if not (has_in_memory_scope or has_stored_scope):
+        return True
+
+    if user == "Guest":
+        return False
+
+    try:
+        scope = get_user_scope_context(user)
+    except Exception:
+        return False
+    if not scope or not getattr(scope, "company", None):
+        return False
+
+    if not _doc_scope_values_match(doc, scope, referenced_projects=referenced_projects):
+        return False
+    if stored and not _doc_scope_values_match(stored, scope, referenced_projects=stored_ref_projects):
+        return False
+    return True
+
+
 def validate(doc, method):
     # ─────────────────────────────────────────────────────────
     # ALWAYS: Branch-Company integrity (regardless of scope context)
@@ -273,20 +466,22 @@ def validate(doc, method):
 
     # Enforce cost center boundary for scoped non-admin users
     if hasattr(doc, "cost_center") and doc.cost_center and scope.cost_center:
-        scope_cc = frappe.db.get_value("Cost Center", scope.cost_center, ["lft", "rgt"], as_dict=True)
-        doc_cc = frappe.db.get_value("Cost Center", doc.cost_center, ["lft", "rgt"], as_dict=True)
-        if scope_cc and doc_cc:
-            if not (doc_cc.lft >= scope_cc.lft and doc_cc.rgt <= scope_cc.rgt):
-                frappe.throw(
-                    frappe._(
-                        "Scope boundary violation: Document cost center '{0}' is outside active user scope '{1}.'"
-                    ).format(doc.cost_center, scope.cost_center),
-                    frappe.PermissionError,
-                )
-        elif doc.cost_center != scope.cost_center:
+        if not _cost_center_matches(doc.cost_center, scope.cost_center):
             frappe.throw(
                 frappe._(
                     "Scope boundary violation: Document cost center '{0}' is outside active user scope '{1}.'"
                 ).format(doc.cost_center, scope.cost_center),
                 frappe.PermissionError,
             )
+
+    # Enforce department boundary for scoped non-admin users (SEC-10)
+    if (
+        hasattr(doc, "department")
+        and doc.department
+        and getattr(scope, "department", None)
+        and doc.department != scope.department
+    ):
+        frappe.throw(
+            frappe._("Not authorized: Department '{0}'").format(doc.department),
+            frappe.PermissionError,
+        )

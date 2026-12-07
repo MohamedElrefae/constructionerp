@@ -244,6 +244,16 @@ def invalidate_scope_cache(user=None):
         _delete_xuser_keys()
 
 
+def on_user_permission_change(doc, method=None):
+    """Invalidate cached scope hierarchy when a User Permission is inserted, updated, or deleted."""
+    user = getattr(doc, "user", None)
+    invalidate_scope_cache(user=user)
+    old_doc = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
+    old_user = getattr(old_doc, "user", None) if old_doc else None
+    if old_user and old_user != user:
+        invalidate_scope_cache(user=old_user)
+
+
 # ═══════════════════════════════════════════════════════════════
 # Whitelisted APIs
 # ═══════════════════════════════════════════════════════════════

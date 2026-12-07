@@ -11,7 +11,7 @@ from construction.services.boq_scope_filters import (
     get_scope_payload,
     resolve_query_scope,
 )
-from construction.services.scope_resolution import get_scope_token
+from construction.services.scope_resolution import get_scope_token, resolve_user_scope
 
 
 def _as_dict(filters: Any) -> dict[str, Any]:
@@ -210,6 +210,77 @@ def log_boq_scope_drift(form_doctype, form_name, previous_scope, current_scope):
     )
 
 
+def _is_scope_context_enabled(user: str) -> bool:
+    if user == "Administrator" or "System Manager" in frappe.get_roles(user):
+        return False
+    try:
+        return bool(frappe.db.get_single_value("Construction Settings", "enable_scope_context") or False)
+    except Exception:
+        # Fail closed on configuration-read errors for non-privileged users.
+        return True
+
+
+def _boq_header_match_conditions(user: str) -> str:
+    db_query_mod = getattr(getattr(frappe, "model", None), "db_query", None)
+    if db_query_mod is None:
+        from frappe.model import db_query as db_query_mod
+
+    return db_query_mod.DatabaseQuery("BOQ Header", user=user).build_match_conditions()
+
+
+def _apply_boq_link_permissions_and_scope(
+    conditions: list[str],
+    values: dict[str, Any],
+    *,
+    target_doctype: str,
+    filters: dict[str, Any],
+    header_alias: str = "h",
+    enforce_scope: Any = None,
+) -> tuple[bool, bool, bool, Any]:
+    """Enforce native DocType/User Permissions plus active Scope Context on BOQ link searches."""
+    cascade_scope = resolve_query_scope(enforce_scope)
+    join_header = False
+    join_project = False
+    if cascade_scope:
+        _attach_scope_response(cascade_scope)
+        join_header = True
+        join_project = apply_header_scope(conditions, values, cascade_scope, header_alias) or join_project
+
+    user = frappe.session.user
+    if user == "Administrator":
+        return True, join_header, join_project, cascade_scope
+
+    if not (
+        frappe.has_permission(target_doctype, "select", user=user)
+        and frappe.has_permission("BOQ Header", "select", user=user)
+    ):
+        return False, False, False, cascade_scope
+
+    if filters.get("boq_header"):
+        frappe.has_permission("BOQ Header", "select", doc=filters.get("boq_header"), user=user, throw=True)
+
+    try:
+        match = _boq_header_match_conditions(user)
+    except frappe.PermissionError:
+        return False, False, False, cascade_scope
+
+    if match:
+        conditions.append(
+            header_alias + ".name IN (SELECT `tabBOQ Header`.`name` FROM `tabBOQ Header` WHERE " + match + ")"
+        )
+        join_header = True
+
+    if _is_scope_context_enabled(user):
+        active_scope = resolve_user_scope(user)
+        if not active_scope or active_scope.is_empty:
+            return False, False, False, cascade_scope
+        if not cascade_scope:
+            join_header = True
+            join_project = apply_header_scope(conditions, values, active_scope, header_alias) or join_project
+
+    return True, join_header, join_project, cascade_scope
+
+
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def get_scope_projects(
@@ -225,18 +296,41 @@ def get_scope_projects(
     filters = _as_dict(filters)
     enforce_scope = _extract_enforce_scope(filters, enforce_scope)
 
-    scope = resolve_query_scope(enforce_scope)
-    scope_project = filters.get("project") or (scope.project if scope else None)
+    cascade_scope = resolve_query_scope(enforce_scope)
+    active_scope = resolve_user_scope(frappe.session.user)
+    requested = (filters.get("project") or "").strip() or None
+    active_project = (
+        (cascade_scope.project if cascade_scope else None)
+        or (active_scope.project if active_scope else None)
+        or ""
+    ).strip() or None
+    scope_project = requested or active_project
     if not scope_project:
         return []
 
-    projects = frappe.get_all(
-        "Project",
-        filters={"name": scope_project},
-        fields=["name", "project_name"],
-        limit=1,
-        ignore_permissions=True,
+    user = frappe.session.user
+    can_select_project = (
+        user == "Administrator"
+        or "System Manager" in frappe.get_roles(user)
+        or bool(frappe.has_permission("Project", "select", user=user))
     )
+    if can_select_project:
+        projects = frappe.get_list(
+            "Project",
+            filters={"name": scope_project},
+            fields=["name", "project_name"],
+            limit=1,
+        )
+    elif active_project and scope_project == active_project:
+        projects = frappe.get_all(
+            "Project",
+            filters={"name": active_project},
+            fields=["name", "project_name"],
+            limit=1,
+            ignore_permissions=True,
+        )
+    else:
+        return []
     if not projects:
         return []
     project = projects[0]
@@ -272,10 +366,17 @@ def get_boq_headers(
     conditions = ["h.docstatus < 2"]
     values = _limit_values(txt, start, page_len)
     join_project = apply_header_filters(conditions, values, filters, "h")
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, _join_header, scope_join_project, _cascade = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Header",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_project = join_project or scope_join_project
     _apply_allowed_statuses(conditions, values, filters, "h")
 
     where_clause = " AND ".join(conditions)
@@ -336,11 +437,18 @@ def get_boq_structures(
             """
         )
 
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_header = True
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, scope_join_header, scope_join_project, _cascade = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Structure",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_header = join_header or scope_join_header or bool(filters.get("allowed_statuses"))
+    join_project = join_project or scope_join_project
     _apply_allowed_statuses(conditions, values, filters, "h")
 
     joins = []
@@ -404,10 +512,17 @@ def get_boq_items(
         conditions.append("i.is_variation_item = %(is_variation_item)s")
         values["is_variation_item"] = int(filters.get("is_variation_item"))
 
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, _scope_join_header, scope_join_project, _cascade = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Item",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_project = join_project or scope_join_project
     _apply_allowed_statuses(conditions, values, filters, "h")
 
     # The native ERPNext accounting dimension restriction of the row's account
@@ -465,12 +580,20 @@ def get_boq_item_stages(
         conditions.append("i.structure = %(structure)s")
         values["structure"] = filters.get("structure")
 
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
+    allowed, scope_join_header, scope_join_project, _cascade = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Item Stage",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    if scope_join_header or scope_join_project or filters.get("allowed_statuses"):
         join_item = True
         join_header = True
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    join_project = join_project or scope_join_project
     _apply_allowed_statuses(conditions, values, filters, "h")
 
     joins = []
@@ -537,14 +660,19 @@ def get_variation_orders(
         conditions.append("h.project = %(project)s")
         values["project"] = filters.get("project")
 
-    if filters.get("boq_header") and frappe.session.user != "Administrator":
-        frappe.has_permission("BOQ Header", "read", doc=filters.get("boq_header"), throw=True)
-
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_header = True
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, scope_join_header, scope_join_project, cascade_scope = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="Variation Order",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_header = join_header or scope_join_header
+    join_project = join_project or scope_join_project
+    if cascade_scope:
         append_allowed_status_filter(conditions, values, "h")
 
     joins = []
@@ -613,14 +741,19 @@ def get_vo_line_boq_items(
         conditions.append("h.project = %(project)s")
         values["project"] = filters.get("project")
 
-    if filters.get("boq_header") and frappe.session.user != "Administrator":
-        frappe.has_permission("BOQ Header", "read", doc=filters.get("boq_header"), throw=True)
-
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_header = True
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, scope_join_header, scope_join_project, cascade_scope = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Item",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_header = join_header or scope_join_header
+    join_project = join_project or scope_join_project
+    if cascade_scope:
         append_allowed_status_filter(conditions, values, "h")
 
     joins = []
@@ -678,14 +811,19 @@ def get_variation_structures(
         conditions.append("h.project = %(project)s")
         values["project"] = filters.get("project")
 
-    if filters.get("boq_header") and frappe.session.user != "Administrator":
-        frappe.has_permission("BOQ Header", "read", doc=filters.get("boq_header"), throw=True)
-
-    scope = resolve_query_scope(enforce_scope)
-    if scope:
-        _attach_scope_response(scope)
-        join_header = True
-        join_project = apply_header_scope(conditions, values, scope, "h") or join_project
+    allowed, scope_join_header, scope_join_project, cascade_scope = _apply_boq_link_permissions_and_scope(
+        conditions,
+        values,
+        target_doctype="BOQ Structure",
+        filters=filters,
+        header_alias="h",
+        enforce_scope=enforce_scope,
+    )
+    if not allowed:
+        return []
+    join_header = join_header or scope_join_header
+    join_project = join_project or scope_join_project
+    if cascade_scope:
         append_allowed_status_filter(conditions, values, "h")
 
     joins = []

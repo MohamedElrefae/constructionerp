@@ -930,6 +930,10 @@ class TestOptionBReportAccessGate(unittest.TestCase):
     """
 
     def setUp(self):
+        self._prev_option_b = frappe.db.get_single_value(
+            "Construction Settings", "enable_option_b_report_access_bypass"
+        )
+        frappe.db.set_single_value("Construction Settings", "enable_option_b_report_access_bypass", 1)
         _enable_scope()
         _ensure_test_user()
         # Clean state.
@@ -952,6 +956,12 @@ class TestOptionBReportAccessGate(unittest.TestCase):
 
     def tearDown(self):
         _disable_scope()
+        if self._prev_option_b is not None:
+            frappe.db.set_single_value(
+                "Construction Settings",
+                "enable_option_b_report_access_bypass",
+                self._prev_option_b,
+            )
         frappe.db.delete("User Scope Context", {"user": "test_user2@example.com"})
         frappe.db.delete("User Permission", {"user": "test_user2@example.com"})
         for key in ("project", "department", "cost_center", "company"):
@@ -1679,6 +1689,41 @@ class TestOptionBReportAccessGate(unittest.TestCase):
             self.assertGreaterEqual(count, 1)
         finally:
             self._clear_audit_logs()
+
+    def test_option_a_plus_rewrites_filters_without_option_b_bypass_when_disabled(self):
+        """When Option B is disabled, _user_has_active_scope stays True while Option B bypass stays off."""
+        from unittest import mock
+
+        from construction.overrides import scope_report
+
+        self._set_scope()
+        self._disable_option_b_toggle()
+        try:
+            self.assertTrue(scope_report._user_has_active_scope("test_user2@example.com"))
+            self.assertFalse(scope_report._user_has_active_scope_context("test_user2@example.com"))
+
+            captured = {}
+
+            def _fake_orig(report_name=None, filters=None, **kwargs):
+                captured["report_name"] = report_name
+                captured["filters"] = dict(filters or {})
+                captured["bypass_flag"] = getattr(frappe.flags, "scope_report_bypass", None)
+                return {"result": []}
+
+            frappe.set_user("test_user2@example.com")
+            try:
+                with mock.patch.object(scope_report, "_ORIGINAL_RUN", side_effect=_fake_orig):
+                    scope_report._scope_aware_run(
+                        report_name="General Ledger",
+                        filters={"company": "Other Company"},
+                    )
+            finally:
+                frappe.set_user("Administrator")
+
+            self.assertEqual(captured["filters"].get("company"), "Elrefae")
+            self.assertIsNone(captured["bypass_flag"])
+        finally:
+            self._enable_option_b_toggle()
 
 
 if __name__ == "__main__":

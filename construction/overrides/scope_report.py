@@ -182,18 +182,11 @@ def report_enforcement_health() -> dict:
     return status
 
 
-def _user_has_active_scope_context(user: str | None = None) -> bool:
-    """Return True if the user has a User Scope Context record with a company.
-
-    This is the access-control signal: a scoped user is authorised to
-    see the allowlisted reports (Option A+ L1+L2 constrain the data
-    to the scope; Option B bypasses the report-access gate).
-    """
+def _user_has_active_scope(user: str | None = None) -> bool:
+    """Return True if scope context is enabled and the restricted user has an active company scope."""
     try:
         settings = frappe.get_single("Construction Settings")
         if not settings or not settings.enable_scope_context:
-            return False
-        if not settings.enable_option_b_report_access_bypass:
             return False
     except Exception:
         return False
@@ -204,6 +197,26 @@ def _user_has_active_scope_context(user: str | None = None) -> bool:
         return False
     scope_doc = get_user_scope_context(user)
     return bool(scope_doc and scope_doc.company)
+
+
+def _user_has_active_scope_context(user: str | None = None) -> bool:
+    """Return True if the user has a User Scope Context record with a company AND Option B is enabled.
+
+    This is the access-control signal for Option B (bypassing report-access
+    gates on allowlisted reports when ``enable_option_b_report_access_bypass``
+    is explicitly enabled). Option A+ filter rewriting uses
+    :func:`_user_has_active_scope` directly so natively permitted finance
+    roles remain scope-filtered even when Option B is off.
+    """
+    try:
+        settings = frappe.get_single("Construction Settings")
+        if not settings or not settings.enable_scope_context:
+            return False
+        if not settings.enable_option_b_report_access_bypass:
+            return False
+    except Exception:
+        return False
+    return _user_has_active_scope(user)
 
 
 def _bypass_context() -> dict | None:
@@ -852,7 +865,7 @@ def _scope_aware_run(*args, **kwargs):
         return _ORIGINAL_RUN(*args, **kwargs)
 
     # Fail closed: Protected report requires active scope context for restricted users
-    if not _user_has_active_scope_context(user):
+    if not _user_has_active_scope(user):
         _log_report_access(report_name, user, False)
         frappe.throw(
             frappe._("Access denied: Active scope context is required to view this report."),
@@ -912,3 +925,9 @@ def _scope_aware_run(*args, **kwargs):
     finally:
         if _bypass_active:
             clear_bypass_context()
+
+
+def disable_option_b_report_bypass_default() -> None:
+    """One-time SEC-01 hardening patch: disable Option B report access bypass by default."""
+    if frappe.db.exists("DocType", "Construction Settings"):
+        frappe.db.set_single_value("Construction Settings", "enable_option_b_report_access_bypass", 0)

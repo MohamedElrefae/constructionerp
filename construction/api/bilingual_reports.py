@@ -212,13 +212,59 @@ def _localize_columns(columns, lang):
     return localized
 
 
+def _enforce_active_scope_for_localized_report(report_name, filters):
+    try:
+        scope_enabled = bool(
+            frappe.db.get_single_value("Construction Settings", "enable_scope_context") or False
+        )
+    except Exception:
+        frappe.throw(
+            frappe._("Security Error: Scope enforcement configuration could not be loaded."),
+            frappe.PermissionError,
+        )
+
+    if not scope_enabled:
+        return
+
+    from construction.api.scope_context_api import get_user_scope_context
+    from construction.overrides.scope_report import (
+        _enforce_scope_filters_strict,
+        _has_unrestricted_report_role,
+        _user_has_active_scope,
+    )
+
+    user = frappe.session.user
+    if user == "Administrator" or _has_unrestricted_report_role(user):
+        return
+
+    if not _user_has_active_scope(user):
+        frappe.throw(
+            frappe._("Access denied: Active scope context is required to view this report."),
+            frappe.PermissionError,
+        )
+
+    scope_doc = get_user_scope_context(user)
+    requested_company = (filters.get("company") or "").strip() if isinstance(filters, dict) else ""
+    if requested_company and requested_company != scope_doc.company:
+        frappe.throw(
+            frappe._(
+                "Scope boundary violation: Document company '{0}' does not match active user scope '{1}.'"
+            ).format(requested_company, scope_doc.company),
+            frappe.PermissionError,
+        )
+
+    _enforce_scope_filters_strict(filters, user)
+
+
 def _check_report_access(report_name, filters):
     from frappe.desk.query_report import get_report_doc, validate_filters_permissions
 
     # Direct vendor execute() does not run query_report.run's authorization.
-    # Honor Report roles, report permission and disabled state, then bind the
-    # selected/default company to native document permissions before any SQL.
+    # Honor Report roles, report permission and disabled state, enforce Scope
+    # Context when enabled, then bind the selected/default company to native
+    # document permissions before any SQL.
     get_report_doc(report_name)
+    _enforce_active_scope_for_localized_report(report_name, filters)
     company = (
         filters.get("company")
         or frappe.defaults.get_user_default("Company")

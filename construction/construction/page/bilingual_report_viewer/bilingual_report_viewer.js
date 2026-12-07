@@ -21,6 +21,11 @@ frappe.pages["bilingual-report-viewer"].on_page_load = function (wrapper) {
 	const modes = ["ar", "en", "both"];
 	const defaults = (frappe.boot.user && frappe.boot.user.defaults) || {};
 	const default_company = defaults.company || defaults.Company || "";
+	const default_from_date =
+		defaults.year_start_date ||
+		(frappe.datetime && frappe.datetime.year_start
+			? frappe.datetime.year_start()
+			: frappe.datetime.get_today().slice(0, 4) + "-01-01");
 
 	page.add_field({
 		label: "النوع",
@@ -53,7 +58,7 @@ frappe.pages["bilingual-report-viewer"].on_page_load = function (wrapper) {
 		label: "من تاريخ",
 		fieldtype: "Date",
 		fieldname: "from_date",
-		default: "2026-01-01",
+		default: default_from_date,
 		change: run,
 	});
 	page.add_field({

@@ -46,3 +46,4 @@ execute:frappe.get_attr("construction.services.execution_mapping.clear_dual_mapp
 construction.patches.v9_19.backfill_phase1a1_revision_and_rollups
 construction.patches.v9_19.reconcile_phase1a1_planning_and_rollups
 construction.patches.v9_19.reconcile_phase1b1_opening_balances
+execute:frappe.get_attr("construction.overrides.scope_report.disable_option_b_report_bypass_default")()

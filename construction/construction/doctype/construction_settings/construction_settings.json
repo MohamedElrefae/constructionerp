@@ -55,7 +55,7 @@
       "depends_on": "enable_scope_context"
     },
     {
-      "default": "1",
+      "default": "0",
       "fieldname": "enable_option_b_report_access_bypass",
       "fieldtype": "Check",
       "label": "Enable Option B Report Access Bypass",

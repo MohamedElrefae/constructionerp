@@ -5,9 +5,9 @@ Enforces:
   `frappe.has_permission`, `boq_permissions._scope_allows`, and
   `boq_permissions._has_whole_ipc_wbs_visibility`), plus `User Scope Context` containment.
 - 100% pure `Decimal` arithmetic (zero `flt()` / `float()`).
-- Frozen snapshot integrity for historical approved certificates (never reading live
-  mutable `BOQ Header`, `BOQ Item`, `Advance Recovery Policy`, or `Retention Policy` values
-  once approved/locked/superseded).
+- Frozen snapshot integrity for approved certificates with item snapshots (using frozen item
+  and closing policy snapshots; only legacy/opening certificates without item snapshot rows fall
+  back to `BOQ Header` contract totals).
 - Immediate ERPNext `Sales Invoice` & live AR `outstanding_amount` reconciliation and
   mismatch detection without raw/unreviewed SQL queries.
 """
@@ -215,7 +215,11 @@ def _compute_frozen_contract_totals(
     precision: int,
     rounding_mode: str,
 ) -> tuple[Decimal, Decimal]:
-    """Compute Original and Revised Contract Value from frozen certificate snapshots."""
+    """Compute Original and Revised Contract Value from frozen item snapshots.
+
+    Legacy or opening certificates that carry no item snapshot rows fall back to the
+    corresponding `BOQ Header` contract totals.
+    """
     orig_total = ZERO
     rev_total = ZERO
     has_item_rows = False
@@ -358,9 +362,14 @@ def _resolve_register_policy_balances(
     )
 
 
-def _fetch_sales_invoice_snapshot(si_name: str | None) -> dict | None:
+def _fetch_sales_invoice_snapshot(si_name: str | None, user: str | None = None) -> tuple[dict | None, bool]:
     if not si_name:
-        return None
+        return None, False
+    active_user = user or frappe.session.user
+    if active_user != "Administrator" and not frappe.has_permission(
+        "Sales Invoice", "read", user=active_user
+    ):
+        return None, True
     fields = [
         "name",
         "docstatus",
@@ -381,7 +390,13 @@ def _fetch_sales_invoice_snapshot(si_name: str | None) -> dict | None:
         "active_ipc_lock",
     ]
     res = frappe.db.get_value("Sales Invoice", si_name, fields, as_dict=True)
-    return dict(res) if isinstance(res, dict) and res.get("name") else None
+    if not (isinstance(res, dict) and res.get("name")):
+        return None, False
+    if active_user != "Administrator" and not frappe.has_permission(
+        "Sales Invoice", "read", doc=si_name, user=active_user
+    ):
+        return None, True
+    return dict(res), False
 
 
 def _resolve_ar_invoice_total(
@@ -485,19 +500,29 @@ def _reconcile_certificate_with_sales_invoice(
     orphan_lock_invoices: list[str],
     precision: int,
     rounding_mode: str,
+    si_permission_denied: bool = False,
 ) -> dict:
     """Reconcile a certificate against its linked Sales Invoice and ERPNext AR balance."""
+    linked_si_name = (doc.get("linked_sales_invoice") or "").strip()
     if is_member_row:
         return _ar_result(
-            linked_sales_invoice=(doc.get("linked_sales_invoice") or "").strip(),
+            linked_sales_invoice=linked_si_name,
             ar_reconciliation_status=_("Aggregated on Contract Certificate"),
             ar_reconciliation_code="neutral",
+        )
+
+    if si_permission_denied and linked_si_name:
+        return _ar_result(
+            linked_sales_invoice=linked_si_name,
+            ar_reconciliation_status=_("Permission Required"),
+            ar_reconciliation_code="restricted",
+            has_reconciliation_mismatch=0,
+            reconciliation_notes=_("Not authorized"),
         )
 
     status = (doc.get("status") or "").strip()
     inv_status = (doc.get("invoicing_status") or "").strip()
     is_opening = cint(doc.get("is_opening_baseline")) == 1
-    linked_si_name = (doc.get("linked_sales_invoice") or "").strip()
     active_lock_invoice = (doc.get("active_invoice_lock") or "").strip()
     lock_key = f"{source_type}::{doc.name}"
 
@@ -878,6 +903,7 @@ def _build_register_row(
     profile,
     si_row: dict | None,
     orphan_lock_invoices: list[str],
+    si_permission_denied: bool = False,
 ) -> dict:
     is_cert = source_type == SOURCE_CONTRACT_CERTIFICATE
     precision = cint(
@@ -1051,6 +1077,7 @@ def _build_register_row(
         orphan_lock_invoices=orphan_lock_invoices,
         precision=precision,
         rounding_mode=rounding_mode,
+        si_permission_denied=si_permission_denied,
     )
 
     row_kind = (
@@ -1576,8 +1603,11 @@ def execute_ipc_register_report(filters=None):
         if not is_member_row:
             lock_keys.append(f"{source_type}::{doc.name}")
 
+    can_read_sales_invoices = user == "Administrator" or bool(
+        frappe.has_permission("Sales Invoice", "read", user=user)
+    )
     orphan_locks_by_key: dict[str, list[str]] = {}
-    if lock_keys:
+    if lock_keys and can_read_sales_invoices:
         active_lock_rows = frappe.get_all(
             "Sales Invoice",
             filters={"active_ipc_lock": ["in", sorted(set(lock_keys))], "docstatus": ["<", 2]},
@@ -1587,17 +1617,24 @@ def execute_ipc_register_report(filters=None):
         for lr in active_lock_rows or ():
             lkey = (lr.get("active_ipc_lock") or "").strip()
             lname = (lr.get("name") or "").strip()
-            if lkey and lname:
+            if (
+                lkey
+                and lname
+                and (
+                    user == "Administrator"
+                    or frappe.has_permission("Sales Invoice", "read", doc=lname, user=user)
+                )
+            ):
                 orphan_locks_by_key.setdefault(lkey, []).append(lname)
 
-    si_cache: dict[str, dict | None] = {}
+    si_cache: dict[str, tuple[dict | None, bool]] = {}
     rows: list[dict] = []
 
     for source_type, doc, member_docs, headers, is_member_row, profile in authorized_entries:
         si_name = (doc.get("linked_sales_invoice") or "").strip()
         if si_name and si_name not in si_cache:
-            si_cache[si_name] = _fetch_sales_invoice_snapshot(si_name)
-        si_row = si_cache.get(si_name) if si_name else None
+            si_cache[si_name] = _fetch_sales_invoice_snapshot(si_name, user=user)
+        si_row, si_denied = si_cache.get(si_name, (None, False)) if si_name else (None, False)
         lock_key = f"{source_type}::{doc.name}"
 
         rows.append(
@@ -1610,6 +1647,7 @@ def execute_ipc_register_report(filters=None):
                 profile=profile,
                 si_row=si_row,
                 orphan_lock_invoices=orphan_locks_by_key.get(lock_key, []),
+                si_permission_denied=si_denied,
             )
         )
 

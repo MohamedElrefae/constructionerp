@@ -534,6 +534,13 @@ class TestGenuineAuthorization(FrappeTestCase):
                 "hide_descendants": 1,
             }
         ).insert(ignore_permissions=True)
+        frappe.get_doc(
+            {
+                "doctype": "User Scope Context",
+                "user": cls.accounts_user,
+                "company": cls.allowed_company,
+            }
+        ).insert(ignore_permissions=True)
 
     @classmethod
     def _create_user(cls, email, roles):
@@ -677,6 +684,78 @@ class TestGenuineAuthorization(FrappeTestCase):
             stub.execute.assert_not_called()
         finally:
             frappe.set_user("Administrator")
+
+    def test_accounts_user_without_scope_context_is_denied_when_scope_enabled(self):
+        import frappe
+
+        from construction.api.bilingual_reports import PILOT_REPORTS, localized_report
+
+        stub = _stub_module([], [])
+        prev_scope_enabled = frappe.db.get_single_value("Construction Settings", "enable_scope_context")
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+        scope_row = frappe.db.get_value("User Scope Context", {"user": self.accounts_user}, "name")
+        if scope_row:
+            frappe.db.delete("User Scope Context", {"name": scope_row})
+        frappe.set_user(self.accounts_user)
+        try:
+            with _patched_report_modules({PILOT_REPORTS["Balance Sheet"]: stub}) as resolved:
+                with self.assertRaises(frappe.PermissionError):
+                    localized_report(
+                        "Balance Sheet",
+                        filters={
+                            "company": self.allowed_company,
+                            "filter_based_on": "Date Range",
+                            "period_start_date": "2026-01-01",
+                            "period_end_date": "2026-12-31",
+                        },
+                        mode="en",
+                    )
+            self.assertEqual(resolved, [])
+            stub.execute.assert_not_called()
+        finally:
+            frappe.set_user("Administrator")
+            frappe.db.set_single_value(
+                "Construction Settings", "enable_scope_context", prev_scope_enabled or 0
+            )
+
+    def test_accounts_user_cannot_run_localized_report_outside_active_scope(self):
+        import frappe
+
+        from construction.api.bilingual_reports import PILOT_REPORTS, localized_report
+
+        stub = _stub_module([], [])
+        prev_scope_enabled = frappe.db.get_single_value("Construction Settings", "enable_scope_context")
+        frappe.db.set_single_value("Construction Settings", "enable_scope_context", 1)
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": self.accounts_user,
+                "allow": "Company",
+                "for_value": self.denied_company,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+        frappe.set_user(self.accounts_user)
+        try:
+            with _patched_report_modules({PILOT_REPORTS["Balance Sheet"]: stub}) as resolved:
+                with self.assertRaises(frappe.PermissionError):
+                    localized_report(
+                        "Balance Sheet",
+                        filters={
+                            "company": self.denied_company,
+                            "filter_based_on": "Date Range",
+                            "period_start_date": "2026-01-01",
+                            "period_end_date": "2026-12-31",
+                        },
+                        mode="en",
+                    )
+            self.assertEqual(resolved, [])
+            stub.execute.assert_not_called()
+        finally:
+            frappe.set_user("Administrator")
+            frappe.db.set_single_value(
+                "Construction Settings", "enable_scope_context", prev_scope_enabled or 0
+            )
 
 
 class TestFiscalYearReportDefaults(FrappeTestCase):

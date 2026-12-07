@@ -1,37 +1,60 @@
 import frappe
 
-# Per-request cache so we don't hit information_schema repeatedly
-_column_cache = {}
-
-# Per-request cache for dynamic scope filter exclusions
-_exclusions_cache = None
+SKIP_DOCTYPES = {
+    "User",
+    "Role",
+    "DocType",
+    "DocField",
+    "DocPerm",
+    "File",
+    "Version",
+    "Email Queue",
+    "Activity Log",
+    "Error Log",
+    "Scheduled Job Log",
+    "Server Script",
+    "Custom Field",
+    "Property Setter",
+    "Workflow",
+    "Workflow State",
+    "Workflow Action",
+    "DocShare",
+    "Comment",
+    "Communication",
+    "ToDo",
+    "Prepared Report",
+    "Document Naming Rule",
+}
 
 
 def _has_column(doctype, fieldname):
+    cache = getattr(frappe.local, "_construction_scope_column_cache", None)
+    if cache is None:
+        cache = frappe.local._construction_scope_column_cache = {}
     key = (doctype, fieldname)
-    if key not in _column_cache:
-        _column_cache[key] = frappe.db.has_column(doctype, fieldname)
-    return _column_cache[key]
+    if key not in cache:
+        cache[key] = frappe.db.has_column(doctype, fieldname)
+    return cache[key]
 
 
 def _get_dynamic_exclusions():
-    global _exclusions_cache
-    if _exclusions_cache is not None:
-        return _exclusions_cache
+    cached = getattr(frappe.local, "_construction_scope_exclusions_cache", None)
+    if cached is not None:
+        return cached
     try:
         meta = frappe.get_meta("Construction Settings")
         if not meta.has_field("scope_filter_exclusions"):
-            _exclusions_cache = set()
-            return _exclusions_cache
-        custom = frappe.db.get_single_value("Construction Settings", "scope_filter_exclusions") or ""
-        if custom:
-            _exclusions_cache = {x.strip() for x in custom.replace("\n", ",").split(",") if x.strip()}
+            exclusions = set()
         else:
-            _exclusions_cache = set()
+            custom = frappe.db.get_single_value("Construction Settings", "scope_filter_exclusions") or ""
+            exclusions = (
+                {x.strip() for x in custom.replace("\n", ",").split(",") if x.strip()} if custom else set()
+            )
     except Exception:
         # Fail closed: an unreadable exclusion list must never WIDEN visibility.
-        _exclusions_cache = set()
-    return _exclusions_cache
+        exclusions = set()
+    frappe.local._construction_scope_exclusions_cache = exclusions
+    return exclusions
 
 
 def _canonical_scope_dimensions(user):
@@ -102,31 +125,6 @@ def add_scope_conditions(user, doctype=None):
         return ""
 
     # 2. Skip system doctypes that never carry scope dimensions
-    SKIP_DOCTYPES = {
-        "User",
-        "Role",
-        "DocType",
-        "DocField",
-        "DocPerm",
-        "File",
-        "Version",
-        "Email Queue",
-        "Activity Log",
-        "Error Log",
-        "Scheduled Job Log",
-        "Server Script",
-        "Custom Field",
-        "Property Setter",
-        "Workflow",
-        "Workflow State",
-        "Workflow Action",
-        "DocShare",
-        "Comment",
-        "Communication",
-        "ToDo",
-        "Prepared Report",
-        "Document Naming Rule",
-    }
     if doctype in SKIP_DOCTYPES or doctype in _get_dynamic_exclusions():
         return ""
 
@@ -157,6 +155,12 @@ def add_scope_conditions(user, doctype=None):
 
     if company and _has_column(doctype, "company"):
         clauses.append(f"`tab{doctype}`.`company` = {frappe.db.escape(company)}")
+    elif company and doctype == "BOQ Header":
+        clauses.append(
+            "`tabBOQ Header`.`project` IN (SELECT `name` FROM `tabProject` WHERE `company` = "
+            + frappe.db.escape(company)
+            + ")"
+        )
 
     if cost_center and _has_column(doctype, "cost_center"):
         # NestedSet expansion: include the selected node AND all descendants

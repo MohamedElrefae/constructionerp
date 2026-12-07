@@ -75,7 +75,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
         }
       ],
       "permission_record": {
@@ -251,7 +251,18 @@
           "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
           "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "d736f7687d2aae2c2f32f88a4da43459c7616b8eb6e76cc1f05525cb41edeeb6"
+        "renewal_review_2026_12_08_audit_remediation": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+          },
+          "renewed_on": "2026-12-08",
+          "reviewed_base_commit": "968f261fe8174f84987e3a59965b95e7abe3ce04",
+          "reviewed_patch_scope": "construction/hooks.py 2026-12-07 audit remediation (F-03 comment alignment, SEC-04 scoped ERPNext DocType has_permission bindings, SEC-08 User Permission cache invalidation doc_events); Form Layout Profile permission/query hook chains unchanged; automated offline verification only (no separate external human review or live site test run).",
+          "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
+          "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "17ae20559209d33120aa3bfeaa3d6d2186746ee699bb22d83a3087b23c49c9c3"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -337,7 +348,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
         }
       ],
       "permission_record": {
@@ -513,7 +524,18 @@
           "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
           "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "55f19509c824223a1994ff09cd752df18a6946089d92c6b9e90f2284930f5176"
+        "renewal_review_2026_12_08_audit_remediation": {
+          "renewed_guard": {
+            "path": "construction/hooks.py",
+            "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+          },
+          "renewed_on": "2026-12-08",
+          "reviewed_base_commit": "968f261fe8174f84987e3a59965b95e7abe3ce04",
+          "reviewed_patch_scope": "construction/hooks.py 2026-12-07 audit remediation (F-03 comment alignment, SEC-04 scoped ERPNext DocType has_permission bindings, SEC-08 User Permission cache invalidation doc_events); User Desk Theme permission/query hook chains unchanged; automated offline verification only (no separate external human review or live site test run).",
+          "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
+          "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "2b0263e9467740be2ca6b89798efc3510a1d6582c8dfca23ac290c02ab57b7ad"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -547,11 +569,11 @@
       "guards": [
         {
           "path": "construction/overrides/scope_query.py",
-          "sha256": "c4875f2c30a27ef9c4c19d41f0717662dfadc94fb387afdb07b7935172744d3e"
+          "sha256": "706b7480fe73bb6b7586a3a502f87757224d86fe5ebb78fa81654d0e66b1cf0b"
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "ce91b6e9a4f37640ac5f98d1439e46da7086662ed8a7175e216644bce4a7ff64"
+          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -559,7 +581,7 @@
         },
         {
           "path": "construction/api/scope_context_api.py",
-          "sha256": "59568559aab26e08d3d10fa72a1eafc1adacfd3f69594d594449e0edc81aa65e"
+          "sha256": "0dfadd52b3692080ecf6e90daed279cabdf375b8de270963c1573cce43f0f1ba"
         }
       ],
       "permission_record": {
@@ -735,7 +757,32 @@
           "reviewed_patch_sha256": "99607321b0b5b04f249d8cee999c7a4b14b10bbbb827f22404b13bba50d4ef89",
           "scope": "Three hooks.py guard digests and canonical source manifests only; finding identities, permission records, tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "960a0683a4524ad0488de04ccbc7a2e45239ceffc56e58f60961d523a9984a9d"
+        "renewal_review_2026_12_08_audit_remediation": {
+          "renewed_guards": [
+            {
+              "path": "construction/overrides/scope_query.py",
+              "sha256": "706b7480fe73bb6b7586a3a502f87757224d86fe5ebb78fa81654d0e66b1cf0b"
+            },
+            {
+              "path": "construction/hooks.py",
+              "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+            },
+            {
+              "path": "construction/api/scope_context_api.py",
+              "sha256": "0dfadd52b3692080ecf6e90daed279cabdf375b8de270963c1573cce43f0f1ba"
+            }
+          ],
+          "renewed_on": "2026-12-08",
+          "reviewed_base_commit": "968f261fe8174f84987e3a59965b95e7abe3ce04",
+          "reviewed_patch_scope": "User Scope Context guard chain 2026-12-07 audit remediation (SEC-07 request-local caches & SEC-11 BOQ Header company subquery in scope_query.py; SEC-08 User Permission cache invalidation hook in scope_context_api.py and hooks.py; F-03 comment alignment and SEC-04 scoped ERPNext DocType has_permission bindings in hooks.py); automated offline verification only (no separate external human review or live site test run).",
+          "reviewed_patch_sha256s": {
+            "construction/api/scope_context_api.py": "edaa47f5fa3da24bb801088a612dafdc1fff0dd703fa911307faca157fc800de",
+            "construction/hooks.py": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
+            "construction/overrides/scope_query.py": "f5de566a42be0686eeb3bf88dbbbf6cb84f4229ae3c0ff9ab3fa7b532d85427e"
+          },
+          "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
+        },
+        "reviewed_source_manifest_sha256": "d857c78fcfe7b16ec3556e8dcbc04e5a86f3dbe0ba2f35e78aedae4811b55901"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

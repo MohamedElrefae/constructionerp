@@ -867,6 +867,26 @@ class TestIPCSlice2D(FrappeTestCase):
 
         # Run real Frappe Script Report query_report.run AND whitelisted ipc_api.get_ipc_register_report
         frappe.set_user(ctx["users"]["cm_user"])
+        cm_res = query_report.run(
+            "IPC Register and Contract Financial Status",
+            filters={"company": self.company, "boq_header": hdr_ta.name},
+        )
+        cm_by_name = {r["certificate_name"]: r for r in (cm_res.get("result") or [])}
+        self.assertIn(ipcc1.name, cm_by_name)
+        self.assertIn(ipcc2.name, cm_by_name)
+
+        cm_r1, cm_r2 = cm_by_name[ipcc1.name], cm_by_name[ipcc2.name]
+        self.assertEqual(Decimal(str(cm_r1["original_contract_value"])), Decimal("355500.00"))
+        self.assertEqual(Decimal(str(cm_r2["remaining_advance_balance"])), Decimal("331.25"))
+        self.assertEqual(Decimal(str(cm_r2["cumulative_initial_retention_held"])), Decimal("6556.25"))
+        self.assertEqual(cm_r1["ar_reconciliation_code"], "restricted")
+        self.assertEqual(cm_r1["ar_reconciliation_status"], "Permission Required")
+        self.assertIsNone(cm_r1["paid_amount"])
+        self.assertIsNone(cm_r1["outstanding_amount"])
+        self.assertIsNone(cm_r1["invoice_grand_total"])
+        self.assertEqual(cm_r1["has_reconciliation_mismatch"], 0)
+
+        frappe.set_user(ctx["users"]["fin_user"])
         res = query_report.run(
             "IPC Register and Contract Financial Status",
             filters={"company": self.company, "boq_header": hdr_ta.name},
@@ -1024,7 +1044,7 @@ class TestIPCSlice2D(FrappeTestCase):
         ).insert()
 
         # Draft visible on row, but Total Invoiced Gross == 0
-        frappe.set_user(cm_user)
+        frappe.set_user(fin_user)
         draft_rep = query_report.run(
             "IPC Register and Contract Financial Status",
             filters={"company": self.company, "boq_header": hdr.name},
@@ -1039,7 +1059,6 @@ class TestIPCSlice2D(FrappeTestCase):
         frappe.set_user(fin_user)
         si.submit()
         si.reload()
-        frappe.set_user(cm_user)
         sub_rep = query_report.run(
             "IPC Register and Contract Financial Status",
             filters={"company": self.company, "boq_header": hdr.name},
@@ -1056,6 +1075,17 @@ class TestIPCSlice2D(FrappeTestCase):
         self.assertEqual(Decimal(str(sub_cards["Total Open AR Outstanding"]["value"])), Decimal("5000.00"))
         self.assertEqual(sub_cards["Total Open AR Outstanding"]["currency"], company_currency)
 
+        # User lacking Sales Invoice read sees commercial certificate but redacted invoice/AR totals (F-12)
+        frappe.set_user(cm_user)
+        cm_sub_rep = query_report.run(
+            "IPC Register and Contract Financial Status",
+            filters={"company": self.company, "boq_header": hdr.name},
+        )
+        r_cm = next(r for r in cm_sub_rep["result"] if r["certificate_name"] == ipc.name)
+        self.assertEqual(r_cm["ar_reconciliation_code"], "restricted")
+        self.assertIsNone(r_cm["ar_invoice_total"])
+        self.assertIsNone(r_cm["outstanding_amount"])
+
         # Partial settlement (2,000.00 in company currency -> 3,000.00 AR outstanding)
         from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
@@ -1070,7 +1100,7 @@ class TestIPCSlice2D(FrappeTestCase):
         si.reload()
         self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("3000.00"))
 
-        frappe.set_user(cm_user)
+        frappe.set_user(fin_user)
         part_rep = query_report.run(
             "IPC Register and Contract Financial Status",
             filters={"company": self.company, "boq_header": hdr.name},
@@ -1096,7 +1126,7 @@ class TestIPCSlice2D(FrappeTestCase):
         si.reload()
         si.ipc_cancellation_reason = "Verify Total Invoiced Gross returns to zero on cancel"
         si.cancel()
-        frappe.set_user(cm_user)
+        frappe.set_user(fin_user)
         can_rep = query_report.run(
             "IPC Register and Contract Financial Status",
             filters={"company": self.company, "boq_header": hdr.name},

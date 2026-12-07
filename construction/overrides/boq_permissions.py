@@ -295,7 +295,7 @@ def _scope_allows(headers, user):
             return False
         if dims.get("company"):
             company = frappe.db.get_value("Project", project, "company")
-            if company and company != dims["company"]:
+            if not company or company != dims["company"]:
                 return False
     return True
 
@@ -366,7 +366,7 @@ def _scope_allows_header(project, user):
         return False
     if dims.get("company"):
         company = frappe.db.get_value("Project", project, "company")
-        if company and company != dims["company"]:
+        if not company or company != dims["company"]:
             return False
     return True
 

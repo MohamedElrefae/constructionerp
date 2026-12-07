@@ -372,7 +372,11 @@ def evaluate_tolerance_ad04(
     cfg = policy or {}
     ref_basis = (cfg.get("tolerance_reference_qty") or "Original Tender Qty").strip()
     if ref_basis not in VALID_TOLERANCE_REFERENCES:
-        raise ValueError(f"Unsupported tolerance reference basis: {ref_basis}")
+        raise IPCValidationError(
+            "unsupported_tolerance_reference_basis",
+            f"Unsupported tolerance reference basis: {ref_basis}",
+            (ref_basis,),
+        )
 
     orig_q = to_decimal(original_qty, label="Original qty")
     base_q = to_decimal(baseline_lock_qty, label="Baseline lock qty", allow_none=True)
@@ -382,7 +386,10 @@ def evaluate_tolerance_ad04(
     unit_price_dec = to_decimal(contract_unit_price, label="Contract unit price")
     factor_dec = to_decimal(factor if factor is not None and factor != "" else ONE, label="Factor")
     if factor_dec <= ZERO:
-        raise ValueError("Pricing factor must be greater than zero.")
+        raise IPCValidationError(
+            "non_positive_pricing_factor",
+            "Pricing factor must be greater than zero.",
+        )
 
     inc_pct = to_decimal(cfg.get("increase_tolerance_pct"), label="Increase tolerance %")
     dec_pct = to_decimal(cfg.get("decrease_tolerance_pct"), label="Decrease tolerance %")
@@ -396,13 +403,20 @@ def evaluate_tolerance_ad04(
         cfg.get("rate_treatment_beyond_tolerance") or "Require Approved Revised Rate / VO"
     ).strip()
     if beyond_treatment not in VALID_BEYOND_TOLERANCE_TREATMENTS:
-        raise ValueError(f"Unsupported beyond-tolerance rate treatment: {beyond_treatment}")
+        raise IPCValidationError(
+            "unsupported_beyond_tolerance_rate_treatment",
+            f"Unsupported beyond-tolerance rate treatment: {beyond_treatment}",
+            (beyond_treatment,),
+        )
     prov_auth = bool(cfg.get("provisional_rate_authorization"))
     prov_ceiling_pct = to_decimal(cfg.get("provisional_rate_ceiling"), label="Provisional rate ceiling %")
     prov_rate = to_decimal(authorized_provisional_rate, label="Authorized provisional rate", allow_none=True)
 
     if inc_pct < ZERO or dec_pct < ZERO or vo_thresh_pct < ZERO or prov_ceiling_pct < ZERO:
-        raise ValueError("Tolerance percentages cannot be negative.")
+        raise IPCValidationError(
+            "negative_tolerance_percentage",
+            "Tolerance percentages cannot be negative.",
+        )
 
     if ref_basis == "Baseline Lock Qty" and base_q is not None:
         ref_qty = base_q
@@ -731,6 +745,7 @@ def validate_financial_summary_bridge(
     deductions = ZERO
     seen_initial = False
     seen_final = False
+    seen_net_total = False
     approved_advance_recovery = ZERO
     approved_initial_retention = ZERO
     approved_final_retention = ZERO
@@ -816,6 +831,12 @@ def validate_financial_summary_bridge(
                 deductions + app_amt, precision=precision, rounding_mode=rounding_mode
             )
         elif direction == "Net Total":
+            if seen_net_total:
+                raise IPCValidationError(
+                    "duplicate_net_total_row",
+                    "Duplicate Approved Net Payable row in Financial Summary.",
+                )
+            seen_net_total = True
             declared_net_payable = app_amt
 
         curr_cum = round_currency(prev_cum + app_amt, precision=precision, rounding_mode=rounding_mode)
@@ -848,14 +869,15 @@ def validate_financial_summary_bridge(
         precision=precision,
         rounding_mode=rounding_mode,
     )
-    if declared_net_payable is not None:
+    has_net_total_row = declared_net_payable is not None
+    if has_net_total_row:
         net_variance = round_currency(
             declared_net_payable - computed_net_payable,
             precision=precision,
             rounding_mode=rounding_mode,
         )
     else:
-        net_variance = ZERO
+        net_variance = None
 
     advance_remaining_after = (
         round_currency(
@@ -871,7 +893,8 @@ def validate_financial_summary_bridge(
         "computed_net_payable": computed_net_payable,
         "declared_net_payable": declared_net_payable,
         "net_variance": net_variance,
-        "is_balanced": net_variance == ZERO,
+        "has_net_total_row": has_net_total_row,
+        "is_balanced": bool(has_net_total_row and net_variance == ZERO),
         "total_additions": additions,
         "total_deductions": deductions,
         "approved_advance_recovery": approved_advance_recovery,

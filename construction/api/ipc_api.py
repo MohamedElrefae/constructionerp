@@ -12,7 +12,12 @@ from construction.services import ipc_handoff, ipc_invoice_bridge, ipc_print, ip
 def _parse_json_arg(value):
     if isinstance(value, str):
         text = value.strip()
-        return json.loads(text) if text else None
+        if not text:
+            return None
+        try:
+            return json.loads(text)
+        except (ValueError, TypeError):
+            frappe.throw(frappe._("Invalid request parameters."), frappe.ValidationError)
     return value
 
 

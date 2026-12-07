@@ -31,6 +31,8 @@ MODULE_PATH = APP_ROOT / "construction" / "api" / "boq_link_queries.py"
 
 STUBBED_MODULE_NAMES = (
     "frappe",
+    "frappe.model",
+    "frappe.model.db_query",
     "construction",
     "construction.api",
     "construction.services",
@@ -46,6 +48,8 @@ def _stub_frappe():
 
     frappe = types.ModuleType("frappe")
     frappe.executed = []
+    frappe.PermissionError = type("PermissionError", (Exception,), {})
+    frappe.permission_override = None
 
     def whitelist(*args, **kwargs):
         def decorator(fn):
@@ -77,6 +81,14 @@ def _stub_frappe():
         def get_single_value(*args, **kwargs):
             return None
 
+    def _has_permission(*args, **kwargs):
+        if frappe.permission_override is not None:
+            return frappe.permission_override(*args, **kwargs)
+        return True
+
+    def _throw(message, exc=Exception):
+        raise exc(message)
+
     frappe.whitelist = whitelist
     frappe.validate_and_sanitize_search_inputs = validate_and_sanitize_search_inputs
     frappe._ = lambda text: text
@@ -85,12 +97,36 @@ def _stub_frappe():
     frappe.db = _Db()
     frappe.local = types.SimpleNamespace(response={})
     frappe.get_all = lambda *args, **kwargs: []
+    frappe.get_list = lambda *args, **kwargs: []
+    frappe.get_roles = lambda *args, **kwargs: []
+    frappe.has_permission = _has_permission
+    frappe.throw = _throw
     frappe.log_error = lambda *args, **kwargs: None
+
+    frappe_model = types.ModuleType("frappe.model")
+    frappe_model.__path__ = []
+    frappe_db_query = types.ModuleType("frappe.model.db_query")
+
+    class _DatabaseQuery:
+        def __init__(self, doctype, user=None):
+            self.doctype = doctype
+            self.user = user
+
+        def build_match_conditions(self):
+            return ""
+
+    frappe_db_query.DatabaseQuery = _DatabaseQuery
+    frappe_model.db_query = frappe_db_query
+    frappe.model = frappe_model
     return frappe
 
 
 def _stub_service_modules():
     """Stub the app services the module under test imports."""
+
+    frappe_mod = sys.modules["frappe"]
+    frappe_model = frappe_mod.model
+    frappe_db_query = frappe_model.db_query
 
     bilingual = types.ModuleType("construction.services.bilingual_service")
     bilingual.normalize_arabic = lambda value: value
@@ -130,8 +166,17 @@ def _stub_service_modules():
 
     scope_resolution = types.ModuleType("construction.services.scope_resolution")
     scope_resolution.get_scope_token = lambda *args, **kwargs: None
+    scope_resolution.resolve_user_scope = lambda *args, **kwargs: types.SimpleNamespace(
+        project=None,
+        company=None,
+        cost_center=None,
+        is_empty=True,
+        scope_type=None,
+    )
 
     return {
+        "frappe.model": frappe_model,
+        "frappe.model.db_query": frappe_db_query,
         "construction.services.bilingual_service": bilingual,
         "construction.services.boq_scope_filters": scope_filters,
         "construction.services.scope_resolution": scope_resolution,
@@ -645,6 +690,29 @@ class NativeDimensionPolicyTests(unittest.TestCase):
         self.assertEqual(values["native_dimension_allowed"], ("BOQI-ALLOWED-1",))
         self.assertIn("i.boq_header = %(boq_header)s", query)
         self.assertIn("i.structure = %(structure)s", query)
+
+    def test_missing_select_permission_blocks_query_without_sql(self):
+        """A user without BOQ Item / BOQ Header select rights gets [] with zero SQL."""
+        self.module.frappe.permission_override = lambda *args, **kwargs: False
+        try:
+            result = self.module.get_boq_items(
+                doctype="BOQ Item",
+                txt="",
+                searchfield="name",
+                start=0,
+                page_len=20,
+                filters={
+                    "boq_header": "BOQ-2026-9705",
+                    "structure": "gu7goanfvi",
+                    "require_boq_header": True,
+                    "require_structure": True,
+                },
+            )
+        finally:
+            self.module.frappe.permission_override = None
+
+        self.assertEqual(result, [])
+        self.assertEqual(self.module.frappe.executed, [])
 
 
 if __name__ == "__main__":
