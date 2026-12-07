@@ -366,6 +366,53 @@ def _sync_summary_row_fields(srow, summary_values: dict) -> None:
             srow[key] = value
 
 
+def format_ipc_tieout_reasons(tieout: dict) -> list[str]:
+    """Return translated Sales Invoice IPC tie-out mismatch messages when structured specs exist."""
+    specs = tieout.get("reason_specs") or ()
+    formatted: list[str] = []
+    for spec in specs:
+        code = spec.get("code")
+        args = spec.get("args") or ()
+        if code == "disable_rounded_total_required":
+            formatted.append(
+                _(
+                    "IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift."
+                )
+            )
+        elif code == "grand_total_divergence":
+            formatted.append(
+                _(
+                    "Sales Invoice grand_total ({0}) diverges from approved IPC Gross Due incl. VAT ({1}) by {2} (tolerance {3})."
+                ).format(*args)
+            )
+        elif code == "net_total_divergence":
+            formatted.append(
+                _(
+                    "Sales Invoice net_total ({0}) diverges from ex-VAT certified work base ({1}) by {2} (tolerance {3})."
+                ).format(*args)
+            )
+        elif code == "taxes_total_divergence":
+            formatted.append(
+                _(
+                    "Sales Invoice taxes total ({0}) diverges from approved VAT Added ({1}) by {2} (tolerance {3})."
+                ).format(*args)
+            )
+        elif code == "cash_due_divergence":
+            formatted.append(
+                _(
+                    "Reconciled cash due ({0} = grand_total - settlement deductions {1}) diverges from Approved Net Payable ({2}) by {3}."
+                ).format(*args)
+            )
+    if formatted:
+        return formatted
+    return list(tieout.get("reasons") or ())
+
+
+def _format_tieout_reasons(tieout: dict) -> str:
+    """Join translated Sales Invoice IPC tie-out mismatch messages for dialog/throw output."""
+    return "; ".join(format_ipc_tieout_reasons(tieout))
+
+
 def _validate_ipc_invoice_document(doc, *, user: str, sync_summary: bool, acquire_lock: bool) -> dict:
     if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
         frappe.throw(
@@ -448,7 +495,10 @@ def _validate_ipc_invoice_document(doc, *, user: str, sync_summary: bool, acquir
         rounding_mode=rounding_mode,
     )
     if not tieout["is_reconciled"]:
-        frappe.throw("; ".join(tieout["reasons"]), frappe.ValidationError)
+        frappe.throw(
+            _("Sales Invoice IPC tie-out failed: {0}").format(_format_tieout_reasons(tieout)),
+            frappe.ValidationError,
+        )
 
     summary_values = _build_summary_row_values(target_doc, source_type, profile, bridge_totals, expected_hash)
     if sync_summary:

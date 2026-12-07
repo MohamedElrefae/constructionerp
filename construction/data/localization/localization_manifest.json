@@ -1,5 +1,5 @@
 {
-  "construction_po_sha": "7c53c84a6ec0a69026e46812764885564a57e9556f15c9dbe607a1b078cb8ef5",
+  "construction_po_sha": "b3cdb9fb279f53eec48d3663b24a5ca8ca5d95a1e3c3c1045b05873f301ab1dd",
   "critical": {
     "Desktop": "\u0633\u0637\u062d \u0627\u0644\u0645\u0643\u062a\u0628",
     "Edit Sidebar": "\u062a\u062d\u0631\u064a\u0631 \u0627\u0644\u0634\u0631\u064a\u0637 \u0627\u0644\u062c\u0627\u0646\u0628\u064a",
@@ -10,14 +10,14 @@
   },
   "decision_root": "07a492a2abf51e0e27cf9b8c4cf3b7159a1afc3f62f9eea35cc24ee1fa833278",
   "decisions_sha": "26844891fdc99314e0f7840fbfec971397bb1329eb0bcd29377b9516405ace67",
-  "freshness_sha": "f3e3a6d4e2b0a6018a64fd32f6b6e8ad60e665b7b1d81ed1f43e0e0d2d7e25f6",
-  "freshness_utc": "2026-12-02T01:23:04Z",
+  "freshness_sha": "d7ed0ab717559cd0a49358097d0f17dc04f204698258144e01c64a68bfefb186",
+  "freshness_utc": "2026-12-07T15:29:09Z",
   "inventory_manifest_sha": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
   "inventory_merkle": "19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d",
   "inventory_rows": 23460,
   "packaged_rows": 4337,
   "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-  "recorded_utc": "2026-12-02T01:23:14Z",
+  "recorded_utc": "2026-12-07T15:29:23Z",
   "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
   "site": "v16.localhost",
   "site_classification_sha": "143a112d3b3cfc7a9bbf2398a316f0fa3ced9954d0b88eb35be768ee266f87b8"

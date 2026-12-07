@@ -8137,3 +8137,87 @@ msgstr "المبلغ المسدد (بعملة الذمم)"
 
 msgid "Receivable account currency '{0}' matches neither invoice currency '{1}' nor company currency '{2}'."
 msgstr "عملة حساب الذمم المدينة '{0}' لا تطابق عملة الفاتورة '{1}' ولا عملة الشركة '{2}'."
+
+msgid "Contracts Manager"
+msgstr "مدير العقود"
+
+msgid "IPC Register and Contract Financial Status"
+msgstr "سجل المستخلصات والحالة المالية للعقود"
+
+msgid "QS Engineer"
+msgstr "مهندس حصر الكميات"
+
+msgid "Script Report"
+msgstr "تقرير برمجي"
+
+msgid "Sales Invoice IPC tie-out failed: {0}"
+msgstr "فشلت مطابقة فاتورة المبيعات مع المستخلص: {0}"
+
+msgid "IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift."
+msgstr "يجب تفعيل تعطيل الإجمالي المقرب (disable_rounded_total = 1) في فاتورة مبيعات المستخلص لترحيل الإجمالي الدقيق إلى الذمم المدينة دون فروق تقريب."
+
+msgid "Sales Invoice grand_total ({0}) diverges from approved IPC Gross Due incl. VAT ({1}) by {2} (tolerance {3})."
+msgstr "يختلف إجمالي فاتورة المبيعات ({0}) عن إجمالي المستخلص المعتمد شامل ضريبة القيمة المضافة ({1}) بمقدار {2} (حد السماحية {3})."
+
+msgid "Sales Invoice net_total ({0}) diverges from ex-VAT certified work base ({1}) by {2} (tolerance {3})."
+msgstr "يختلف صافي فاتورة المبيعات ({0}) عن أساس الأعمال المعتمدة قبل ضريبة القيمة المضافة ({1}) بمقدار {2} (حد السماحية {3})."
+
+msgid "Sales Invoice taxes total ({0}) diverges from approved VAT Added ({1}) by {2} (tolerance {3})."
+msgstr "يختلف إجمالي ضرائب فاتورة المبيعات ({0}) عن ضريبة القيمة المضافة المعتمدة ({1}) بمقدار {2} (حد السماحية {3})."
+
+msgid "Reconciled cash due ({0} = grand_total - settlement deductions {1}) diverges from Approved Net Payable ({2}) by {3}."
+msgstr "يختلف صافي النقدي المطابق ({0} = الإجمالي - استقطاعات التسوية {1}) عن صافي المستحق المعتمد للدفع ({2}) بمقدار {3}."
+
+msgid "IPC adjustment validation failed: {0}"
+msgstr "فشل التحقق من صحة تعديل المستخلص: {0}"
+
+msgid "Unsupported adjustment_type: {0}"
+msgstr "نوع تعديل المستخلص غير مدعوم: {0}"
+
+msgid "Unsupported financial_effect: {0}"
+msgstr "الأثر المالي غير مدعوم: {0}"
+
+msgid "Opening baseline IPC-000 cannot undergo Full Certificate Supersession."
+msgstr "لا يمكن إجراء إحلال كامل للشهادة على الرصيد الافتتاحي IPC-000."
+
+msgid "Each affected adjustment row must specify boq_item."
+msgstr "يجب تحديد بند جدول الكميات في كل صف متأثر بالتعديل."
+
+msgid "BOQ Item '{0}' is not present on the target certificate."
+msgstr "بند جدول الكميات '{0}' غير موجود في الشهادة المستهدفة."
+
+msgid "Item '{0}' adjusted_qty cannot be negative ({1})."
+msgstr "لا يمكن أن تكون الكمية المعدلة للبند '{0}' سالبة ({1})."
+
+msgid "Item Reversal for '{0}' cannot increase quantity or value."
+msgstr "لا يمكن لعكس البند '{0}' زيادة الكمية أو القيمة."
+
+msgid "Item '{0}' has negative adjustment movement; D12 negative_classification is required."
+msgstr "البند '{0}' يحتوي على حركة تعديل سالبة؛ يلزم تحديد تصنيف الحركة السالبة D12."
+
+msgid "Item '{0}' has negative adjustment movement; item_reason is required."
+msgstr "البند '{0}' يحتوي على حركة تعديل سالبة؛ يلزم إدخال سبب التعديل للبند."
+
+msgid "{0} requires at least one affected BOQ Item."
+msgstr "يتطلب {0} تحديد بند جدول كميات متأثر واحد على الأقل."
+
+msgid "{0} must be numeric."
+msgstr "يجب أن يكون {0} قيمة رقمية."
+
+msgid "{0} cannot be a binary float; pass Decimal or string."
+msgstr "لا يمكن أن يكون {0} رقماً عشرياً ثنائياً (float)؛ يرجى تمرير Decimal أو نص."
+
+msgid "{0} must be a finite number."
+msgstr "يجب أن يكون {0} رقماً محدوداً."
+
+msgid "Unsupported rounding mode: {0}"
+msgstr "وضع التقريب غير مدعوم: {0}"
+
+msgid "Unsupported rounding precision: {0}"
+msgstr "دقة التقريب غير مدعومة: {0}"
+
+msgid "Certified quantity cannot be negative in band valuation."
+msgstr "لا يمكن أن تكون الكمية المعتمدة سالبة في تقييم الشرائح السعرية."
+
+msgid "Pricing factor must be greater than zero."
+msgstr "يجب أن يكون معامل التسعير أكبر من الصفر."

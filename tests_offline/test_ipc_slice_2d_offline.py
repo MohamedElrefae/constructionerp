@@ -2847,6 +2847,75 @@ class TestIPCSlice2DOffline(unittest.TestCase):
             self.assertEqual(stale_cards["Total Invoiced Gross"]["value"], Decimal("0.00"))
             self.assertEqual(stale_cards["Total Open AR Outstanding"]["value"], Decimal("0.00"))
 
+    def test_ipc_register_arabic_reconciliation_notes_multiple_tieout_mismatches(self):
+        gate_mod = _load_pure_module("check_localization_gates_mod", "scripts/check_localization_gates.py")
+        entries, parse_errors = gate_mod.parse_po_file(ROOT / "construction/locale/ar.po")
+        self.assertEqual(parse_errors, [])
+        ar_catalog = {
+            e["msgid"]: e["targets"][0] for e in entries if not e["obsolete"] and e["targets"].get(0)
+        }
+
+        with _slice2d_runtime() as rt:
+            res = _seed_mansoura_walkthrough_contract(rt)
+            ipcc2, si2 = res["ipcc2"], res["si2"]
+
+            for prof in rt.env.tables["Contract Commercial Profile"].values():
+                prof["rounding_tolerance"] = "0.05"
+
+            def ar_translate(msg):
+                return ar_catalog.get(msg, msg)
+
+            rt.frappe._ = ar_translate
+            rt.ipc_bridge._ = ar_translate
+            rt.ipc_register._ = ar_translate
+
+            rt.frappe.session.user = "Administrator"
+            si_row = rt.env.tables["Sales Invoice"][si2.name]
+            si_row["disable_rounded_total"] = 0
+            si_row["grand_total"] = "48500.00"
+            si_row["net_total"] = "45000.00"
+            si_row["total_taxes_and_charges"] = "3500.00"
+            si_row["outstanding_amount"] = "48500.00"
+
+            _, rows, _, _, _ = rt.report.execute({})
+            r2 = next(r for r in rows if r["certificate_name"] == ipcc2.name)
+            self.assertEqual(r2["has_reconciliation_mismatch"], 1)
+            self.assertEqual(r2["ar_reconciliation_code"], "mismatch")
+            self.assertEqual(
+                r2["ar_reconciliation_status"],
+                ar_catalog["Mismatch — Invoice / AR Discrepancy"],
+            )
+
+            notes = r2["reconciliation_notes"]
+            expected_ar_notes = (
+                ar_catalog[
+                    "IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift."
+                ],
+                ar_catalog[
+                    "Sales Invoice grand_total ({0}) diverges from approved IPC Gross Due incl. VAT ({1}) by {2} (tolerance {3})."
+                ].format("48500", "47906.25", "593.75", "0.05"),
+                ar_catalog[
+                    "Sales Invoice net_total ({0}) diverges from ex-VAT certified work base ({1}) by {2} (tolerance {3})."
+                ].format("45000", "45625", "-625", "0.05"),
+                ar_catalog[
+                    "Sales Invoice taxes total ({0}) diverges from approved VAT Added ({1}) by {2} (tolerance {3})."
+                ].format("3500", "2281.25", "1218.75", "0.05"),
+                ar_catalog[
+                    "Reconciled cash due ({0} = grand_total - settlement deductions {1}) diverges from Approved Net Payable ({2}) by {3}."
+                ].format("37093.75", "11406.25", "36500", "593.75"),
+            )
+            for msg in expected_ar_notes:
+                self.assertIn(msg, notes)
+
+            for english_fragment in (
+                "IPC Sales Invoice must have",
+                "diverges from approved IPC Gross Due",
+                "diverges from ex-VAT certified work base",
+                "diverges from approved VAT Added",
+                "Reconciled cash due (",
+            ):
+                self.assertNotIn(english_fragment, notes)
+
 
 if __name__ == "__main__":
     unittest.main()

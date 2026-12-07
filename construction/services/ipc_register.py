@@ -33,6 +33,7 @@ from construction.services.ipc_engine import (
     validate_sales_invoice_ipc_tieout,
     value_quantity_from_bands,
 )
+from construction.services.ipc_invoice_bridge import format_ipc_tieout_reasons
 from construction.services.ipc_print import _resolve_print_policy_balances
 from construction.services.ipc_service import (
     APPROVED_IPC_STATUSES,
@@ -733,7 +734,7 @@ def _reconcile_certificate_with_sales_invoice(
         rounding_mode=rounding_mode,
     )
     if not tieout["is_reconciled"]:
-        mismatch_reasons.extend(tieout["reasons"])
+        mismatch_reasons.extend(format_ipc_tieout_reasons(tieout))
 
     if actual_docstatus == 1 and ar_outstanding is not None and ar_invoice_total is not None:
         if cint(si_row.get("is_return")) == 0 and ar_invoice_total >= ZERO:

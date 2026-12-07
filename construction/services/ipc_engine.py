@@ -147,6 +147,16 @@ SYSTEM_COMPUTED_SUMMARY_COMPONENTS = frozenset(
 )
 
 
+class IPCValidationError(ValueError):
+    """Pure-Python ValueError carrying structured code and placeholder args for caller localization."""
+
+    def __init__(self, code: str, message: str, message_args: tuple = ()):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.message_args = tuple(message_args)
+
+
 def to_decimal(
     value,
     *,
@@ -158,15 +168,21 @@ def to_decimal(
     if value is None or value == "":
         return None if allow_none else ZERO
     if isinstance(value, bool):
-        raise ValueError(f"{label} must be numeric.")
+        raise IPCValidationError("decimal_must_be_numeric", f"{label} must be numeric.", (label,))
     if reject_float and isinstance(value, float):
-        raise ValueError(f"{label} cannot be a binary float; pass Decimal or string.")
+        raise IPCValidationError(
+            "decimal_no_binary_float",
+            f"{label} cannot be a binary float; pass Decimal or string.",
+            (label,),
+        )
     try:
         dec = value if isinstance(value, Decimal) else Decimal(str(value))
     except (InvalidOperation, ValueError, TypeError) as exc:
-        raise ValueError(f"{label} must be a valid number.") from exc
+        raise IPCValidationError(
+            "decimal_invalid_number", f"{label} must be a valid number.", (label,)
+        ) from exc
     if not dec.is_finite():
-        raise ValueError(f"{label} must be a finite number.")
+        raise IPCValidationError("decimal_must_be_finite", f"{label} must be a finite number.", (label,))
     return dec
 
 
@@ -189,10 +205,18 @@ def round_currency(
 ) -> Decimal:
     """Quantize a monetary ``Decimal`` using contract rounding settings."""
     if rounding_mode not in VALID_ROUNDING_MODES:
-        raise ValueError(f"Unsupported rounding mode: {rounding_mode}")
+        raise IPCValidationError(
+            "unsupported_rounding_mode",
+            f"Unsupported rounding mode: {rounding_mode}",
+            (rounding_mode,),
+        )
     prec = int(precision)
     if prec < 0 or prec > 9:
-        raise ValueError(f"Unsupported rounding precision: {precision}")
+        raise IPCValidationError(
+            "unsupported_rounding_precision",
+            f"Unsupported rounding precision: {precision}",
+            (precision,),
+        )
     dec = to_decimal(value, label="monetary value")
     quantum = Decimal(1).scaleb(-prec)
     return dec.quantize(quantum, rounding=VALID_ROUNDING_MODES[rounding_mode])
@@ -252,11 +276,17 @@ def value_quantity_from_bands(
     """
     qty_dec = to_decimal(qty, label="Quantity")
     if qty_dec < ZERO:
-        raise ValueError("Certified quantity cannot be negative in band valuation.")
+        raise IPCValidationError(
+            "negative_certified_qty_band",
+            "Certified quantity cannot be negative in band valuation.",
+        )
     unit_price_dec = to_decimal(contract_unit_price, label="Contract unit price")
     factor_dec = to_decimal(factor if factor is not None and factor != "" else ONE, label="Factor")
     if factor_dec <= ZERO:
-        raise ValueError("Pricing factor must be greater than zero.")
+        raise IPCValidationError(
+            "non_positive_pricing_factor",
+            "Pricing factor must be greater than zero.",
+        )
     overflow_rate = (
         to_decimal(beyond_band_rate, label="Beyond-band rate")
         if beyond_band_rate is not None and beyond_band_rate != ""
@@ -1057,7 +1087,7 @@ def validate_sales_invoice_ipc_tieout(
     """Validate manual ``Sales Invoice`` totals against approved IPC bridge under DEC-03 / FD-07."""
     tol = to_decimal(rounding_tolerance, label="Rounding tolerance")
     if tol < ZERO:
-        raise ValueError("Rounding tolerance cannot be negative.")
+        raise IPCValidationError("negative_rounding_tolerance", "Rounding tolerance cannot be negative.")
 
     si_grand = round_currency(
         sales_invoice_grand_total,
@@ -1108,34 +1138,66 @@ def validate_sales_invoice_ipc_tieout(
     )
 
     reasons: list[str] = []
+    reason_specs: list[dict] = []
     if not bool(disable_rounded_total):
         reasons.append(
             "IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift."
         )
+        reason_specs.append({"code": "disable_rounded_total_required", "args": ()})
     if abs(gross_variance) > tol:
         reasons.append(
             f"Sales Invoice grand_total ({dec_str(si_grand)}) diverges from approved IPC Gross Due incl. VAT "
             f"({dec_str(exp_grand)}) by {dec_str(gross_variance)} (tolerance {dec_str(tol)})."
+        )
+        reason_specs.append(
+            {
+                "code": "grand_total_divergence",
+                "args": (dec_str(si_grand), dec_str(exp_grand), dec_str(gross_variance), dec_str(tol)),
+            }
         )
     if not prices_include_vat and si_net is not None and abs(net_variance) > tol:
         reasons.append(
             f"Sales Invoice net_total ({dec_str(si_net)}) diverges from ex-VAT certified work base "
             f"({dec_str(exp_net)}) by {dec_str(net_variance)} (tolerance {dec_str(tol)})."
         )
+        reason_specs.append(
+            {
+                "code": "net_total_divergence",
+                "args": (dec_str(si_net), dec_str(exp_net), dec_str(net_variance), dec_str(tol)),
+            }
+        )
     if not prices_include_vat and si_tax is not None and abs(vat_variance) > tol:
         reasons.append(
             f"Sales Invoice taxes total ({dec_str(si_tax)}) diverges from approved VAT Added "
             f"({dec_str(exp_vat)}) by {dec_str(vat_variance)} (tolerance {dec_str(tol)})."
+        )
+        reason_specs.append(
+            {
+                "code": "taxes_total_divergence",
+                "args": (dec_str(si_tax), dec_str(exp_vat), dec_str(vat_variance), dec_str(tol)),
+            }
         )
     if abs(cash_variance) > tol:
         reasons.append(
             f"Reconciled cash due ({dec_str(reconciled_cash_due)} = grand_total - settlement deductions {dec_str(total_ded)}) "
             f"diverges from Approved Net Payable ({dec_str(exp_cash)}) by {dec_str(cash_variance)}."
         )
+        reason_specs.append(
+            {
+                "code": "cash_due_divergence",
+                "args": (
+                    dec_str(reconciled_cash_due),
+                    dec_str(total_ded),
+                    dec_str(exp_cash),
+                    dec_str(cash_variance),
+                ),
+            }
+        )
 
     return {
         "is_reconciled": len(reasons) == 0,
         "reasons": reasons,
+        "reason_specs": reason_specs,
         "expected_invoice_grand_total": exp_grand,
         "expected_invoice_net_before_vat": exp_net,
         "expected_vat_added": exp_vat,
@@ -1223,12 +1285,23 @@ def compute_ipc_adjustment_effects(
     """Validate and compute exact Decimal deltas for IPC Adjustment / Correction (Section 11 & D12)."""
     adj_type = (adjustment_type or "").strip()
     if adj_type not in VALID_ADJUSTMENT_TYPES:
-        raise ValueError(f"Unsupported adjustment_type: {adjustment_type}")
+        raise IPCValidationError(
+            "unsupported_adjustment_type",
+            f"Unsupported adjustment_type: {adjustment_type}",
+            (adjustment_type,),
+        )
     fin_effect = (financial_effect or "").strip()
     if fin_effect not in VALID_FINANCIAL_EFFECTS:
-        raise ValueError(f"Unsupported financial_effect: {financial_effect}")
+        raise IPCValidationError(
+            "unsupported_financial_effect",
+            f"Unsupported financial_effect: {financial_effect}",
+            (financial_effect,),
+        )
     if adj_type == "Full Certificate Supersession" and original_is_opening_baseline:
-        raise ValueError("Opening baseline IPC-000 cannot undergo Full Certificate Supersession.")
+        raise IPCValidationError(
+            "opening_baseline_supersession",
+            "Opening baseline IPC-000 cannot undergo Full Certificate Supersession.",
+        )
 
     prior_gross = round_currency(prior_approved_gross, precision=precision, rounding_mode=rounding_mode)
     prior_net = round_currency(prior_approved_net_payable, precision=precision, rounding_mode=rounding_mode)
@@ -1243,11 +1316,22 @@ def compute_ipc_adjustment_effects(
     for row in affected_items_input or ():
         item_id = (row.get("boq_item") or "").strip()
         if not item_id:
-            raise ValueError("Each affected adjustment row must specify boq_item.")
+            raise IPCValidationError(
+                "missing_boq_item",
+                "Each affected adjustment row must specify boq_item.",
+            )
         if item_id in seen_items:
-            raise ValueError(f"Duplicate BOQ Item '{item_id}' in IPC Adjustment.")
+            raise IPCValidationError(
+                "duplicate_boq_item",
+                f"Duplicate BOQ Item '{item_id}' in IPC Adjustment.",
+                (item_id,),
+            )
         if item_id not in original_items_map:
-            raise ValueError(f"BOQ Item '{item_id}' is not present on the target certificate.")
+            raise IPCValidationError(
+                "boq_item_not_on_target",
+                f"BOQ Item '{item_id}' is not present on the target certificate.",
+                (item_id,),
+            )
         seen_items.add(item_id)
 
         orig = original_items_map[item_id]
@@ -1280,18 +1364,30 @@ def compute_ipc_adjustment_effects(
 
         if adj_type == "Item Reversal":
             if adj_qty < ZERO:
-                raise ValueError(f"Item '{item_id}' adjusted_qty cannot be negative ({dec_str(adj_qty)}).")
+                raise IPCValidationError(
+                    "negative_adjusted_qty",
+                    f"Item '{item_id}' adjusted_qty cannot be negative ({dec_str(adj_qty)}).",
+                    (item_id, dec_str(adj_qty)),
+                )
             if delta_qty > ZERO or var_val > ZERO:
-                raise ValueError(f"Item Reversal for '{item_id}' cannot increase quantity or value.")
+                raise IPCValidationError(
+                    "reversal_cannot_increase",
+                    f"Item Reversal for '{item_id}' cannot increase quantity or value.",
+                    (item_id,),
+                )
 
         if delta_qty < ZERO or var_val < ZERO or adj_type == "Item Reversal":
             if neg_cls not in VALID_D12_NEGATIVE_CLASSIFICATIONS:
-                raise ValueError(
-                    f"Item '{item_id}' has negative adjustment movement; D12 negative_classification is required."
+                raise IPCValidationError(
+                    "missing_negative_classification",
+                    f"Item '{item_id}' has negative adjustment movement; D12 negative_classification is required.",
+                    (item_id,),
                 )
             if not item_reason:
-                raise ValueError(
-                    f"Item '{item_id}' has negative adjustment movement; item_reason is required."
+                raise IPCValidationError(
+                    "missing_item_reason",
+                    f"Item '{item_id}' has negative adjustment movement; item_reason is required.",
+                    (item_id,),
                 )
 
         gross_variance = round_currency(
@@ -1313,7 +1409,11 @@ def compute_ipc_adjustment_effects(
         )
 
     if adj_type in ("Item Qty/Value Correction", "Item Reversal") and not normalized_rows:
-        raise ValueError(f"{adj_type} requires at least one affected BOQ Item.")
+        raise IPCValidationError(
+            "missing_affected_items",
+            f"{adj_type} requires at least one affected BOQ Item.",
+            (adj_type,),
+        )
 
     if adj_type == "Full Certificate Supersession":
         adjusted_gross = prior_gross

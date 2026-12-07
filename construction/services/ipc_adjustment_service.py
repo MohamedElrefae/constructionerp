@@ -384,6 +384,77 @@ def _reviewable_inputs_changed(prev_doc, curr_doc) -> bool:
     return _normalize_reviewable_items(prev_doc) != _normalize_reviewable_items(curr_doc)
 
 
+def _throw_adjustment_validation_error(exc: ValueError) -> None:
+    """Translate structured pure-engine IPC validation errors at the Frappe boundary."""
+    code = getattr(exc, "code", None)
+    args = getattr(exc, "message_args", ())
+    if code == "unsupported_adjustment_type":
+        frappe.throw(_("Unsupported adjustment_type: {0}").format(*args), frappe.ValidationError)
+    if code == "unsupported_financial_effect":
+        frappe.throw(_("Unsupported financial_effect: {0}").format(*args), frappe.ValidationError)
+    if code == "opening_baseline_supersession":
+        frappe.throw(
+            _("Opening baseline IPC-000 cannot undergo Full Certificate Supersession."),
+            frappe.ValidationError,
+        )
+    if code == "missing_boq_item":
+        frappe.throw(_("Each affected adjustment row must specify boq_item."), frappe.ValidationError)
+    if code == "duplicate_boq_item":
+        frappe.throw(_("Duplicate BOQ Item '{0}' in IPC Adjustment.").format(*args), frappe.ValidationError)
+    if code == "boq_item_not_on_target":
+        frappe.throw(
+            _("BOQ Item '{0}' is not present on the target certificate.").format(*args),
+            frappe.ValidationError,
+        )
+    if code == "negative_adjusted_qty":
+        frappe.throw(
+            _("Item '{0}' adjusted_qty cannot be negative ({1}).").format(*args),
+            frappe.ValidationError,
+        )
+    if code == "reversal_cannot_increase":
+        frappe.throw(
+            _("Item Reversal for '{0}' cannot increase quantity or value.").format(*args),
+            frappe.ValidationError,
+        )
+    if code == "missing_negative_classification":
+        frappe.throw(
+            _("Item '{0}' has negative adjustment movement; D12 negative_classification is required.").format(
+                *args
+            ),
+            frappe.ValidationError,
+        )
+    if code == "missing_item_reason":
+        frappe.throw(
+            _("Item '{0}' has negative adjustment movement; item_reason is required.").format(*args),
+            frappe.ValidationError,
+        )
+    if code == "missing_affected_items":
+        frappe.throw(_("{0} requires at least one affected BOQ Item.").format(*args), frappe.ValidationError)
+    if code == "decimal_must_be_numeric":
+        frappe.throw(_("{0} must be numeric.").format(*args), frappe.ValidationError)
+    if code == "decimal_no_binary_float":
+        frappe.throw(
+            _("{0} cannot be a binary float; pass Decimal or string.").format(*args),
+            frappe.ValidationError,
+        )
+    if code == "decimal_invalid_number":
+        frappe.throw(_("{0} must be a valid number.").format(*args), frappe.ValidationError)
+    if code == "decimal_must_be_finite":
+        frappe.throw(_("{0} must be a finite number.").format(*args), frappe.ValidationError)
+    if code == "unsupported_rounding_mode":
+        frappe.throw(_("Unsupported rounding mode: {0}").format(*args), frappe.ValidationError)
+    if code == "unsupported_rounding_precision":
+        frappe.throw(_("Unsupported rounding precision: {0}").format(*args), frappe.ValidationError)
+    if code == "negative_certified_qty_band":
+        frappe.throw(
+            _("Certified quantity cannot be negative in band valuation."),
+            frappe.ValidationError,
+        )
+    if code == "non_positive_pricing_factor":
+        frappe.throw(_("Pricing factor must be greater than zero."), frappe.ValidationError)
+    frappe.throw(_("IPC adjustment validation failed: {0}").format(str(exc)), frappe.ValidationError)
+
+
 def sync_ipc_adjustment_doc_on_validate(doc, *, is_new: bool, prev_doc=None) -> None:
     """Authoritatively recompute deltas on Desk/raw saves and invalidate stale Finance stamps."""
     user = _enforce_authenticated_active_user()
@@ -518,7 +589,7 @@ def sync_ipc_adjustment_doc_on_validate(doc, *, is_new: bool, prev_doc=None) -> 
             rounding_mode=rounding_mode,
         )
     except ValueError as exc:
-        frappe.throw(str(exc), frappe.ValidationError)
+        _throw_adjustment_validation_error(exc)
 
     _enforce_fd06_and_supersession_preconditions(
         adjustment_type=computed["adjustment_type"],
@@ -708,7 +779,7 @@ def create_ipc_adjustment(
             rounding_mode=rounding_mode,
         )
     except ValueError as exc:
-        frappe.throw(str(exc), frappe.ValidationError)
+        _throw_adjustment_validation_error(exc)
 
     _enforce_fd06_and_supersession_preconditions(
         adjustment_type=computed["adjustment_type"],
@@ -869,7 +940,7 @@ def verify_ipc_adjustment_finance(adjustment_name: str):
             rounding_mode=rounding_mode,
         )
     except ValueError as exc:
-        frappe.throw(str(exc), frappe.ValidationError)
+        _throw_adjustment_validation_error(exc)
 
     _enforce_fd06_and_supersession_preconditions(
         adjustment_type=computed["adjustment_type"],
@@ -1327,7 +1398,7 @@ def approve_ipc_adjustment(adjustment_name: str):
             rounding_mode=rounding_mode,
         )
     except ValueError as exc:
-        frappe.throw(str(exc), frappe.ValidationError)
+        _throw_adjustment_validation_error(exc)
 
     _apply_computed_effects_to_doc(doc, computed)
     doc.supporting_evidence = file_doc.file_url
