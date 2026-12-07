@@ -92,7 +92,9 @@
 				: srow.gross_certified_value
 		);
 		const expVat = parseScaledDecimal(
-			target.expected_vat_added !== undefined ? target.expected_vat_added : srow.vat_added_summary
+			target.expected_vat_added !== undefined
+				? target.expected_vat_added
+				: srow.vat_added_summary
 		);
 		const expCash = parseScaledDecimal(
 			target.expected_approved_net_payable !== undefined
@@ -176,7 +178,8 @@
 			certificateRoute:
 				target.certificate_route ||
 				(srow.ipc_contract_certificate
-					? "/app/ipc-contract-certificate/" + encodeURIComponent(srow.ipc_contract_certificate)
+					? "/app/ipc-contract-certificate/" +
+					  encodeURIComponent(srow.ipc_contract_certificate)
 					: "/app/ipc-calculation/" + encodeURIComponent(srow.ipc_calculation || "")),
 			ownerPdfUrl: target.owner_ipc_document || "",
 		};
@@ -192,7 +195,9 @@
 		const ipcLabel = (summaryRow && summaryRow.ipc_number) || "";
 		const headText = isOk
 			? __("Reconciled — IPC {0} ties to Sales Invoice", [ipcLabel])
-			: __("Variance Detected — Server Submit Will Block Until Reconciled ({0})", [ipcLabel]);
+			: __("Variance Detected — Server Submit Will Block Until Reconciled ({0})", [
+					ipcLabel,
+			  ]);
 
 		const inspectLink =
 			'<a class="ct-ipc-action-btn" href="' +
@@ -320,7 +325,10 @@
 		}
 		const srow = (frm.doc.ipc_summary && frm.doc.ipc_summary[0]) || {};
 		const html = renderVarianceBannerHtml(bannerState, srow);
-		if (root.ConstructionIPCWorkbench && typeof root.ConstructionIPCWorkbench.safeSetHtml === "function") {
+		if (
+			root.ConstructionIPCWorkbench &&
+			typeof root.ConstructionIPCWorkbench.safeSetHtml === "function"
+		) {
 			root.ConstructionIPCWorkbench.safeSetHtml(host, html);
 		} else {
 			host.innerHTML = html;
@@ -332,7 +340,9 @@
 		const { company, project, customer, currency } = frm.doc;
 		if (!company || !project || !customer || !currency) {
 			frappe.msgprint(
-				__("Select Company, Project, Customer, and Currency before linking an approved IPC.")
+				__(
+					"Select Company, Project, Customer, and Currency before linking an approved IPC."
+				)
 			);
 			return;
 		}
@@ -344,7 +354,9 @@
 				const rows = (r && r.message) || [];
 				if (rows.length === 0) {
 					frappe.msgprint(
-						__("No Commercial Approved uninvoiced IPC certificates match this invoice.")
+						__(
+							"No Commercial Approved uninvoiced IPC certificates match this invoice."
+						)
 					);
 					return;
 				}
@@ -463,10 +475,15 @@
 							});
 						},
 					});
-				} else if (typeof frappe.ui !== "undefined" && typeof frappe.ui.Dialog === "function") {
+				} else if (
+					typeof frappe.ui !== "undefined" &&
+					typeof frappe.ui.Dialog === "function"
+				) {
 					const fallbackDialog = new frappe.ui.Dialog({
 						title: __("Link Approved IPC Certificate"),
-						fields: [{ fieldtype: "HTML", fieldname: "picker_html", options: tableHtml }],
+						fields: [
+							{ fieldtype: "HTML", fieldname: "picker_html", options: tableHtml },
+						],
 					});
 					fallbackDialog.show();
 					const bodyEl =
@@ -521,7 +538,11 @@
 	function enforceDec04OnItemRow(frm, cdt, cdn) {
 		if (!frm || !frm.doc || Number(frm.doc.is_ipc_invoice || 0) !== 1) return;
 		const cleared = findAndClearForbiddenBoqFields(frm);
-		if (cleared > 0 && typeof frappe !== "undefined" && typeof frappe.show_alert === "function") {
+		if (
+			cleared > 0 &&
+			typeof frappe !== "undefined" &&
+			typeof frappe.show_alert === "function"
+		) {
 			frappe.show_alert({
 				message: __(
 					"DEC-04: Construction BOQ/Progress Billing detail cannot be entered on an IPC Sales Invoice and was cleared."
@@ -535,7 +556,10 @@
 	if (typeof frappe !== "undefined" && frappe.ui && frappe.ui.form) {
 		frappe.ui.form.on("Sales Invoice", {
 			refresh: function (frm) {
-				if (Number(frm.doc.docstatus || 0) === 0 && Number(frm.doc.is_ipc_invoice || 0) === 1) {
+				if (
+					Number(frm.doc.docstatus || 0) === 0 &&
+					Number(frm.doc.is_ipc_invoice || 0) === 1
+				) {
 					frm.add_custom_button(__("Link Approved IPC"), function () {
 						openLinkApprovedIpcPicker(frm);
 					});
@@ -543,7 +567,10 @@
 				hydrateTieoutTargetAndBanner(frm);
 			},
 			is_ipc_invoice: function (frm) {
-				if (Number(frm.doc.is_ipc_invoice || 0) === 1 && Number(frm.doc.docstatus || 0) === 0) {
+				if (
+					Number(frm.doc.is_ipc_invoice || 0) === 1 &&
+					Number(frm.doc.docstatus || 0) === 0
+				) {
 					if (Number(frm.doc.disable_rounded_total || 0) !== 1) {
 						frm.set_value("disable_rounded_total", 1);
 					}

@@ -97,10 +97,13 @@
 
 	function sanitizeUntrustedHtml(rawHtml) {
 		let html = String(rawHtml || "");
-		html = html.replace(/<\s*(script|object|embed|applet|base|meta)\b[\s\S]*?<\/\s*\1\s*>/gi, "");
+		html = html.replace(
+			/<\s*(script|object|embed|applet|base|meta)\b[\s\S]*?<\/\s*\1\s*>/gi,
+			""
+		);
 		html = html.replace(/<\s*(script|object|embed|applet|base|meta|iframe)\b[^>]*\/?>/gi, "");
 		html = html.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-		html = html.replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, '$1=$2#$2');
+		html = html.replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, "$1=$2#$2");
 		return html;
 	}
 
@@ -288,7 +291,11 @@
 		const canEdit = Boolean(opts.canEditOverrides);
 
 		if (list.length === 0) {
-			return '<p class="text-muted">' + escapeHtml(__("No BOQ items match the active filters.")) + "</p>";
+			return (
+				'<p class="text-muted">' +
+				escapeHtml(__("No BOQ items match the active filters.")) +
+				"</p>"
+			);
 		}
 
 		const rowsHtml = list
@@ -330,7 +337,9 @@
 					'">' +
 					'<th scope="row">' +
 					escapeHtml(row.boq_item) +
-					(row.boq_header ? ' <div class="text-muted">' + escapeHtml(row.boq_header) + "</div>" : "") +
+					(row.boq_header
+						? ' <div class="text-muted">' + escapeHtml(row.boq_header) + "</div>"
+						: "") +
 					(badges.length ? "<div>" + badges.join(" ") + "</div>" : "") +
 					"</th>" +
 					'<td data-label="' +
@@ -376,7 +385,9 @@
 					escapeHtml(row.variance_qty) +
 					" qty / " +
 					formatAmount(row.variance_value, cur, prec) +
-					(row.override_reason_code ? "<div>" + escapeHtml(row.override_reason_code) + "</div>" : "") +
+					(row.override_reason_code
+						? "<div>" + escapeHtml(row.override_reason_code) + "</div>"
+						: "") +
 					"</td>" +
 					'<td data-label="' +
 					escapeHtml(__("Actions")) +
@@ -539,7 +550,7 @@
 				  adjustments
 						.map(function (a) {
 							return (
-								"<li><a href=\"/app/ipc-adjustment/" +
+								'<li><a href="/app/ipc-adjustment/' +
 								encodeURIComponent(a.name) +
 								'">' +
 								escapeHtml(a.name) +
@@ -554,7 +565,9 @@
 						})
 						.join("") +
 				  "</ul>"
-				: '<p class="text-muted">' + escapeHtml(__("No governed IPC Adjustments linked.")) + "</p>";
+				: '<p class="text-muted">' +
+				  escapeHtml(__("No governed IPC Adjustments linked.")) +
+				  "</p>";
 
 		return (
 			'<section class="ct-ipc-panel">' +
@@ -568,7 +581,9 @@
 			"<li>" +
 			escapeHtml(
 				__("Case 2 Negative Net Status: {0}", [
-					d12.is_negative_net ? __("Pending 3-Party Reconciliation") : __("Not Triggered"),
+					d12.is_negative_net
+						? __("Pending 3-Party Reconciliation")
+						: __("Not Triggered"),
 				])
 			) +
 			" (QS: " +
@@ -580,7 +595,9 @@
 			")</li>" +
 			"<li>" +
 			escapeHtml(
-				__("Case 3 Zero-Net / FD-12 Status: {0}", [header.invoicing_status || "Pending Invoice"])
+				__("Case 3 Zero-Net / FD-12 Status: {0}", [
+					header.invoicing_status || "Pending Invoice",
+				])
 			) +
 			"</li>" +
 			"</ul>" +
@@ -889,7 +906,11 @@
 			'">' +
 			filterBtn("varianceOnly", __("Show Only Items With Variance"), counts.variance) +
 			filterBtn("wipOnly", __("Show Only Uncertified WIP > 0"), counts.wip) +
-			filterBtn("voAttentionOnly", __("Show Only VO Attention Required"), counts.voAttention) +
+			filterBtn(
+				"voAttentionOnly",
+				__("Show Only VO Attention Required"),
+				counts.voAttention
+			) +
 			filterBtn("negativeOnly", __("Show Only Negative / D12 Lines"), counts.negative) +
 			'<label class="sr-only" for="ct-ipc-wb-search">' +
 			escapeHtml(__("Search BOQ items")) +
@@ -976,7 +997,15 @@
 			]
 				.map(function (c) {
 					const sel = c === (row.override_reason_code || "") ? " selected" : "";
-					return '<option value="' + escapeHtml(c) + '"' + sel + ">" + escapeHtml(c || "—") + "</option>";
+					return (
+						'<option value="' +
+						escapeHtml(c) +
+						'"' +
+						sel +
+						">" +
+						escapeHtml(c || "—") +
+						"</option>"
+					);
 				})
 				.join("") +
 			"</select></div>" +
@@ -995,7 +1024,15 @@
 			["None", "Quantity Movement", "Value Movement", "Commercial Adjustment"]
 				.map(function (c) {
 					const sel = c === (row.negative_classification || "None") ? " selected" : "";
-					return '<option value="' + escapeHtml(c) + '"' + sel + ">" + escapeHtml(c) + "</option>";
+					return (
+						'<option value="' +
+						escapeHtml(c) +
+						'"' +
+						sel +
+						">" +
+						escapeHtml(c) +
+						"</option>"
+					);
 				})
 				.join("") +
 			"</select></div>" +
@@ -1191,7 +1228,11 @@
 					? "Construction Bilingual IPC Contract Certificate"
 					: "Construction Bilingual IPC Calculation";
 			frm.add_custom_button(__("Print Bilingual Certificate"), function () {
-				if (typeof frappe !== "undefined" && frappe.utils && typeof frappe.utils.print === "function") {
+				if (
+					typeof frappe !== "undefined" &&
+					frappe.utils &&
+					typeof frappe.utils.print === "function"
+				) {
 					frappe.utils.print(frm.doctype, frm.doc.name, printFormat);
 				} else if (typeof window !== "undefined" && window.open) {
 					const url =

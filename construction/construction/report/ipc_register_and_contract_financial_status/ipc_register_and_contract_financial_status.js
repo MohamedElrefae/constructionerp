@@ -109,7 +109,10 @@
 					fieldtype: "Select",
 					options: [
 						{ value: "", label: __("All") },
-						{ value: "Not Applicable (Opening)", label: __("Not Applicable (Opening)") },
+						{
+							value: "Not Applicable (Opening)",
+							label: __("Not Applicable (Opening)"),
+						},
 						{ value: "Pending Invoice", label: __("Pending Invoice") },
 						{ value: "Draft Invoice Linked", label: __("Draft Invoice Linked") },
 						{ value: "Invoiced", label: __("Invoiced") },
@@ -148,7 +151,11 @@
 			],
 			formatter: function (value, row, column, data, default_formatter) {
 				var colName = column && column.fieldname;
-				if (data && BALANCE_COLUMNS[colName] && (value === null || value === undefined || value === "")) {
+				if (
+					data &&
+					BALANCE_COLUMNS[colName] &&
+					(value === null || value === undefined || value === "")
+				) {
 					if (data.is_member_row) {
 						return '<span class="text-muted">—</span>';
 					}
@@ -180,17 +187,25 @@
 						code === "reissue_required" ||
 						String(value || "").indexOf("Re-issue Required") !== -1
 					) {
-						return '<span class="text-warning font-weight-bold">' + statusText + "</span>";
+						return (
+							'<span class="text-warning font-weight-bold">' + statusText + "</span>"
+						);
 					}
 					if (
 						code === "reconciled" ||
 						String(value || "").indexOf("Reconciled") !== -1
 					) {
-						return '<span class="text-success font-weight-bold">' + statusText + "</span>";
+						return (
+							'<span class="text-success font-weight-bold">' + statusText + "</span>"
+						);
 					}
 				}
 
-				if (colName === "reconciliation_notes" && data.has_reconciliation_mismatch && value) {
+				if (
+					colName === "reconciliation_notes" &&
+					data.has_reconciliation_mismatch &&
+					value
+				) {
 					return '<span class="text-danger">' + escapeHtml(value) + "</span>";
 				}
 

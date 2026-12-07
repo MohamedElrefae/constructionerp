@@ -54,7 +54,9 @@ function makeMockBrowserRuntime({
 									}
 								},
 								async $$eval(_sel, _fn) {
-									return missingScript ? ["/assets/frappe/js/desk.min.js"] : scripts;
+									return missingScript
+										? ["/assets/frappe/js/desk.min.js"]
+										: scripts;
 								},
 								async waitForFunction(predicate, arg, opts) {
 									events.push({
@@ -180,7 +182,10 @@ test("parseArgs rejects argv secrets and unknown flags without reflecting values
 		["-p", "SYNTHETIC_SECRET_5"],
 		["-p=SYNTHETIC_SECRET_6"],
 	]) {
-		assert.throws(() => scopeBrowser.parseArgs(badArg, {}), /Refusing password on command-line argv/);
+		assert.throws(
+			() => scopeBrowser.parseArgs(badArg, {}),
+			/Refusing password on command-line argv/
+		);
 	}
 
 	assert.throws(
@@ -261,7 +266,10 @@ test("resolvePassword reads --password-file first line and rejects empty file", 
 	try {
 		const pwPath = path.join(tmpDir, "pw.txt");
 		fs.writeFileSync(pwPath, "sec&ret+line=1\nignored-second-line\n", { mode: 0o600 });
-		assert.equal(await scopeBrowser.resolvePassword({ passwordFile: pwPath }), "sec&ret+line=1");
+		assert.equal(
+			await scopeBrowser.resolvePassword({ passwordFile: pwPath }),
+			"sec&ret+line=1"
+		);
 
 		const emptyPath = path.join(tmpDir, "empty.txt");
 		fs.writeFileSync(emptyPath, "\n", { mode: 0o600 });
@@ -319,7 +327,12 @@ test("getSid uses URL-encoded login body and logoutSid enforces CSRF token and n
 		return { ok: true, status: 200, headers: { getSetCookie: () => [] } };
 	};
 
-	const sid = await scopeBrowser.getSid("http://v16.localhost:8000", "Administrator", "a&b+c=d", okFetch);
+	const sid = await scopeBrowser.getSid(
+		"http://v16.localhost:8000",
+		"Administrator",
+		"a&b+c=d",
+		okFetch
+	);
 	assert.equal(sid, "session-xyz");
 	assert.equal(calls[0].init.body, "usr=Administrator&pwd=a%26b%2Bc%3Dd");
 
@@ -534,9 +547,15 @@ test("describeQueryReportStateInPage and verifyReportPage surface why a report n
 		async waitForTimeout() {},
 	};
 
-	const res = await scopeBrowser.verifyReportPage(page, "http://v16.localhost:8000", "Cash Flow", [], {
-		settleMs: 0,
-	});
+	const res = await scopeBrowser.verifyReportPage(
+		page,
+		"http://v16.localhost:8000",
+		"Cash Flow",
+		[],
+		{
+			settleMs: 0,
+		}
+	);
 	assert.equal(res.status, 200);
 	assert.equal(res.ready, false);
 	assert.equal(res.ok, false);
@@ -631,7 +650,9 @@ test("run fails on shell-only HTTP 200 report and captures delayed errors inside
 
 test("logout runs even if browser.close throws, and cleanup errors fail visibly without masking report/primary errors", async () => {
 	// 1. browser.close() throws, logout succeeds -> fail-visible cleanup error, logout still executed
-	const closeErrRuntime = makeMockBrowserRuntime({ closeError: new Error("browser crash on close") });
+	const closeErrRuntime = makeMockBrowserRuntime({
+		closeError: new Error("browser crash on close"),
+	});
 	const closeErrFetch = makeMockFetch();
 	const closeErrLogs = [];
 	const closeRes = await scopeBrowser.run({

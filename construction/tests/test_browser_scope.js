@@ -47,7 +47,9 @@ const REPORTS = [
 function parseArgs(argv = process.argv.slice(2), env = process.env) {
 	let baseUrl = String(env.FRAPPE_BASE_URL || DEFAULT_BASE_URL).trim();
 	let user = String(env.FRAPPE_TEST_USER || DEFAULT_USER).trim() || DEFAULT_USER;
-	let passwordFile = env.FRAPPE_TEST_PASSWORD_FILE ? String(env.FRAPPE_TEST_PASSWORD_FILE).trim() : null;
+	let passwordFile = env.FRAPPE_TEST_PASSWORD_FILE
+		? String(env.FRAPPE_TEST_PASSWORD_FILE).trim()
+		: null;
 
 	const forbidArgvSecret = () => {
 		throw new Error(
@@ -103,7 +105,11 @@ function parseArgs(argv = process.argv.slice(2), env = process.env) {
 	return { baseUrl, user, passwordFile };
 }
 
-function readPasswordFromStream(input = process.stdin, output = process.stderr, promptText = "Password: ") {
+function readPasswordFromStream(
+	input = process.stdin,
+	output = process.stderr,
+	promptText = "Password: "
+) {
 	return new Promise((resolve, reject) => {
 		if (!input) {
 			reject(new Error("Password input stream is unavailable."));
@@ -338,7 +344,11 @@ function checkQueryReportReadyInPage(expectedReportName) {
 	}
 	if (typeof frappeGlobal.get_route === "function") {
 		const route = frappeGlobal.get_route();
-		if (!Array.isArray(route) || route[0] !== "query-report" || route[1] !== expectedReportName) {
+		if (
+			!Array.isArray(route) ||
+			route[0] !== "query-report" ||
+			route[1] !== expectedReportName
+		) {
 			return false;
 		}
 	}
@@ -354,7 +364,11 @@ function checkQueryReportReadyInPage(expectedReportName) {
 	if (qr.$loading && typeof qr.$loading.is === "function" && qr.$loading.is(":visible")) {
 		return false;
 	}
-	if (qr.last_ajax && typeof qr.last_ajax.readyState === "number" && qr.last_ajax.readyState < 4) {
+	if (
+		qr.last_ajax &&
+		typeof qr.last_ajax.readyState === "number" &&
+		qr.last_ajax.readyState < 4
+	) {
 		return false;
 	}
 
@@ -381,7 +395,8 @@ function checkQueryReportReadyInPage(expectedReportName) {
 		qr.$message &&
 			typeof qr.$message.is === "function" &&
 			qr.$message.is(":visible") &&
-			String(typeof qr.$message.text === "function" ? qr.$message.text() : "").trim().length > 0
+			String(typeof qr.$message.text === "function" ? qr.$message.text() : "").trim()
+				.length > 0
 	);
 	return hasReportUi || hasSettledMessage;
 }
@@ -394,7 +409,9 @@ function describeQueryReportStateInPage(expectedReportName) {
 	}
 	const isVisible = (el) => Boolean(el && typeof el.is === "function" && el.is(":visible"));
 	const messageText =
-		qr.$message && typeof qr.$message.text === "function" ? String(qr.$message.text()).trim() : "";
+		qr.$message && typeof qr.$message.text === "function"
+			? String(qr.$message.text()).trim()
+			: "";
 	return {
 		query_report: true,
 		report_name: qr.report_name || null,
@@ -402,7 +419,9 @@ function describeQueryReportStateInPage(expectedReportName) {
 		report_doc_matches: Boolean(qr.report_doc && qr.report_doc.name === expectedReportName),
 		loading_visible: isVisible(qr.$loading),
 		ajax_ready_state:
-			qr.last_ajax && typeof qr.last_ajax.readyState === "number" ? qr.last_ajax.readyState : null,
+			qr.last_ajax && typeof qr.last_ajax.readyState === "number"
+				? qr.last_ajax.readyState
+				: null,
 		run_completed: Boolean(qr.refreshed_at),
 		has_datatable: Boolean(qr.datatable),
 		report_visible: isVisible(qr.$report),
@@ -493,7 +512,14 @@ async function run(deps = {}) {
 	} = deps;
 
 	const { baseUrl, user, passwordFile } = parseArgs(argv, env);
-	const password = await resolvePassword({ passwordFile, user, baseUrl, input, output, fsModule });
+	const password = await resolvePassword({
+		passwordFile,
+		user,
+		baseUrl,
+		input,
+		output,
+		fsModule,
+	});
 
 	const chromium = loadChromiumImpl();
 	let browser = null;
@@ -510,8 +536,7 @@ async function run(deps = {}) {
 
 		browser = await chromium.launch({
 			headless: true,
-			executablePath:
-				env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/opt/google/chrome/chrome",
+			executablePath: env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || "/opt/google/chrome/chrome",
 			args: ["--no-sandbox", "--disable-dev-shm-usage"],
 		});
 
@@ -524,13 +549,17 @@ async function run(deps = {}) {
 		// getdoctype() during report rendering) that are not related
 		// to our module.
 		const ourConsoleErrors = [];
-		const OUR_MODULE_MARKERS = ["scope_context_report_filters", "construction", "ScopeContext"];
-		function isOurError(text) {
+		const OUR_MODULE_MARKERS = [
+			"scope_context_report_filters",
+			"construction",
+			"ScopeContext",
+		];
+		const isOurError = (text) => {
 			for (const m of OUR_MODULE_MARKERS) {
 				if (text && text.includes(m)) return true;
 			}
 			return false;
-		}
+		};
 		page.on("pageerror", (err) => {
 			if (isOurError(err.message)) {
 				ourConsoleErrors.push("[pageerror] " + err.message);

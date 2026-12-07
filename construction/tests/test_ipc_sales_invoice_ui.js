@@ -277,7 +277,10 @@ test("computeLiveTieoutBannerState & renderVarianceBannerHtml verify Regime A, R
 		grand_total: "47924.50",
 		ipc_summary: [{ ipc_number: "IPC-002", ipc_calculation: "IPC-NM-002" }],
 	};
-	assert.equal(si.computeLiveTieoutBannerState({ doc: vatInclDoc, tieoutTarget: vatInclTarget }).status, "reconciled");
+	assert.equal(
+		si.computeLiveTieoutBannerState({ doc: vatInclDoc, tieoutTarget: vatInclTarget }).status,
+		"reconciled"
+	);
 });
 
 test("Link Approved IPC picker enforces GET, FD-06 blocking, auto-populate, and DEC-04 guardrails", () => {
@@ -328,7 +331,9 @@ test("Link Approved IPC picker enforces GET, FD-06 blocking, auto-populate, and 
 						},
 					],
 				});
-			} else if (opts.method === "construction.api.ipc_api.get_ipc_invoice_summary_payload") {
+			} else if (
+				opts.method === "construction.api.ipc_api.get_ipc_invoice_summary_payload"
+			) {
 				opts.callback({ message: pickerPayload });
 			}
 		},
@@ -388,7 +393,9 @@ test("Link Approved IPC picker enforces GET, FD-06 blocking, auto-populate, and 
 	assert.equal(msgprints.length, 1);
 
 	si.openLinkApprovedIpcPicker(frm);
-	const getCall = calls.find((c) => c.method === "construction.api.ipc_api.get_invoiceable_ipc_certificates");
+	const getCall = calls.find(
+		(c) => c.method === "construction.api.ipc_api.get_invoiceable_ipc_certificates"
+	);
 	assert.equal(getCall.type, "GET");
 
 	const dlg = doc.getElementById("ct-ipc-si-picker-dialog");

@@ -10,7 +10,11 @@
 		if (!frm || !frm.doc) return;
 		const srcType = frm.doc.source_certificate_type || "IPC Calculation";
 		if (typeof frm.set_df_property === "function") {
-			frm.set_df_property("original_ipc_calculation", "hidden", srcType !== "IPC Calculation" ? 1 : 0);
+			frm.set_df_property(
+				"original_ipc_calculation",
+				"hidden",
+				srcType !== "IPC Calculation" ? 1 : 0
+			);
 			frm.set_df_property(
 				"original_contract_certificate",
 				"hidden",
@@ -55,7 +59,10 @@
 			}
 			if (!isTerminal(frm.doc.status) && typeof frm.add_custom_button === "function") {
 				frm.add_custom_button(__("Verify Finance"), function () {
-					callAdjustmentAction(frm, "construction.api.ipc_api.verify_ipc_adjustment_finance");
+					callAdjustmentAction(
+						frm,
+						"construction.api.ipc_api.verify_ipc_adjustment_finance"
+					);
 				});
 				frm.add_custom_button(__("Approve Adjustment"), function () {
 					callAdjustmentAction(frm, "construction.api.ipc_api.approve_ipc_adjustment");
@@ -72,9 +79,13 @@
 								},
 							],
 							function (values) {
-								callAdjustmentAction(frm, "construction.api.ipc_api.reject_ipc_adjustment", {
-									reason: values.reason,
-								});
+								callAdjustmentAction(
+									frm,
+									"construction.api.ipc_api.reject_ipc_adjustment",
+									{
+										reason: values.reason,
+									}
+								);
 							},
 							__("Reject IPC Adjustment"),
 							__("Reject")
@@ -100,7 +111,8 @@
 		adjusted_net_payable: function (frm) {
 			if (!frm || !frm.doc || typeof frm.set_value !== "function") return;
 			const raw = frm.doc.adjusted_net_payable;
-			const isManual = raw !== null && raw !== undefined && String(raw).trim() !== "" ? 1 : 0;
+			const isManual =
+				raw !== null && raw !== undefined && String(raw).trim() !== "" ? 1 : 0;
 			if (Number(frm.doc.adjusted_net_payable_is_manual || 0) !== isManual) {
 				frm.set_value("adjusted_net_payable_is_manual", isManual);
 			}

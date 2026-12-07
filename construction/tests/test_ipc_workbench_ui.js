@@ -392,9 +392,18 @@ test("Workbench filters, badges, KPI cards, and legacy unavailable display rende
 
 	assert.equal(wb.filterWorkbenchItems(data.items, { varianceOnly: true }).length, 1);
 	assert.equal(wb.filterWorkbenchItems(data.items, { wipOnly: true })[0].boq_item, "ITEM-RC-01");
-	assert.equal(wb.filterWorkbenchItems(data.items, { voAttentionOnly: true })[0].boq_item, "ITEM-PIPE-02");
-	assert.equal(wb.filterWorkbenchItems(data.items, { negativeOnly: true })[0].boq_item, "ITEM-ADJ-03");
-	assert.equal(wb.filterWorkbenchItems(data.items, { searchText: "backfill" })[0].boq_item, "ITEM-ADJ-03");
+	assert.equal(
+		wb.filterWorkbenchItems(data.items, { voAttentionOnly: true })[0].boq_item,
+		"ITEM-PIPE-02"
+	);
+	assert.equal(
+		wb.filterWorkbenchItems(data.items, { negativeOnly: true })[0].boq_item,
+		"ITEM-ADJ-03"
+	);
+	assert.equal(
+		wb.filterWorkbenchItems(data.items, { searchText: "backfill" })[0].boq_item,
+		"ITEM-ADJ-03"
+	);
 
 	const kpiHtml = wb.renderKpiRibbonHtml(data);
 	assert.ok(kpiHtml.includes("150,000.00"));
@@ -470,7 +479,10 @@ test("Workbench items table, rate bands, evidence drawer, PDF iframe safety, and
 test("XSS sanitization and native dialog lifecycle enforce fail-closed security", () => {
 	const { wb, doc } = loadWorkbenchHarness();
 
-	assert.equal(wb.escapeHtml('<script>"x"</script>'), "&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
+	assert.equal(
+		wb.escapeHtml('<script>"x"</script>'),
+		"&lt;script&gt;&quot;x&quot;&lt;/script&gt;"
+	);
 	const dirty =
 		'<div onclick="steal()">Safe</div><script>alert(1)</script><iframe src="x"></iframe><a href="javascript:alert(2)">Link</a><img src=x onerror=alert(3)>';
 	const cleaned = wb.sanitizeUntrustedHtml(dirty);
@@ -586,7 +598,9 @@ test("IPC Calculation, IPC Contract Certificate, and IPC Adjustment form scripts
 	assert.ok(adjDraftFrm._wrapper.attributes["original_contract_certificate:hidden"] === "1");
 	assert.ok(String(adjDraftFrm._wrapper.attributes.headline).includes("FD-06 notice"));
 	adjDraftFrm._buttons["Verify Finance"]();
-	assert.ok(calls.some((c) => c.method === "construction.api.ipc_api.verify_ipc_adjustment_finance"));
+	assert.ok(
+		calls.some((c) => c.method === "construction.api.ipc_api.verify_ipc_adjustment_finance")
+	);
 
 	const adjReverifyFrm = makeFrm("IPC Adjustment", {
 		name: "IPCA-BOQ-SA-00003",
