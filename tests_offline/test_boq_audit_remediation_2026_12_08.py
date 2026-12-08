@@ -212,9 +212,7 @@ def _isolated(extra: dict[str, types.ModuleType] | None = None):
             "construction.services": _pkg("construction.services"),
             "construction.construction": _pkg("construction.construction"),
             "construction.construction.doctype": _pkg("construction.construction.doctype"),
-            "construction.construction.doctype.boq_item": _pkg(
-                "construction.construction.doctype.boq_item"
-            ),
+            "construction.construction.doctype.boq_item": _pkg("construction.construction.doctype.boq_item"),
             "construction.construction.doctype.boq_structure": _pkg(
                 "construction.construction.doctype.boq_structure"
             ),
@@ -270,7 +268,9 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
         extras = self._load_boq_item_module(fmap)
 
         with _isolated(extras):
-            boq_tx = _load_real("construction.services.boq_transactions", "construction/services/boq_transactions.py")
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
             boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Draft")
             boq_item_mod = _load_real(
                 "construction.construction.doctype.boq_item.boq_item",
@@ -428,10 +428,14 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
         }
 
         with _isolated(extras):
-            boq_tx = _load_real("construction.services.boq_transactions", "construction/services/boq_transactions.py")
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
             boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Locked")
             boq_tx.read_boq_totals = lambda h: (0.0, 0.0, 0.0, 2000.0, 1000.0)
-            qr = _load_real("construction.services.quantity_revisions", "construction/services/quantity_revisions.py")
+            qr = _load_real(
+                "construction.services.quantity_revisions", "construction/services/quantity_revisions.py"
+            )
 
             def _fake_sql(query, values, **kwargs):
                 q = " ".join(query.split())
@@ -483,7 +487,9 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
             item2_pointer_updates = [
                 u for u in set_values if u[:3] == ("BOQ Item", "ITEM-2", "last_quantity_revision")
             ]
-            self.assertEqual(item2_pointer_updates, [("BOQ Item", "ITEM-2", "last_quantity_revision", "OL-ITEM-2")])
+            self.assertEqual(
+                item2_pointer_updates, [("BOQ Item", "ITEM-2", "last_quantity_revision", "OL-ITEM-2")]
+            )
 
             # Failure mid-loop must roll back to the savepoint and propagate
             inserted_revs.clear()
@@ -501,7 +507,9 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
         extras = self._load_boq_item_module(fmap)
 
         with _isolated(extras):
-            boq_tx = _load_real("construction.services.boq_transactions", "construction/services/boq_transactions.py")
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
             boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Draft")
             boq_tx.lock_boq_structure_tree = lambda **kw: None
             boq_item_mod = _load_real(
@@ -512,7 +520,9 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
                 "construction.construction.doctype.boq_structure.boq_structure",
                 "construction/construction/doctype/boq_structure/boq_structure.py",
             )
-            boq_perm_mod = _load_real("construction.overrides.boq_permissions", "construction/overrides/boq_permissions.py")
+            boq_perm_mod = _load_real(
+                "construction.overrides.boq_permissions", "construction/overrides/boq_permissions.py"
+            )
 
             # Cross-header BOQ Item.structure fails
             frappe_mod.db.get_value = lambda dt, name, field=None, as_dict=False: _AttrDict(
@@ -595,7 +605,9 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
 
         frappe_mod.db.sql = _fake_sql
         with _isolated(fmap):
-            boq_tx = _load_real("construction.services.boq_transactions", "construction/services/boq_transactions.py")
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
             boq_tx.rebuild_boq_structure_tree_locked()
             self.assertEqual(
                 updates,
@@ -697,11 +709,15 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
         }
 
         with _isolated(extras):
-            boq_tx = _load_real("construction.services.boq_transactions", "construction/services/boq_transactions.py")
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
             boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Locked")
             boq_tx.lock_boq_item_header = lambda item: "HDR-1"
             boq_tx.read_boq_totals = lambda h: (0.0, 0.0, 0.0, 1500.0, 800.0)
-            qr = _load_real("construction.services.quantity_revisions", "construction/services/quantity_revisions.py")
+            qr = _load_real(
+                "construction.services.quantity_revisions", "construction/services/quantity_revisions.py"
+            )
             bqr = _load_real(
                 "construction.construction.doctype.boq_quantity_revision.boq_quantity_revision",
                 "construction/construction/doctype/boq_quantity_revision/boq_quantity_revision.py",
@@ -780,7 +796,10 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
 
             # Service defense-in-depth check in apply_approved_revision also blocks replaying REV-OLD
             def _apply_sql(query, vals, **kw):
-                if "FROM `tabBOQ Quantity Revision` WHERE name = %s FOR UPDATE" in query and vals == "REV-OLD":
+                if (
+                    "FROM `tabBOQ Quantity Revision` WHERE name = %s FOR UPDATE" in query
+                    and vals == "REV-OLD"
+                ):
                     return [
                         _AttrDict(
                             status="Approved",
