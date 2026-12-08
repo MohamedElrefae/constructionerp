@@ -12,14 +12,20 @@
 **Related Governance & Guides:**
 - [Phase 2 IPC Master Plan (`§3.1`, `§26.1–§26.2`)](PHASE2_IPC_PLAN.md)
 - [Phase 2 IPC Operational Runbook (`§1`, `§3`–`§7`)](PHASE2_IPC_OPERATIONAL_RUNBOOK.md)
+- [FD-11 Owner-Certification Revision — Local Verification Report (2026-12-08)](FD11_OWNER_CERTIFICATION_REVISION_VERIFICATION_2026-12-08.md)
 - [Phase 2 IPC Bilingual User Guide](../../../../PHASE2_IPC_USER_GUIDE.md)
 - Pilot Document Checklist (Bench Meeting): `/home/mohamed/frappe-bench/docs/ai/work-items/construction-erp-meeting/pilot-document-checklist.md`
 - [Owner Confidentiality Policy](../../../OWNER_CONFIDENTIALITY_POLICY.md)
 
 > **Governance Reminder (`FD-11`, `FD-06`, `FD-07 Regime B`):**
-> - **`FD-11` stays OPEN** until Commercial and Finance supply **two genuine consecutive signed payment certificates** from one active contract (New Mansoura villas certificate 14 + consecutive certificate is the preferred candidate), together with supporting measurement sheets and Finance `Sales Invoice` / `Payment Entry` records, and the live replay passes all 5 checks in Section 4 at `0.00` tolerance.
-> - **`FD-06` stays LOCKED (`0`)** (`Contract Commercial Profile.negative_ipc_invoicing_enabled = 0`) per Owner operational approval (`0f52ade`, `Q5`). Negative-net certificates route through 3-party `Pending Reconciliation`; Credit Notes (`is_return = 1`) wait for Increment 4.
-> - **`FD-07 Regime B` (`36% × 14% = 5.04%`) & Regime C (`14%`, operational default for new contracts)** are both supported per `Contract Commercial Profile` (`0f52ade`, `Q1`–`Q4`; `c8a2cf2`); final Regime B ETA XML tag choice is deferred until ETA integration.
+> - **`FD-11` remains OPEN** until the pilot completes a **mid-contract cutover replay** using `IPC-000` opening balances, followed by two consecutive internally prepared and approved IPCs (`IPC-001` and `IPC-002`).
+> - Each IPC must pass the internal control chain: Site Engineer measurement → QS Engineer quantity verification → Project Manager or Contracts Manager commercial review/issue → Finance financial verification/approval.
+> - After Finance verification, the IPC is submitted for Owner / Consultant review. The Owner / Consultant may record or edit the certified quantity and net value per BOQ Item. These Owner-certified values are the authoritative commercial basis for the next IPC.
+> - Commercial / Contracts then approves the final Owner-certified values. The approved values freeze the IPC financial basis, authorize the linked summary `Sales Invoice`, and determine `approved_net_payable`.
+> - External signed Owner / Consultant certificates remain **optional attachments or references**. They are not required to close `FD-11` and must never be committed to the public repository.
+> - `Payment Entry` must be posted only after final Commercial approval of the Owner-certified IPC. This prevents reversal or reposting caused by later Owner edits.
+> - **`FD-06` stays LOCKED (`0`)** (`Contract Commercial Profile.negative_ipc_invoicing_enabled = 0`). Negative-net certificates route through 3-party `Pending Reconciliation`; Credit Notes (`is_return = 1`) wait for Increment 4.
+> - **`FD-07 Regime B` (`36% × 14% = 5.04%`) & Regime C (`14%`, operational default for new contracts)** remain supported per `Contract Commercial Profile`; final Regime B ETA XML tag choice is deferred until ETA integration.
 
 ---
 
@@ -144,27 +150,56 @@ Current status in `/home/mohamed/frappe-bench/docs/ai/work-items/construction-er
 | Cumulative Tax Withholding / Social Insurance / Other Deductions | | |
 | Prior Invoiced & Cash Collected Baseline (`Approved Net Payable` cumulative) | | |
 
-### Exhibit D — Two Consecutive Genuine Signed Certificates (`IPC-N` & `IPC-(N+1)`)
+### Exhibit D — Two Consecutive Internally Approved and Owner-Certified IPC Scenarios
 
-Provide two consecutive signed certificates from the same contract (for example, New Mansoura villas **Cert 14** and **Cert 15**). **Store raw signed `%PDF-` scans privately on the pilot site/secure storage — NEVER commit raw Owner/Consultant PDFs into public git.**
+Provide the data required to replay two consecutive IPC periods for one selected mid-contract pilot contract. External signed Owner / Consultant certificates are optional reference evidence, not an FD-11 closure requirement.
 
-| Certificate Metadata | Certificate 1 (`IPC-N`) | Certificate 2 (`IPC-(N+1)`) |
+| Certificate Metadata | IPC-001 | IPC-002 |
 |---|---|---|
-| Target `IPC` Sequence (`IPC-001` / `IPC-002` in replay) | | |
-| `owner_ipc_reference` | | |
+| Target system IPC sequence | `IPC-001` | `IPC-002` |
+| Internal IPC reference | | |
 | `ipc_period_start` / `ipc_period_end` / `cutoff_date` | | |
-| `consultant_certified_date` | | |
-| Signed `%PDF-` SHA-256 Digest (recorded on Desk preview) | | |
+| Site Engineer measurement reference | | |
+| QS verification user and timestamp | | |
+| PM / Contracts Manager issue user and timestamp | | |
+| Finance verification user and timestamp | | |
+| Owner / Consultant review reference | Optional | Optional |
+| Owner / Consultant certified date | Optional | Optional |
+| External signed `%PDF-` SHA-256 digest | Optional; private storage only | Optional; private storage only |
+| Final Commercial approval user and timestamp | | |
+| Final approved net payable (`EGP`) | | |
 
-**Per-Item Schedule (`Cols I–P`, per certificate):**
+### Per-Item Owner-Certified Schedule
 
-| `BOQ Header` | BOQ Item Ref | Prior Cum Qty (`I`) | Period Qty (`J`) | Curr Cum Certified Qty (`K`) | Committee Cap? (`Y/N`) | Rate (`G`) | Gross Val (`L`) | Progress Ded % `M` (`تعلية`) | Ded Val (`N`) | Net Val (`P`) | Override Reason Code (if `K != measured`) |
-|---|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---|
-| | | | | | | | | | | | |
+For every eligible `BOQ Item`, record the system calculation, Owner / Consultant certification, variance, and final approved basis.
 
-**Financial Summary Bridge (All 17 Standardized Components per Certificate):**
+| `BOQ Header` | BOQ Item Ref | Prior Cum Certified Qty | Period Measured Qty | System Proposed Cum Qty | Owner Certified Cum Qty | Owner Certified Period Qty | Rate / Band Basis | System Calculated Value | Owner Certified Value | Variance Value | Variance Reason / Evidence | Final Approved Value |
+|---|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---|---:|
+| | | | | | | | | | | | | |
 
-| # | Financial Component (`PHASE2_IPC_USER_GUIDE.md` §6.4) | Cert 1 Period (`EGP`) | Cert 1 Cum (`EGP`) | Cert 2 Period (`EGP`) | Cert 2 Cum (`EGP`) |
+### Required Owner-Certification Rules
+
+1. The Owner / Consultant may edit the certified cumulative quantity and/or certified net value for each BOQ Item.
+2. The ERP must retain the original `system_calculated_value`, the `owner_certified_value`, the variance, reason code, explanation, supporting evidence, and final `approved_value`.
+3. The ERP must also retain `owner_certified_qty` alongside the system-calculated quantity and final approved cumulative quantity.
+4. The final Owner-certified and Commercial-approved cumulative quantity and value become the opening basis for the next IPC.
+5. A change to Owner-certified quantity or value must recalculate the financial bridge before final Commercial approval.
+6. If the Owner value differs from the system calculation, the system must display the variance and require an explicit reason, explanation, and supporting evidence.
+7. The external signed PDF, if supplied, is evidence only. It must not automatically approve the IPC or bypass Commercial approval.
+
+### Exhibit E — L2 Measurement Sheets & Finance `Sales Invoice` / `Payment Entry` Records (`IPC-001` / `IPC-002`)
+
+External signed Owner / Consultant PDFs are optional and, if supplied, remain in private storage only.
+
+| Artifact | IPC-001 Ref & Date | IPC-002 Ref & Date | Amount (`EGP`) | Notes (Cutoff / Settlement Breakdown) |
+|---|---|---|---|---|
+| Supporting QS Measurement Sheets / Takeoffs | | | n/a | Must include cutoff date & staged/un-staged breakdown |
+| Finance `Sales Invoice` (Gross Ex-VAT + VAT Added) | | | | Check matches `Expected Invoice Gross Due` |
+| Finance `Payment Entry` / Settlement Deductions | | | | Ties Gross Invoice → Cash Collected via VAT/WHT/Advance/Retentions |
+
+**Financial Summary Bridge (All 17 Standardized Components per IPC):**
+
+| # | Financial Component (`PHASE2_IPC_USER_GUIDE.md` §6.4) | IPC-001 Period (`EGP`) | IPC-001 Cum (`EGP`) | IPC-002 Period (`EGP`) | IPC-002 Cum (`EGP`) |
 |---|---|---:|---:|---:|---:|
 | 1 | `Gross Certified Work (Original)` | | | | |
 | 2 | `Gross Certified Work (Variations)` | | | | |
@@ -184,34 +219,35 @@ Provide two consecutive signed certificates from the same contract (for example,
 | 16 | `Tax Adjustment / Reference` | | | | |
 | 17 | **`Approved Net Payable` (Cash Due)** | | | | |
 
-### Exhibit E — L2 Measurement Sheets & Finance `Sales Invoice` / `Payment Entry` Records
-
-| Artifact | Cert 1 Ref & Date | Cert 2 Ref & Date | Amount (`EGP`) | Notes (Cutoff / Settlement Breakdown) |
-|---|---|---|---|---|
-| Supporting QS Measurement Sheets / Takeoffs | | | n/a | Must include cutoff date & staged/un-staged breakdown |
-| Finance `Sales Invoice` (Gross Ex-VAT + VAT Added) | | | | Check matches `Expected Invoice Gross Due` |
-| Finance `Payment Entry` / Settlement Deductions | | | | Ties Gross Invoice → Cash Collected via VAT/WHT/Advance/Retentions |
-
 ---
 
-## 4. Step-by-Step Replay Execution & 5-Check `0.00`-Tolerance Scorecard
+## 4. Step-by-Step Replay Execution & 6-Check `0.00`-Tolerance Scorecard
 
 Execute on `v16.localhost` strictly using the 4 separate SoD user accounts provisioned in Gap 4 (never bypass SoD via shared credentials):
 
-### 4.1 Execution Procedure (`IPC-000` → `IPC-N` → `IPC-(N+1)`)
+### 4.1 Execution Procedure (`IPC-000` → `IPC-001` → `IPC-002`)
 
 1. **Create & Lock `IPC-000` Opening Baseline (`Exhibit C`):**
    - Call `construction.api.ipc_api.create_opening_baseline_ipc` (single header) or `create_contract_opening_certificate` (multi-header `SA`/`TA`).
    - **User D** (`Accountant` / `Accounts Manager`) runs Desk **`Workflow → Verify Finance`** (`verify_opening_baseline_finance` / `verify_contract_certificate_finance`).
    - **User C** (`Contracts Manager` / `Construction Owner`) runs Desk **`Workflow → Opening Locked`** (`lock_opening_baseline_ipc` / `lock_contract_opening_certificate`). Confirm `invoicing_status == "Not Applicable (Opening)"`.
-2. **Execute Certificate 1 (`IPC-001` = Exhibit D Cert 1):**
-   - **L2 Measurement:** **User A** (`Site Engineer` / `Project Manager`) submits cutoff-dated `Progress Measurement` sheets; **User B** (`QS Engineer`) reviews & accepts.
-   - **L3 Prepare & Submit:** Prepare via `prepare_ipc_calculation` or `prepare_contract_certificate`; inspect KPI cards, `Uncertified WIP`, and `VO Attention Required` badges on Workbench; **User A** clicks **`Workflow → Submitted for Certification`**.
-   - **Consultant Evidence & Overrides:** Record signed private PDF (`owner_ipc_document`), `owner_ipc_reference`, `consultant_certified_date`, committee caps / progress deduction % / summary overrides (with explicit reason codes) via **`Workflow → Owner Signed IPC Document`** and Workbench **`Override`** modals. If negative net triggers `Pending Reconciliation`, record independent **User B** (QS), **User C** (Commercial), and **User D** (Finance) stamps on the D12 panel.
-   - **Commercial Approval & Print:** **User C** clicks **`Workflow → Commercial Approved`**. Verify `approved_snapshot_sha256` and policy snapshots freeze. Generate `Print Bilingual Certificate` (and internal `&include_audit_appendix=1` PDF for local review).
-   - **L4 Manual `Sales Invoice` & `Payment Entry`:** **User D** creates a manual `Sales Invoice` (`is_ipc_invoice = 1`, `disable_rounded_total = 1`), clicks **`Link Approved IPC`**, enters 1 summary revenue row (`IPC-CONTRACT-WORKS`) + real Egyptian VAT template (`14%` or `5.04%`), verifies the **Green `Reconciled`** banner (`0.00` variance on `Grand Total`, `Net Total`, `Taxes Total`, and `Reconciled Cash Due`), Submits, and posts `Payment Entry` matching Exhibit E.
-3. **Execute Certificate 2 (`IPC-002` = Exhibit D Cert 2):**
-   - Repeat Step 2 strictly using Exhibit D Cert 2 measurements, cutoff date, signed PDF, overrides, approval, manual `Sales Invoice`, and `Payment Entry`.
+2. **Execute Certificate 1 (`IPC-001` = Exhibit D IPC-001):**
+
+   - **L2 Measurement:** **User A** (`Site Engineer` / `Project Manager`) records cutoff-dated `Progress Measurement` sheets and executed quantities.
+   - **QS Quantity Verification:** **User B** (`QS Engineer`) reviews and accepts the measurement. The accepted measurement remains the operational basis; it does not itself create payment entitlement.
+   - **Commercial Review / Issue to Finance:** **User C** (`Project Manager` or `Contracts Manager`) reviews the proposed IPC, variations, rate bands, committee caps, progress deduction (`تعلية`), and commercial overrides; then issues the IPC to Finance.
+   - **Finance Verification:** **User D** (`Accountant` / `Accounts Manager`) verifies the financial bridge, VAT treatment, VAT withholding, advance recovery, initial and final retention, insurance, tax withholding, penalties, other deductions/additions, and proposed net payable.
+   - **Submit for Owner / Consultant Review:** After Finance verification, submit the IPC for Owner / Consultant review.
+   - **Owner / Consultant Certification:** The Owner / Consultant records or edits the certified cumulative quantity and/or certified net value per BOQ Item. The system retains the system calculation, Owner-certified value, variance, reason, evidence, and final approved value.
+   - **Final Commercial Approval:** **User C** (`Contracts Manager` or designated `Construction Owner`) reviews the Owner-certified result and runs `Workflow → Commercial Approved`. This freezes the approved snapshot, policy snapshot, certified cumulative quantities, certified values, and `approved_net_payable`.
+   - **External Evidence:** If available, record the optional private signed Owner / Consultant PDF, external reference, and certified date. The PDF must never auto-approve the IPC.
+   - **L4 Manual `Sales Invoice`:** **User D** creates a manual `Sales Invoice` (`is_ipc_invoice = 1`, `disable_rounded_total = 1`), clicks **`Link Approved IPC`**, enters one summary revenue row (`IPC-CONTRACT-WORKS`) and the correct Egyptian VAT template, verifies the reconciliation banner, and submits the invoice.
+   - **Payment Entry:** **User D** posts `Payment Entry` only after final Commercial approval. Do not post payment before Owner/Consultant certification and final approval, because a later Owner edit would otherwise require reversal or reposting.
+3. **Execute Certificate 2 (`IPC-002` = Exhibit D IPC-002):**
+
+   - Use the final Commercial-approved cumulative certified quantity and cumulative certified value from `IPC-001` as the opening basis for `IPC-002`.
+   - Repeat the full sequence: Site Engineer measurement → QS verification → PM / Contracts Manager issue → Finance verification → Owner / Consultant certification/edit → final Commercial approval → linked summary `Sales Invoice` → post-approval `Payment Entry`.
+   - Confirm that any Owner/Consultant quantity or value adjustment in `IPC-001` is carried into `IPC-002` through the approved cumulative balance, not by editing the already-approved `IPC-001`.
 4. **Verify `IPC Register and Contract Financial Status`:**
    - Filter by `Elrefae` + pilot `Project` (`Certificate Scope = Top-Level Certificates`). Confirm `Reconciliation Mismatches = 0` and verify `Total Period Approved Gross`, `Total Approved Net Payable`, `Total Invoiced Gross`, and `Total Open AR Outstanding` tie to Finance Exhibit E.
 5. **Run 5-Vector Historic Immutability Check (Post-Approval Safety):**
@@ -219,16 +255,17 @@ Execute on `v16.localhost` strictly using the 4 separate SoD user accounts provi
 
 ### 4.2 `FD-11` Pilot Replay `0.00`-Tolerance Scorecard
 
-| Check | Verification Rule (`PHASE2_IPC_OPERATIONAL_RUNBOOK.md` §7) | Observed Variance (`EGP` / Qty) | Pass (`0.00` Diff) | Sign-Off |
+| Check | Revised Verification Rule | Observed Variance (`EGP` / Qty) | Pass (`0.00` Diff) | Sign-Off |
 |---|---|---:|---|---|
-| **1. Opening Baseline (`IPC-000`)** | Opening certified quantities, financial summary, remaining advance, and Initial/Final retention balances tie to Exhibit C / prior signed certificate (`0.00` diff); `IPC-000` locked & non-invoiceable. | | `[ ] Pass` | Commercial + Finance |
-| **2. Inter-Period Continuity** | For every `BOQ Item` across all member headers: `IPC-001.current_certified_cum_qty (K) == IPC-002.prior_certified_cum_qty (I)`. | | `[ ] Pass` | QS + Commercial |
-| **3. Schedule & Member Subtotals** | Columns `K / L / M / N / P`, rate bands, committee caps, and member-header subtotals tie line-by-line to Exhibit D signed Owner schedules (`0.00` diff). | | `[ ] Pass` | QS + Commercial |
-| **4. Financial Bridge & `Sales Invoice`** | Reconcile original and variation period work + net stockpiles + materials price differences + VAT to invoice gross. Deduct VAT withheld, WHT, advance recovery, retentions, insurance and penalties, and apply the signed commercial, other and tax adjustments. Compare the resulting cash due to approved net payable. Record invoice and settlement differences against Exhibits D/E separately. FD-11 requires each difference to be `0.00` at certificate precision even when the invoice validator accepts a larger tolerance. | | `[ ] Pass` | Finance |
-| **5. Register Tie-Out & 5-Vector Immutability** | `IPC Register and Contract Financial Status` shows **`Reconciliation Mismatches = 0`**, and historical `IPC-001`/`IPC-002` values + `approved_snapshot_sha256` stay byte-identical after later PM, `-1` correction, repricing, WBS move, and `IPC Adjustment`. | | `[ ] Pass` | HoE + Owner |
+| **1. Mid-Contract Opening Baseline (`IPC-000`)** | Opening certified quantities, certified value, remaining advance, initial retention, final retention, other deductions, and prior invoiced/collected baseline tie to the selected legacy certificate or ledger at `0.00`; `IPC-000` is locked and non-invoiceable. | | `[ ] Pass` | Commercial + Finance |
+| **2. Internal Approval Chain** | Each IPC passes Site Engineer measurement, independent QS verification, PM / Contracts Manager issue, Finance verification, Owner / Consultant certification, and final Commercial approval using separated users. | | `[ ] Pass` | HoE + Owner |
+| **3. Owner-Certified Item Reconciliation** | For every BOQ Item, the system retains `system_calculated_qty/value`, `owner_certified_qty/value`, variance, reason/evidence, and final `approved_qty/value`; the final approved values drive invoicing and next-IPC carry-forward. | | `[ ] Pass` | QS + Commercial |
+| **4. Inter-Period Continuity** | `IPC-001` final approved cumulative quantity and cumulative certified value equal `IPC-002` opening cumulative quantity and value for every BOQ Item at `0.00`. | | `[ ] Pass` | QS + Commercial |
+| **5. Financial Bridge, Invoice, and Payment** | Final approved net payable reconciles to the linked summary `Sales Invoice`; VAT, VAT withholding, advance recovery, initial/final retention, insurance, tax withholding, penalties, and other adjustments reconcile at certificate precision. `Payment Entry` is posted only after final approval. | | `[ ] Pass` | Finance |
+| **6. Register Tie-Out & Immutability** | `IPC Register and Contract Financial Status` shows `Reconciliation Mismatches = 0`; approved IPC values and `approved_snapshot_sha256` remain unchanged after later measurement, `-1` correction, repricing, WBS move, and forward `IPC Adjustment`. | | `[ ] Pass` | HoE + Owner |
 
 ### 4.3 Confidentiality & Evidence Archival Rule Before Closing `FD-11`
 
 Per [Owner Confidentiality Policy](../../../OWNER_CONFIDENTIALITY_POLICY.md):
-- Keep raw signed Owner/Consultant PDF scans, unredacted contract pages, and live site database dumps **out of the public `MohamedElrefae/constructionerp` repository** (`private/` or local encrypted storage only).
+- Keep any optional raw signed Owner/Consultant PDF scans, unredacted contract pages, and live site database dumps **out of the public `MohamedElrefae/constructionerp` repository** (`private/` or local encrypted storage only).
 - Commit only the anonymized/redacted `FD-11` Tie-Out Scorecard (completed §4.2 table, SHA-256 verification hashes, and test/register output summary) when closing `FD-11`.
