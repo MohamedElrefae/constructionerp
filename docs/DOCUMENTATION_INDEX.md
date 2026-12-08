@@ -1,7 +1,7 @@
 # Construction ERP — Documentation index
 
 **Audience:** Internal engineering, operators and management  
-**Updated:** 7 December 2026
+**Updated:** 8 December 2026
 **Purpose:** Find the right document and understand its scope. This index is not an approved customer-delivery bundle or a release sign-off.
 
 ## 1. Current foundation program
@@ -50,6 +50,8 @@ These are candidates, not a publishable pack. Select a minimal approved guide se
 | [ADRs](../ADR.md) | Accepted architecture decisions, including manual cache policy and native/VFC primary path |
 | [Accounting dimension ADR](ADR-001-accounting-dimension.md) | BOQ accounting/source integration context |
 | [Confirmed financial rules](ai/work-items/customer-release-gap-fixes/FINANCIAL_RULES.md) | Owner-approved arithmetic/provenance; preserve unless owner revises the domain rule |
+| [Phase 2 IPC operational runbook](ai/work-items/construction-erp/planning/PHASE2_IPC_OPERATIONAL_RUNBOOK.md) | Pre-activation checklist, `IPC-000`, monthly cycle, adjustments, `IPC Register` reconciliation, and `FD-11` tie-out gates |
+| [FD-11 pilot replay preparation kit](ai/work-items/construction-erp/planning/FD11_PILOT_REPLAY_PREPARATION_KIT.md) | Live `v16.localhost` pre-flight readiness audit (2026-12-08), 5 operational setup gaps, Commercial/Finance exhibit intake templates, and `0.00`-tolerance replay procedure (`FD-11` still open pending genuine signed certificates) |
 
 ## 4. Agent instructions and internal guides
 
@@ -92,6 +94,6 @@ F39/F40/F41 still owe the complete customer README, bilingual task-guide correct
 
 | Entry | Purpose | Standing |
 |---|---|---|
-| [App audit & revision report](APP_AUDIT_AND_REVISION_REPORT_2026-12-07.md) | Evidence-based review of the app, reports and documentation with findings by severity | Internal audit; no code changed |
+| [App audit & revision report](APP_AUDIT_AND_REVISION_REPORT_2026-12-07.md) | Evidence-based review of the app, reports and documentation with findings by severity | `SEC-01`–`SEC-11`, `F-02`–`F-13`, and `BOQ-01`–`BOQ-06` remediated (`f9d05ef`, `8a3cbe9`, `bec86e1`); `BOQ-07`–`BOQ-20` (S3) and `FD-11` remain open |
 | [Work items status register](WORK_ITEMS_STATUS_REGISTER_2026-12-07.md) | Every work-item folder with status, remaining gate and evidence link | Snapshot of the work-item records, not a release approval |
 | [Achievements: Company → owner IPC](APP_ACHIEVEMENTS_COMPANY_TO_OWNER_IPC.md) | What the app already delivers end to end, from organization setup to IPC financial treatment | Management summary grounded in source and recorded evidence |
