@@ -12,9 +12,9 @@
 **Related Governance & Guides:**
 - [Phase 2 IPC Master Plan (`§3.1`, `§26.1–§26.2`)](PHASE2_IPC_PLAN.md)
 - [Phase 2 IPC Operational Runbook (`§1`, `§3`–`§7`)](PHASE2_IPC_OPERATIONAL_RUNBOOK.md)
-- [Phase 2 IPC Bilingual User Guide](../../../PHASE2_IPC_USER_GUIDE.md)
+- [Phase 2 IPC Bilingual User Guide](../../../../PHASE2_IPC_USER_GUIDE.md)
 - Pilot Document Checklist (Bench Meeting): `/home/mohamed/frappe-bench/docs/ai/work-items/construction-erp-meeting/pilot-document-checklist.md`
-- [Owner Confidentiality Policy](../../OWNER_CONFIDENTIALITY_POLICY.md)
+- [Owner Confidentiality Policy](../../../OWNER_CONFIDENTIALITY_POLICY.md)
 
 > **Governance Reminder (`FD-11`, `FD-06`, `FD-07 Regime B`):**
 > - **`FD-11` stays OPEN** until Commercial and Finance supply **two genuine consecutive signed payment certificates** from one active contract (New Mansoura villas certificate 14 + consecutive certificate is the preferred candidate), together with supporting measurement sheets and Finance `Sales Invoice` / `Payment Entry` records, and the live replay passes all 5 checks in Section 4 at `0.00` tolerance.
@@ -25,7 +25,7 @@
 
 ## 1. Live `v16.localhost` Pre-Flight Readiness Audit (2026-12-08)
 
-Read-only inspection of `v16.localhost` (`bench --site v16.localhost mariadb --batch`) confirms that **code, schema, indexes, print formats, and dormant security posture are ready**, while **5 live site master-data / SoD / tax prerequisites** remain open before pilot activation.
+Read-only inspection of `v16.localhost` (`bench --site v16.localhost mariadb --batch`) recorded the schema, indexes, deployed print formats, and dormant settings below, while **5 live site master-data / SoD / tax prerequisites** remain open before pilot activation.
 
 ### 1.1 Verified Technical Readiness (`PASS` — Read-Only Evidence)
 
@@ -44,8 +44,8 @@ Read-only inspection of `v16.localhost` (`bench --site v16.localhost mariadb --b
 | **Gap 1** | **Employer / Owner `Customer` Missing** | Operating company `Elrefae` (`abbr = E`, `default_currency = EGP`) exists, but non-`_Test` customers consist only of `Prestiga-Biz` and `Test Loyalty Customer`. Zero real government/employer authority `Customer` exists. | Create the real contracting Employer / Owner `Customer` record (for example, New Mansoura Development Authority / NUCA or confirmed pilot authority) linked to the `1310 - Debtors - E` receivable control account (or dedicated EGP receivable account). |
 | **Gap 2** | **Real Pilot `Project` Missing** | All 8 `Elrefae` projects (`PROJ-0001..0003`, `PROJ-0008..0009`, `PROJ-0062`, `WBS-P1-CASE-20261120a`, `WBS-P1-UNCODED-20261120a`) are QA/test projects with `customer = NULL`. No New Mansoura villas or live pilot contract project exists. | Create the dedicated pilot `Project` under `Company = Elrefae` with `Customer` set to the real Employer `Customer` from Gap 1, contract start/end dates, and clean scope assignment. |
 | **Gap 3** | **Real Locked `BOQ Header`(s) & `Original Lock` Baselines Missing** | All 24 existing `BOQ Header`s are QA/concurrency fixtures, and every single header reports **`orig_lock_items = 0`** (even the Locked QA headers). Zero genuine contract items exist. | Create fresh pilot `BOQ Header`(s) (single header or consolidated `SA`/`TA`/`TB` member headers under the same `Project` and `Contract Reference`), enter Exhibit B tender items (`original` qty & rates/bands), and transition `status` cleanly `Draft → Pricing → Frozen → Locked` so `BOQHeader.on_update()` executes Track 2 `BOQ-02` savepoint-safe `create_lock_baseline()` creating one `Original Lock` revision per non-variation item. |
-| **Gap 4** | **CRITICAL — Segregation of Duties (SoD) Roles Unassigned** | `tabRole` has `QS Engineer` (`disabled = 0`) and `Contracts Manager` (`disabled = 0`), **but `0` enabled users hold `QS Engineer` and `0` enabled users hold `Contracts Manager`**. The 4 primary accounts (`admin@construction.local`, `m.elrefeay81@gmail.com`, `mohamedelrefae81@gmail.com`, `tecpc3.2023@gmail.com`) share overlapping `System Manager`, `Accountant`, `Accounts Manager`, `Construction Owner`, `Project Manager`, and `Site Engineer` roles. | Because server-side SoD is non-bypass even for `Administrator`, provision **4 distinct pilot users** with active `User Scope Context` (`company = Elrefae`, `project = <PILOT_PROJECT>`, **whole-BOQ scope**, zero partial-WBS restriction):<br>• **User A (Site / Preparer):** `Site Engineer` + `Project Manager`<br>• **User B (Independent QS):** `QS Engineer`<br>• **User C (Commercial Approver):** `Contracts Manager` (+ `Construction Owner` if designated)<br>• **User D (Finance Verifier & Invoicer):** `Accountant` + `Accounts Manager` |
-| **Gap 5** | **Dummy `10% GST` Tax Template & Incomplete `Elrefae` CoA / Summary Billing Item** | The only `Elrefae` `Sales Taxes and Charges Template`, **`Egypt Tax - E`**, configures `On Net Total` using **`GST - E` @ `10.0%`** — an unsuitably generic non-Egyptian placeholder. `tabAccount` for `Elrefae` currently has `1310 - Debtors - E`, `4110 - Sales - E`, `2310 - TDS Payable - E`, and `GST - E`, lacking explicit VAT/WHT/Retention/Advance settlement accounts and a clean non-stock IPC summary billing `Item`. | 1. Replace/retire `Egypt Tax - E` (`10% GST`) for pilot use and create official `Elrefae` Egyptian `Sales Taxes and Charges Template`(s): **`VAT 14% - Regime C - E`** and/or **`VAT 5.04% (36% x 14%) - Regime B - E`** aligned with Exhibit A contract award date.<br>2. Add/confirm Option-1 settlement accounts on `Elrefae` (Output VAT Payable, 20% VAT Direct Remittance Receivable if applicable, 1% Withholding Tax Receivable, Customer Advance Liability, Initial Retention 5% Receivable, Final Retention 5% Receivable, plus revenue account `4110 - Sales - E`).<br>3. Create a non-stock summary billing `Item` (`is_stock_item = 0`, `is_sales_item = 1`, e.g., `IPC-CONTRACT-WORKS`) so `Sales Invoice` carries zero BOQ/WBS detail lines (`DEC-04`). |
+| **Gap 4** | **CRITICAL — Segregation of Duties (SoD) Roles Unassigned** | `tabRole` has `QS Engineer` (`disabled = 0`) and `Contracts Manager` (`disabled = 0`), **but `0` enabled users hold `QS Engineer` and `0` enabled users hold `Contracts Manager`**. Four existing accounts share overlapping `System Manager`, `Accountant`, `Accounts Manager`, `Construction Owner`, `Project Manager`, and `Site Engineer` roles. | Because server-side SoD is non-bypass even for `Administrator`, provision **4 distinct pilot users** with active `User Scope Context` (`company = Elrefae`, `project = <PILOT_PROJECT>`, **whole-BOQ scope**, zero partial-WBS restriction):<br>• **User A (Site / Preparer):** `Site Engineer` + `Project Manager`<br>• **User B (Independent QS):** `QS Engineer`<br>• **User C (Commercial Approver):** `Contracts Manager` (+ `Construction Owner` if designated)<br>• **User D (Finance Verifier & Invoicer):** `Accountant` + `Accounts Manager` |
+| **Gap 5** | **Dummy `10% GST` Tax Template & Incomplete `Elrefae` CoA / Summary Billing Item** | The only `Elrefae` `Sales Taxes and Charges Template`, **`Egypt Tax - E`**, configures `On Net Total` using **`GST - E` @ `10.0%`** — an unsuitably generic non-Egyptian placeholder. `tabAccount` for `Elrefae` currently has `1310 - Debtors - E`, `4110 - Sales - E`, `2310 - TDS Payable - E`, and `GST - E`, lacking explicit VAT/WHT/Retention/Advance settlement accounts and a clean non-stock IPC summary billing `Item`. | 1. Replace/retire `Egypt Tax - E` (`10% GST`) for pilot use and create official `Elrefae` Egyptian `Sales Taxes and Charges Template`(s): **`VAT 14% - Regime C - E`** and/or **`VAT 5.04% (36% x 14%) - Regime B - E`** for the contract-specific regime documented in Exhibit A and confirmed by Finance.<br>2. Add/confirm Option-1 settlement accounts on `Elrefae` (Output VAT Payable, 20% VAT Direct Remittance Receivable if applicable, 1% Withholding Tax Receivable, Customer Advance Liability, Initial Retention 5% Receivable, Final Retention 5% Receivable, plus revenue account `4110 - Sales - E`).<br>3. Create a non-stock summary billing `Item` (`is_stock_item = 0`, `is_sales_item = 1`, e.g., `IPC-CONTRACT-WORKS`) so `Sales Invoice` carries zero BOQ/WBS detail lines (`DEC-04`). |
 
 ---
 
@@ -62,7 +62,7 @@ Follow this order strictly when preparing the pilot site once Commercial & Finan
 3. **Commercial Profile & Governance Policies (While `enable_ipc_certification = 0` or Pre-Cycle):**
    - Create `Contract Quantity Tolerance Policy` (per Exhibit A), `Advance Recovery Policy` (`original_advance_amount`, `opening_recovered_amount`, `recovery_percentage`, `calculation_base`), and **two separate `Retention Policy` records** (`Initial Retention` + `Final Retention`, separate cumulative balances per `DEC-06`/`DEC-07`).
    - Create `Contract Commercial Profile` (drafted by User C or another non-activator):
-     - Check `contract_reference` matches across all member `BOQ Header`s (required for `IPC Contract Certificate`).
+     - Check `contract_reference` matches across the commercial profiles of all member headers (required for `IPC Contract Certificate`).
      - Set `vat_regime`, `vat_rate_pct`, `prices_include_vat`, `vat_withholding_applies`, `vat_withholding_regime`, `deduction_mode`, `rounding_precision`, `rounding_mode`, `rounding_tolerance`.
      - Confirm `negative_ipc_invoicing_enabled = 0` (`FD-06` locked in Phase 2).
    - Activate the profile via a **different user** (`Contracts Manager`, `Accounts Manager`, or `Construction Owner` calling `construction.api.ipc_api.activate_commercial_profile`) with `finance_review = 1` once Finance confirms tax/account rules.
@@ -75,7 +75,7 @@ Follow this order strictly when preparing the pilot site once Commercial & Finan
 bench --site v16.localhost mariadb --batch -e "
 SELECT h.name, h.project, h.status, h.contract_mode,
        COUNT(DISTINCT CASE WHEN COALESCE(i.is_variation_item,0)=0 THEN i.name END) AS contract_items,
-       COUNT(DISTINCT CASE WHEN r.revision_source_type='Original Lock' THEN r.boq_item END) AS orig_lock_items,
+       COUNT(DISTINCT CASE WHEN COALESCE(i.is_variation_item,0)=0 AND r.revision_type='Original Lock' AND r.status='Approved' AND r.boq_header=h.name THEN r.boq_item END) AS orig_lock_items,
        p.name AS profile_name, p.approval_state, p.vat_regime, p.vat_rate_pct, p.negative_ipc_invoicing_enabled
 FROM \`tabBOQ Header\` h
 LEFT JOIN \`tabBOQ Item\` i ON i.boq_header = h.name AND i.docstatus < 2
@@ -92,7 +92,7 @@ WHERE r.parenttype='User' AND u.enabled=1
 GROUP BY r.role ORDER BY r.role;"
 ```
 
-Confirm before touching `IPC-000`: `status = 'Locked'`, `orig_lock_items = contract_items`, `approval_state = 'Active'`, `negative_ipc_invoicing_enabled = 0`, and `QS Engineer >= 1` + `Contracts Manager >= 1` held by distinct users from `Site Engineer`/`Project Manager` and `Accountant`/`Accounts Manager`.
+Confirm before touching `IPC-000`: `status = 'Locked'`, `contract_items > 0`, `orig_lock_items = contract_items`, `approval_state = 'Active'`, `negative_ipc_invoicing_enabled = 0`, and `QS Engineer >= 1` + `Contracts Manager >= 1` in the role inventory. Separately verify the four distinct assigned users, their roles, and their effective access to the entire pilot project. Role totals alone cannot demonstrate that separation.
 
 ---
 
@@ -106,10 +106,10 @@ Current status in `/home/mohamed/frappe-bench/docs/ai/work-items/construction-er
 |---|---|---|
 | Contract Reference & Title (`contract_reference`) | Signed contract/award ref & employer authority name | |
 | Employer `Customer` (`customer`) | Legal customer name in Arabic & English | |
-| Award / Signature Date | Determines Decree 418 eligibility (`< 18 Jul 2025` vs `>= 18 Jul 2025`) | |
+| Contract dates and regime evidence | Record the conclusion date, dated pre-cutoff supporting certificate/invoice/receipt, continued performance, any renewal date, and contractual versus actual increase percentages. Record the contract-specific decision against Q1 in the [Tax & Finance Closure Pack](PHASE2_IPC_TAX_FINANCE_CLOSURE_PACK.md) | |
 | Single BOQ vs Multi-Header (`SA`/`TA`/`TB`) | Confirm if 1 `BOQ Header` (`IPC Calculation`) or N member headers (`IPC Contract Certificate`) | |
 | `contract_type` (`Contract Commercial Profile`) | `Government Direct (Indicative BOQ)` / `Private Fixed BOQ` / `Re-measured Unit Price` / `Lump Sum` | |
-| `vat_regime` & `vat_rate_pct` | `Law 157/2025 General (14%)` (`14%`) vs `Law 157/2025 Existing (36% x 14%)` (`5.04%`) vs `Historical 5%` vs `Exempt` | |
+| `vat_regime` & `vat_rate_pct` | `Law 157/2025 General (14%)` (`14%`) vs `Law 157/2025 Existing (36% x 14%)` (`5.04%`) vs `Historical 5% Schedule Tax` vs `Exempt / Other` | |
 | `prices_include_vat` | `0` (Ex-VAT BOQ unit rates) or `1` (VAT-inclusive rates) | |
 | `vat_withholding_regime` | `None` / `Full Employer Withholding (100%)` / `Government Direct Remittance (20% of VAT)` | |
 | `deduction_mode` | `none` or `weighted` (incomplete-stage progress deduction % `تعلية`) | |
@@ -224,11 +224,11 @@ Execute on `v16.localhost` strictly using the 4 separate SoD user accounts provi
 | **1. Opening Baseline (`IPC-000`)** | Opening certified quantities, financial summary, remaining advance, and Initial/Final retention balances tie to Exhibit C / prior signed certificate (`0.00` diff); `IPC-000` locked & non-invoiceable. | | `[ ] Pass` | Commercial + Finance |
 | **2. Inter-Period Continuity** | For every `BOQ Item` across all member headers: `IPC-001.current_certified_cum_qty (K) == IPC-002.prior_certified_cum_qty (I)`. | | `[ ] Pass` | QS + Commercial |
 | **3. Schedule & Member Subtotals** | Columns `K / L / M / N / P`, rate bands, committee caps, and member-header subtotals tie line-by-line to Exhibit D signed Owner schedules (`0.00` diff). | | `[ ] Pass` | QS + Commercial |
-| **4. Financial Bridge & `Sales Invoice`** | Period Work + VAT (`Regime B/C`) − Withholdings − Advance − Initial/Final Retentions − Other Deductions `== Approved Net Payable`, and `Sales Invoice.grand_total` + AR settlement tie to Exhibit D/E (`<= rounding_tolerance`). | | `[ ] Pass` | Finance |
+| **4. Financial Bridge & `Sales Invoice`** | Reconcile original and variation period work + net stockpiles + materials price differences + VAT to invoice gross. Deduct VAT withheld, WHT, advance recovery, retentions, insurance and penalties, and apply the signed commercial, other and tax adjustments. Compare the resulting cash due to approved net payable. Record invoice and settlement differences against Exhibits D/E separately. FD-11 requires each difference to be `0.00` at certificate precision even when the invoice validator accepts a larger tolerance. | | `[ ] Pass` | Finance |
 | **5. Register Tie-Out & 5-Vector Immutability** | `IPC Register and Contract Financial Status` shows **`Reconciliation Mismatches = 0`**, and historical `IPC-001`/`IPC-002` values + `approved_snapshot_sha256` stay byte-identical after later PM, `-1` correction, repricing, WBS move, and `IPC Adjustment`. | | `[ ] Pass` | HoE + Owner |
 
 ### 4.3 Confidentiality & Evidence Archival Rule Before Closing `FD-11`
 
-Per [Owner Confidentiality Policy](../../OWNER_CONFIDENTIALITY_POLICY.md):
+Per [Owner Confidentiality Policy](../../../OWNER_CONFIDENTIALITY_POLICY.md):
 - Keep raw signed Owner/Consultant PDF scans, unredacted contract pages, and live site database dumps **out of the public `MohamedElrefae/constructionerp` repository** (`private/` or local encrypted storage only).
 - Commit only the anonymized/redacted `FD-11` Tie-Out Scorecard (completed §4.2 table, SHA-256 verification hashes, and test/register output summary) when closing `FD-11`.
