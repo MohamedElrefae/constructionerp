@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from construction.api.scope_context_api import get_user_scope_context
-from construction.services.boq_transactions import lock_boq_header, read_boq_totals
+from construction.services.boq_transactions import current_boq_sql, lock_boq_header, read_boq_totals
 from construction.services.execution_mapping import enforce_boq_header_project_change_guard
 
 
@@ -89,25 +89,69 @@ class BOQHeader(Document):
 
         self.project_name = project[0].project_name or self.project
 
+    def _save(self, *args, **kwargs):
+        if self.get("__islocal") or not self.get("name") or self.status != "Locked":
+            return super()._save(*args, **kwargs)
+
+        save_point = f"boq_header_lock_{frappe.generate_hash(length=8)}"
+        frappe.db.savepoint(save_point)
+        try:
+            return super()._save(*args, **kwargs)
+        except Exception:
+            frappe.db.rollback(save_point=save_point)
+            old_doc = self.get_doc_before_save()
+            if old_doc:
+                self.status = old_doc.status
+                self.locked_by = old_doc.get("locked_by")
+                self.locked_date = old_doc.get("locked_date")
+                if old_doc.get("modified"):
+                    self.modified = old_doc.modified
+            raise
+
     def on_update(self):
         if self.status == "Locked":
             old_status = self.get_doc_before_save().status if self.get_doc_before_save() else "Draft"
             if old_status != "Locked":
-                self.db_set("locked_by", frappe.session.user, update_modified=False)
-                self.db_set("locked_date", frappe.utils.now(), update_modified=False)
-                # Create baseline quantity revisions
+                # Create baseline quantity revisions before recording lock metadata
                 from construction.services.quantity_revisions import create_lock_baseline
 
-                create_lock_baseline(self.name)
+                try:
+                    result = create_lock_baseline(self.name)
+                except Exception:
+                    self.db_set("status", old_status, update_modified=False)
+                    self.status = old_status
+                    raise
+                if not isinstance(result, dict) or not result.get("success"):
+                    self.db_set("status", old_status, update_modified=False)
+                    self.status = old_status
+                    frappe.throw(_("No BOQ items found for this header."), frappe.ValidationError)
+                self.db_set("locked_by", frappe.session.user, update_modified=False)
+                self.db_set("locked_date", frappe.utils.now(), update_modified=False)
+
+    def _validate_lock_baseline_items(self):
+        lock_boq_header(self.name)
+        has_var_col = frappe.db.has_column("BOQ Item", "is_variation_item")
+        query = (
+            "SELECT name FROM `tabBOQ Item` WHERE boq_header = %s AND docstatus < 2 "
+            "AND COALESCE(is_variation_item, 0) = 0 LIMIT 1 FOR UPDATE NOWAIT"
+            if has_var_col
+            else "SELECT name FROM `tabBOQ Item` WHERE boq_header = %s AND docstatus < 2 LIMIT 1 FOR UPDATE NOWAIT"
+        )
+        if not current_boq_sql(query, self.name):
+            frappe.throw(_("No BOQ items found for this header."), frappe.ValidationError)
 
     def validate_status_transition(self):
         if self.is_new():
+            if self.status == "Locked":
+                frappe.throw(_("No BOQ items found for this header."), frappe.ValidationError)
             return
         old_doc = self.get_doc_before_save()
         old_status = old_doc.status if old_doc else "Draft"
         if old_status != self.status:
             if self.VALID_TRANSITIONS.get(old_status) != self.status:
                 frappe.throw(_("Status can only move forward: Draft → Pricing → Frozen → Locked."))
+            if self.status == "Locked":
+                self._validate_lock_baseline_items()
 
     def calculate_total_value(self):
         """Compute all Phase 1 roll-up totals including total_revised_value and total_revised_budget_cost.

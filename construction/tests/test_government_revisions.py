@@ -1011,10 +1011,13 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
         self.assertEqual(flt(resolved["variance"]), expected_variance)
         self.assertEqual(resolved["status"], expected_status)
 
-        # 2) Normal BOQ Item Desk form load path (onload)
+        # 2) Normal BOQ Item Desk form load path (onload keeps stored pointer separate from __onload display)
         loaded_item = frappe.get_doc("BOQ Item", item_name)
         loaded_item.run_method("onload")
-        self.assertEqual(loaded_item.last_scope_revision, expected_rev)
+        self.assertEqual(
+            loaded_item.last_scope_revision,
+            frappe.db.get_value("BOQ Item", item_name, "last_scope_revision"),
+        )
         self.assertEqual(flt(loaded_item.stage_plan_variance_qty), expected_variance)
         self.assertEqual(loaded_item.stage_plan_reconciliation_status, expected_status)
         self.assertEqual(flt(loaded_item.get_onload("planning_state")["target_qty"]), expected_target)
@@ -1385,3 +1388,116 @@ class TestGovernmentRevisionsAndSlice1A1(FrappeTestCase):
         self.assertEqual(rev_doc.supporting_document_sha256, sha_a)
         self.assertEqual(rev_doc.planned_execution_node, floor_a["name"])
         self.assertEqual(_snapshot_counts(), counts_before)
+
+    def test_desk_onload_after_effective_scope_revision_allows_unrelated_save_and_blocks_direct_edit(self):
+        frappe.db.set_single_value("Construction Settings", "enable_stage_plan_revisions", 1)
+        day_d_minus_1 = "2026-12-10"
+        day_d = "2026-12-11"
+
+        # A) Full end-to-end save on an editable (Pricing) item with an effective Standalone Correction
+        with patch("frappe.utils.nowdate", return_value=day_d_minus_1):
+            header = frappe.get_doc(
+                {
+                    "doctype": "BOQ Header",
+                    "title": "HoE Desk Onload Pricing Header",
+                    "project": self.project,
+                    "status": "Draft",
+                    "boq_type": "Contract",
+                    "contract_mode": "Government Direct (Indicative BOQ)",
+                }
+            ).insert(ignore_permissions=True)
+            sec = frappe.get_doc(
+                {
+                    "doctype": "BOQ Structure",
+                    "boq_header": header.name,
+                    "title": "Desk Section",
+                    "is_group": 1,
+                }
+            ).insert(ignore_permissions=True)
+            leaf = frappe.get_doc(
+                {
+                    "doctype": "BOQ Structure",
+                    "boq_header": header.name,
+                    "title": "Desk Item",
+                    "parent_structure": sec.name,
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+            item = frappe.get_doc("BOQ Item", {"structure": leaf.name})
+            item.quantity = 100
+            item.unit = frappe.db.get_value("UOM", {"enabled": 1}, "name") or "Nos"
+            item.contract_unit_price = 10
+            item.save(ignore_permissions=True)
+            header.status = "Pricing"
+            header.save(ignore_permissions=True)
+
+            rev = create_quantity_revision(
+                boq_item=item.name,
+                previous_qty=100,
+                revised_qty=120,
+                contract_unit_price=10,
+                revised_unit_price=10,
+                revision_source_type="Standalone Correction",
+                effective_date=day_d,
+                scope_status="Scope Approved",
+                pricing_status="Pending Pricing",
+                status="Draft",
+            )
+            self.assertIsNone(frappe.db.get_value("BOQ Item", item.name, "last_scope_revision"))
+
+        with patch("frappe.utils.nowdate", return_value=day_d):
+            loaded = frappe.get_doc("BOQ Item", item.name)
+            loaded.run_method("onload")
+            self.assertEqual(loaded.get_onload("planning_state")["last_scope_revision"], rev.name)
+            self.assertIsNone(loaded.last_scope_revision)
+
+            loaded.owner_ref_no = "DESK-EDIT-OK"
+            loaded.save(ignore_permissions=True)
+            loaded.reload()
+            self.assertEqual(loaded.owner_ref_no, "DESK-EDIT-OK")
+            self.assertIsNone(loaded.last_scope_revision)
+
+            loaded.last_scope_revision = rev.name
+            with self.assertRaises(frappe.ValidationError):
+                loaded.save(ignore_permissions=True)
+
+        # B) Locked header with Drawing Revision effective on day D: onload keeps display separate from stored pointer
+        with patch("frappe.utils.nowdate", return_value=day_d_minus_1):
+            locked_hdr, _, _, locked_item, _ = self._make_locked_boq(
+                "HoE Desk Onload Locked Drawing",
+                quantity=100,
+                rate=10,
+                contract_mode="Government Direct (Indicative BOQ)",
+            )
+            pdf = self._make_pdf_file("BOQ Header", locked_hdr.name, is_private=1, pdf_label="DWG-LOCKED")
+            dwg_rev = create_quantity_revision(
+                boq_item=locked_item.name,
+                previous_qty=100,
+                revised_qty=150,
+                contract_unit_price=10,
+                revised_unit_price=10,
+                revision_source_type="Drawing Revision",
+                drawing_no="DWG-LOCKED",
+                drawing_revision="Rev 1",
+                authority_approval_date=day_d_minus_1,
+                effective_date=day_d,
+                supporting_document=pdf.name,
+                scope_status="Scope Approved",
+                pricing_status="Pending Pricing",
+                status="Draft",
+            )
+
+        with patch("frappe.utils.nowdate", return_value=day_d):
+            loaded_locked = frappe.get_doc("BOQ Item", locked_item.name)
+            loaded_locked.run_method("onload")
+            self.assertEqual(loaded_locked.get_onload("planning_state")["last_scope_revision"], dwg_rev.name)
+            self.assertIsNone(loaded_locked.last_scope_revision)
+            # Passes validate_system_valuation_fields() and only hits the Locked header status guard
+            with self.assertRaisesRegex(frappe.ValidationError, "BOQ is Locked"):
+                loaded_locked.save(ignore_permissions=True)
+
+            loaded_locked_mutated = frappe.get_doc("BOQ Item", locked_item.name)
+            loaded_locked_mutated.run_method("onload")
+            loaded_locked_mutated.last_scope_revision = dwg_rev.name
+            with self.assertRaisesRegex(frappe.ValidationError, "approved revision"):
+                loaded_locked_mutated.save(ignore_permissions=True)

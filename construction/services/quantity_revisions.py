@@ -362,10 +362,10 @@ def create_lock_baseline(boq_header):
     items_query = (
         "SELECT name, structure, quantity, contract_unit_price, factor, "
         "last_quantity_revision, is_variation_item "
-        "FROM `tabBOQ Item` WHERE boq_header = %s ORDER BY name FOR UPDATE NOWAIT"
+        "FROM `tabBOQ Item` WHERE boq_header = %s AND docstatus < 2 ORDER BY name FOR UPDATE NOWAIT"
         if has_var_col
         else "SELECT name, structure, quantity, contract_unit_price, factor, "
-        "last_quantity_revision FROM `tabBOQ Item` WHERE boq_header = %s ORDER BY name FOR UPDATE NOWAIT"
+        "last_quantity_revision FROM `tabBOQ Item` WHERE boq_header = %s AND docstatus < 2 ORDER BY name FOR UPDATE NOWAIT"
     )
     all_items = current_boq_sql(items_query, boq_header, as_dict=True)
 
@@ -375,7 +375,8 @@ def create_lock_baseline(boq_header):
 
     contract_items = [it for it in all_items if not cint(it.get("is_variation_item"))]
     if not contract_items:
-        return {"success": True, "message": "Baseline already exists.", "created": 0}
+        frappe.log_error(f"No contract BOQ Items found for header {boq_header}", "create_lock_baseline")
+        return {"success": False, "message": "No BOQ Items found", "created": 0}
 
     existing_baselines = set(
         current_boq_sql(

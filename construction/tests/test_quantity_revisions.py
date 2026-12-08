@@ -1116,3 +1116,156 @@ class TestQuantityRevisionService(FrappeTestCase):
         self.assertEqual(flt(item.current_revised_qty), 100.0)
         self.assertEqual(flt(item.current_revised_unit_price), 65.0)
         self.assertEqual(item.last_quantity_revision, rev_rate.name)
+
+    def test_empty_contract_boq_cannot_lock_and_stays_frozen(self):
+        from construction.tests.test_boq_helpers import get_or_create_test_project
+
+        empty_header = frappe.get_doc(
+            {
+                "doctype": "BOQ Header",
+                "title": "Empty Contract BOQ Lock Check",
+                "project": get_or_create_test_project(),
+                "status": "Draft",
+                "boq_type": "Contract",
+            }
+        ).insert(ignore_permissions=True)
+
+        for status in ("Pricing", "Frozen"):
+            empty_header.status = status
+            empty_header.save(ignore_permissions=True)
+
+        empty_header.status = "Locked"
+        with self.assertRaises(frappe.ValidationError):
+            empty_header.save(ignore_permissions=True)
+
+        empty_header.reload()
+        self.assertEqual(empty_header.status, "Frozen")
+        self.assertFalse(empty_header.locked_by)
+        self.assertFalse(empty_header.locked_date)
+        self.assertEqual(
+            frappe.db.count("BOQ Quantity Revision", {"boq_header": empty_header.name}),
+            0,
+        )
+
+
+class TestBOQLockCommitBoundary(FrappeTestCase):
+    """Commit-boundary lock rollback regression isolated on a secondary connection."""
+
+    def setUp(self):
+        self.assertTrue(frappe.conf.allow_tests)
+        frappe.set_user("Administrator")
+        self.project = get_or_create_test_project()
+        primary_conn_id = frappe.db.sql("SELECT CONNECTION_ID()")[0][0]
+        with self.secondary_connection():
+            frappe.db.rollback()
+            self.assertNotEqual(primary_conn_id, frappe.db.sql("SELECT CONNECTION_ID()")[0][0])
+        # Legacy Frappe helper initializes _secondary_connection before capturing current_conn.
+        frappe.local.db = self._primary_connection
+        self.assertIsNot(self._primary_connection, self._secondary_connection)
+
+    def tearDown(self):
+        frappe.set_user("Administrator")
+        if getattr(self, "_primary_connection", None):
+            self._primary_connection.rollback()
+        if getattr(self, "_secondary_connection", None):
+            self._secondary_connection.rollback()
+        frappe.local.db = self._primary_connection
+
+    def test_lock_baseline_insert_exception_rolls_back_header_to_frozen_even_after_commit(self):
+        from unittest.mock import patch
+
+        from construction.construction.doctype.boq_quantity_revision.boq_quantity_revision import (
+            BOQQuantityRevision,
+        )
+
+        scope_fields = ["name", "user", "company", "project", "cost_center"]
+        scopes_before = frappe.get_all("User Scope Context", fields=scope_fields, order_by="name")
+        admin_scopes_before = [row for row in scopes_before if row.user == "Administrator"]
+
+        header_name = None
+        with self.secondary_connection():
+            self.assertIs(frappe.local.db, self._secondary_connection)
+            try:
+                header = frappe.get_doc(
+                    {
+                        "doctype": "BOQ Header",
+                        "title": "Atomic Lock Rollback Test",
+                        "project": self.project,
+                        "status": "Draft",
+                        "boq_type": "Contract",
+                    }
+                ).insert(ignore_permissions=True)
+                header_name = header.name
+
+                uom = frappe.db.get_value("UOM", {"enabled": 1}, "name") or "Nos"
+                items = []
+                for idx in (1, 2):
+                    struct = frappe.get_doc(
+                        {
+                            "doctype": "BOQ Structure",
+                            "boq_header": header_name,
+                            "title": f"Atomic Item {idx}",
+                            "is_group": 0,
+                        }
+                    ).insert(ignore_permissions=True)
+                    item = frappe.get_doc("BOQ Item", {"structure": struct.name})
+                    item.quantity = 10 * idx
+                    item.unit = uom
+                    item.contract_unit_price = 50
+                    item.save(ignore_permissions=True)
+                    items.append(item)
+
+                for status in ("Pricing", "Frozen"):
+                    header.status = status
+                    header.save(ignore_permissions=True)
+                frappe.db.commit()
+
+                orig_insert = BOQQuantityRevision.insert
+                insert_calls = 0
+
+                def _fail_second_insert(rev_self, *args, **kwargs):
+                    nonlocal insert_calls
+                    insert_calls += 1
+                    if insert_calls >= 2:
+                        raise RuntimeError("forced revision insert failure")
+                    return orig_insert(rev_self, *args, **kwargs)
+
+                header.reload()
+                header.status = "Locked"
+                with patch.object(BOQQuantityRevision, "insert", _fail_second_insert):
+                    with self.assertRaisesRegex(RuntimeError, "forced revision insert failure"):
+                        header.save(ignore_permissions=True)
+
+                # Even if a caller catches the exception and commits, the header must remain Frozen
+                frappe.db.commit()
+
+                header.reload()
+                self.assertEqual(header.status, "Frozen")
+                self.assertFalse(header.locked_by)
+                self.assertFalse(header.locked_date)
+                self.assertEqual(
+                    frappe.db.count("BOQ Quantity Revision", {"boq_header": header_name}),
+                    0,
+                )
+                for item in items:
+                    item.reload()
+                    self.assertFalse(item.last_quantity_revision)
+                    self.assertEqual(flt(item.original_qty), 0.0)
+            finally:
+                frappe.db.rollback()
+                if header_name:
+                    frappe.db.delete("BOQ Quantity Revision", {"boq_header": header_name})
+                    frappe.db.delete("BOQ Item", {"boq_header": header_name})
+                    frappe.db.delete("BOQ Structure", {"boq_header": header_name})
+                    frappe.db.delete("BOQ Header", {"name": header_name})
+                    frappe.db.commit()
+
+        frappe.local.db = self._primary_connection
+        # Reset primary snapshot under REPEATABLE-READ before reading post-test committed state.
+        frappe.db.rollback()
+        if header_name:
+            self.assertFalse(frappe.db.exists("BOQ Header", header_name))
+        scopes_after = frappe.get_all("User Scope Context", fields=scope_fields, order_by="name")
+        admin_scopes_after = [row for row in scopes_after if row.user == "Administrator"]
+        self.assertEqual(scopes_after, scopes_before)
+        self.assertEqual(admin_scopes_after, admin_scopes_before)

@@ -94,11 +94,143 @@ def lock_boq_structure_tree(timeout=5):
         frappe.db.after_rollback.add(_release)
 
 
+def _validate_boq_structure_graph(rows):
+    """Validate BOQ Structure parent links and detect missing parents, cross-header links, and cycles."""
+    row_by_name = {r.name: r for r in rows}
+    children_by_parent = {}
+    valid_parent = {}
+    roots = []
+    issues = []
+
+    for r in rows:
+        parent = (r.get("parent_structure") or "").strip()
+        child_hdr = (r.get("boq_header") or "").strip()
+        if not parent:
+            roots.append(r.name)
+            continue
+        if parent == r.name:
+            issues.append(
+                {
+                    "issue_type": "cycle",
+                    "structure": r.name,
+                    "boq_header": child_hdr,
+                    "parent_structure": parent,
+                    "cycle": [r.name, parent],
+                    "detail": f"cycle: {r.name} -> {parent}",
+                }
+            )
+            continue
+        parent_row = row_by_name.get(parent)
+        if not parent_row:
+            issues.append(
+                {
+                    "issue_type": "missing_parent",
+                    "structure": r.name,
+                    "boq_header": child_hdr,
+                    "parent_structure": parent,
+                    "detail": f"missing parent: {r.name} -> {parent}",
+                }
+            )
+            continue
+        parent_hdr = (parent_row.get("boq_header") or "").strip()
+        if child_hdr != parent_hdr:
+            issues.append(
+                {
+                    "issue_type": "cross_header_parent",
+                    "structure": r.name,
+                    "boq_header": child_hdr,
+                    "parent_structure": parent,
+                    "parent_boq_header": parent_hdr,
+                    "detail": f"cross-header parent: {r.name} ({child_hdr}) -> {parent} ({parent_hdr})",
+                }
+            )
+            continue
+        valid_parent[r.name] = parent
+        children_by_parent.setdefault(parent, []).append(r.name)
+
+    state = {}  # 0=unvisited, 1=visiting, 2=clean, 3=cycle or cycle descendant
+    for name in sorted(valid_parent):
+        if state.get(name, 0) != 0:
+            continue
+        path = []
+        path_index = {}
+        curr = name
+        while curr and state.get(curr, 0) == 0:
+            path_index[curr] = len(path)
+            path.append(curr)
+            state[curr] = 1
+            curr = valid_parent.get(curr)
+
+        if curr and state.get(curr) == 1:
+            cycle_start = path_index[curr]
+            cycle_nodes = path[cycle_start:]
+            issues.append(
+                {
+                    "issue_type": "cycle",
+                    "structure": cycle_nodes[0],
+                    "boq_header": (row_by_name[cycle_nodes[0]].get("boq_header") or "").strip(),
+                    "cycle": [*cycle_nodes, curr],
+                    "detail": f"cycle: {' -> '.join([*cycle_nodes, curr])}",
+                }
+            )
+            for node in path[:cycle_start]:
+                issues.append(
+                    {
+                        "issue_type": "cycle_descendant",
+                        "structure": node,
+                        "boq_header": (row_by_name[node].get("boq_header") or "").strip(),
+                        "parent_structure": valid_parent[node],
+                        "detail": f"cycle descendant: {node} -> {valid_parent[node]}",
+                    }
+                )
+            for node in path:
+                state[node] = 3
+        elif curr and state.get(curr) == 3:
+            for node in path:
+                issues.append(
+                    {
+                        "issue_type": "cycle_descendant",
+                        "structure": node,
+                        "boq_header": (row_by_name[node].get("boq_header") or "").strip(),
+                        "parent_structure": valid_parent[node],
+                        "detail": f"cycle descendant: {node} -> {valid_parent[node]}",
+                    }
+                )
+                state[node] = 3
+        else:
+            for node in path:
+                state[node] = 2
+
+    return roots, children_by_parent, issues
+
+
+def _log_boq_structure_tree_issues(issues):
+    """Record a generic integrity failure notice in Error Log without disclosing tree identifiers."""
+    issue_types = sorted({item["issue_type"] for item in issues if item.get("issue_type")})
+    summary = (
+        f"BOQ Structure tree integrity validation blocked rebuild "
+        f"(issues={len(issues)}, types={', '.join(issue_types)}). "
+        f"Run construction.services.boq_transactions.diagnose_boq_structure_tree as Administrator."
+    )
+    try:
+        try:
+            frappe.log_error(
+                title="BOQ Structure Tree Integrity Failure",
+                message=summary,
+                defer_insert=True,
+            )
+        except TypeError:
+            frappe.log_error(summary, "BOQ Structure Tree Integrity Failure")
+    except Exception:
+        pass
+
+
 def rebuild_boq_structure_tree_locked():
     """Serialize and recompute BOQ Structure lft/rgt inside the active transaction."""
     lock_boq_structure_tree()
     rows = current_boq_sql(
-        "SELECT name, parent_structure, lft, rgt FROM `tabBOQ Structure` ORDER BY name ASC FOR UPDATE WAIT 5",
+        "SELECT name, boq_header, parent_structure, lft, rgt "
+        "FROM `tabBOQ Structure` ORDER BY name ASC FOR UPDATE WAIT 5",
         (),
         as_dict=True,
     )
@@ -106,15 +238,10 @@ def rebuild_boq_structure_tree_locked():
         frappe.clear_document_cache("BOQ Structure")
         return
 
-    row_by_name = {r.name: r for r in rows}
-    children_by_parent = {}
-    roots = []
-    for r in rows:
-        parent = (r.get("parent_structure") or "").strip()
-        if not parent or parent not in row_by_name:
-            roots.append(r.name)
-        else:
-            children_by_parent.setdefault(parent, []).append(r.name)
+    roots, children_by_parent, issues = _validate_boq_structure_graph(rows)
+    if issues:
+        _log_boq_structure_tree_issues(issues)
+        frappe.throw(_("Invalid {0}").format(_("BOQ Structure Tree")), frappe.ValidationError)
 
     bounds = {}
     visited = set()
@@ -144,9 +271,20 @@ def rebuild_boq_structure_tree_locked():
         if root_name not in visited:
             _traverse(root_name)
 
-    for r in rows:
-        if r.name not in visited:
-            _traverse(r.name)
+    unvisited = [r for r in rows if r.name not in visited]
+    if unvisited:
+        unreachable_issues = [
+            {
+                "issue_type": "unreachable",
+                "structure": r.name,
+                "boq_header": (r.get("boq_header") or "").strip(),
+                "parent_structure": (r.get("parent_structure") or "").strip(),
+                "detail": f"unreachable node: {r.name}",
+            }
+            for r in unvisited
+        ]
+        _log_boq_structure_tree_issues(unreachable_issues)
+        frappe.throw(_("Invalid {0}").format(_("BOQ Structure Tree")), frappe.ValidationError)
 
     for r in rows:
         new_lft, new_rgt = bounds[r.name]
@@ -157,6 +295,50 @@ def rebuild_boq_structure_tree_locked():
             )
 
     frappe.clear_document_cache("BOQ Structure")
+
+
+def diagnose_boq_structure_tree():
+    """Administrator-only read-only diagnostic reporting malformed BOQ Structure parent links."""
+    if frappe.session.user != "Administrator":
+        frappe.throw(_("Not authorized"), frappe.PermissionError)
+
+    rows = frappe.db.sql(
+        "SELECT name, boq_header, parent_structure, lft, rgt " "FROM `tabBOQ Structure` ORDER BY name ASC",
+        (),
+        as_dict=True,
+    )
+    if not rows:
+        return {"healthy": True, "structures_checked": 0, "issue_count": 0, "issues": []}
+
+    roots, children_by_parent, issues = _validate_boq_structure_graph(rows)
+    if not issues:
+        visited = set()
+        for root_name in roots:
+            stack = [root_name]
+            while stack:
+                node = stack.pop()
+                if node in visited:
+                    continue
+                visited.add(node)
+                stack.extend(children_by_parent.get(node, ()))
+        for r in rows:
+            if r.name not in visited:
+                issues.append(
+                    {
+                        "issue_type": "unreachable",
+                        "structure": r.name,
+                        "boq_header": (r.get("boq_header") or "").strip(),
+                        "parent_structure": (r.get("parent_structure") or "").strip(),
+                        "detail": f"unreachable node: {r.name}",
+                    }
+                )
+
+    return {
+        "healthy": not issues,
+        "structures_checked": len(rows),
+        "issue_count": len(issues),
+        "issues": issues,
+    }
 
 
 def lock_boq_item_header(boq_item):

@@ -83,6 +83,14 @@ class TestBOQIntegration(unittest.TestCase):
     def test_3_status_transitions(self):
         """Test BOQ status machine"""
         header = frappe.get_doc("BOQ Header", self.boq_header.name)
+        frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": self.boq_header.name,
+                "title": "Status Transition Item",
+                "is_group": 0,
+            }
+        ).insert()
 
         # Test Draft -> Pricing
         header.status = "Pricing"

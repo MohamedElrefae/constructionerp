@@ -101,8 +101,6 @@ class BOQItem(Document):
         planning_payload = dict(resolved)
         planning_payload["header_status"] = header_status
         planning_payload["stage_plan_revisions_enabled"] = bool(is_enabled("enable_stage_plan_revisions"))
-        if self.meta.has_field("last_scope_revision"):
-            self.last_scope_revision = resolved["last_scope_revision"]
         if self.meta.has_field("drawing_revised_qty"):
             self.drawing_revised_qty = resolved["drawing_revised_qty"]
         if self.meta.has_field("stage_plan_reconciliation_status"):

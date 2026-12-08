@@ -467,6 +467,7 @@ class TestBOQGateTransitions(FrappeTestCase):
     def test_gate_open_headers_return_results(self):
         """Gate open on headers query."""
         header = self._make_boq_header(self.project)
+        self._make_boq_item(header.name, "Gate Header Item")
         self._lock_boq_header(header)
 
         filters = {"require_gate": True, "gate_open": 1, "enforce_scope": 0}

@@ -160,6 +160,7 @@ def _make_frappe_env():
         def __init__(self, *a, **kw):
             self.flags = _AttrDict()
             self._before = None
+            self.__onload = _AttrDict()
 
         def get(self, key, default=None):
             return getattr(self, key, default)
@@ -172,6 +173,19 @@ def _make_frappe_env():
 
         def get_doc_before_save(self):
             return self._before
+
+        def set_onload(self, key, value):
+            self.__onload[key] = value
+
+        def get_onload(self, key=None):
+            return self.__onload if key is None else self.__onload.get(key)
+
+        def _save(self, *a, **kw):
+            if getattr(self, "_on_persist", None):
+                self._on_persist()
+            if hasattr(self, "on_update"):
+                return self.on_update()
+            return self
 
     doc_mod.Document = _BaseDocument
     model_mod.document = doc_mod
@@ -212,6 +226,9 @@ def _isolated(extra: dict[str, types.ModuleType] | None = None):
             "construction.services": _pkg("construction.services"),
             "construction.construction": _pkg("construction.construction"),
             "construction.construction.doctype": _pkg("construction.construction.doctype"),
+            "construction.construction.doctype.boq_header": _pkg(
+                "construction.construction.doctype.boq_header"
+            ),
             "construction.construction.doctype.boq_item": _pkg("construction.construction.doctype.boq_item"),
             "construction.construction.doctype.boq_structure": _pkg(
                 "construction.construction.doctype.boq_structure"
@@ -829,6 +846,372 @@ class BOQAuditRemediation20261208Tests(unittest.TestCase):
             qr.current_boq_sql = _apply_sql
             with self.assertRaises(_ValidationError):
                 qr._project_new_approval(rev_old)
+
+    def test_finding_1_empty_or_variation_only_boq_cannot_lock(self):
+        fmap = _make_frappe_env()
+        frappe_mod = fmap["frappe"]
+        set_values = []
+        frappe_mod.db.set_value = lambda dt, dn, field, val=None, **kw: set_values.append(
+            (dt, dn, field, val)
+        )
+
+        boq_op = types.ModuleType("construction.services.boq_operational")
+        boq_op.recompute_item_stage_reconciliation = lambda *a, **kw: None
+        boq_pricing = types.ModuleType("construction.services.boq_pricing")
+        boq_pricing.positive_factor = lambda v: _flt(v) or 1.0
+        boq_val = types.ModuleType("construction.services.boq_valuation")
+        boq_val.RATE_BASIS_UNCHANGED = "Contract Rate Unchanged"
+        boq_val.RATE_BASIS_WHOLE = "Whole Quantity (Retroactive)"
+        boq_val.compute_revision_valuation = lambda **kw: {"revised_value": 0.0, "bands_json": "[]"}
+        feat = types.ModuleType("construction.services.feature_flags")
+        feat.is_enabled = lambda *a, **kw: True
+        exec_map = types.ModuleType("construction.services.execution_mapping")
+        exec_map.enforce_boq_header_project_change_guard = lambda *a, **kw: None
+        scope_api = types.ModuleType("construction.api.scope_context_api")
+        scope_api.get_user_scope_context = lambda *a, **kw: None
+
+        extras = {
+            **fmap,
+            "construction.services.boq_operational": boq_op,
+            "construction.services.boq_pricing": boq_pricing,
+            "construction.services.boq_valuation": boq_val,
+            "construction.services.feature_flags": feat,
+            "construction.services.execution_mapping": exec_map,
+            "construction.api.scope_context_api": scope_api,
+        }
+
+        with _isolated(extras):
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
+            boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Frozen")
+            boq_tx.read_boq_totals = lambda h: (0.0, 0.0, 0.0, 0.0, 0.0)
+            qr = _load_real(
+                "construction.services.quantity_revisions", "construction/services/quantity_revisions.py"
+            )
+            hdr_mod = _load_real(
+                "construction.construction.doctype.boq_header.boq_header",
+                "construction/construction/doctype/boq_header/boq_header.py",
+            )
+
+            # Empty header and variation-only header both return success: False from create_lock_baseline
+            qr.current_boq_sql = lambda q, vals, **kw: []
+            self.assertEqual(qr.create_lock_baseline("HDR-EMPTY")["success"], False)
+
+            qr.current_boq_sql = lambda q, vals, **kw: (
+                [_AttrDict(name="VAR-1", structure="STR-V", is_variation_item=1)]
+                if "FROM `tabBOQ Item`" in q
+                else []
+            )
+            self.assertEqual(qr.create_lock_baseline("HDR-VAR-ONLY")["success"], False)
+
+            # BOQHeader.validate_status_transition rejects Frozen -> Locked with 0 contract items
+            frappe_mod.db.has_column = lambda dt, col: dt == "BOQ Item" and col == "is_variation_item"
+            hdr_mod.current_boq_sql = lambda q, vals, **kw: []
+            hdr = hdr_mod.BOQHeader()
+            hdr.name = "HDR-EMPTY"
+            hdr.status = "Locked"
+            hdr._before = _AttrDict(status="Frozen")
+            hdr.db_set = lambda field, val, update_modified=False: set_values.append(
+                ("BOQ Header", hdr.name, field, val)
+            )
+            with self.assertRaises(_ValidationError):
+                hdr.validate_status_transition()
+
+            # BOQHeader.on_update checks baseline result before stamping lock metadata and reverts status on failure
+            qr.create_lock_baseline = lambda h: {
+                "success": False,
+                "message": "No BOQ Items found",
+                "created": 0,
+            }
+            with self.assertRaises(_ValidationError):
+                hdr.on_update()
+            self.assertEqual(hdr.status, "Frozen")
+            self.assertIn(("BOQ Header", "HDR-EMPTY", "status", "Frozen"), set_values)
+            self.assertFalse(any(call[2] in ("locked_by", "locked_date") for call in set_values))
+
+    def test_finding_1_lock_savepoint_rolls_back_on_baseline_exception(self):
+        fmap = _make_frappe_env()
+        frappe_mod = fmap["frappe"]
+        savepoints = []
+        rollbacks = []
+        persisted = []
+        set_values = []
+        frappe_mod.db.savepoint = lambda sp: savepoints.append(sp)
+        frappe_mod.db.rollback = lambda save_point=None, **kw: rollbacks.append(save_point)
+        frappe_mod.db.set_value = lambda dt, dn, field, val=None, **kw: set_values.append(
+            (dt, dn, field, val)
+        )
+
+        boq_op = types.ModuleType("construction.services.boq_operational")
+        boq_op.recompute_item_stage_reconciliation = lambda *a, **kw: None
+        boq_pricing = types.ModuleType("construction.services.boq_pricing")
+        boq_pricing.positive_factor = lambda v: _flt(v) or 1.0
+        boq_val = types.ModuleType("construction.services.boq_valuation")
+        boq_val.RATE_BASIS_UNCHANGED = "Contract Rate Unchanged"
+        boq_val.RATE_BASIS_WHOLE = "Whole Quantity (Retroactive)"
+        boq_val.compute_revision_valuation = lambda **kw: {"revised_value": 0.0, "bands_json": "[]"}
+        feat = types.ModuleType("construction.services.feature_flags")
+        feat.is_enabled = lambda *a, **kw: True
+        exec_map = types.ModuleType("construction.services.execution_mapping")
+        exec_map.enforce_boq_header_project_change_guard = lambda *a, **kw: None
+        scope_api = types.ModuleType("construction.api.scope_context_api")
+        scope_api.get_user_scope_context = lambda *a, **kw: None
+
+        extras = {
+            **fmap,
+            "construction.services.boq_operational": boq_op,
+            "construction.services.boq_pricing": boq_pricing,
+            "construction.services.boq_valuation": boq_val,
+            "construction.services.feature_flags": feat,
+            "construction.services.execution_mapping": exec_map,
+            "construction.api.scope_context_api": scope_api,
+        }
+
+        with _isolated(extras):
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
+            boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Frozen")
+            boq_tx.read_boq_totals = lambda h: (0.0, 0.0, 0.0, 0.0, 0.0)
+            qr = _load_real(
+                "construction.services.quantity_revisions", "construction/services/quantity_revisions.py"
+            )
+            hdr_mod = _load_real(
+                "construction.construction.doctype.boq_header.boq_header",
+                "construction/construction/doctype/boq_header/boq_header.py",
+            )
+
+            def _raise_baseline(header_name):
+                raise RuntimeError("forced revision insert failure")
+
+            qr.create_lock_baseline = _raise_baseline
+
+            hdr = hdr_mod.BOQHeader()
+            hdr.name = "HDR-ATOMIC"
+            hdr.status = "Locked"
+            hdr.locked_by = None
+            hdr.locked_date = None
+            hdr._before = _AttrDict(
+                status="Frozen",
+                locked_by=None,
+                locked_date=None,
+                modified="2026-12-08 09:00:00",
+            )
+            hdr._on_persist = lambda: persisted.append(hdr.status)
+            hdr.db_set = lambda field, val, update_modified=False: set_values.append(
+                ("BOQ Header", hdr.name, field, val)
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "forced revision insert failure"):
+                hdr._save()
+
+            self.assertEqual(persisted, ["Locked"])
+            self.assertEqual(savepoints, ["boq_header_lock_abcd1234"])
+            self.assertEqual(rollbacks, ["boq_header_lock_abcd1234"])
+            self.assertEqual(hdr.status, "Frozen")
+            self.assertIsNone(hdr.locked_by)
+            self.assertIsNone(hdr.locked_date)
+            self.assertIn(("BOQ Header", "HDR-ATOMIC", "status", "Frozen"), set_values)
+            self.assertFalse(any(call[2] in ("locked_by", "locked_date") for call in set_values))
+
+    def test_finding_2_desk_onload_scope_revision_keeps_stored_pointer_separate(self):
+        fmap = _make_frappe_env()
+        frappe_mod = fmap["frappe"]
+        frappe_mod.db.get_value = lambda dt, name, field=None, as_dict=False: (
+            _AttrDict(is_group=0, boq_header="HDR-1")
+            if dt == "BOQ Structure"
+            else ("Pricing" if dt == "BOQ Header" else None)
+        )
+        extras = self._load_boq_item_module(fmap)
+        feat = types.ModuleType("construction.services.feature_flags")
+        feat.is_enabled = lambda *a, **kw: True
+        extras["construction.services.feature_flags"] = feat
+        extras["construction.services.boq_operational"].resolve_item_stage_reconciliation = (
+            lambda item_name, **kw: {
+                "boq_item": item_name,
+                "as_of_date": "2026-12-08",
+                "status": "Unallocated Surplus",
+                "variance": 25.0,
+                "allocated_qty": 100.0,
+                "active_stages": 1,
+                "last_scope_revision": "REV-EFFECTIVE",
+                "drawing_revised_qty": 125.0,
+                "target_qty": 125.0,
+            }
+        )
+
+        with _isolated(extras):
+            boq_tx = _load_real(
+                "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+            )
+            boq_tx.lock_boq_header = lambda h, **kw: _AttrDict(name=h, status="Pricing")
+            boq_item_mod = _load_real(
+                "construction.construction.doctype.boq_item.boq_item",
+                "construction/construction/doctype/boq_item/boq_item.py",
+            )
+
+            class _FakeMeta:
+                @staticmethod
+                def has_field(fieldname):
+                    return True
+
+                @staticmethod
+                def get_field(fieldname):
+                    ft = (
+                        "Float" if fieldname in ("drawing_revised_qty", "stage_plan_variance_qty") else "Data"
+                    )
+                    return _AttrDict(fieldtype=ft)
+
+                @staticmethod
+                def get_label(fieldname):
+                    return fieldname
+
+            def _make_loaded():
+                doc = boq_item_mod.BOQItem()
+                doc.meta = _FakeMeta()
+                doc.name = "ITEM-1"
+                doc.boq_header = "HDR-1"
+                doc.structure = "STR-LEAF"
+                doc.owner_ref_no = "REF-1"
+                doc.original_qty = 100.0
+                doc.current_revised_qty = 100.0
+                doc.current_revised_unit_price = 10.0
+                doc.current_revised_value = 1000.0
+                doc.current_rate_bands_json = ""
+                doc.last_quantity_revision = ""
+                doc.last_scope_revision = ""
+                doc.pricing_status = "Contract Priced"
+                doc.budget_status = "Budgeted"
+                doc.drawing_revised_qty = 0.0
+                doc.stage_plan_reconciliation_status = "Not Applicable (Un-Staged)"
+                doc.stage_plan_variance_qty = 0.0
+                doc._before = _AttrDict(
+                    original_qty=100.0,
+                    current_revised_qty=100.0,
+                    current_revised_unit_price=10.0,
+                    current_revised_value=1000.0,
+                    current_rate_bands_json="",
+                    last_quantity_revision="",
+                    last_scope_revision="",
+                    pricing_status="Contract Priced",
+                    budget_status="Budgeted",
+                    drawing_revised_qty=0.0,
+                    stage_plan_reconciliation_status="Not Applicable (Un-Staged)",
+                    stage_plan_variance_qty=0.0,
+                )
+                return doc
+
+            doc = _make_loaded()
+            doc.onload()
+            self.assertEqual(doc.get_onload("planning_state")["last_scope_revision"], "REV-EFFECTIVE")
+            self.assertEqual(doc.last_scope_revision, "")
+
+            # Legitimate Desk edit on unrelated field succeeds without triggering valuation guard
+            doc.owner_ref_no = "REF-UPDATED"
+            doc.validate_system_valuation_fields()
+            self.assertEqual(doc.drawing_revised_qty, 0.0)
+            self.assertEqual(doc.last_scope_revision, "")
+
+            # Direct mutation to last_scope_revision remains blocked
+            doc.last_scope_revision = "REV-EFFECTIVE"
+            with self.assertRaises(_ValidationError):
+                doc.validate_system_valuation_fields()
+
+    def test_finding_3_tree_rebuild_rejects_missing_parent_cycles_and_cross_header(self):
+        fmap = _make_frappe_env()
+        frappe_mod = fmap["frappe"]
+        scenarios = (
+            (
+                "missing parent",
+                [
+                    _AttrDict(name="S-MISSING", boq_header="HDR-1", parent_structure="G-GONE", lft=0, rgt=0),
+                ],
+                ("S-MISSING", "G-GONE"),
+            ),
+            (
+                "self cycle",
+                [
+                    _AttrDict(name="S-SELF", boq_header="HDR-1", parent_structure="S-SELF", lft=0, rgt=0),
+                ],
+                ("S-SELF",),
+            ),
+            (
+                "multi-node cycle with descendant",
+                [
+                    _AttrDict(name="N-A", boq_header="HDR-1", parent_structure="N-B", lft=0, rgt=0),
+                    _AttrDict(name="N-B", boq_header="HDR-1", parent_structure="N-A", lft=0, rgt=0),
+                    _AttrDict(name="N-C", boq_header="HDR-1", parent_structure="N-A", lft=0, rgt=0),
+                ],
+                ("N-A", "N-B", "N-C"),
+            ),
+            (
+                "cross-header parent",
+                [
+                    _AttrDict(name="G-B", boq_header="HDR-B", parent_structure="", lft=0, rgt=0),
+                    _AttrDict(name="S-A", boq_header="HDR-A", parent_structure="G-B", lft=0, rgt=0),
+                ],
+                ("S-A", "G-B"),
+            ),
+        )
+
+        for label, bad_nodes, expected_names in scenarios:
+            updates = []
+            logged = []
+
+            def _fake_sql(query, values=(), **kwargs):
+                if "SELECT GET_LOCK" in query or "SELECT RELEASE_LOCK" in query:
+                    return [(1,)]
+                if "FROM `tabBOQ Structure`" in query:
+                    return list(bad_nodes)
+                if query.startswith("UPDATE `tabBOQ Structure`"):
+                    updates.append((query, values))
+                return []
+
+            frappe_mod.db.sql = _fake_sql
+            frappe_mod.log_error = lambda *a, **kw: logged.append((a, kw))
+            with _isolated(fmap):
+                boq_tx = _load_real(
+                    "construction.services.boq_transactions", "construction/services/boq_transactions.py"
+                )
+                frappe_mod.session.user = "project.a@example.com"
+                with self.assertRaises(_ValidationError, msg=label) as ctx:
+                    boq_tx.rebuild_boq_structure_tree_locked()
+                msg = str(ctx.exception)
+                self.assertIn("Invalid BOQ Structure Tree", msg)
+                for hidden_token in (*expected_names, "HDR-1", "HDR-A", "HDR-B"):
+                    self.assertNotIn(
+                        hidden_token, msg, f"{label}: leaked node/header {hidden_token} in {msg}"
+                    )
+                self.assertEqual(updates, [], f"{label}: rebuild wrote bounds despite invalid graph")
+                self.assertTrue(logged, f"{label}: expected generic error log entry")
+                log_blob = f"{logged[-1][0]} {logged[-1][1]}"
+                self.assertIn("diagnose_boq_structure_tree", log_blob)
+                self.assertIn("issues=", log_blob)
+                for hidden_token in (*expected_names, "HDR-1", "HDR-A", "HDR-B"):
+                    self.assertNotIn(
+                        hidden_token,
+                        log_blob,
+                        f"{label}: leaked node/header {hidden_token} in error log {log_blob}",
+                    )
+
+                with self.assertRaises(_PermissionError, msg=label):
+                    boq_tx.diagnose_boq_structure_tree()
+
+                frappe_mod.session.user = "sysmgr@example.com"
+                frappe_mod.get_roles = lambda u=None: ["System Manager"]
+                with self.assertRaises(_PermissionError, msg=f"{label} (System Manager)"):
+                    boq_tx.diagnose_boq_structure_tree()
+
+                frappe_mod.session.user = "Administrator"
+                diag = boq_tx.diagnose_boq_structure_tree()
+                self.assertFalse(diag["healthy"], label)
+                self.assertGreaterEqual(diag["issue_count"], 1)
+                details = "; ".join(item["detail"] for item in diag["issues"])
+                for expected_name in expected_names:
+                    self.assertIn(
+                        expected_name, details, f"{label}: missing node {expected_name} in {details}"
+                    )
 
 
 if __name__ == "__main__":

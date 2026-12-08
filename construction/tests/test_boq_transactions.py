@@ -12,7 +12,11 @@ from frappe.tests.utils import FrappeTestCase
 
 from construction.construction.utils.rollup import defer_boq_rollups
 from construction.services.boq_rollup_audit import audit_boq_rollups
-from construction.services.boq_transactions import lock_boq_header
+from construction.services.boq_transactions import (
+    diagnose_boq_structure_tree,
+    lock_boq_header,
+    rebuild_boq_structure_tree_locked,
+)
 from construction.services.quantity_revisions import (
     approve_quantity_revision,
     create_lock_baseline,
@@ -256,3 +260,98 @@ class TestBOQTransactions(FrappeTestCase):
             frappe.db.commit()
         frappe.db.rollback()
         self._assert_current_totals(contract=100, budget=40)
+
+    def test_rebuild_boq_structure_tree_locked_rejects_inconsistent_parent_graph(self):
+        leaf1 = self.items[0].structure
+        leaf2 = self.items[1].structure
+        orig_parents = {
+            name: frappe.db.get_value("BOQ Structure", name, "parent_structure")
+            for name in (self.group.name, leaf1, leaf2)
+        }
+        orig_bounds = {
+            name: tuple(frappe.db.get_value("BOQ Structure", name, ["lft", "rgt"]))
+            for name in (self.group.name, leaf1, leaf2)
+        }
+
+        try:
+            # 1) Missing parent fails with generic caller/log error and leaves bounds unchanged
+            frappe.db.sql(
+                "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                ("MISSING-PARENT-XYZ", leaf1),
+            )
+            frappe.set_user("test@example.com")
+            logged_missing = []
+            with patch.object(
+                frappe, "log_error", side_effect=lambda *a, **kw: logged_missing.append((a, kw))
+            ):
+                with self.assertRaises(frappe.ValidationError) as ctx_missing:
+                    rebuild_boq_structure_tree_locked()
+            self.assertIn("Invalid BOQ Structure Tree", str(ctx_missing.exception))
+            self.assertTrue(logged_missing)
+            missing_log_blob = "\n".join(f"{a} {kw}" for a, kw in logged_missing)
+            self.assertIn("diagnose_boq_structure_tree", missing_log_blob)
+            self.assertIn("issues=", missing_log_blob)
+            for forbidden in (self.header.name, self.group.name, leaf1, leaf2, "MISSING-PARENT-XYZ"):
+                self.assertNotIn(forbidden, str(ctx_missing.exception))
+                self.assertNotIn(forbidden, missing_log_blob)
+            with self.assertRaises(frappe.PermissionError):
+                diagnose_boq_structure_tree()
+            sysmgr_user = (
+                frappe.db.get_value(
+                    "Has Role",
+                    {"role": "System Manager", "parenttype": "User", "parent": ["!=", "Administrator"]},
+                    "parent",
+                )
+                or "test@example.com"
+            )
+            frappe.set_user(sysmgr_user)
+            with self.assertRaises(frappe.PermissionError):
+                diagnose_boq_structure_tree()
+            frappe.set_user("Administrator")
+            diag_missing = diagnose_boq_structure_tree()
+            self.assertFalse(diag_missing["healthy"])
+            diag_missing_details = "; ".join(item["detail"] for item in diag_missing["issues"])
+            self.assertIn(leaf1, diag_missing_details)
+            self.assertIn("MISSING-PARENT-XYZ", diag_missing_details)
+            for name, bounds in orig_bounds.items():
+                self.assertEqual(tuple(frappe.db.get_value("BOQ Structure", name, ["lft", "rgt"])), bounds)
+
+            # 2) Two-node cycle fails with generic caller/log error and leaves bounds unchanged
+            frappe.db.sql(
+                "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                (leaf2, self.group.name),
+            )
+            frappe.db.sql(
+                "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                (self.group.name, leaf2),
+            )
+            frappe.set_user("test@example.com")
+            logged_cycle = []
+            with patch.object(frappe, "log_error", side_effect=lambda *a, **kw: logged_cycle.append((a, kw))):
+                with self.assertRaises(frappe.ValidationError) as ctx_cycle:
+                    rebuild_boq_structure_tree_locked()
+            self.assertIn("Invalid BOQ Structure Tree", str(ctx_cycle.exception))
+            self.assertTrue(logged_cycle)
+            cycle_log_blob = "\n".join(f"{a} {kw}" for a, kw in logged_cycle)
+            self.assertIn("diagnose_boq_structure_tree", cycle_log_blob)
+            self.assertIn("issues=", cycle_log_blob)
+            for forbidden in (self.header.name, self.group.name, leaf1, leaf2, "MISSING-PARENT-XYZ"):
+                self.assertNotIn(forbidden, str(ctx_cycle.exception))
+                self.assertNotIn(forbidden, cycle_log_blob)
+            frappe.set_user("Administrator")
+            diag_cycle = diagnose_boq_structure_tree()
+            self.assertFalse(diag_cycle["healthy"])
+            diag_cycle_details = "; ".join(item["detail"] for item in diag_cycle["issues"])
+            self.assertIn(self.group.name, diag_cycle_details)
+            self.assertIn(leaf2, diag_cycle_details)
+            for name, bounds in orig_bounds.items():
+                self.assertEqual(tuple(frappe.db.get_value("BOQ Structure", name, ["lft", "rgt"])), bounds)
+        finally:
+            frappe.set_user("Administrator")
+            for name, parent in orig_parents.items():
+                frappe.db.sql(
+                    "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                    (parent, name),
+                )
+            rebuild_boq_structure_tree_locked()
+            frappe.db.commit()

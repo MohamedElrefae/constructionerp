@@ -843,6 +843,183 @@ class TestVariationOrders(FrappeTestCase):
         self.assertGreater(created_struct.lft, parent_bounds.lft)
         self.assertLess(created_struct.rgt, parent_bounds.rgt)
 
+    def test_two_project_variation_tree_rebuild_hides_other_project_ids_and_preserves_bounds(self):
+        from construction.services.boq_transactions import (
+            diagnose_boq_structure_tree,
+            rebuild_boq_structure_tree_locked,
+        )
+
+        company = frappe.db.get_value("Project", get_or_create_test_project(), "company")
+        proj_a = get_or_create_test_project("_Test VO Isol Proj A")
+        proj_b = get_or_create_test_project("_Test VO Isol Proj B")
+        self.assertNotEqual(proj_a, proj_b)
+
+        def _make_project_boq(project_name, label):
+            hdr = frappe.get_doc(
+                {
+                    "doctype": "BOQ Header",
+                    "title": f"{label} BOQ",
+                    "project": project_name,
+                    "status": "Draft",
+                    "boq_type": "Contract",
+                }
+            ).insert(ignore_permissions=True)
+            grp = frappe.get_doc(
+                {
+                    "doctype": "BOQ Structure",
+                    "boq_header": hdr.name,
+                    "title": f"{label} Group",
+                    "is_group": 1,
+                }
+            ).insert(ignore_permissions=True)
+            leaf = frappe.get_doc(
+                {
+                    "doctype": "BOQ Structure",
+                    "boq_header": hdr.name,
+                    "title": f"{label} Leaf",
+                    "parent_structure": grp.name,
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+            item = frappe.get_doc("BOQ Item", {"structure": leaf.name})
+            item.quantity = 50
+            item.unit = self._get_uom()
+            item.contract_unit_price = 100
+            item.save(ignore_permissions=True)
+            self._move_header_to_locked(hdr.name)
+            return hdr, grp, leaf
+
+        header_a, group_a, leaf_a = _make_project_boq(proj_a, "ProjA")
+        header_b, group_b, leaf_b = _make_project_boq(proj_b, "ProjB")
+
+        vo = frappe.get_doc(
+            {
+                "doctype": "Variation Order",
+                "boq_header": header_a.name,
+                "status": "Draft",
+                "lines": [
+                    {
+                        "doctype": "VO Line",
+                        "line_type": "New Item",
+                        "boq_structure": group_a.name,
+                        "title": "ProjA Variation Item",
+                        "unit": self._get_uom(),
+                        "revised_qty": 5,
+                        "revised_unit_price": 80,
+                        "rate_change_justification": "Two-project isolation test",
+                    }
+                ],
+            }
+        ).insert(ignore_permissions=True)
+        vo = self._approve_to_engineer(vo)
+        pdf = self._create_valid_pdf_file("Variation Order", vo.name)
+
+        user_email = f"vo.proj.a.{frappe.generate_hash(length=6)}@example.com"
+        frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": user_email,
+                "first_name": "Project A",
+                "last_name": "Manager",
+                "send_welcome_email": 0,
+                "user_type": "System User",
+                "roles": [{"role": "Project Manager"}, {"role": "Construction Owner"}],
+            }
+        ).insert(ignore_permissions=True)
+        frappe.get_doc(
+            {
+                "doctype": "User Permission",
+                "user": user_email,
+                "allow": "Project",
+                "for_value": proj_a,
+                "apply_to_all_doctypes": 1,
+            }
+        ).insert(ignore_permissions=True)
+        if frappe.db.exists("DocType", "User Scope Context"):
+            frappe.get_doc(
+                {
+                    "doctype": "User Scope Context",
+                    "user": user_email,
+                    "company": company,
+                    "project": proj_a,
+                }
+            ).insert(ignore_permissions=True)
+        frappe.clear_cache(user=user_email)
+
+        sysmgr_email = f"vo.sysmgr.{frappe.generate_hash(length=6)}@example.com"
+        frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": sysmgr_email,
+                "first_name": "System",
+                "last_name": "Manager",
+                "send_welcome_email": 0,
+                "user_type": "System User",
+                "roles": [{"role": "System Manager"}],
+            }
+        ).insert(ignore_permissions=True)
+        frappe.clear_cache(user=sysmgr_email)
+
+        orig_bounds = {
+            name: tuple(frappe.db.get_value("BOQ Structure", name, ["lft", "rgt"]))
+            for name in (group_a.name, leaf_a.name, group_b.name, leaf_b.name)
+        }
+
+        try:
+            from unittest.mock import patch
+
+            frappe.db.sql(
+                "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                ("MISSING-PROJB-PARENT", leaf_b.name),
+            )
+            frappe.set_user(user_email)
+            vo.reload()
+            vo.status = "Approved by Client"
+            vo.client_approval_document = pdf.name
+            logged_errors = []
+            with patch.object(
+                frappe, "log_error", side_effect=lambda *a, **kw: logged_errors.append((a, kw))
+            ):
+                with self.assertRaises(frappe.ValidationError) as ctx:
+                    vo.save()
+
+            err_msg = str(ctx.exception)
+            self.assertIn("Invalid BOQ Structure Tree", err_msg)
+            self.assertTrue(logged_errors)
+            all_logs = "\n".join(f"{a} {kw}" for a, kw in logged_errors)
+            self.assertIn("diagnose_boq_structure_tree", all_logs)
+            for forbidden in (proj_b, header_b.name, group_b.name, leaf_b.name, "MISSING-PROJB-PARENT"):
+                self.assertNotIn(forbidden, err_msg)
+                self.assertNotIn(forbidden, all_logs)
+
+            with self.assertRaises(frappe.PermissionError):
+                diagnose_boq_structure_tree()
+
+            frappe.set_user(sysmgr_email)
+            with self.assertRaises(frappe.PermissionError):
+                diagnose_boq_structure_tree()
+
+            for name, bounds in orig_bounds.items():
+                self.assertEqual(tuple(frappe.db.get_value("BOQ Structure", name, ["lft", "rgt"])), bounds)
+
+            frappe.set_user("Administrator")
+            diag = diagnose_boq_structure_tree()
+            self.assertFalse(diag["healthy"])
+            matching = [
+                issue
+                for issue in diag["issues"]
+                if issue.get("structure") == leaf_b.name and issue.get("boq_header") == header_b.name
+            ]
+            self.assertTrue(matching, f"Expected issue for {leaf_b.name} under {header_b.name}, got {diag}")
+            self.assertEqual(matching[0].get("parent_structure"), "MISSING-PROJB-PARENT")
+        finally:
+            frappe.set_user("Administrator")
+            frappe.db.sql(
+                "UPDATE `tabBOQ Structure` SET parent_structure = %s WHERE name = %s",
+                (group_b.name, leaf_b.name),
+            )
+            rebuild_boq_structure_tree_locked()
+
 
 class TestVariationOrderAPI(FrappeTestCase):
     """Smoke tests for the whitelisted VO API surface used by the form/list
