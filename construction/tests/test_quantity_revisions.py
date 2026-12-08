@@ -986,3 +986,133 @@ class TestQuantityRevisionService(FrappeTestCase):
 
         count = frappe.db.count("BOQ Quantity Revision", {"boq_item": item.name})
         self.assertEqual(count, 2)  # Original Lock + 1 change
+
+    def test_boq_02_baseline_handles_prior_pointer_and_rolls_back_atomically(self):
+        from unittest.mock import patch
+
+        header, item1 = self._make_boq_item("BOQ-02 Multi", quantity=100, rate=50)
+        struct2 = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header.name,
+                "title": "BOQ-02 Second Item",
+                "is_group": 0,
+            }
+        ).insert(ignore_permissions=True)
+        item2 = frappe.get_doc("BOQ Item", {"structure": struct2.name})
+        item2.quantity = 50
+        item2.unit = item1.unit
+        item2.contract_unit_price = 20
+        item2.save(ignore_permissions=True)
+
+        # Pre-lock approved revision on item1 sets last_quantity_revision before Lock
+        pre_rev = create_quantity_revision(
+            boq_item=item1.name,
+            previous_qty=100,
+            revised_qty=120,
+            contract_unit_price=50,
+            revised_unit_price=50,
+            rate_change_justification="Pre-lock approved revision",
+            status="Draft",
+        )
+        approve_quantity_revision(pre_rev.name)
+        item1.reload()
+        self.assertEqual(item1.last_quantity_revision, pre_rev.name)
+
+        self._move_header_to_locked(header.name)
+
+        baselines = frappe.get_all(
+            "BOQ Quantity Revision",
+            filters={"boq_header": header.name, "revision_type": "Original Lock"},
+            fields=["name", "boq_item"],
+        )
+        self.assertEqual({row.boq_item for row in baselines}, {item1.name, item2.name})
+        item1.reload()
+        item2.reload()
+        self.assertEqual(flt(item1.original_qty), 100.0)
+        self.assertEqual(flt(item1.current_revised_qty), 120.0)
+        self.assertEqual(item1.last_quantity_revision, pre_rev.name)
+        self.assertEqual(flt(item2.original_qty), 50.0)
+        self.assertEqual(flt(item2.current_revised_qty), 50.0)
+        item2_orig = next(row.name for row in baselines if row.boq_item == item2.name)
+        self.assertEqual(item2.last_quantity_revision, item2_orig)
+
+        # Savepoint atomicity on mid-loop failure
+        hdr2, b1 = self._make_boq_item("BOQ-02 Atomic", quantity=10, rate=5)
+        b2_struct = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": hdr2.name,
+                "title": "BOQ-02 Atomic Second",
+                "is_group": 0,
+            }
+        ).insert(ignore_permissions=True)
+        b2 = frappe.get_doc("BOQ Item", {"structure": b2_struct.name})
+        b2.quantity = 20
+        b2.unit = b1.unit
+        b2.contract_unit_price = 5
+        b2.save(ignore_permissions=True)
+
+        calls = []
+
+        def _fail_second(name):
+            calls.append(name)
+            if len(calls) >= 2:
+                raise RuntimeError("simulated mid-baseline failure")
+
+        with patch(
+            "construction.services.quantity_revisions.recompute_item_stage_reconciliation", _fail_second
+        ):
+            with self.assertRaises(RuntimeError):
+                create_lock_baseline(hdr2.name)
+
+        self.assertEqual(
+            frappe.db.count(
+                "BOQ Quantity Revision", {"boq_header": hdr2.name, "revision_type": "Original Lock"}
+            ),
+            0,
+        )
+        self.assertFalse(b1.reload().last_quantity_revision)
+
+    def test_boq_06_stale_draft_rejected_after_newer_rate_only_approval(self):
+        header, item = self._make_boq_item("BOQ-06 Stale Rate", quantity=100, rate=50)
+        self._move_header_to_locked(header.name)
+
+        rev_old = create_quantity_revision(
+            boq_item=item.name,
+            previous_qty=100,
+            revised_qty=120,
+            contract_unit_price=50,
+            revised_unit_price=50,
+            status="Draft",
+        )
+        rev_rate = create_quantity_revision(
+            boq_item=item.name,
+            previous_qty=100,
+            revised_qty=100,
+            contract_unit_price=50,
+            revised_unit_price=65,
+            revision_source_type="Rate Revision",
+            rate_application_basis="Whole Quantity (Retroactive)",
+            rate_change_justification="Approved commercial rate change",
+            status="Draft",
+        )
+        approve_quantity_revision(rev_rate.name)
+
+        item.reload()
+        self.assertEqual(flt(item.current_revised_qty), 100.0)
+        self.assertEqual(flt(item.current_revised_unit_price), 65.0)
+        self.assertEqual(item.last_quantity_revision, rev_rate.name)
+
+        with self.assertRaises(frappe.ValidationError):
+            approve_quantity_revision(rev_old.name)
+
+        rev_old.reload()
+        rev_old.status = "Approved"
+        with self.assertRaises(frappe.ValidationError):
+            rev_old.save(ignore_permissions=True)
+
+        item.reload()
+        self.assertEqual(flt(item.current_revised_qty), 100.0)
+        self.assertEqual(flt(item.current_revised_unit_price), 65.0)
+        self.assertEqual(item.last_quantity_revision, rev_rate.name)

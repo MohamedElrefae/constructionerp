@@ -5,7 +5,7 @@ from contextvars import ContextVar
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import cint, flt, get_datetime
 
 from construction.services.boq_operational import recompute_item_stage_reconciliation
 from construction.services.boq_pricing import positive_factor
@@ -14,6 +14,7 @@ from construction.services.boq_transactions import (
     lock_boq_header,
     lock_boq_item_header,
     read_boq_totals,
+    rebuild_boq_structure_tree_locked,
 )
 from construction.services.boq_valuation import (
     RATE_BASIS_UNCHANGED,
@@ -350,105 +351,136 @@ def compute_reduction_exposure(boq_item):
 
 
 def create_lock_baseline(boq_header):
-    """Create baseline quantity revisions for all BOQ Items under a header.
+    """Create baseline quantity revisions for all contract BOQ Items under a header.
 
-    Idempotent: skips if Original Lock revisions already exist.
+    Idempotent & savepoint-atomic: creates missing per-item Original Lock revisions
+    even if individual items had pre-lock approved revisions, while preserving those
+    prior approved commercial projections and skipping variation items.
     """
     lock_boq_header(boq_header)
-    existing = current_boq_sql(
-        "SELECT name FROM `tabBOQ Item` WHERE boq_header = %s AND last_quantity_revision IS NOT NULL AND last_quantity_revision != '' LIMIT 1 FOR UPDATE NOWAIT",
-        boq_header,
-        as_dict=True,
+    has_var_col = frappe.db.has_column("BOQ Item", "is_variation_item")
+    items_query = (
+        "SELECT name, structure, quantity, contract_unit_price, factor, "
+        "last_quantity_revision, is_variation_item "
+        "FROM `tabBOQ Item` WHERE boq_header = %s ORDER BY name FOR UPDATE NOWAIT"
+        if has_var_col
+        else "SELECT name, structure, quantity, contract_unit_price, factor, "
+        "last_quantity_revision FROM `tabBOQ Item` WHERE boq_header = %s ORDER BY name FOR UPDATE NOWAIT"
     )
+    all_items = current_boq_sql(items_query, boq_header, as_dict=True)
 
-    if existing:
-        return {"success": True, "message": "Baseline already exists.", "created": 0}
-
-    items = current_boq_sql(
-        "SELECT name, structure, quantity, contract_unit_price, factor FROM `tabBOQ Item` WHERE boq_header = %s ORDER BY name FOR UPDATE NOWAIT",
-        boq_header,
-        as_dict=True,
-    )
-
-    if not items:
+    if not all_items:
         frappe.log_error(f"No BOQ Items found for header {boq_header}", "create_lock_baseline")
         return {"success": False, "message": "No BOQ Items found", "created": 0}
 
+    contract_items = [it for it in all_items if not cint(it.get("is_variation_item"))]
+    if not contract_items:
+        return {"success": True, "message": "Baseline already exists.", "created": 0}
+
+    existing_baselines = set(
+        current_boq_sql(
+            "SELECT boq_item FROM `tabBOQ Quantity Revision` "
+            "WHERE boq_header = %s AND revision_type = 'Original Lock' FOR UPDATE NOWAIT",
+            boq_header,
+            pluck="boq_item",
+        )
+        or ()
+    )
+    missing_items = [it for it in contract_items if it.name not in existing_baselines]
+    if not missing_items:
+        return {"success": True, "message": "Baseline already exists.", "created": 0}
+
+    items_with_prior_approval = set(
+        current_boq_sql(
+            "SELECT DISTINCT boq_item FROM `tabBOQ Quantity Revision` "
+            "WHERE boq_header = %s AND status = 'Approved' AND revision_type != 'Original Lock' "
+            "FOR UPDATE NOWAIT",
+            boq_header,
+            pluck="boq_item",
+        )
+        or ()
+    )
+
     has_bands_col = frappe.db.has_column("BOQ Item", "current_rate_bands_json")
     has_val_col = frappe.db.has_column("BOQ Item", "current_revised_value")
-    created = 0
-    for item in items:
-        existing = current_boq_sql(
-            "SELECT name FROM `tabBOQ Quantity Revision` WHERE boq_item = %s AND revision_type = 'Original Lock' LIMIT 1 FOR UPDATE NOWAIT",
-            item.name,
-            as_dict=True,
-        )
-        if existing:
-            continue
+    save_point = f"lock_baseline_{frappe.generate_hash(length=8)}"
+    frappe.db.savepoint(save_point)
+    try:
+        created = 0
+        for item in missing_items:
+            factor = positive_factor(item.factor)
+            val = compute_revision_valuation(
+                original_qty=item.quantity,
+                previous_qty=0,
+                revised_qty=item.quantity,
+                contract_unit_price=item.contract_unit_price,
+                previous_unit_price=0,
+                revised_unit_price=item.contract_unit_price,
+                factor=factor,
+                rate_application_basis=RATE_BASIS_WHOLE,
+            )
 
-        factor = positive_factor(item.factor)
-        val = compute_revision_valuation(
-            original_qty=item.quantity,
-            previous_qty=0,
-            revised_qty=item.quantity,
-            contract_unit_price=item.contract_unit_price,
-            previous_unit_price=0,
-            revised_unit_price=item.contract_unit_price,
-            factor=factor,
-            rate_application_basis=RATE_BASIS_WHOLE,
-        )
+            has_prior_approval = item.name in items_with_prior_approval
+            if has_prior_approval:
+                updates = {"original_qty": item.quantity}
+            else:
+                updates = {
+                    "original_qty": item.quantity,
+                    "current_revised_qty": item.quantity,
+                    "current_revised_unit_price": item.contract_unit_price,
+                }
+                if has_val_col:
+                    updates["current_revised_value"] = float(val["revised_value"])
+                if has_bands_col:
+                    updates["current_rate_bands_json"] = val["bands_json"]
 
-        set_cols = ["original_qty = %s", "current_revised_qty = %s", "current_revised_unit_price = %s"]
-        set_vals = [item.quantity, item.quantity, item.contract_unit_price]
-        if has_val_col:
-            set_cols.append("current_revised_value = %s")
-            set_vals.append(float(val["revised_value"]))
-        if has_bands_col:
-            set_cols.append("current_rate_bands_json = %s")
-            set_vals.append(val["bands_json"])
-        set_vals.append(item.name)
+            frappe.db.set_value("BOQ Item", item.name, updates, update_modified=False)
 
-        current_boq_sql(
-            f"UPDATE `tabBOQ Item` SET {', '.join(set_cols)} WHERE name = %s",
-            tuple(set_vals),
-        )
+            revision = frappe.get_doc(
+                {
+                    "doctype": "BOQ Quantity Revision",
+                    "boq_header": boq_header,
+                    "boq_structure": item.structure,
+                    "boq_item": item.name,
+                    "revision_source_type": "Original Lock",
+                    "revision_date": frappe.utils.nowdate(),
+                    "effective_date": frappe.utils.nowdate(),
+                    "revision_type": "Original Lock",
+                    "scope_status": "Scope Approved",
+                    "pricing_status": "Not Required",
+                    "previous_qty": 0,
+                    "revised_qty": item.quantity,
+                    "contract_unit_price": item.contract_unit_price,
+                    "revised_unit_price": item.contract_unit_price,
+                    "rate_application_basis": RATE_BASIS_WHOLE,
+                    "status": "Approved",
+                    "scope_approved_by": frappe.session.user,
+                    "scope_approved_on": frappe.utils.now(),
+                    "approved_by": frappe.session.user,
+                    "approved_on": frappe.utils.now(),
+                }
+            )
+            if has_prior_approval:
+                revision.flags.skip_baseline_projection = True
+            with _baseline_creation(boq_header):
+                revision.insert(ignore_permissions=True)
 
-        revision = frappe.get_doc(
-            {
-                "doctype": "BOQ Quantity Revision",
-                "boq_header": boq_header,
-                "boq_structure": item.structure,
-                "boq_item": item.name,
-                "revision_source_type": "Original Lock",
-                "revision_date": frappe.utils.nowdate(),
-                "effective_date": frappe.utils.nowdate(),
-                "revision_type": "Original Lock",
-                "scope_status": "Scope Approved",
-                "pricing_status": "Not Required",
-                "previous_qty": 0,
-                "revised_qty": item.quantity,
-                "contract_unit_price": item.contract_unit_price,
-                "revised_unit_price": item.contract_unit_price,
-                "rate_application_basis": RATE_BASIS_WHOLE,
-                "status": "Approved",
-                "scope_approved_by": frappe.session.user,
-                "scope_approved_on": frappe.utils.now(),
-                "approved_by": frappe.session.user,
-                "approved_on": frappe.utils.now(),
-            }
-        )
-        with _baseline_creation(boq_header):
-            revision.insert(ignore_permissions=True)
+            if not has_prior_approval:
+                frappe.db.set_value(
+                    "BOQ Item",
+                    item.name,
+                    "last_quantity_revision",
+                    revision.name,
+                    update_modified=False,
+                )
+            recompute_item_stage_reconciliation(item.name)
+            created += 1
 
-        current_boq_sql(
-            "UPDATE `tabBOQ Item` SET last_quantity_revision = %s WHERE name = %s",
-            (revision.name, item.name),
-        )
-        recompute_item_stage_reconciliation(item.name)
-        created += 1
-
-    update_boq_header_totals(boq_header)
-    return {"success": True, "created": created}
+        update_boq_header_totals(boq_header)
+        return {"success": True, "created": created}
+    except Exception:
+        frappe.db.rollback(save_point=save_point)
+        raise
 
 
 def get_current_qty(boq_item):
@@ -611,7 +643,17 @@ def apply_approved_revision(revision):
     if actual_header != revision.boq_header:
         frappe.throw(_("Revision BOQ Header does not match its item."))
 
-    cols = ["status", "boq_item", "boq_header", "revised_qty", "revised_unit_price", "revised_value"]
+    cols = [
+        "status",
+        "boq_item",
+        "boq_header",
+        "revised_qty",
+        "revised_unit_price",
+        "revised_value",
+        "revision_type",
+        "approved_on",
+        "creation",
+    ]
     if frappe.db.has_column("BOQ Quantity Revision", "rate_bands_json"):
         cols.append("rate_bands_json")
     if frappe.db.has_column("BOQ Quantity Revision", "pricing_status"):
@@ -636,6 +678,22 @@ def apply_approved_revision(revision):
         if pointer != revision.name:
             frappe.throw(_("Historical approval cannot be reapplied. Create a new correction revision."))
         return
+    if pointer and pointer != revision.name and evidence.get("revision_type") != "Original Lock":
+        pointer_rev = current_boq_sql(
+            "SELECT name, revision_type, approved_on, creation "
+            "FROM `tabBOQ Quantity Revision` WHERE name = %s FOR UPDATE NOWAIT",
+            pointer,
+            as_dict=True,
+        )
+        if pointer_rev and pointer_rev[0].revision_type != "Original Lock" and evidence.get("creation"):
+            ptr_ts = get_datetime(pointer_rev[0].approved_on or pointer_rev[0].creation)
+            ptr_created = get_datetime(pointer_rev[0].creation)
+            ev_created = get_datetime(evidence.creation)
+            if ptr_ts > ev_created or ptr_created > ev_created:
+                frappe.throw(
+                    _("Historical approval cannot be reapplied. Create a new correction revision."),
+                    frappe.ValidationError,
+                )
 
     updates = {
         "current_revised_qty": evidence.revised_qty,
@@ -828,7 +886,7 @@ def create_new_drawing_work_item(
       and lets ``recompute_item_stage_reconciliation`` project ``last_scope_revision`` and
       ``drawing_revised_qty`` strictly according to ``effective_date``.
     """
-    from frappe.utils.nestedset import rebuild_tree
+    from construction.construction.doctype.boq_item.boq_item import allow_boq_item_valuation_write
 
     if not boq_header or not parent_structure:
         frappe.throw(_("BOQ Header and Parent Structure are required."), frappe.ValidationError)
@@ -988,7 +1046,8 @@ def create_new_drawing_work_item(
         item.unit = unit.strip()
         item.contract_unit_price = 0
         item.import_mode = "Variation"
-        item.save(ignore_permissions=True)
+        with allow_boq_item_valuation_write(item.name):
+            item.save(ignore_permissions=True)
 
         if planned_execution_node:
             from construction.services.execution_mapping import set_item_planned_execution_node
@@ -1050,7 +1109,7 @@ def create_new_drawing_work_item(
         revision.scope_status = "Scope Approved"
         revision.save(ignore_permissions=True)
 
-        rebuild_tree("BOQ Structure")
+        rebuild_boq_structure_tree_locked()
         update_boq_header_totals(boq_header)
 
         return {

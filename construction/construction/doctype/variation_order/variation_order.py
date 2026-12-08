@@ -26,6 +26,26 @@ _AUDIT_FIELDS = (
     "engineer_approval_date",
     "client_approval_date",
 )
+_ENGINEER_FROZEN_LINE_STRING_FIELDS = (
+    "line_type",
+    "boq_structure",
+    "boq_item",
+    "wbs_code",
+    "title",
+    "unit",
+    "rate_application_basis",
+    "rate_change_justification",
+    "owner_page",
+    "owner_ref_no",
+    "owner_file_ref",
+    "notes",
+)
+_ENGINEER_FROZEN_LINE_NUMERIC_FIELDS = (
+    "revised_qty",
+    "revised_unit_price",
+    "rate_threshold_qty",
+    "effective_qty",
+)
 
 
 class VariationOrder(Document):
@@ -461,16 +481,11 @@ class VariationOrder(Document):
                     _("Cannot modify VO lines after Engineer Approval. Return to Submitted status to edit.")
                 )
 
-            # Check key fields for changes
-            if (
-                flt(old_line.revised_qty) != flt(new_line.revised_qty)
-                or flt(old_line.revised_unit_price) != flt(new_line.revised_unit_price)
-                or old_line.line_type != new_line.line_type
-                or old_line.boq_item != new_line.boq_item
-                or (old_line.get("rate_application_basis") or "")
-                != (new_line.get("rate_application_basis") or "")
-                or flt(old_line.get("rate_threshold_qty")) != flt(new_line.get("rate_threshold_qty"))
-                or flt(old_line.get("effective_qty")) != flt(new_line.get("effective_qty"))
+            if any(
+                (old_line.get(f) or "") != (new_line.get(f) or "")
+                for f in _ENGINEER_FROZEN_LINE_STRING_FIELDS
+            ) or any(
+                flt(old_line.get(f)) != flt(new_line.get(f)) for f in _ENGINEER_FROZEN_LINE_NUMERIC_FIELDS
             ):
                 frappe.throw(
                     _("Cannot modify VO lines after Engineer Approval. Return to Submitted status to edit.")
@@ -505,7 +520,7 @@ def get_next_vo_number(boq_header):
 
 
 def create_variation_structure_and_item(vo, line):
-    from frappe.utils.nestedset import rebuild_tree
+    from construction.services.boq_transactions import rebuild_boq_structure_tree_locked
 
     structure = frappe.new_doc("BOQ Structure")
     structure.flags.ignore_boq_status_for_variation = True
@@ -537,7 +552,7 @@ def create_variation_structure_and_item(vo, line):
 
     item.save(ignore_permissions=True)
 
-    rebuild_tree("BOQ Structure")
+    rebuild_boq_structure_tree_locked()
     return structure
 
 

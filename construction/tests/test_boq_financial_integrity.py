@@ -69,10 +69,10 @@ class TestBoqFinancialIntegrity(FrappeTestCase):
     def test_g02_approved_revision_blocks_commercial_edits(self):
         header, items = _make_header_with_items("G02 Approved", [{"title": "A", "quantity": 100, "rate": 10}])
         item = items[0]
-        # Set original_qty so that change_pct_from_contract stays <25%
-        # and validate_revision_rules does not throw before validate_approval_integrity
-        item.original_qty = 100
-        item.save(ignore_permissions=True)
+        # Set original_qty via system DB write (BOQ-01 blocks direct controller writes)
+        # so change_pct_from_contract stays <25% before validate_approval_integrity
+        frappe.db.set_value("BOQ Item", item.name, "original_qty", 100, update_modified=False)
+        item.reload()
 
         revision = frappe.get_doc(
             {
@@ -138,3 +138,102 @@ class TestBoqFinancialIntegrity(FrappeTestCase):
         self.assertEqual(actual_factor, 1.0)
         line_total = frappe.utils.flt(frappe.db.get_value("BOQ Item", item.name, "line_total"))
         self.assertEqual(line_total, 100)
+
+    def test_boq_01_system_valuation_fields_blocked_on_controller_write(self):
+        header, items = _make_header_with_items(
+            "G05 BOQ-01 Guard", [{"title": "A", "quantity": 100, "rate": 10}]
+        )
+        item = items[0]
+
+        # Normal Draft edit keeps recalculating current projection automatically
+        item.quantity = 120
+        item.save(ignore_permissions=True)
+        self.assertEqual(frappe.utils.flt(item.reload().current_revised_qty), 120.0)
+
+        for fieldname, forged_val in (
+            ("original_qty", 500),
+            ("current_revised_qty", 999),
+            ("current_revised_unit_price", 88),
+            ("current_revised_value", 9999),
+            ("current_rate_bands_json", '[{"qty": 1}]'),
+            ("last_quantity_revision", "REV-FORGED"),
+            ("last_scope_revision", "REV-FORGED-SCOPE"),
+            ("pricing_status", "Commercially Approved"),
+            ("budget_status", "Budget Pending"),
+        ):
+            candidate = frappe.get_doc("BOQ Item", item.name)
+            candidate.set(fieldname, forged_val)
+            with self.assertRaises(frappe.ValidationError, msg=f"{fieldname} mutation should fail"):
+                candidate.save(ignore_permissions=True)
+
+        # New BOQ Item with forged last_quantity_revision must also fail
+        struct = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header.name,
+                "title": "G05 BOQ-01 Group",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+        bad_new = frappe.get_doc(
+            {
+                "doctype": "BOQ Item",
+                "boq_header": header.name,
+                "structure": struct.name,
+                "last_quantity_revision": "REV-FORGED",
+            }
+        )
+        with self.assertRaises(frappe.ValidationError):
+            bad_new.insert(ignore_permissions=True)
+
+    def test_boq_03_cross_header_structure_and_parent_structure_rejected(self):
+        header_a, items_a = _make_header_with_items(
+            "G06 BOQ-03 Header A", [{"title": "A1", "quantity": 10, "rate": 10}]
+        )
+        header_b, items_b = _make_header_with_items(
+            "G06 BOQ-03 Header B", [{"title": "B1", "quantity": 10, "rate": 10}]
+        )
+        group_b = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header_b.name,
+                "title": "G06 BOQ-03 Group B",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+
+        # Item in Header A cannot link to leaf structure of Header B
+        item_a = frappe.get_doc("BOQ Item", items_a[0].name)
+        item_a.structure = items_b[0].structure
+        with self.assertRaises(frappe.ValidationError):
+            item_a.save(ignore_permissions=True)
+
+        # Creating BOQ Structure under Header A with parent in Header B is rejected
+        cross_struct = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header_a.name,
+                "parent_structure": group_b.name,
+                "title": "G06 BOQ-03 Cross Parent",
+                "is_group": 0,
+            }
+        )
+        with self.assertRaises(frappe.ValidationError):
+            cross_struct.insert(ignore_permissions=True)
+
+        # Moving an existing Header A structure to Header B's parent or header is rejected
+        group_a = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header_a.name,
+                "title": "G06 BOQ-03 Group A",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+        group_a.parent_structure = group_b.name
+        with self.assertRaises(frappe.ValidationError):
+            group_a.save(ignore_permissions=True)
+        group_a.reload()
+        group_a.boq_header = header_b.name
+        with self.assertRaises(frappe.ValidationError):
+            group_a.save(ignore_permissions=True)

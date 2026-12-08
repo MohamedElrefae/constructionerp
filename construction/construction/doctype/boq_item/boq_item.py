@@ -1,3 +1,6 @@
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -20,8 +23,40 @@ from construction.services.execution_mapping import (
     record_pending_mapping_audit,
 )
 
+_VALUATION_WRITE_GUARD = ContextVar("boq_item_valuation_write", default=None)
+
+
+@contextmanager
+def allow_boq_item_valuation_write(item_name):
+    """Authorize system-owned BOQ Item valuation field writes inside controlled services."""
+    token = _VALUATION_WRITE_GUARD.set(item_name)
+    try:
+        yield
+    finally:
+        _VALUATION_WRITE_GUARD.reset(token)
+
 
 class BOQItem(Document):
+    SYSTEM_VALUATION_FIELDS = (
+        "original_qty",
+        "current_revised_qty",
+        "current_revised_unit_price",
+        "current_revised_value",
+        "current_rate_bands_json",
+        "last_quantity_revision",
+        "last_scope_revision",
+        "pricing_status",
+        "budget_status",
+    )
+    SYSTEM_VALUATION_DEFAULTS = {
+        "pricing_status": "Contract Priced",
+        "budget_status": "Budgeted",
+    }
+    ONLOAD_PROJECTION_FIELDS = {
+        "drawing_revised_qty": 0.0,
+        "stage_plan_reconciliation_status": "Not Applicable (Un-Staged)",
+        "stage_plan_variance_qty": 0.0,
+    }
     PRICING_EDITABLE = frozenset(
         {
             "est_unit_price",
@@ -89,8 +124,31 @@ class BOQItem(Document):
             enforce_boq_item_mapping_guard(self)
         self.validate_cost_provenance()
         self.validate_certified_rollup_guard()
+        self.validate_system_valuation_fields()
         for step in self.PHASE1_STEPS:
             getattr(self, step)()
+
+    def validate_system_valuation_fields(self):
+        """Block direct or client writes to revision-owned valuation and status fields."""
+        if self.name and _VALUATION_WRITE_GUARD.get() == self.name:
+            return
+        previous = None if self.is_new() else self.get_doc_before_save()
+        for field in self.SYSTEM_VALUATION_FIELDS:
+            if not frappe.db.has_column("BOQ Item", field):
+                continue
+            expected = previous.get(field) if previous else self.SYSTEM_VALUATION_DEFAULTS.get(field)
+            current_val = self.get(field)
+            if field in self.SYSTEM_VALUATION_DEFAULTS:
+                expected = expected or self.SYSTEM_VALUATION_DEFAULTS[field]
+                current_val = current_val or self.SYSTEM_VALUATION_DEFAULTS[field]
+            if self._field_value_changed(field, expected, current_val):
+                frappe.throw(
+                    _("Only an approved revision can change current BOQ quantities."),
+                    frappe.ValidationError,
+                )
+        for field, default_val in self.ONLOAD_PROJECTION_FIELDS.items():
+            if frappe.db.has_column("BOQ Item", field):
+                self.set(field, previous.get(field) if previous else default_val)
 
     def validate_certified_rollup_guard(self):
         """Protect quantity_certified against manual writes once IPC certification is active."""
@@ -141,11 +199,19 @@ class BOQItem(Document):
 
     # --- Step 1: Leaf-only check ---
     def validate_leaf_only(self):
-        """Verify the linked structure node is a leaf (is_group=0)."""
+        """Verify the linked structure node exists, is a leaf (is_group=0), and belongs to this header."""
         if self.structure:
-            is_group = frappe.db.get_value("BOQ Structure", self.structure, "is_group")
-            if is_group:
+            struct = frappe.db.get_value(
+                "BOQ Structure", self.structure, ["is_group", "boq_header"], as_dict=True
+            )
+            if not struct:
+                frappe.throw(
+                    _("Structure linked to BOQ Item {0} does not exist.").format(self.name or self.structure)
+                )
+            if struct.is_group:
                 frappe.throw(_("BOQ Item can only be linked to leaf nodes (is_group=0)."))
+            if self.boq_header and struct.boq_header != self.boq_header:
+                frappe.throw(_("Selected BOQ Structure does not belong to selected BOQ Header."))
 
     # --- Step 2: Status enforcement ---
     def enforce_boq_status(self):

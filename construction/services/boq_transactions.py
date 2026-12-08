@@ -56,6 +56,109 @@ def lock_boq_header(boq_header, *, before_insert=False):
     return rows[0]
 
 
+def lock_boq_structure_tree(timeout=5):
+    """Serialize global NestedSet (lft/rgt) mutations on BOQ Structure across headers."""
+    if getattr(frappe.db, "db_type", "mariadb") not in ("mariadb", "mysql"):
+        return
+
+    held = getattr(frappe.local, "_boq_structure_tree_locks", None)
+    if held is None:
+        held = set()
+        frappe.local._boq_structure_tree_locks = held
+
+    db_name = getattr(getattr(frappe, "conf", None), "db_name", None) or "default"
+    lock_key = f"construction_boq_tree:{db_name}"[:64]
+    if lock_key in held:
+        return
+
+    rows = frappe.db.sql("SELECT GET_LOCK(%s, %s)", (lock_key, int(timeout)))
+    if not rows or rows[0][0] != 1:
+        frappe.throw(
+            _("This BOQ is being changed by another user. Retry the complete operation."),
+            frappe.QueryTimeoutError,
+        )
+    held.add(lock_key)
+
+    def _release():
+        try:
+            if lock_key in held:
+                frappe.db.sql("SELECT RELEASE_LOCK(%s)", (lock_key,))
+        except Exception:
+            pass
+        finally:
+            held.discard(lock_key)
+
+    if hasattr(frappe.db, "after_commit") and hasattr(frappe.db.after_commit, "add"):
+        frappe.db.after_commit.add(_release)
+    if hasattr(frappe.db, "after_rollback") and hasattr(frappe.db.after_rollback, "add"):
+        frappe.db.after_rollback.add(_release)
+
+
+def rebuild_boq_structure_tree_locked():
+    """Serialize and recompute BOQ Structure lft/rgt inside the active transaction."""
+    lock_boq_structure_tree()
+    rows = current_boq_sql(
+        "SELECT name, parent_structure, lft, rgt FROM `tabBOQ Structure` ORDER BY name ASC FOR UPDATE WAIT 5",
+        (),
+        as_dict=True,
+    )
+    if not rows:
+        frappe.clear_document_cache("BOQ Structure")
+        return
+
+    row_by_name = {r.name: r for r in rows}
+    children_by_parent = {}
+    roots = []
+    for r in rows:
+        parent = (r.get("parent_structure") or "").strip()
+        if not parent or parent not in row_by_name:
+            roots.append(r.name)
+        else:
+            children_by_parent.setdefault(parent, []).append(r.name)
+
+    bounds = {}
+    visited = set()
+    counter = 1
+
+    def _traverse(start_name):
+        nonlocal counter
+        stack = [(start_name, False, 0)]
+        while stack:
+            node_name, exiting, node_lft = stack.pop()
+            if not exiting:
+                if node_name in visited:
+                    continue
+                visited.add(node_name)
+                my_lft = counter
+                counter += 1
+                stack.append((node_name, True, my_lft))
+                for child_name in reversed(children_by_parent.get(node_name, ())):
+                    if child_name not in visited:
+                        stack.append((child_name, False, 0))
+            else:
+                my_rgt = counter
+                counter += 1
+                bounds[node_name] = (node_lft, my_rgt)
+
+    for root_name in roots:
+        if root_name not in visited:
+            _traverse(root_name)
+
+    for r in rows:
+        if r.name not in visited:
+            _traverse(r.name)
+
+    for r in rows:
+        new_lft, new_rgt = bounds[r.name]
+        if r.lft != new_lft or r.rgt != new_rgt:
+            current_boq_sql(
+                "UPDATE `tabBOQ Structure` SET lft = %s, rgt = %s WHERE name = %s",
+                (new_lft, new_rgt, r.name),
+            )
+
+    frappe.clear_document_cache("BOQ Structure")
+
+
 def lock_boq_item_header(boq_item):
     """Use the current item's actual header for lifecycle-bypassing service writes."""
     rows = current_boq_sql(

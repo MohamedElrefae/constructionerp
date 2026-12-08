@@ -1,5 +1,5 @@
 # Session Memory — Construction ERP
-**LAST UPDATED:** 2026-12-08 (audit remediation `f9d05ef`; Phase 2 Slices 2A, 2B, 2C, and 2D accepted)
+**LAST UPDATED:** 2026-12-08 (Track 1 `8a3cbe9` live/CI green; Track 2 `BOQ-01`–`BOQ-06` S2 remediation; Phase 2 Slices 2A–2D accepted)
 
 **Posture note (2026-12-07, owner-authorized):** The owner has authorized normal pushes to `origin/develop` on the public `MohamedElrefae/constructionerp` repository. Ten commits `ec10734..5816d98` were pushed on that authorization, so `origin/develop` equals local `develop` at `5816d98` (0 ahead / 0 behind; confirmed with `git ls-remote origin develop`). Statements in this file that describe commits as "unpushed", "strictly no push", or that frame public pushes as exact-commit exceptions were accurate when written and are superseded by this note; they are kept as history and are not rewritten. Current scope is this repository and the local `v16.localhost` site only. Still prohibited: publishing secrets/credentials or runtime state (logs, database dumps, site configuration, `.env`, caches); edits under `apps/frappe` or `apps/erpnext`; history rewrites, force pushes, and remote changes without an explicit owner instruction; deleting or rewriting anything already published; external memory capture without an authorized destination and scope. See `AGENTS.md` §1.1.
 
@@ -82,6 +82,18 @@
 ---
 
 ## 3. In Progress (Active Work — Updated After Every Session)
+
+**2026-12-08 — Track 1 Live/CI Green (`8a3cbe9`) & Track 2 BOQ S2 Remediation (`BOQ-01`–`BOQ-06`):**
+- **Track 1 (`8a3cbe9`, CI `47944771723` `success`):** Migrated `v16.localhost` (`SEC-01` patch disabled `enable_option_b_report_access_bypass = 0`), updated `scope_enforcement.has_scope_permission` so unsaved `create` defers to `validate()` for descriptive localized errors while blocking persisted out-of-scope access, fixed Option B stub positional args and `test_stage7_bilingual_reports` fixture isolation, and passed **11/11 live modules (166 tests OK)** (`enable_scope_context = 1` restored).
+- **Track 2 (`BOQ-01`–`BOQ-06` S2 cluster remediated):**
+  - `BOQ-01`: Server-side valuation/projection guard `BOQItem.validate_system_valuation_fields()` + `allow_boq_item_valuation_write()` (`boq_item.py`, `quantity_revisions.py`).
+  - `BOQ-02`: Per-item `Original Lock` idempotency, variation-item exclusion, prior-approval projection preservation (`skip_baseline_projection`), and MariaDB savepoint rollback in `create_lock_baseline()` (`quantity_revisions.py`, `boq_quantity_revision.py`).
+  - `BOQ-03`: Cross-header structure/parent checks in `BOQItem.validate_leaf_only()`, `BOQStructure.validate_parent_structure()`, and `boq_permissions._headers()`.
+  - `BOQ-04`: Site-scoped MariaDB advisory lock `lock_boq_structure_tree()` and transactional DFS `rebuild_boq_structure_tree_locked()` in `boq_transactions.py`; removed unserialized `rebuild_tree()` calls in `variation_order.py` and `quantity_revisions.py`, and serialized `BOQStructure` tree mutations (`before_insert`, reparent `validate`, `on_trash`).
+  - `BOQ-05`: Froze all `New Item` creation/reference/justification/notes fields after Engineer Approval in `VariationOrder._validate_no_line_changes_after_approval()`.
+  - `BOQ-06`: Blocked stale Draft approvals (including rate-only and same-qty supersessions) in `BOQQuantityRevision` and `apply_approved_revision()` (plus updated stale pre-v2 rule-version assertion in `test_e2e_bilingual_commercial_workflow.py:282`).
+  - **Tests & Gates:** Added `tests_offline/test_boq_audit_remediation_2026_12_08.py` (6 tests) and live regression tests in `test_boq_financial_integrity.py`, `test_quantity_revisions.py`, and `test_variation_orders.py`. Verified **455 offline tests + 94 subtests passed**, **14/14 live `v16.localhost` BOQ/VO/Stage/IPC modules passed (168 tests OK)**, `pre-commit` 13/13 passed, `check_sql_suppressions.py` 19/19 OK, `ai_context_check.py` 12/12 + 232 JS tests passed, `test_semgrep_review_ledger.py` 13/13 OK, and `ar.po=2071` / `files=419` / `wrapped=1826` / `missing=0`.
+- **Remaining open items:** BOQ S3 backlog (`BOQ-07`–`BOQ-20`), **`FD-11`** real-data pilot replay, and Increment 4 `FD-06` / ETA Regime B XML tag finalization.
 
 **2026-12-08 — Audit Remediation (`f9d05ef`: `SEC-01`–`SEC-11` & `F-02`, `F-03`, `F-09`–`F-13`):**
 - **Owner decisions confirmed & implemented (`f9d05ef`):**

@@ -724,6 +724,125 @@ class TestVariationOrders(FrappeTestCase):
         with self.assertRaises(Exception):
             self._make_vo(header.name, item.name, revised_qty=1).insert(ignore_permissions=True)
 
+    def test_boq_05_engineer_approval_freezes_new_item_creation_and_reference_fields(self):
+        header, _item = self._make_boq_item("BOQ-05 Freeze", quantity=100, rate=50)
+        group_a = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header.name,
+                "title": "BOQ-05 Group A",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+        group_b = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header.name,
+                "title": "BOQ-05 Group B",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+        self._move_header_to_locked(header.name)
+
+        uom_list = frappe.get_all("UOM", filters={"enabled": 1}, pluck="name", limit=2)
+        alt_uom = uom_list[1] if len(uom_list) > 1 else self._get_uom()
+
+        vo = frappe.get_doc(
+            {
+                "doctype": "Variation Order",
+                "boq_header": header.name,
+                "status": "Draft",
+                "lines": [
+                    {
+                        "doctype": "VO Line",
+                        "line_type": "New Item",
+                        "boq_structure": group_a.name,
+                        "title": "Original Variation Title",
+                        "unit": self._get_uom(),
+                        "revised_qty": 10,
+                        "revised_unit_price": 75,
+                        "rate_change_justification": "Approved baseline rationale",
+                        "owner_page": "P-10",
+                        "owner_ref_no": "REF-10",
+                        "owner_file_ref": "FILE-10",
+                        "notes": "Original notes",
+                    }
+                ],
+            }
+        ).insert(ignore_permissions=True)
+        vo = self._approve_to_engineer(vo)
+
+        mutations = [
+            ("boq_structure", group_b.name),
+            ("wbs_code", "99.VO-999-01"),
+            ("title", "Tampered Variation Title"),
+            ("owner_page", "P-99"),
+            ("owner_ref_no", "REF-99"),
+            ("owner_file_ref", "FILE-99"),
+            ("notes", "Tampered notes"),
+            ("rate_change_justification", "Tampered rationale"),
+        ]
+        if alt_uom != self._get_uom():
+            mutations.append(("unit", alt_uom))
+
+        for fieldname, value in mutations:
+            tampered = frappe.get_doc("Variation Order", vo.name)
+            tampered.lines[0].set(fieldname, value)
+            with self.assertRaises(frappe.ValidationError, msg=f"{fieldname} should be frozen"):
+                tampered.save(ignore_permissions=True)
+
+    def test_boq_04_new_item_vo_approval_uses_locked_tree_rebuild_without_autocommit(self):
+        from unittest.mock import patch
+
+        header, _item = self._make_boq_item("BOQ-04 Locked Rebuild", quantity=100, rate=50)
+        group = frappe.get_doc(
+            {
+                "doctype": "BOQ Structure",
+                "boq_header": header.name,
+                "title": "BOQ-04 Group",
+                "is_group": 1,
+            }
+        ).insert(ignore_permissions=True)
+        self._move_header_to_locked(header.name)
+
+        vo = frappe.get_doc(
+            {
+                "doctype": "Variation Order",
+                "boq_header": header.name,
+                "status": "Draft",
+                "lines": [
+                    {
+                        "doctype": "VO Line",
+                        "line_type": "New Item",
+                        "boq_structure": group.name,
+                        "title": "Locked Tree Rebuild Item",
+                        "unit": self._get_uom(),
+                        "revised_qty": 8,
+                        "revised_unit_price": 40,
+                        "rate_change_justification": "Locked tree rebuild test",
+                    }
+                ],
+            }
+        ).insert(ignore_permissions=True)
+        vo = self._approve_to_engineer(vo)
+
+        with patch(
+            "frappe.utils.nestedset.rebuild_tree",
+            side_effect=AssertionError("unserialized rebuild_tree should not be called"),
+        ):
+            vo = self._approve_by_client(vo)
+
+        created_struct = frappe.db.get_value(
+            "BOQ Structure",
+            vo.lines[0].created_boq_structure,
+            ["lft", "rgt", "parent_structure"],
+            as_dict=True,
+        )
+        parent_bounds = frappe.db.get_value("BOQ Structure", group.name, ["lft", "rgt"], as_dict=True)
+        self.assertEqual(created_struct.parent_structure, group.name)
+        self.assertGreater(created_struct.lft, parent_bounds.lft)
+        self.assertLess(created_struct.rgt, parent_bounds.rgt)
+
 
 class TestVariationOrderAPI(FrappeTestCase):
     """Smoke tests for the whitelisted VO API surface used by the form/list

@@ -264,8 +264,6 @@ class TestE2EBilingualCommercialWorkflow(FrappeTestCase):
         )
 
         header, item = self._boq_with_item(uuid4().hex[:6])
-        item.original_qty = 100
-        item.save(ignore_permissions=True)
         self._lock_header(header.name)
 
         revision = create_quantity_revision(
@@ -281,7 +279,7 @@ class TestE2EBilingualCommercialWorkflow(FrappeTestCase):
         revision.reload()
         self.assertEqual(revision.status, "Approved")
         self.assertEqual(flt(revision.pricing_factor), 1)
-        self.assertEqual(revision.financial_rule_version, "quantity-value-factor/v1")
+        self.assertEqual(revision.financial_rule_version, "quantity-value-bands/v2")
 
         # Unmodified re-save of approved evidence must succeed.
         approved = frappe.get_doc("BOQ Quantity Revision", revision.name)

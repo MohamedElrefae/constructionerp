@@ -3,19 +3,46 @@ from frappe import _
 from frappe.utils import cint
 from frappe.utils.nestedset import NestedSet
 
-from construction.services.boq_transactions import lock_boq_header
+from construction.services.boq_transactions import lock_boq_header, lock_boq_structure_tree
 
 
 class BOQStructure(NestedSet):
     nsm_parent_field = "parent_structure"
 
     def validate(self):
-        lock_boq_header(self.boq_header)
+        previous = None if self.is_new() else self.get_doc_before_save()
+        headers = {h for h in (self.boq_header, previous.boq_header if previous else None) if h}
+        for header in sorted(headers):
+            lock_boq_header(header)
+        if not self.is_new() and (
+            (not self.lft and not self.rgt)
+            or (previous and (previous.parent_structure or "") != (self.parent_structure or ""))
+        ):
+            lock_boq_structure_tree()
+        self.validate_parent_structure(previous)
         self.enforce_boq_status()
         self.sync_rollup_fields()
 
+    def validate_parent_structure(self, previous=None):
+        if previous is None and not self.is_new():
+            previous = self.get_doc_before_save()
+        if previous and previous.boq_header and self.boq_header != previous.boq_header:
+            frappe.throw(_("Selected BOQ Structure does not belong to selected BOQ Header."))
+        if not self.parent_structure:
+            return
+        parent = frappe.db.get_value(
+            "BOQ Structure", self.parent_structure, ["name", "boq_header", "is_group"], as_dict=True
+        )
+        if not parent:
+            frappe.throw(_("Parent BOQ Structure {0} was not found.").format(self.parent_structure))
+        if parent.boq_header != self.boq_header:
+            frappe.throw(_("Parent BOQ Structure belongs to another BOQ Header."))
+        if not parent.is_group:
+            frappe.throw(_("Parent BOQ Structure must be a group node."))
+
     def before_insert(self):
         lock_boq_header(self.boq_header, before_insert=True)
+        lock_boq_structure_tree()
         if not self.flags.get("ignore_wbs_generation"):
             self.wbs_code = self.generate_wbs_code()
 
@@ -30,6 +57,7 @@ class BOQStructure(NestedSet):
 
     def on_trash(self):
         lock_boq_header(self.boq_header)
+        lock_boq_structure_tree()
         if not self.is_group:
             from construction.services.boq_lifecycle import validate_boq_structure_leaf_delete_safety
 

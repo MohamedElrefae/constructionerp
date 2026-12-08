@@ -177,6 +177,9 @@ class BOQQuantityRevision(Document):
             else:
                 self.revision_source_type = "Standalone Correction"
 
+        prev_doc = self.get_doc_before_save()
+        prev_doc_baseline_price = prev_doc.contract_unit_price if prev_doc else None
+
         self.pricing_factor = positive_factor(item.factor)
         self.contract_unit_price = (
             item.current_revised_unit_price
@@ -226,7 +229,6 @@ class BOQQuantityRevision(Document):
                 )
 
         scope_now_approved = self.get("scope_status") == "Scope Approved"
-        prev_doc = self.get_doc_before_save()
         prev_scope_approved = bool(prev_doc and prev_doc.get("scope_status") == "Scope Approved")
 
         # P1-3: Consistent authority, contract mode, rollout flag, and dated private PDF evidence
@@ -308,9 +310,30 @@ class BOQQuantityRevision(Document):
         if not is_drawing_instruction:
             self._enforce_revision_approver_permission(item)
 
-        # P1-2: Reject pricing an older scope-approved revision after a newer scope revision superseded it.
-        if prev_scope_approved and self.revision_type != "Original Lock":
+        # P1-2 & BOQ-06: Reject approving/pricing an older Draft or Scope-Approved revision after a
+        # newer scope or commercial revision superseded it.
+        if prev_doc and self.revision_type != "Original Lock":
             self._validate_not_superseded_by_newer_scope(item, prev_doc)
+            if item.last_quantity_revision and item.last_quantity_revision != self.name:
+                last_rev = frappe.db.get_value(
+                    "BOQ Quantity Revision",
+                    item.last_quantity_revision,
+                    ["name", "revision_type", "approved_on", "creation"],
+                    as_dict=True,
+                )
+                if last_rev and last_rev.revision_type != "Original Lock" and prev_doc.get("creation"):
+                    from frappe.utils import get_datetime
+
+                    self_created = get_datetime(prev_doc.creation)
+                    last_ts = get_datetime(last_rev.approved_on or last_rev.creation)
+                    last_created = get_datetime(last_rev.creation)
+                    if last_ts > self_created or last_created > self_created:
+                        frappe.throw(
+                            _(
+                                "Cannot approve stale revision {0}: superseded by newer scope-approved revision {1}."
+                            ).format(self.name, last_rev.name),
+                            frappe.ValidationError,
+                        )
 
         if self.revision_type not in ("Original Lock", "New Variation Item", "New Drawing Work Item"):
             current_qty = item.current_revised_qty if item.current_revised_qty is not None else item.quantity
@@ -319,6 +342,18 @@ class BOQQuantityRevision(Document):
                     _(
                         "Previous quantity has changed. Create or update the correction from current quantities."
                     )
+                )
+            if (
+                prev_doc
+                and not prev_scope_approved
+                and prev_doc_baseline_price is not None
+                and abs(flt(prev_doc_baseline_price) - flt(self.contract_unit_price)) > 0.000001
+            ):
+                frappe.throw(
+                    _(
+                        "Previous quantity has changed. Create or update the correction from current quantities."
+                    ),
+                    frappe.ValidationError,
                 )
         elif (
             self.revision_type in ("New Variation Item", "New Drawing Work Item")
@@ -377,7 +412,7 @@ class BOQQuantityRevision(Document):
             FROM `tabBOQ Quantity Revision`
             WHERE boq_item = %s
               AND name != %s
-              AND scope_status = 'Scope Approved'
+              AND (scope_status = 'Scope Approved' OR status = 'Approved')
               AND revision_type != 'Original Lock'
               AND status != 'Rejected'
             FOR UPDATE NOWAIT
@@ -797,9 +832,17 @@ class BOQQuantityRevision(Document):
 
     def on_update(self):
         from construction.services.quantity_revisions import (
+            _is_baseline_creation,
             _project_new_approval,
             _project_scope_approval,
         )
+
+        if (
+            self.revision_type == "Original Lock"
+            and self.flags.get("skip_baseline_projection")
+            and _is_baseline_creation(self.boq_header)
+        ):
+            return
 
         if self.status == "Approved" and not self._previously_approved():
             _project_new_approval(self)

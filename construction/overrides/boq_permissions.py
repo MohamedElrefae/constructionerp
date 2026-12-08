@@ -72,6 +72,8 @@ def _headers(doc):
     structure = doc.get("structure") or doc.get("boq_structure")
     if structure:
         headers.add(frappe.db.get_value("BOQ Structure", structure, "boq_header"))
+    if doc.doctype == "BOQ Structure" and doc.get("parent_structure"):
+        headers.add(frappe.db.get_value("BOQ Structure", doc.parent_structure, "boq_header"))
     return {header for header in headers if header}
 
 
