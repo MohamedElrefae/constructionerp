@@ -1,0 +1,12 @@
+COMMAND: bench --site v16.localhost console (stage2 inventory categories + merkle via construction.localization_inventory.merkle_root; SQL: scripts/stage2_inventory.sql)
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:07:20Z
+MANIFEST: construction/data/localization/stage2_inventory_manifest.json
+MANIFEST_SHA256: a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d
+INVENTORY_MANIFEST_SHA256: a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d
+MERKLE_ROOT: 19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d
+MERKLE_ROWS: 23460
+SQL_SHA256: a32e37ba09d292c74071965dfedd01680ee62582717e27012703665adc6b7d3f
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:07:23Z
+ENVELOPE_LINES: 12

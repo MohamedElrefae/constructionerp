@@ -1,0 +1,50 @@
+COMMAND: bench --site v16.localhost console construction.localization_freshness.collect()
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:06:46Z
+ARTIFACT: construction/data/localization/freshness_evidence.json
+ARTIFACT_SHA256: e303840cf174efb5f749e76ce9295255c82b762ea3bb850fe315af093b99e261
+FRESHNESS_SHA256: e303840cf174efb5f749e76ce9295255c82b762ea3bb850fe315af093b99e261
+--- JSON START ---
+{
+  "audit_timestamps": {
+    "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+    "last_drift_checked_at": "2026-12-11 05:15:41.934764",
+    "last_release_import_at": "2026-12-11 03:27:25.411803"
+  },
+  "collected_utc": "2026-12-10T23:45:41Z",
+  "critical_keys": {
+    "Desktop": "سطح المكتب",
+    "Edit Sidebar": "تحرير الشريط الجانبي",
+    "Toggle Full Width": "تبديل العرض الكامل",
+    "Toggle Theme": "تبديل المظهر",
+    "Typography Settings": "إعدادات الخطوط",
+    "Workspaces": "مساحات العمل"
+  },
+  "critical_pass": true,
+  "db_now_at_collection": "2026-12-11 01:45:41",
+  "health": {
+    "constraint_name": "ct_translation_key_digest",
+    "constraint_present": true,
+    "drift_details": [],
+    "has_drift": false,
+    "has_duplicates": false,
+    "has_null_digests": false,
+    "has_orphan_site_overrides": false,
+    "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+    "last_drift_checked_at": "2026-12-11 05:15:41.934764",
+    "last_release_import_at": "2026-12-11 03:27:25.411803",
+    "loader_installed": true,
+    "using_safe_fallback": false
+  },
+  "inputs": {
+    "construction_po_sha": "a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3",
+    "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
+  },
+  "packaged_rows": 4337,
+  "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
+  "site": "v16.localhost"
+}
+--- JSON END ---
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:06:48Z
+ENVELOPE_LINES: 50

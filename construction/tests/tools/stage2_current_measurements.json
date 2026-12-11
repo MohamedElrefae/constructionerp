@@ -882,6 +882,42 @@
         "measured_utc": "2026-12-10T23:50:00Z",
         "note": "The five Python keys outside the construction catalog are vendor-covered (Yes/No/Login required/Project/Status). The one strict duplicate-aware observation is a source string that repeats {1}; the governed gate uses the unique placeholder set and passes."
       }
+    },
+    {
+      "id": "M1T",
+      "what": "active shared-checkout evidence-inclusive full localization gate over the pillow13-aligned current capture set after the owner-authorized candidate commit",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && python3 scripts/check_localization_gates.py --evidence-dir docs/ai/work-items/erp-arabic-bilingual-data/evidence/raw-logs/stage2-2026-12-11-pillow13-aligned --expected-evidence-site v16.localhost",
+      "exit_code": 0,
+      "result": {
+        "catalog": 2738,
+        "files": 470,
+        "wrapped": 2482,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 0
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2738, \"csv_rows\": 4337, \"extract\": {\"files\": 470, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2482}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=0",
+      "artifact": "construction/tests/tools/measurements/2026-12-11-ipc3c/active_full_gate_pillow13.txt",
+      "artifact_sha256": "7740842c1a2f792ae5a6cd920c19136e7d37b4bedddef415ecfcd39828c74fe0",
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "826d92ab56ee20cee9578c7da15b1556a30c1709",
+        "vendor_head": {
+          "frappe": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+          "erpnext": "7474d9e786277383de1242ab882f16856d17a9c9"
+        },
+        "measured_utc": "2026-12-11T08:25:12Z",
+        "notes": [
+          "The index was re-assembled with the governed assembler over the same real captures after the candidate commit, so CANDIDATE_HEAD binds 826d92ab without altering envelope capture content.",
+          "The shared checkout vendor now matches the reviewed frappe pin af440917 (Pillow 13 alignment), so this run has no vendor-delta."
+        ]
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {

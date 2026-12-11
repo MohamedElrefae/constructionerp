@@ -1,0 +1,9 @@
+COMMAND: python3 scripts/check_localization_gates.py --files construction/www/login.html construction/workspace/construction/construction.json construction/config/workspace_sidebar_items.json construction/templates/generic_export_list_pdf.html
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:06:20Z
+SKIP construction/workspace/construction/construction.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+checked={"construction/locale/ar.po": 2738, "extract_scoped": {"files": 2, "json_labels": 0, "missing": 0, "wrapped": 6}, "json_labels": 29} errors=0
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:06:21Z
+PO_SHA256: a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3
+ENVELOPE_LINES: 9

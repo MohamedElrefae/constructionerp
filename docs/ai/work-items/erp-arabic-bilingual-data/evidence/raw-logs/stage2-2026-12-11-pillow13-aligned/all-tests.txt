@@ -1,0 +1,19 @@
+COMMAND: bench --site v16.localhost run-tests x11 modules (aggregate)
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:08:36Z
+construction.searchable_dropdown.tests.test_search_api :: Ran 13 tests in 0.128s OK
+construction.searchable_dropdown.tests.test_integration :: Ran 6 tests in 0.247s OK
+construction.tests.test_bilingual_account_schema :: Ran 5 tests in 0.556s OK
+construction.tests.test_translation_catalog :: Ran 3 tests in 1.789s OK
+construction.tests.test_translation_stabilization_gates :: Ran 8 tests in 3.273s OK
+construction.tests.test_localization_gates :: Ran 101 tests in 21.221s OK
+construction.tests.test_bilingual_service :: Ran 38 tests in 0.005s OK
+construction.tests.test_bilingual_account_pilot :: Ran 53 tests in 13.673s OK
+construction.tests.test_stage4_account_language :: Ran 6 tests in 0.163s OK
+construction.tests.test_stage4_report_extension :: Ran 14 tests in 0.415s OK
+construction.tests.test_stage4_review_bundle :: Ran 36 tests in 0.017s OK
+AGGREGATE total=283 failed=0
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:09:47Z
+TESTS_SHA256: cb286f9d70777145a80f19842bb2abf27db31e0f0ca64ddd76ff0390b6d1bb29
+ENVELOPE_LINES: 19

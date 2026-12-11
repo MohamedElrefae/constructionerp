@@ -1,0 +1,12 @@
+COMMAND: python3 scripts/check_localization_gates.py --skip-evidence
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:06:15Z
+checked={"construction/locale/ar.po": 2738, "csv_rows": 4337, "extract": {"files": 470, "json_labels": 89, "missing": 0, "wrapped": 2482}, "raw_text": {"files": 7, "missing": 0, "texts": 2}} errors=0
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:06:20Z
+CHECKER_SHA256: 9a7881d1f1c8e40aeb6368d49b3565e829c2ebddde1a4990717f3b01a7fea954
+PO_SHA256: a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3
+CSV_SHA256: 845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318
+MANIFEST_SHA256: 96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca
+NOTE: bootstrap run for envelope generation; CI and verification never pass this flag
+ENVELOPE_LINES: 12

@@ -589,6 +589,31 @@ The isolated pinned-vendor reference exits `0` (measurement M1Q); the shared
 checkout exits `1` with only the documented `vendor-delta`. The historical
 `raw-logs/stage2` set is untouched.
 
+---
+
+## 2026-12-11 — active pillow13-aligned evidence gate after the candidate commit (M1T)
+
+The current capture set was rerun after the shared bench vendor was aligned to
+the reviewed Frappe pin `af440917` (the private Pillow 13 divergence), so the
+active shared-checkout gate no longer reports the prior `vendor-delta`. The
+owner-authorized local candidate commit is
+`826d92ab56ee20cee9578c7da15b1556a30c1709`; the governed assembler rebinds the
+existing real captures to that commit without changing any envelope's captured
+content.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-11-ipc3c` |
+| gate | `catalog=2738 files=470 wrapped=2482 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2); `errors=0`, exit `0` |
+| evidence set | `docs/ai/work-items/erp-arabic-bilingual-data/evidence/raw-logs/stage2-2026-12-11-pillow13-aligned` |
+| candidate binding | `CANDIDATE_HEAD: 826d92ab56ee20cee9578c7da15b1556a30c1709`, `CANDIDATE_ROOT: /home/mohamed/frappe-bench/apps/construction` |
+| vendor | frappe `af44091716ed4e9be32720483a27d3f1937ad7fd`, erpnext `7474d9e786277383de1242ab882f16856d17a9c9` |
+| raw artifact | `construction/tests/tools/measurements/2026-12-11-ipc3c/active_full_gate_pillow13.txt` |
+
+The preceding `../stage2-2026-12-11` set and the historical `../stage2` set are
+left untouched. **Review status: PENDING** (builder measurement only; no
+owner/tester review).
+
 The `stage2-current-contract/2026-12-07-phase2` frozen block is preserved
 verbatim under `previous_frozen_contract_kept_as_history`. **Review status:
 PENDING** (builder measurement only; no owner/tester review).

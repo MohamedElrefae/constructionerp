@@ -1,0 +1,9 @@
+COMMAND: python3 construction/tests/test_localization_gates.py (standalone, no site)
+SITE: v16.localhost
+STARTED_UTC: 2026-12-11T00:08:06Z
+Ran 101 tests in 21.326s
+OK
+EXIT_CODE: 0
+FINISHED_UTC: 2026-12-11T00:08:28Z
+TESTS_SHA256: cb286f9d70777145a80f19842bb2abf27db31e0f0ca64ddd76ff0390b6d1bb29
+ENVELOPE_LINES: 9
