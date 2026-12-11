@@ -70,7 +70,6 @@ STUBBED_MODULE_NAMES = (
     "construction.services.boq_transaction_validation",
     "construction.services.feature_flags",
     "construction.services.scope_resolution",
-    "construction.services.ipc_settlement",
 )
 
 
@@ -343,16 +342,10 @@ def _load_production_modules():
         )
         _load_module("construction.overrides.scope_enforcement", overrides / "scope_enforcement.py")
 
-        # Slice 3A binds an IPC settlement guard to Journal Entry validate.  This BOQ
-        # fixture has no IPC invoice, so the guard's documented non-IPC path is a no-op;
-        # expose that path rather than pulling the full settlement stack into this harness.
-        ipc_settlement = types.ModuleType("construction.services.ipc_settlement")
-
-        def _validate_journal_entry(doc, method=None):
+        # These BOQ fixtures have no IPC invoice or treasury voucher tokens.
+        # Represent the three IPC guards' ordinary-journal paths in this site-less suite.
+        def _validate_ordinary_journal_entry(doc, method=None):
             return None
-
-        ipc_settlement.validate_journal_entry = _validate_journal_entry
-        sys.modules["construction.services.ipc_settlement"] = ipc_settlement
 
         journal_project = None
         journal_project_error = None
@@ -374,7 +367,15 @@ def _load_production_modules():
             scope_resolution=sys.modules["construction.services.scope_resolution"],
             boq_journal_project=journal_project,
             boq_journal_project_error=journal_project_error,
-            ipc_settlement=ipc_settlement,
+            ipc_settlement=types.SimpleNamespace(
+                validate_journal_entry=_validate_ordinary_journal_entry,
+            ),
+            ipc_held_fund_service=types.SimpleNamespace(
+                validate_held_fund_journal_entry=_validate_ordinary_journal_entry,
+            ),
+            ipc_bank_guarantee_service=types.SimpleNamespace(
+                validate_event_journal_entry=_validate_ordinary_journal_entry,
+            ),
         )
     finally:
         for name, previous in saved.items():
@@ -432,6 +433,8 @@ HANDLER_MODULES = {
     "construction.services.boq_transaction_validation": "boq_transaction_validation",
     "construction.services.boq_journal_project": "boq_journal_project",
     "construction.services.ipc_settlement": "ipc_settlement",
+    "construction.services.ipc_held_fund_service": "ipc_held_fund_service",
+    "construction.services.ipc_bank_guarantee_service": "ipc_bank_guarantee_service",
 }
 
 BOQ_PROJECT = "PROJ-A"
