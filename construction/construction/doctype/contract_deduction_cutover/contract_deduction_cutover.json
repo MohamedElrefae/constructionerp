@@ -1,0 +1,289 @@
+{
+  "actions": [],
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "boq_header",
+    "commercial_profile",
+    "project",
+    "currency",
+    "contract_reference",
+    "cutover_reference",
+    "cutover_date",
+    "source_mode",
+    "legacy_total",
+    "schedule_hash",
+    "source_certificate_type",
+    "source_certificate",
+    "source_sequence_no",
+    "source_approved_hash",
+    "source_summary_hash",
+    "reference_shadow_json",
+    "reference_shadow_hash",
+    "parity_hash",
+    "recorded_by",
+    "openings",
+    "parity_status",
+    "parity_detail",
+    "parity_checked_on",
+    "status",
+    "finance_verified_by",
+    "finance_verified_on",
+    "finance_verification_hash",
+    "commercial_approved_by",
+    "commercial_approved_on",
+    "applied_by",
+    "applied_on",
+    "rejection_reason"
+  ],
+  "fields": [
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Commercial Profile",
+      "options": "Contract Commercial Profile",
+      "reqd": 1
+    },
+    {
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "label": "Contract Reference"
+    },
+    {
+      "fieldname": "cutover_reference",
+      "fieldtype": "Data",
+      "label": "Cutover Reference",
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "cutover_date",
+      "fieldtype": "Date",
+      "label": "Cutover Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "source_mode",
+      "fieldtype": "Select",
+      "label": "Source Mode",
+      "options": "Legacy Summary\nBooked Balances\nManual",
+      "default": "Manual",
+      "reqd": 1
+    },
+    {
+      "fieldname": "legacy_total",
+      "fieldtype": "Currency",
+      "label": "Legacy Total"
+    },
+    {
+      "fieldname": "openings",
+      "fieldtype": "Table",
+      "label": "Rule Openings",
+      "options": "Contract Deduction Opening"
+    },
+    {
+      "fieldname": "parity_status",
+      "fieldtype": "Select",
+      "label": "Parity Status",
+      "options": "\nNot Checked\nPassed\nFailed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "parity_detail",
+      "fieldtype": "Small Text",
+      "label": "Parity Detail",
+      "read_only": 1
+    },
+    {
+      "fieldname": "parity_checked_on",
+      "fieldtype": "Datetime",
+      "label": "Parity Checked On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Draft\nFinance Verified\nApplied\nRejected",
+      "default": "Draft",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_by",
+      "fieldtype": "Link",
+      "label": "Finance Verified By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verified_on",
+      "fieldtype": "Datetime",
+      "label": "Finance Verified On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_verification_hash",
+      "fieldtype": "Data",
+      "label": "Finance Verification Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "commercial_approved_by",
+      "fieldtype": "Link",
+      "label": "Commercial Approved By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "commercial_approved_on",
+      "fieldtype": "Datetime",
+      "label": "Commercial Approved On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "applied_by",
+      "fieldtype": "Link",
+      "label": "Applied By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "applied_on",
+      "fieldtype": "Datetime",
+      "label": "Applied On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "rejection_reason",
+      "fieldtype": "Small Text",
+      "label": "Rejection Reason"
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1
+    },
+    {
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Currency",
+      "options": "Currency",
+      "read_only": 1
+    },
+    {
+      "fieldname": "schedule_hash",
+      "fieldtype": "Data",
+      "label": "Schedule Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_certificate_type",
+      "fieldtype": "Data",
+      "label": "Source Certificate Type",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_certificate",
+      "fieldtype": "Data",
+      "label": "Source Certificate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_sequence_no",
+      "fieldtype": "Int",
+      "label": "Source Sequence No",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_approved_hash",
+      "fieldtype": "Data",
+      "label": "Source Approved Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_summary_hash",
+      "fieldtype": "Data",
+      "label": "Source Summary Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reference_shadow_json",
+      "fieldtype": "Long Text",
+      "label": "Reference Shadow JSON",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reference_shadow_hash",
+      "fieldtype": "Data",
+      "label": "Reference Shadow Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "parity_hash",
+      "fieldtype": "Data",
+      "label": "Parity Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "recorded_by",
+      "fieldtype": "Link",
+      "label": "Recorded By",
+      "options": "User",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Deduction Cutover",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Contracts Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Accountant",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "autoname": "format:CDC-{#####}",
+  "title_field": "cutover_reference"
+}

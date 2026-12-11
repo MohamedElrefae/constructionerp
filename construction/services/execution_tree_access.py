@@ -42,7 +42,10 @@ IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]*$")
 PINNED_HOOK_HASHES = {
     "frappe": "31eaac57b360a2f33d97bdaa2d30134d74d50fd532cab932d5b565d45b35d4fe",
     "erpnext": "28c286e338e7e28cdc8d23cc2168d52251da49c012c21de64d839d484be5c310",
-    "construction": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb",
+    # 2026-12-10 Slice 3C stage-two candidate: bank facility/guarantee hooks, native
+    # Bank Guarantee immutability and guarantee-event Journal Entry guards. Mechanical
+    # re-pin of the candidate hook source, not an independent security review.
+    "construction": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61",
 }
 
 # The reader's reconnect behavior was reviewed against the installed mysqlclient

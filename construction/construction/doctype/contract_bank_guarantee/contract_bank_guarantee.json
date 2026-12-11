@@ -1,0 +1,579 @@
+{
+ "doctype": "DocType",
+ "name": "Contract Bank Guarantee",
+ "module": "construction",
+ "custom": 0,
+ "autoname": "naming_series:",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 0,
+ "allow_rename": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "naming_series",
+  "guarantee_key",
+  "status",
+  "bank_guarantee",
+  "company",
+  "company_currency",
+  "facility_currency",
+  "project",
+  "cost_center",
+  "customer",
+  "boq_header",
+  "commercial_profile",
+  "contract_reference",
+  "issuing_bank",
+  "bank_credit_facility",
+  "bank_lg_number",
+  "currency",
+  "exchange_rate",
+  "exchange_rate_reference",
+  "section_terms",
+  "lg_type",
+  "advance_recovery_policy",
+  "advance_coverage_ratio",
+  "advance_floor_amount",
+  "issue_date",
+  "expiry_date",
+  "alert_days_before_expiry",
+  "commission_rate_pct_per_quarter",
+  "accepted_by_employer",
+  "section_amounts",
+  "original_face_value",
+  "current_active_face_value",
+  "called_amount",
+  "called_shortfall_amount",
+  "cash_margin_pct",
+  "initial_cash_margin_amount",
+  "initial_cash_margin_company_amount",
+  "current_cash_margin_held",
+  "margin_refunded",
+  "margin_applied_on_call",
+  "margin_account",
+  "margin_classification",
+  "margin_classification_approved_by",
+  "margin_classification_approved_on",
+  "bank_account",
+  "cumulative_commissions_charged",
+  "section_cover",
+  "reserved_cover_amount",
+  "last_cover_release",
+  "last_cover_reserved_on",
+  "last_cover_released_on",
+  "expiry_notice_state",
+  "last_expiry_alert_on",
+  "section_evidence",
+  "lg_scan",
+  "lg_scan_sha256",
+  "section_approval",
+  "prepared_by",
+  "prepared_on",
+  "finance_verified_by",
+  "finance_verified_on",
+  "finance_verification_hash",
+  "guarantee_hash",
+  "last_event_hash",
+  "last_event_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CBG-.#####",
+   "default": "CBG-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guarantee_key",
+   "fieldtype": "Data",
+   "label": "Guarantee Key",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nIssued\nPartially Reduced\nExtended / Renewed\nReleased / Returned\nLiquidated\nCancelled",
+   "default": "Draft",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "bank_guarantee",
+   "fieldtype": "Link",
+   "label": "Native Bank Guarantee",
+   "options": "Bank Guarantee",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 0
+  },
+  {
+   "fieldname": "company_currency",
+   "fieldtype": "Link",
+   "label": "Company Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facility_currency",
+   "fieldtype": "Link",
+   "label": "Facility Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1,
+   "in_standard_filter": 0
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer Beneficiary",
+   "options": "Customer",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "boq_header",
+   "fieldtype": "Link",
+   "label": "BOQ Header",
+   "options": "BOQ Header"
+  },
+  {
+   "fieldname": "commercial_profile",
+   "fieldtype": "Link",
+   "label": "Commercial Profile",
+   "options": "Contract Commercial Profile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_reference",
+   "fieldtype": "Data",
+   "label": "Contract Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "issuing_bank",
+   "fieldtype": "Link",
+   "label": "Issuing Bank",
+   "options": "Bank",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank_credit_facility",
+   "fieldtype": "Link",
+   "label": "Bank Credit Facility",
+   "options": "Bank Credit Facility",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank_lg_number",
+   "fieldtype": "Data",
+   "label": "Bank LG Number",
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Guarantee Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "exchange_rate",
+   "fieldtype": "Float",
+   "label": "Exchange Rate to Facility Currency",
+   "precision": "9"
+  },
+  {
+   "fieldname": "exchange_rate_reference",
+   "fieldtype": "Data",
+   "label": "Exchange Rate Evidence"
+  },
+  {
+   "fieldname": "section_terms",
+   "fieldtype": "Section Break",
+   "label": "Guarantee Terms"
+  },
+  {
+   "fieldname": "lg_type",
+   "fieldtype": "Select",
+   "label": "LG Category",
+   "options": "Bid Bond\nPerformance Bond\nAdvance Payment Guarantee\nRetention Guarantee",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "advance_recovery_policy",
+   "fieldtype": "Link",
+   "label": "Advance Recovery Policy",
+   "options": "Advance Recovery Policy"
+  },
+  {
+   "fieldname": "advance_coverage_ratio",
+   "fieldtype": "Float",
+   "label": "Advance Cover Ratio",
+   "default": "1",
+   "precision": "6"
+  },
+  {
+   "fieldname": "advance_floor_amount",
+   "fieldtype": "Currency",
+   "label": "Advance Cover Floor"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "label": "Issue Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "alert_days_before_expiry",
+   "fieldtype": "Int",
+   "label": "Alert Days Before Expiry",
+   "default": "30"
+  },
+  {
+   "fieldname": "commission_rate_pct_per_quarter",
+   "fieldtype": "Percent",
+   "label": "Commission % per Quarter"
+  },
+  {
+   "fieldname": "accepted_by_employer",
+   "fieldtype": "Check",
+   "label": "Accepted by Employer (Retention LG)",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_amounts",
+   "fieldtype": "Section Break",
+   "label": "Face and Margin"
+  },
+  {
+   "fieldname": "original_face_value",
+   "fieldtype": "Currency",
+   "label": "Original Face Value",
+   "reqd": 1
+  },
+  {
+   "fieldname": "current_active_face_value",
+   "fieldtype": "Currency",
+   "label": "Current Active Face Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_amount",
+   "fieldtype": "Currency",
+   "label": "Called Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_shortfall_amount",
+   "fieldtype": "Currency",
+   "label": "Bank-funded Call Shortfall",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cash_margin_pct",
+   "fieldtype": "Percent",
+   "label": "Cash Margin %"
+  },
+  {
+   "fieldname": "initial_cash_margin_amount",
+   "fieldtype": "Currency",
+   "label": "Initial Cash Margin (LG Currency)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "initial_cash_margin_company_amount",
+   "fieldtype": "Currency",
+   "label": "Initial Cash Margin (Company Currency)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "current_cash_margin_held",
+   "fieldtype": "Currency",
+   "label": "Current Cash Margin Held",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_refunded",
+   "fieldtype": "Currency",
+   "label": "Confirmed Margin Refunded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_applied_on_call",
+   "fieldtype": "Currency",
+   "label": "Margin Applied on Call",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_account",
+   "fieldtype": "Link",
+   "label": "Restricted Margin Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "margin_classification",
+   "fieldtype": "Select",
+   "label": "Margin Classification",
+   "options": "Current Asset\nNon-current Asset"
+  },
+  {
+   "fieldname": "margin_classification_approved_by",
+   "fieldtype": "Link",
+   "label": "Margin Classification Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_classification_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Margin Classification Approved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Funding Bank Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cumulative_commissions_charged",
+   "fieldtype": "Currency",
+   "label": "Cumulative Commissions Charged",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cover",
+   "fieldtype": "Section Break",
+   "label": "Retention LG Cover (D-05)"
+  },
+  {
+   "fieldname": "reserved_cover_amount",
+   "fieldtype": "Currency",
+   "label": "Reserved Cover Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_cover_release",
+   "fieldtype": "Data",
+   "label": "Last Cover Release",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_cover_reserved_on",
+   "fieldtype": "Datetime",
+   "label": "Last Cover Reserved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_cover_released_on",
+   "fieldtype": "Datetime",
+   "label": "Last Cover Released On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expiry_notice_state",
+   "fieldtype": "Data",
+   "label": "Expiry Notice State",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_expiry_alert_on",
+   "fieldtype": "Datetime",
+   "label": "Last Expiry Alert On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_evidence",
+   "fieldtype": "Section Break",
+   "label": "Bank Evidence"
+  },
+  {
+   "fieldname": "lg_scan",
+   "fieldtype": "Attach",
+   "label": "LG Scan (private PDF)"
+  },
+  {
+   "fieldname": "lg_scan_sha256",
+   "fieldtype": "Data",
+   "label": "LG Scan SHA-256",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_approval",
+   "fieldtype": "Section Break",
+   "label": "Verification and Hash"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_on",
+   "fieldtype": "Datetime",
+   "label": "Prepared On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finance_verified_by",
+   "fieldtype": "Link",
+   "label": "Finance Verified By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finance_verified_on",
+   "fieldtype": "Datetime",
+   "label": "Finance Verified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finance_verification_hash",
+   "fieldtype": "Data",
+   "label": "Finance Verification Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "guarantee_hash",
+   "fieldtype": "Data",
+   "label": "Guarantee Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_event_hash",
+   "fieldtype": "Data",
+   "label": "Last Event Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_event_on",
+   "fieldtype": "Datetime",
+   "label": "Last Event On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "QS Engineer",
+   "share": 1
+  }
+ ],
+ "modified": "2026-12-10 00:00:00.000000"
+}

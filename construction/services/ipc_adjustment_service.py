@@ -1311,6 +1311,38 @@ def approve_ipc_adjustment(adjustment_name: str):
             frappe.ValidationError,
         )
 
+    carry_conflicts = frappe.get_all(
+        "IPC Negative Supply Carry",
+        filters={
+            "source_certificate_type": src_type,
+            "source_certificate": target_doc.name,
+            "status": ["in", ["Pending", "Consumed"]],
+        },
+        pluck="name",
+        ignore_permissions=True,
+    )
+    consumed_carries = frappe.get_all(
+        "IPC Negative Supply Carry",
+        filters={
+            "consumed_by_certificate_type": src_type,
+            "consumed_by_certificate": target_doc.name,
+            "status": "Consumed",
+        },
+        pluck="name",
+        ignore_permissions=True,
+    )
+    if carry_conflicts or consumed_carries:
+        frappe.throw(
+            _(
+                "Cannot adjust certificate '{0}': negative supply carries {1} must be resolved "
+                "(cancelled or reversed) before changing its approved taxable base."
+            ).format(
+                target_doc.name,
+                ", ".join(sorted(set((carry_conflicts or []) + (consumed_carries or [])))),
+            ),
+            frappe.ValidationError,
+        )
+
     if src_type == SOURCE_IPC_CALCULATION:
         open_ipcs = frappe.get_all(
             "IPC Calculation",

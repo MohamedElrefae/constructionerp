@@ -138,6 +138,19 @@ FINANCIAL_COMPONENT_SPECS: tuple[tuple[str, str], ...] = (
     ("Approved Net Payable", "Net Total"),
 )
 FINANCIAL_COMPONENT_DIRECTIONS = dict(FINANCIAL_COMPONENT_SPECS)
+# Components that always form part of the pre-VAT invoice base.  A negative movement here
+# already lowers the invoice and must never also be recovered as a settlement deduction.
+INVOICE_BASE_ADDITION_COMPONENTS = frozenset(
+    {
+        "Stockpiled Materials (Net)",
+        "Materials Price Differences",
+    }
+)
+# D-03 once-only negative supply carry.  It is a signed pre-VAT addition to the invoice base
+# only when the certificate snapshot explicitly records the applied carry (see
+# ``invoice_base_tax_adjustment_amount``).  A legacy/manual ``Tax Adjustment / Reference``
+# row keeps the original settlement-adjustment interpretation.
+D03_CARRY_COMPONENT = "Tax Adjustment / Reference"
 SYSTEM_COMPUTED_SUMMARY_COMPONENTS = frozenset(
     {
         "Gross Certified Work (Original)",
@@ -989,13 +1002,41 @@ def aggregate_contract_period_headers(
     }
 
 
+def invoice_base_tax_adjustment_amount(cert_doc) -> Decimal | None:
+    """Return the explicit snapshot-bound D-03 pre-VAT carry amount, or ``None`` for legacy.
+
+    Certificates created before the D-03 snapshot field existed (and legacy/manual
+    ``Tax Adjustment / Reference`` rows) have no such binding and must keep the original
+    settlement-adjustment treatment.  A present value - including an explicit ``0`` - marks a
+    certificate produced by the versioned D-03-aware engine.
+    """
+    if cert_doc is None:
+        return None
+    try:
+        raw = cert_doc.get("negative_supply_carry_amount_snapshot")
+    except Exception:
+        return None
+    if raw in (None, ""):
+        return None
+    return to_decimal(raw)
+
+
 def compute_ipc_invoice_bridge_totals(
     financial_summary_rows,
     *,
     precision: int = 2,
     rounding_mode: str = "ROUND_HALF_UP",
+    d03_invoice_base_amount=None,
 ) -> dict:
-    """Derive exact Option-1 gross tax invoice and settlement-deduction totals (DEC-03 / FD-07)."""
+    """Derive exact Option-1 gross tax invoice and settlement-deduction totals (DEC-03 / FD-07).
+
+    ``d03_invoice_base_amount`` is the explicit, snapshot-bound pre-VAT D-03 carry that already
+    belongs to the invoice base.  When ``None`` the historical/manual interpretation is used:
+    the whole ``Tax Adjustment / Reference`` bucket is a settlement adjustment and is *not*
+    part of the invoice base.  This keeps legacy snapshots byte-for-byte identical and avoids
+    double counting.  New certificates pass the applied carry snapshot so that only that typed
+    amount participates in the base.
+    """
     by_comp: dict[str, Decimal] = {}
     for row in financial_summary_rows or ():
         comp = (
@@ -1020,8 +1061,23 @@ def compute_ipc_invoice_bridge_totals(
     )
     stockpiled_materials_net = by_comp.get("Stockpiled Materials (Net)", ZERO)
     materials_price_differences = by_comp.get("Materials Price Differences", ZERO)
+    tax_adj = by_comp.get(D03_CARRY_COMPONENT, ZERO)
+    if d03_invoice_base_amount is None:
+        # Historical/manual interpretation: the whole bucket is a settlement adjustment.
+        invoice_base_tax_adj = ZERO
+    else:
+        invoice_base_tax_adj = round_currency(
+            to_decimal(d03_invoice_base_amount, label="D-03 invoice base amount"),
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+    settlement_tax_adj = round_currency(
+        tax_adj - invoice_base_tax_adj,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
     expected_invoice_net_before_vat = round_currency(
-        gross_certified_work + stockpiled_materials_net + materials_price_differences,
+        gross_certified_work + stockpiled_materials_net + materials_price_differences + invoice_base_tax_adj,
         precision=precision,
         rounding_mode=rounding_mode,
     )
@@ -1041,10 +1097,9 @@ def compute_ipc_invoice_bridge_totals(
     penalty_ded = by_comp.get("Penalty / Liquidated Damages", ZERO)
     commercial_adj = by_comp.get("Commercial Adjustment", ZERO)
     other_add_ded = by_comp.get("Other Deductions / Additions", ZERO)
-    tax_adj = by_comp.get("Tax Adjustment / Reference", ZERO)
 
     other_deductions_net = round_currency(
-        (insurance_ded + penalty_ded) - (commercial_adj + other_add_ded + tax_adj),
+        (insurance_ded + penalty_ded) - (commercial_adj + other_add_ded + settlement_tax_adj),
         precision=precision,
         rounding_mode=rounding_mode,
     )
@@ -1080,6 +1135,9 @@ def compute_ipc_invoice_bridge_totals(
         "gross_certified_work": gross_certified_work,
         "stockpiled_materials_net": stockpiled_materials_net,
         "materials_price_differences": materials_price_differences,
+        "tax_adjustment": tax_adj,
+        "d03_invoice_base_amount": invoice_base_tax_adj,
+        "settlement_tax_adjustment": settlement_tax_adj,
         "expected_invoice_net_before_vat": expected_invoice_net_before_vat,
         "vat_added": vat_added,
         "expected_invoice_grand_total": expected_invoice_grand_total,

@@ -1192,6 +1192,15 @@ def _seed_masters(env: _InMemorySlice2DEnv):
     env.insert_raw("UOM", {"name": "Unit", "uom_name_ar": "وحدة"})
 
 
+def _verify_finance(rt, doctype: str, name: str):
+    previous = rt.frappe.session.user
+    rt.frappe.session.user = "finance@test.local"
+    try:
+        return rt.ipc_service.verify_ipc_finance(doctype, name)
+    finally:
+        rt.frappe.session.user = previous
+
+
 def _seed_mansoura_walkthrough_contract(rt) -> dict:
     """Seed the exact Owner-approved two-header New Mansoura walkthrough + IPC-000/001/002 + SIs."""
     env = rt.env
@@ -1591,6 +1600,7 @@ def _seed_mansoura_walkthrough_contract(rt) -> dict:
     env.add_private_pdf("IPC Contract Certificate", ipcc1.name, "cert13.pdf", b"%PDF-1.4\ncert13")
     svc.submit_contract_certificate(ipcc1.name)
     rt.frappe.session.user = "pm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     svc.record_contract_consultant_certification(
         ipcc1.name,
         owner_ipc_reference="OWN-CERT-13",
@@ -1622,6 +1632,7 @@ def _seed_mansoura_walkthrough_contract(rt) -> dict:
         net_override_reason="Certificate 13 contractual VAT/retention/advance deductions",
     )
     rt.frappe.session.user = "comm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     ipcc1 = svc.approve_contract_certificate_commercial(ipcc1.name)
 
     # Link & submit SI-1 (89,775.00), then settle 40,000.00 partial receipt (AR open = 49,775.00)
@@ -1732,6 +1743,7 @@ def _seed_mansoura_walkthrough_contract(rt) -> dict:
     env.add_private_pdf("IPC Contract Certificate", ipcc2.name, "cert14.pdf", b"%PDF-1.4\ncert14")
     svc.submit_contract_certificate(ipcc2.name)
     rt.frappe.session.user = "pm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc2.name)
     svc.record_contract_consultant_certification(
         ipcc2.name,
         owner_ipc_reference="OWN-CERT-14",
@@ -1763,6 +1775,7 @@ def _seed_mansoura_walkthrough_contract(rt) -> dict:
         net_override_reason="Certificate 14 contractual VAT/retention/advance deductions",
     )
     rt.frappe.session.user = "comm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc2.name)
     ipcc2 = svc.approve_contract_certificate_commercial(ipcc2.name)
 
     rt.frappe.session.user = "finance@test.local"
@@ -2761,6 +2774,7 @@ class TestIPCSlice2DOffline(unittest.TestCase):
             rt.env.add_private_pdf("IPC Calculation", ipc.name, "kpi.pdf", b"%PDF-1.4\nkpi")
             svc.submit_ipc_for_certification(ipc.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc.name)
             svc.record_consultant_certification(
                 ipc.name,
                 owner_ipc_reference="OWN-KPI-1",
@@ -2768,6 +2782,7 @@ class TestIPCSlice2DOffline(unittest.TestCase):
                 consultant_certified_date="2026-05-31",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc.name)
             ipc = svc.approve_ipc_commercial(ipc.name)
 
             # Step 1: Link a EGP 100.00 Draft Sales Invoice (docstatus == 0)

@@ -25,10 +25,29 @@
     "vat_regime",
     "vat_withholding_applies",
     "vat_withholding_regime",
+    "tax_withholding_pct",
     "cb_rounding",
     "rounding_precision",
     "rounding_mode",
     "rounding_tolerance",
+    "sb_deduction_schedule",
+    "deduction_schedule_revision",
+    "deduction_schedule_hash",
+    "deduction_schedule_effective_from",
+    "deduction_activated_by",
+    "deduction_activated_on",
+    "deduction_activation_cutover",
+    "deduction_parity_status",
+    "deduction_parity_detail",
+    "deduction_parity_hash",
+    "deduction_schedule_snapshot",
+    "policy_enforced_exception_reference",
+    "policy_enforced_finance_approved_by",
+    "policy_enforced_finance_approved_on",
+    "policy_enforced_commercial_approved_by",
+    "policy_enforced_commercial_approved_on",
+    "policy_enforced_attestation_hash",
+    "deduction_rules",
     "tax_policy_reference",
     "negative_ipc_invoicing_enabled",
     "require_pre_opening_exception_note",
@@ -48,7 +67,13 @@
     "activated_on",
     "cb_audit",
     "finance_reviewed_by",
-    "finance_reviewed_on"
+    "finance_reviewed_on",
+    "vat_segments_json",
+    "vat_segments_hash",
+    "vat_review_hash",
+    "vat_review_reference",
+    "deduction_exceptions_json",
+    "deduction_exceptions_hash"
   ],
   "fields": [
     {
@@ -160,8 +185,7 @@
       "fieldname": "deduction_calculation_mode",
       "fieldtype": "Select",
       "label": "Financial Deduction Mode",
-      "options": "Manual Verified Summary",
-      "read_only": 1,
+      "options": "Manual Verified Summary\nPolicy Assisted\nPolicy Enforced",
       "reqd": 1
     },
     {
@@ -197,6 +221,12 @@
       "options": "None\nFull Employer Withholding (100%)\nGovernment Direct Remittance (20% of VAT)"
     },
     {
+      "fieldname": "tax_withholding_pct",
+      "fieldtype": "Percent",
+      "label": "Tax Withholding %",
+      "description": "Contract WHT rate applied to the period taxable gross base."
+    },
+    {
       "fieldname": "cb_rounding",
       "fieldtype": "Column Break"
     },
@@ -220,6 +250,107 @@
       "fieldname": "rounding_tolerance",
       "fieldtype": "Float",
       "label": "Rounding Tolerance"
+    },
+    {
+      "fieldname": "sb_deduction_schedule",
+      "fieldtype": "Section Break",
+      "label": "Deduction Schedule (Slice 3B)"
+    },
+    {
+      "fieldname": "deduction_schedule_revision",
+      "fieldtype": "Int",
+      "label": "Deduction Schedule Revision",
+      "default": "0",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_schedule_hash",
+      "fieldtype": "Data",
+      "label": "Deduction Schedule Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_schedule_effective_from",
+      "fieldtype": "Date",
+      "label": "Schedule Effective From"
+    },
+    {
+      "fieldname": "deduction_activated_by",
+      "fieldtype": "Link",
+      "label": "Deduction Schedule Activated By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_activated_on",
+      "fieldtype": "Datetime",
+      "label": "Deduction Schedule Activated On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_activation_cutover",
+      "fieldtype": "Link",
+      "label": "Deduction Activation Cutover",
+      "options": "Contract Deduction Cutover",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_parity_status",
+      "fieldtype": "Select",
+      "label": "Deduction Parity Status",
+      "options": "\nNot Checked\nPassed\nFailed\nRecovered To Manual",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_parity_detail",
+      "fieldtype": "Small Text",
+      "label": "Deduction Parity Detail",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_enforced_exception_reference",
+      "fieldtype": "Data",
+      "label": "Policy Enforced Exception Reference",
+      "description": "Signed Commercial + Finance exception reference for Policy Enforced overrides."
+    },
+    {
+      "fieldname": "policy_enforced_finance_approved_by",
+      "fieldtype": "Link",
+      "label": "Policy Enforced Finance Approved By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_enforced_finance_approved_on",
+      "fieldtype": "Datetime",
+      "label": "Policy Enforced Finance Approved On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_enforced_commercial_approved_by",
+      "fieldtype": "Link",
+      "label": "Policy Enforced Commercial Approved By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_enforced_commercial_approved_on",
+      "fieldtype": "Datetime",
+      "label": "Policy Enforced Commercial Approved On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "policy_enforced_attestation_hash",
+      "fieldtype": "Data",
+      "label": "Policy Enforced Attestation Hash",
+      "read_only": 1,
+      "description": "Signed binding of the explicit Policy Enforced mode attestation to the schedule and actors."
+    },
+    {
+      "fieldname": "deduction_rules",
+      "fieldtype": "Table",
+      "label": "Contract Deduction Rules",
+      "options": "Contract Deduction Rule"
     },
     {
       "fieldname": "tax_policy_reference",
@@ -341,6 +472,54 @@
       "fieldtype": "Datetime",
       "label": "Finance Reviewed On",
       "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_parity_hash",
+      "fieldtype": "Data",
+      "label": "Deduction Parity Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_schedule_snapshot",
+      "fieldtype": "Long Text",
+      "label": "Deduction Schedule Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_segments_json",
+      "fieldtype": "Long Text",
+      "label": "Finance-approved VAT Segments",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_segments_hash",
+      "fieldtype": "Data",
+      "label": "VAT Segments Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_review_hash",
+      "fieldtype": "Data",
+      "label": "VAT Review Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_exceptions_json",
+      "fieldtype": "Long Text",
+      "label": "Deduction Exceptions",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_exceptions_hash",
+      "fieldtype": "Data",
+      "label": "Deduction Exceptions Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_review_reference",
+      "fieldtype": "Data",
+      "label": "VAT Review Reference",
       "read_only": 1
     }
   ],

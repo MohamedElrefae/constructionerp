@@ -19,11 +19,13 @@ from frappe.utils import cint
 
 from construction.services.feature_flags import is_enabled
 from construction.services.ipc_engine import (
+    FINANCIAL_COMPONENT_SPECS,
     ONE,
     ZERO,
     compute_ipc_invoice_bridge_totals,
     compute_period_movement,
     dec_str,
+    invoice_base_tax_adjustment_amount,
     round_currency,
     to_decimal,
     value_quantity_from_bands,
@@ -32,6 +34,9 @@ from construction.services.ipc_print import UNAVAILABLE_BALANCE_DISPLAY, _resolv
 from construction.services.ipc_service import (
     COMMERCIAL_APPROVER_ROLES,
     IPC_PREPARER_ROLES,
+    _approved_chain,
+    _assisted_deduction_context,
+    _compute_finance_verification_hash,
     _contract_cert_transition_context,
     _contract_header_summaries_from_docs,
     _enforce_authenticated_active_user,
@@ -39,6 +44,7 @@ from construction.services.ipc_service import (
     _enforce_standalone_ipc_not_contract_bound,
     _has_explicit_role,
     _ipc_transition_context,
+    _is_assisted_deductions,
     _load_and_validate_contract_headers,
     _load_contract_policies_from_cert,
     _load_profile_and_policies,
@@ -46,6 +52,7 @@ from construction.services.ipc_service import (
     _lock_ipc_chain,
     _reconcile_ipc_items_from_overrides,
     _reconcile_summary_bridge_rows,
+    _stamp_assisted_deduction_fields,
     _tolerance_policy_dict,
 )
 
@@ -61,6 +68,16 @@ EDITABLE_WORKBENCH_STATUSES = frozenset(
         "Pending Reconciliation",
     }
 )
+
+
+def _deduction_map(raw):
+    if isinstance(raw, dict):
+        return raw
+    return {
+        str(row.get("rule_code")): row
+        for row in (raw or ())
+        if isinstance(row, dict) and row.get("rule_code")
+    }
 
 
 def _safe_json_load(raw, default):
@@ -285,6 +302,13 @@ def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
                     "prior_certified_cum_qty": dec_str(to_decimal(row.get("prior_certified_cum_qty"))),
                     "submitted_cum_qty": dec_str(to_decimal(row.get("submitted_cum_qty"))),
                     "current_certified_cum_qty": dec_str(cert_cum),
+                    "system_calculated_qty": dec_str(to_decimal(row.get("system_calculated_qty"))),
+                    "owner_certified_qty": dec_str(to_decimal(row.get("owner_certified_qty"))),
+                    "approved_qty": dec_str(to_decimal(row.get("approved_qty"))),
+                    "variance_owner_system_qty": dec_str(to_decimal(row.get("variance_owner_system_qty"))),
+                    "variance_approved_system_qty": dec_str(
+                        to_decimal(row.get("variance_approved_system_qty"))
+                    ),
                     "period_certified_qty": dec_str(period_qty),
                     "uncertified_wip_qty": dec_str(wip_qty),
                     "uncertified_wip_value": dec_str(item_wip_val),
@@ -381,7 +405,66 @@ def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
         doc.get("financial_summary") or (),
         precision=precision,
         rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
     )
+    deduction_lines = []
+    for line in doc.get("deduction_lines") or ():
+        deduction_lines.append(
+            {
+                "rule_code": line.get("rule_code"),
+                "sequence": cint(line.get("sequence")),
+                "deduction_type": line.get("deduction_type") or "",
+                "summary_bucket": line.get("summary_bucket") or "",
+                "calculation_method": line.get("calculation_method") or "",
+                "trigger_cadence": line.get("trigger_cadence") or "",
+                "formula_mode": line.get("formula_mode") or "",
+                "base_reference": line.get("base_reference") or "",
+                "basis_amount_used": dec_str(to_decimal(line.get("basis_amount_used"))),
+                "applied_rate_or_fixed": line.get("applied_rate_or_fixed") or "",
+                "prior_approved_cum_amount": dec_str(to_decimal(line.get("prior_approved_cum_amount"))),
+                "system_cum_amount": dec_str(to_decimal(line.get("system_cum_amount"))),
+                "owner_cum_amount": dec_str(to_decimal(line.get("owner_cum_amount"))),
+                "approved_cum_amount": dec_str(to_decimal(line.get("approved_cum_amount"))),
+                "period_system_amount": dec_str(to_decimal(line.get("period_system_amount"))),
+                "period_owner_amount": dec_str(to_decimal(line.get("period_owner_amount"))),
+                "period_approved_amount": dec_str(to_decimal(line.get("period_approved_amount"))),
+                "variance_amount": dec_str(to_decimal(line.get("variance_amount"))),
+                "variance_reason_code": line.get("variance_reason_code") or "",
+                "variance_reason": line.get("variance_reason") or "",
+                "supporting_evidence": line.get("supporting_evidence") or "",
+                "occurrence_key": line.get("occurrence_key") or "",
+                "occurrence_state": line.get("occurrence_state") or "",
+                "triggered": cint(line.get("triggered")),
+                "trigger_reason": line.get("trigger_reason") or "",
+                "override_policy": line.get("override_policy") or "",
+                "audit_json": line.get("audit_json") or "",
+            }
+        )
+    deduction_rules = []
+    for rule in (profile.get("deduction_rules") if profile else ()) or ():
+        plain = rule.as_dict() if callable(getattr(rule, "as_dict", None)) else dict(rule)
+        deduction_rules.append(
+            {
+                "rule_code": plain.get("rule_code"),
+                "sequence": cint(plain.get("sequence")),
+                "deduction_type": plain.get("deduction_type") or "",
+                "summary_bucket": plain.get("summary_bucket") or "",
+                "calculation_method": plain.get("calculation_method") or "",
+                "trigger_cadence": plain.get("trigger_cadence") or "",
+                "formula_mode": plain.get("formula_mode") or "",
+                "base_reference": plain.get("base_reference") or "",
+                "rate_pct": dec_str(to_decimal(plain.get("rate_pct")))
+                if plain.get("rate_pct") not in (None, "")
+                else "",
+                "fixed_amount": dec_str(to_decimal(plain.get("fixed_amount")))
+                if plain.get("fixed_amount") not in (None, "")
+                else "",
+                "override_policy": plain.get("override_policy") or "",
+                "affects_taxable_base": cint(plain.get("affects_taxable_base")),
+                "effective_from": str(plain.get("effective_from") or ""),
+                "effective_to": str(plain.get("effective_to") or ""),
+            }
+        )
     approved_net = to_decimal(doc.get("approved_net_payable"))
     neg_inv_enabled = cint(profile.get("negative_ipc_invoicing_enabled")) if profile else 0
     is_neg_net = approved_net < ZERO or bridge_totals["expected_invoice_grand_total"] < ZERO
@@ -445,12 +528,34 @@ def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
             "owner_ipc_reference": doc.get("owner_ipc_reference") or "",
             "owner_ipc_document": owner_doc_url,
             "owner_ipc_document_hash": doc.get("owner_ipc_document_hash") or "",
+            "certification_basis": doc.get("certification_basis") or "",
+            "external_certifier_name": doc.get("external_certifier_name") or "",
+            "external_certifier_role": doc.get("external_certifier_role") or "",
+            "external_certification_channel": doc.get("external_certification_channel") or "",
+            "finance_verified_by": doc.get("finance_verified_by") or "",
+            "finance_verified_on": str(doc.get("finance_verified_on") or ""),
+            "finance_verification_hash": doc.get("finance_verification_hash") or "",
             "approved_snapshot_sha256": doc.get("approved_snapshot_sha256") or "",
             "can_edit_overrides": _can_edit_workbench(doctype, doc, user),
+            "can_edit_deductions": _can_edit_workbench(doctype, doc, user)
+            and bool(profile and (profile.get("deduction_rules") or ())),
+            "deduction_calculation_mode": doc.get("deduction_calculation_mode_snapshot") or "",
         },
         "kpis": kpis,
         "items": items_payload,
         "financial_summary": summary_rows,
+        "deduction_lines": deduction_lines,
+        "deduction_rules": deduction_rules,
+        "deduction_mode": doc.get("deduction_calculation_mode_snapshot") or "Manual Verified Summary",
+        "deduction_schedule_hash": doc.get("deduction_schedule_hash") or "",
+        "taxable_base_period_snapshot": doc.get("taxable_base_period_snapshot") or "",
+        "taxable_base_period_effective_snapshot": doc.get("taxable_base_period_effective_snapshot") or "",
+        "negative_supply": {
+            "route": doc.get("negative_supply_route") or "None",
+            "carry": doc.get("negative_supply_carry") or "",
+            "applied_amount": doc.get("negative_supply_carry_amount_snapshot") or "0",
+            "pending_amount": doc.get("negative_supply_base_snapshot") or "0",
+        },
         "snapshots_by_item": snapshots_by_item,
         "adjustments": adjustments,
         "d12_summary": {
@@ -482,6 +587,7 @@ def _sync_workbench_d12_state(target_doc, computed_net) -> None:
         target_doc.qs_reconciled_on = None
         target_doc.finance_verified_by = None
         target_doc.finance_verified_on = None
+        target_doc.finance_verification_hash = None
         target_doc.commercial_approver = None
         target_doc.commercial_approval_time = None
         if computed_net >= ZERO and (target_doc.get("consultant_recorded_by") or "").strip():
@@ -498,12 +604,24 @@ def save_ipc_workbench_overrides(
     summary_overrides: list[dict] | None = None,
     net_override_reason_code: str | None = None,
     net_override_reason: str | None = None,
+    deduction_inputs: list[dict] | dict | None = None,
+    deduction_overrides: list[dict] | dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ) -> dict:
     """Persist inline Workbench overrides on editable non-terminal IPCs via authoritative reconciliation."""
     user = _enforce_authenticated_active_user()
     if not is_enabled("enable_ipc_certification"):
         frappe.throw(
             _("Enable IPC Certification in Construction Settings before editing Workbench overrides."),
+            frappe.ValidationError,
+        )
+    if enforced_exceptions:
+        frappe.throw(
+            _(
+                "Policy Enforced exceptions must be recorded on the profile with distinct "
+                "Commercial and Finance attestations; the Workbench cannot supply them."
+            ),
             frappe.ValidationError,
         )
     if doctype not in WORKBENCH_DOCTYPES:
@@ -542,6 +660,70 @@ def save_ipc_workbench_overrides(
             rounding_mode=rounding_mode,
             deduction_mode=deduction_mode,
         )
+        if _is_assisted_deductions(profile):
+            if summary_overrides:
+                frappe.throw(
+                    _("Assisted certificates record rule-level overrides, not summary overrides."),
+                    frappe.ValidationError,
+                )
+            base_rows = [
+                row.as_dict() if callable(getattr(row, "as_dict", None)) else dict(row)
+                for row in (doc.financial_summary or ())
+            ]
+            for brow in base_rows:
+                if brow.get("component_type") == "Gross Certified Work (Original)":
+                    brow["system_calculated_amount"] = dec_str(rec["orig_period_gross"])
+                elif brow.get("component_type") == "Gross Certified Work (Variations)":
+                    brow["system_calculated_amount"] = dec_str(rec["var_period_gross"])
+                elif brow.get("component_type") == "Gross Certified Value (Total)":
+                    brow["system_calculated_amount"] = dec_str(
+                        round_currency(rec["orig_period_gross"] + rec["var_period_gross"])
+                    )
+            prev_doc = (
+                frappe.get_doc("IPC Calculation", doc.previous_approved_ipc)
+                if doc.previous_approved_ipc
+                else None
+            )
+            prior_cum_net = to_decimal(doc.prior_cumulative_net_certified_work)
+            ctx = _assisted_deduction_context(
+                profile=profile,
+                prev_doc=prev_doc,
+                base_rows=base_rows,
+                period_start=doc.ipc_period_start,
+                period_end=doc.cutoff_date or doc.ipc_period_end,
+                sequence_no=cint(doc.sequence_no),
+                cum_work_total=rec["cum_net_after"],
+                period_work_total=round_currency(rec["cum_net_after"] - prior_cum_net),
+                prior_cum_work_total=prior_cum_net,
+                boq_headers=[doc.boq_header],
+                manual_inputs=_deduction_map(deduction_inputs),
+                overrides=_deduction_map(deduction_overrides),
+                vat_segments=vat_segments,
+                precision=precision,
+                rounding_mode=rounding_mode,
+                document_name=doc.name,
+            )
+            with _ipc_transition_context(doc.name):
+                doc.cumulative_gross_before_deductions = dec_str(rec["cum_gross_before"])
+                doc.cumulative_progress_deductions = dec_str(rec["cum_progress_ded"])
+                doc.cumulative_net_certified_work = dec_str(rec["cum_net_after"])
+                doc.period_net_certified_work = dec_str(round_currency(rec["cum_net_after"] - prior_cum_net))
+                doc.owner_certified_net_payable = dec_str(ctx["net_period"])
+                doc.approved_net_payable = dec_str(ctx["net_period"])
+                doc.cumulative_current_net_payable = dec_str(ctx["net_cum"])
+                doc.net_override_amount = "0"
+                doc.set("financial_summary", ctx["rows"])
+                _stamp_assisted_deduction_fields(doc, ctx)
+                _sync_workbench_d12_state(doc, ctx["net_period"])
+                if (doc.finance_verification_hash or "").strip() and _compute_finance_verification_hash(
+                    doc
+                ) != doc.finance_verification_hash:
+                    doc.finance_verified_by = None
+                    doc.finance_verified_on = None
+                    doc.finance_verification_hash = None
+                doc.save()
+            return get_ipc_workbench_data(SOURCE_IPC_CALCULATION, docname)
+
         adv_rem_before = to_decimal(adv_policy.remaining_advance_balance) if adv_policy else None
         bridge_res = _reconcile_summary_bridge_rows(
             doc.financial_summary,
@@ -582,6 +764,12 @@ def save_ipc_workbench_overrides(
                 doc.net_override_reason = net_override_reason
             doc.set("financial_summary", bridge_res["final_summary_rows"])
             _sync_workbench_d12_state(doc, computed_net)
+            if (doc.finance_verification_hash or "").strip() and _compute_finance_verification_hash(
+                doc
+            ) != doc.finance_verification_hash:
+                doc.finance_verified_by = None
+                doc.finance_verified_on = None
+                doc.finance_verification_hash = None
             doc.save()
         return get_ipc_workbench_data(SOURCE_IPC_CALCULATION, docname)
 
@@ -638,6 +826,104 @@ def save_ipc_workbench_overrides(
 
     adv_pol, _init_ret, _final_ret = _load_contract_policies_from_cert(cert_doc)
     adv_rem_before = to_decimal(adv_pol.remaining_advance_balance) if adv_pol else None
+    lead_profile = ctx["profiles"][doc.lead_boq_header][0]
+    member_cum_net = ZERO
+    member_prior_net = ZERO
+    base_rows = []
+    if _is_assisted_deductions(lead_profile):
+        if summary_overrides:
+            frappe.throw(
+                _("Assisted contract certificates record rule-level overrides, not summary overrides."),
+                frappe.ValidationError,
+            )
+        for m_doc in member_docs:
+            member_cum_net = round_currency(member_cum_net + to_decimal(m_doc.cumulative_net_certified_work))
+            member_prior_net = round_currency(
+                member_prior_net + to_decimal(m_doc.prior_cumulative_net_certified_work)
+            )
+        for comp, direction in FINANCIAL_COMPONENT_SPECS:
+            prior_cum = ZERO
+            for row in cert_doc.financial_summary or ():
+                if row.component_type == comp:
+                    prior_cum = to_decimal(row.cumulative_previous_amount)
+                    break
+            if comp == "Gross Certified Work (Original)":
+                amt = orig_period_sum
+            elif comp == "Gross Certified Work (Variations)":
+                amt = var_period_sum
+            elif comp == "Gross Certified Value (Total)":
+                amt = round_currency(orig_period_sum + var_period_sum)
+            else:
+                amt = ZERO
+            base_rows.append(
+                {
+                    "component_type": comp,
+                    "direction": direction,
+                    "system_calculated_amount": dec_str(amt),
+                    "owner_certified_amount": dec_str(amt),
+                    "approved_amount": dec_str(amt),
+                    "variance_amount": "0",
+                    "approval_status": "Pending",
+                    "cumulative_previous_amount": dec_str(prior_cum),
+                    "cumulative_current_amount": dec_str(round_currency(prior_cum + amt)),
+                }
+            )
+        chain = _approved_chain(lead_profile)
+        prev_doc = next(
+            (c for c in reversed(chain) if c.name != cert_doc.name and c.get("members") is not None),
+            None,
+        )
+        assisted_ctx = _assisted_deduction_context(
+            profile=lead_profile,
+            prev_doc=prev_doc,
+            base_rows=base_rows,
+            period_start=cert_doc.ipc_period_start,
+            period_end=cert_doc.cutoff_date or cert_doc.ipc_period_end,
+            sequence_no=cint(cert_doc.sequence_no),
+            cum_work_total=member_cum_net,
+            period_work_total=round_currency(member_cum_net - member_prior_net),
+            prior_cum_work_total=member_prior_net,
+            boq_headers=member_headers,
+            manual_inputs=_deduction_map(deduction_inputs),
+            overrides=_deduction_map(deduction_overrides),
+            vat_segments=vat_segments,
+            precision=precision,
+            rounding_mode=rounding_mode,
+            document_name=cert_doc.name,
+        )
+        member_gross_before = ZERO
+        member_progress_ded = ZERO
+        for m_doc in member_docs:
+            member_gross_before = round_currency(
+                member_gross_before + to_decimal(getattr(m_doc, "cumulative_gross_before_deductions", 0))
+            )
+            member_progress_ded = round_currency(
+                member_progress_ded + to_decimal(getattr(m_doc, "cumulative_progress_deductions", 0))
+            )
+        with _contract_cert_transition_context(cert_doc.name):
+            cert_doc.cumulative_gross_before_deductions = dec_str(member_gross_before)
+            cert_doc.cumulative_progress_deductions = dec_str(member_progress_ded)
+            cert_doc.cumulative_net_certified_work = dec_str(member_cum_net)
+            cert_doc.prior_cumulative_net_certified_work = dec_str(member_prior_net)
+            cert_doc.period_net_certified_work = dec_str(round_currency(member_cum_net - member_prior_net))
+            cert_doc.system_calculated_net_payable = dec_str(assisted_ctx["net_period"])
+            cert_doc.submitted_net_payable = dec_str(assisted_ctx["net_period"])
+            cert_doc.owner_certified_net_payable = dec_str(assisted_ctx["net_period"])
+            cert_doc.approved_net_payable = dec_str(assisted_ctx["net_period"])
+            cert_doc.cumulative_current_net_payable = dec_str(assisted_ctx["net_cum"])
+            cert_doc.net_override_amount = "0"
+            cert_doc.set("financial_summary", assisted_ctx["rows"])
+            _stamp_assisted_deduction_fields(cert_doc, assisted_ctx)
+            _sync_workbench_d12_state(cert_doc, assisted_ctx["net_period"])
+            if (cert_doc.finance_verification_hash or "").strip() and _compute_finance_verification_hash(
+                cert_doc, is_contract_cert=True
+            ) != cert_doc.finance_verification_hash:
+                cert_doc.finance_verified_by = None
+                cert_doc.finance_verified_on = None
+                cert_doc.finance_verification_hash = None
+            cert_doc.save()
+        return get_ipc_workbench_data(SOURCE_CONTRACT_CERTIFICATE, docname)
+
     bridge_res = _reconcile_summary_bridge_rows(
         cert_doc.financial_summary,
         orig_period_gross=orig_period_sum,
@@ -675,6 +961,12 @@ def save_ipc_workbench_overrides(
             cert_doc.net_override_reason = net_override_reason
         cert_doc.set("financial_summary", bridge_res["final_summary_rows"])
         _sync_workbench_d12_state(cert_doc, computed_net)
+        if (cert_doc.finance_verification_hash or "").strip() and _compute_finance_verification_hash(
+            cert_doc, is_contract_cert=True
+        ) != cert_doc.finance_verification_hash:
+            cert_doc.finance_verified_by = None
+            cert_doc.finance_verified_on = None
+            cert_doc.finance_verification_hash = None
         cert_doc.save()
 
     return get_ipc_workbench_data(SOURCE_CONTRACT_CERTIFICATE, docname)

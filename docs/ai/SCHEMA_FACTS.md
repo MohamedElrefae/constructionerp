@@ -2,17 +2,18 @@
 
 > Generated from live DocType JSON by `scripts/schema_drift_checker.py --update`.
 > Do not hand-edit field tables. Update the DocType JSON, then regenerate this file.
-> Last verified: 2026-12-07
+> Last verified: 2026-12-10
 
 ## Summary
 
-- Schema-owning DocTypes: 42
+- Schema-owning DocTypes: 59
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
 | Folder | DocType | JSON | Fields | Notes |
 |---|---|---|---:|---|
 | `advance_recovery_policy` | Advance Recovery Policy | `advance_recovery_policy.json` | 18 |  |
+| `bank_credit_facility` | Bank Credit Facility | `bank_credit_facility.json` | 23 |  |
 | `boq_cost_analysis` | BOQ Cost Analysis | `boq_cost_analysis.json` | 33 |  |
 | `boq_cost_analysis_detail` | BOQ Cost Analysis Detail | `boq_cost_analysis_detail.json` | 11 | Child table |
 | `boq_header` | BOQ Header | `boq_header.json` | 19 |  |
@@ -23,7 +24,18 @@
 | `boq_structure` | BOQ Structure | `boq_structure.json` | 32 |  |
 | `construction_settings` | Construction Settings | `construction_settings.json` | 33 |  |
 | `construction_theme` | Construction Theme | `construction_theme.json` | 94 |  |
-| `contract_commercial_profile` | Contract Commercial Profile | `contract_commercial_profile.json` | 44 |  |
+| `contract_bank_guarantee` | Contract Bank Guarantee | `contract_bank_guarantee.json` | 66 |  |
+| `contract_commercial_profile` | Contract Commercial Profile | `contract_commercial_profile.json` | 69 |  |
+| `contract_deduction_cutover` | Contract Deduction Cutover | `contract_deduction_cutover.json` | 32 |  |
+| `contract_deduction_opening` | Contract Deduction Opening | `contract_deduction_opening.json` | 7 | Child table |
+| `contract_deduction_rule` | Contract Deduction Rule | `contract_deduction_rule.json` | 32 | Child table |
+| `contract_deduction_template` | Contract Deduction Template | `contract_deduction_template.json` | 7 |  |
+| `contract_deduction_template_rule` | Contract Deduction Template Rule | `contract_deduction_template_rule.json` | 32 | Child table |
+| `contract_deduction_type` | Contract Deduction Type | `contract_deduction_type.json` | 10 |  |
+| `contract_held_fund_pool` | Contract Held-Fund Pool | `contract_held_fund_pool.json` | 51 |  |
+| `contract_held_fund_release` | Contract Held-Fund Release | `contract_held_fund_release.json` | 68 |  |
+| `contract_lg_amendment` | Contract LG Amendment | `contract_lg_amendment.json` | 47 |  |
+| `contract_lg_reduction_request` | Contract LG Reduction Request | `contract_lg_reduction_request.json` | 25 |  |
 | `contract_quantity_tolerance_policy` | Contract Quantity Tolerance Policy | `contract_quantity_tolerance_policy.json` | 16 |  |
 | `costitem` | CostItem | `cost_item.json` | 9 |  |
 | `direct_labor_designation` | Direct Labor Designation | `direct_labor_designation.json` | 2 | Child table |
@@ -33,13 +45,18 @@
 | `form_layout_profile` | Form Layout Profile | `form_layout_profile.json` | 13 |  |
 | `ipc_adjustment` | IPC Adjustment | `ipc_adjustment.json` | 47 |  |
 | `ipc_adjustment_item` | IPC Adjustment Item | `ipc_adjustment_item.json` | 10 | Child table |
-| `ipc_calculation` | IPC Calculation | `ipc_calculation.json` | 91 |  |
-| `ipc_calculation_item` | IPC Calculation Item | `ipc_calculation_item.json` | 68 | Child table |
-| `ipc_contract_certificate` | IPC Contract Certificate | `ipc_contract_certificate.json` | 83 |  |
+| `ipc_advance_settlement_evidence` | IPC Advance Settlement Evidence | `ipc_advance_settlement_evidence.json` | 19 |  |
+| `ipc_calculation` | IPC Calculation | `ipc_calculation.json` | 119 |  |
+| `ipc_calculation_item` | IPC Calculation Item | `ipc_calculation_item.json` | 73 | Child table |
+| `ipc_contract_certificate` | IPC Contract Certificate | `ipc_contract_certificate.json` | 111 |  |
 | `ipc_contract_certificate_member` | IPC Contract Certificate Member | `ipc_contract_certificate_member.json` | 9 | Child table |
+| `ipc_deduction_line` | IPC Deduction Line | `ipc_deduction_line.json` | 30 | Child table |
+| `ipc_financial_account_mapping` | IPC Financial Account Mapping | `ipc_financial_account_mapping.json` | 3 | Child table |
+| `ipc_financial_account_profile` | IPC Financial Account Profile | `ipc_financial_account_profile.json` | 8 |  |
 | `ipc_financial_summary` | IPC Financial Summary | `ipc_financial_summary.json` | 12 | Child table |
 | `ipc_invoice_link_audit` | IPC Invoice Link Audit | `ipc_invoice_link_audit.json` | 7 | Child table |
 | `ipc_measurement_snapshot` | IPC Measurement Snapshot | `ipc_measurement_snapshot.json` | 28 | Child table |
+| `ipc_negative_supply_carry` | IPC Negative Supply Carry | `ipc_negative_supply_carry.json` | 23 |  |
 | `modern_theme_settings` | Modern Theme Settings | `modern_theme_settings.json` | 10 |  |
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
 | `progress_measurement` | Progress Measurement | `progress_measurement.json` | 27 |  |
@@ -88,6 +105,34 @@
 | `cb_requirements` | Column Break |  |  |
 | `approval_requirement` | Small Text |  |  |
 | `evidence_requirement` | Small Text |  |  |
+
+### Bank Credit Facility (`bank_credit_facility/bank_credit_facility.json`) - 23 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | BCF-.##### | reqd |
+| `facility_key` | Data |  | unique, read_only |
+| `status` | Select | Draft / Active / Closed | read_only |
+| `company` | Link | Company | reqd |
+| `company_currency` | Link | Currency | read_only |
+| `issuing_bank` | Link | Bank | reqd |
+| `bank_account` | Link | Account | reqd |
+| `facility_reference` | Data |  | reqd |
+| `currency` | Link | Currency | reqd |
+| `section_limits` | Section Break |  |  |
+| `total_lg_facility_limit` | Currency |  | reqd |
+| `utilized_lg_exposure` | Currency |  | read_only |
+| `available_lg_capacity` | Currency |  | read_only |
+| `default_cash_margin_pct` | Percent |  |  |
+| `default_quarterly_commission_pct` | Percent |  |  |
+| `section_control` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+| `facility_hash` | Data |  | read_only |
+| `last_recomputed_on` | Datetime |  | read_only |
+| `notes` | Small Text |  |  |
 
 ### BOQ Cost Analysis (`boq_cost_analysis/boq_cost_analysis.json`) - 33 fields
 
@@ -524,7 +569,78 @@
 | `hide_sidebar` | Check |  |  |
 | `custom_css` | Code | CSS |  |
 
-### Contract Commercial Profile (`contract_commercial_profile/contract_commercial_profile.json`) - 44 fields
+### Contract Bank Guarantee (`contract_bank_guarantee/contract_bank_guarantee.json`) - 66 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | CBG-.##### | reqd |
+| `guarantee_key` | Data |  | unique, read_only |
+| `status` | Select | Draft / Issued / Partially Reduced / Extended / Renewed / Released / Returned / Liquidated / Cancelled | read_only |
+| `bank_guarantee` | Link | Bank Guarantee | reqd, unique |
+| `company` | Link | Company | reqd |
+| `company_currency` | Link | Currency | read_only |
+| `facility_currency` | Link | Currency | read_only |
+| `project` | Link | Project | reqd |
+| `cost_center` | Link | Cost Center |  |
+| `customer` | Link | Customer | reqd |
+| `boq_header` | Link | BOQ Header |  |
+| `commercial_profile` | Link | Contract Commercial Profile | reqd |
+| `contract_reference` | Data |  | reqd |
+| `issuing_bank` | Link | Bank | reqd |
+| `bank_credit_facility` | Link | Bank Credit Facility | reqd |
+| `bank_lg_number` | Data |  | reqd |
+| `currency` | Link | Currency | reqd |
+| `exchange_rate` | Float |  |  |
+| `exchange_rate_reference` | Data |  |  |
+| `section_terms` | Section Break |  |  |
+| `lg_type` | Select | Bid Bond / Performance Bond / Advance Payment Guarantee / Retention Guarantee | reqd |
+| `advance_recovery_policy` | Link | Advance Recovery Policy |  |
+| `advance_coverage_ratio` | Float |  |  |
+| `advance_floor_amount` | Currency |  |  |
+| `issue_date` | Date |  | reqd |
+| `expiry_date` | Date |  | reqd |
+| `alert_days_before_expiry` | Int |  |  |
+| `commission_rate_pct_per_quarter` | Percent |  |  |
+| `accepted_by_employer` | Check |  |  |
+| `section_amounts` | Section Break |  |  |
+| `original_face_value` | Currency |  | reqd |
+| `current_active_face_value` | Currency |  | read_only |
+| `called_amount` | Currency |  | read_only |
+| `called_shortfall_amount` | Currency |  | read_only |
+| `cash_margin_pct` | Percent |  |  |
+| `initial_cash_margin_amount` | Currency |  | read_only |
+| `initial_cash_margin_company_amount` | Currency |  | read_only |
+| `current_cash_margin_held` | Currency |  | read_only |
+| `margin_refunded` | Currency |  | read_only |
+| `margin_applied_on_call` | Currency |  | read_only |
+| `margin_account` | Link | Account |  |
+| `margin_classification` | Select | Current Asset / Non-current Asset |  |
+| `margin_classification_approved_by` | Link | User | read_only |
+| `margin_classification_approved_on` | Datetime |  | read_only |
+| `bank_account` | Link | Account |  |
+| `cumulative_commissions_charged` | Currency |  | read_only |
+| `section_cover` | Section Break |  |  |
+| `reserved_cover_amount` | Currency |  | read_only |
+| `last_cover_release` | Data |  | read_only |
+| `last_cover_reserved_on` | Datetime |  | read_only |
+| `last_cover_released_on` | Datetime |  | read_only |
+| `expiry_notice_state` | Data |  | read_only |
+| `last_expiry_alert_on` | Datetime |  | read_only |
+| `section_evidence` | Section Break |  |  |
+| `lg_scan` | Attach |  |  |
+| `lg_scan_sha256` | Data |  | read_only |
+| `section_approval` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `finance_verification_hash` | Data |  | read_only |
+| `guarantee_hash` | Data |  | read_only |
+| `last_event_hash` | Data |  | read_only |
+| `last_event_on` | Datetime |  | read_only |
+| `notes` | Small Text |  |  |
+
+### Contract Commercial Profile (`contract_commercial_profile/contract_commercial_profile.json`) - 69 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -542,16 +658,33 @@
 | `approval_state` | Select | Draft / Active / Amended | reqd, read_only |
 | `sb_valuation_tax` | Section Break |  |  |
 | `deduction_mode` | Select | none / weighted | reqd |
-| `deduction_calculation_mode` | Select | Manual Verified Summary | reqd, read_only |
+| `deduction_calculation_mode` | Select | Manual Verified Summary / Policy Assisted / Policy Enforced | reqd |
 | `prices_include_vat` | Check |  |  |
 | `vat_rate_pct` | Percent |  |  |
 | `vat_regime` | Select | Historical 5% Schedule Tax / Law 157/2025 Existing (36% x 14%) / Law 157/2025 General (14%) / Exempt / Other |  |
 | `vat_withholding_applies` | Check |  |  |
 | `vat_withholding_regime` | Select | None / Full Employer Withholding (100%) / Government Direct Remittance (20% of VAT) |  |
+| `tax_withholding_pct` | Percent |  |  |
 | `cb_rounding` | Column Break |  |  |
 | `rounding_precision` | Int |  | reqd |
 | `rounding_mode` | Select | ROUND_HALF_UP / ROUND_HALF_EVEN | reqd |
 | `rounding_tolerance` | Float |  |  |
+| `sb_deduction_schedule` | Section Break |  |  |
+| `deduction_schedule_revision` | Int |  | read_only |
+| `deduction_schedule_hash` | Data |  | read_only |
+| `deduction_schedule_effective_from` | Date |  |  |
+| `deduction_activated_by` | Link | User | read_only |
+| `deduction_activated_on` | Datetime |  | read_only |
+| `deduction_activation_cutover` | Link | Contract Deduction Cutover | read_only |
+| `deduction_parity_status` | Select |  / Not Checked / Passed / Failed / Recovered To Manual | read_only |
+| `deduction_parity_detail` | Small Text |  | read_only |
+| `policy_enforced_exception_reference` | Data |  |  |
+| `policy_enforced_finance_approved_by` | Link | User | read_only |
+| `policy_enforced_finance_approved_on` | Datetime |  | read_only |
+| `policy_enforced_commercial_approved_by` | Link | User | read_only |
+| `policy_enforced_commercial_approved_on` | Datetime |  | read_only |
+| `policy_enforced_attestation_hash` | Data |  | read_only |
+| `deduction_rules` | Table | Contract Deduction Rule |  |
 | `tax_policy_reference` | Data |  |  |
 | `negative_ipc_invoicing_enabled` | Check |  | read_only |
 | `require_pre_opening_exception_note` | Check |  |  |
@@ -572,6 +705,375 @@
 | `cb_audit` | Column Break |  |  |
 | `finance_reviewed_by` | Link | User | read_only |
 | `finance_reviewed_on` | Datetime |  | read_only |
+| `deduction_parity_hash` | Data |  | read_only |
+| `deduction_schedule_snapshot` | Long Text |  | read_only |
+| `vat_segments_json` | Long Text |  | read_only |
+| `vat_segments_hash` | Data |  | read_only |
+| `vat_review_hash` | Data |  | read_only |
+| `deduction_exceptions_json` | Long Text |  | read_only |
+| `deduction_exceptions_hash` | Data |  | read_only |
+| `vat_review_reference` | Data |  | read_only |
+
+### Contract Deduction Cutover (`contract_deduction_cutover/contract_deduction_cutover.json`) - 32 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `boq_header` | Link | BOQ Header | reqd |
+| `commercial_profile` | Link | Contract Commercial Profile | reqd |
+| `contract_reference` | Data |  |  |
+| `cutover_reference` | Data |  | reqd, unique |
+| `cutover_date` | Date |  | reqd |
+| `source_mode` | Select | Legacy Summary / Booked Balances / Manual | reqd |
+| `legacy_total` | Currency |  |  |
+| `openings` | Table | Contract Deduction Opening |  |
+| `parity_status` | Select |  / Not Checked / Passed / Failed | read_only |
+| `parity_detail` | Small Text |  | read_only |
+| `parity_checked_on` | Datetime |  | read_only |
+| `status` | Select | Draft / Finance Verified / Applied / Rejected | read_only |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `finance_verification_hash` | Data |  | read_only |
+| `commercial_approved_by` | Link | User | read_only |
+| `commercial_approved_on` | Datetime |  | read_only |
+| `applied_by` | Link | User | read_only |
+| `applied_on` | Datetime |  | read_only |
+| `rejection_reason` | Small Text |  |  |
+| `project` | Link | Project | read_only |
+| `currency` | Link | Currency | read_only |
+| `schedule_hash` | Data |  | read_only |
+| `source_certificate_type` | Data |  | read_only |
+| `source_certificate` | Data |  | read_only |
+| `source_sequence_no` | Int |  | read_only |
+| `source_approved_hash` | Data |  | read_only |
+| `source_summary_hash` | Data |  | read_only |
+| `reference_shadow_json` | Long Text |  | read_only |
+| `reference_shadow_hash` | Data |  | read_only |
+| `parity_hash` | Data |  | read_only |
+| `recorded_by` | Link | User | read_only |
+
+### Contract Deduction Opening (`contract_deduction_opening/contract_deduction_opening.json`) - 7 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `rule_code` | Data |  | reqd |
+| `deduction_type` | Link | Contract Deduction Type |  |
+| `summary_bucket` | Data |  |  |
+| `opening_cum_amount` | Currency |  | reqd |
+| `source` | Select | Legacy Summary / Booked Balance / Manual |  |
+| `legacy_amount` | Currency |  |  |
+| `note` | Small Text |  |  |
+
+### Contract Deduction Rule (`contract_deduction_rule/contract_deduction_rule.json`) - 32 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `rule_code` | Data |  | reqd |
+| `sequence` | Int |  | reqd |
+| `deduction_type` | Link | Contract Deduction Type |  |
+| `summary_bucket` | Select | Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference | reqd |
+| `calculation_method` | Select | Cumulative-to-Date Delta / Period Movement | reqd |
+| `trigger_cadence` | Select | Every IPC (Automated) / Periodic / Scheduled / Threshold / Progress Window / Manual / Event-Driven | reqd |
+| `formula_mode` | Select | Percentage of Base / Tiered / Slab % / Fixed Amount Per Trigger / Manual Verified | reqd |
+| `base_reference` | Select | Cumulative Certified Work (Total) / Cumulative Taxable Gross Base / Cumulative Post-Advance Work / Period Certified Work (Total) / Period Taxable Gross Base / Period VAT Added / Referenced Rule Output |  |
+| `rate_pct` | Percent |  |  |
+| `fixed_amount` | Currency |  |  |
+| `slabs_json` | Long Text |  |  |
+| `cap_amount_specified` | Check |  |  |
+| `cap_amount` | Currency |  |  |
+| `cap_pct_of_contract_specified` | Check |  |  |
+| `cap_pct_of_contract` | Percent |  |  |
+| `effective_from` | Date |  |  |
+| `effective_to` | Date |  |  |
+| `interval_ipcs` | Int |  |  |
+| `interval_months` | Data |  |  |
+| `threshold_start_pct` | Percent |  |  |
+| `threshold_stop_pct` | Percent |  |  |
+| `threshold_apply_mode` | Select | Excess Above Threshold / Whole Eligible Base |  |
+| `affects_taxable_base` | Check |  |  |
+| `depends_on_rule_code` | Data |  |  |
+| `referenced_rule_code` | Data |  |  |
+| `override_policy` | Select | Policy Assisted / Policy Enforced | reqd |
+| `gl_account_override` | Link | Account |  |
+| `release_rule_summary` | Small Text |  |  |
+| `opening_cum_amount` | Currency |  |  |
+| `principal_limit_specified` | Check |  |  |
+| `principal_limit` | Currency |  |  |
+| `currency` | Link | Currency |  |
+
+### Contract Deduction Template (`contract_deduction_template/contract_deduction_template.json`) - 7 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `template_name` | Data |  | reqd, unique |
+| `company` | Link | Company |  |
+| `contract_type` | Data |  |  |
+| `currency` | Link | Currency |  |
+| `is_active` | Check |  |  |
+| `description` | Small Text |  |  |
+| `rules` | Table | Contract Deduction Template Rule |  |
+
+### Contract Deduction Template Rule (`contract_deduction_template_rule/contract_deduction_template_rule.json`) - 32 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `rule_code` | Data |  | reqd |
+| `sequence` | Int |  | reqd |
+| `deduction_type` | Link | Contract Deduction Type |  |
+| `summary_bucket` | Select | Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference | reqd |
+| `calculation_method` | Select | Cumulative-to-Date Delta / Period Movement | reqd |
+| `trigger_cadence` | Select | Every IPC (Automated) / Periodic / Scheduled / Threshold / Progress Window / Manual / Event-Driven | reqd |
+| `formula_mode` | Select | Percentage of Base / Tiered / Slab % / Fixed Amount Per Trigger / Manual Verified | reqd |
+| `base_reference` | Select | Cumulative Certified Work (Total) / Cumulative Taxable Gross Base / Cumulative Post-Advance Work / Period Certified Work (Total) / Period Taxable Gross Base / Period VAT Added / Referenced Rule Output |  |
+| `rate_pct` | Percent |  |  |
+| `fixed_amount` | Currency |  |  |
+| `slabs_json` | Long Text |  |  |
+| `cap_amount_specified` | Check |  |  |
+| `cap_amount` | Currency |  |  |
+| `cap_pct_of_contract_specified` | Check |  |  |
+| `cap_pct_of_contract` | Percent |  |  |
+| `effective_from` | Date |  |  |
+| `effective_to` | Date |  |  |
+| `interval_ipcs` | Int |  |  |
+| `interval_months` | Data |  |  |
+| `threshold_start_pct` | Percent |  |  |
+| `threshold_stop_pct` | Percent |  |  |
+| `threshold_apply_mode` | Select | Excess Above Threshold / Whole Eligible Base |  |
+| `affects_taxable_base` | Check |  |  |
+| `depends_on_rule_code` | Data |  |  |
+| `referenced_rule_code` | Data |  |  |
+| `override_policy` | Select | Policy Assisted / Policy Enforced | reqd |
+| `gl_account_override` | Link | Account |  |
+| `release_rule_summary` | Small Text |  |  |
+| `opening_cum_amount` | Currency |  |  |
+| `principal_limit_specified` | Check |  |  |
+| `principal_limit` | Currency |  |  |
+| `currency` | Link | Currency |  |
+
+### Contract Deduction Type (`contract_deduction_type/contract_deduction_type.json`) - 10 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `deduction_code` | Data |  | reqd, unique |
+| `deduction_name_en` | Data |  | reqd |
+| `deduction_name_ar` | Data |  |  |
+| `accounting_class` | Select | Refundable / Releasable Held Fund / Advance Amortization / Tax / Authority Remittance Clearing / Non-Refundable Backcharge / Expense / Contractual Addition | reqd |
+| `summary_bucket` | Select | Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference | reqd |
+| `affects_taxable_base` | Check |  |  |
+| `is_releasable` | Check |  |  |
+| `lg_replacement_allowed` | Check |  |  |
+| `default_gl_account_role` | Data |  |  |
+| `description` | Small Text |  |  |
+
+### Contract Held-Fund Pool (`contract_held_fund_pool/contract_held_fund_pool.json`) - 51 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | CHFP-.##### | reqd |
+| `pool_key` | Data |  | reqd, unique, read_only |
+| `status` | Select | Draft Opening / Active / Closed / Cancelled | reqd, read_only |
+| `company` | Link | Company | reqd, read_only |
+| `project` | Link | Project | reqd, read_only |
+| `customer` | Link | Customer | reqd, read_only |
+| `boq_header` | Link | BOQ Header | reqd, read_only |
+| `commercial_profile` | Link | Contract Commercial Profile | reqd, read_only |
+| `contract_reference` | Data |  | reqd, read_only |
+| `currency` | Link | Currency | reqd, read_only |
+| `company_currency` | Link | Currency | reqd, read_only |
+| `section_pool` | Section Break |  |  |
+| `rule_code` | Data |  | reqd, read_only |
+| `deduction_type` | Link | Contract Deduction Type | read_only |
+| `summary_bucket` | Data |  | reqd, read_only |
+| `pool_code` | Data |  | reqd, read_only |
+| `pool_name` | Data |  | read_only |
+| `accounting_class` | Data |  | read_only |
+| `release_rule_summary` | Small Text |  | read_only |
+| `section_ledger` | Section Break |  |  |
+| `receivable_account` | Link | Account | reqd, read_only |
+| `cost_center` | Link | Cost Center | read_only |
+| `opening_booked_balance` | Currency |  | reqd, read_only |
+| `opening_certified_balance` | Currency |  | read_only |
+| `opening_as_of_date` | Date |  | reqd, read_only |
+| `opening_source` | Select | GL Reconciliation | read_only |
+| `opening_reconciliation_reference` | Data |  | read_only |
+| `opening_evidence` | Attach |  | read_only |
+| `opening_evidence_sha256` | Data |  | read_only |
+| `cutover` | Link | Contract Deduction Cutover | read_only |
+| `cutover_reference` | Data |  | read_only |
+| `schedule_hash` | Data |  | read_only |
+| `section_verification` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `opening_verified_by` | Link | User | read_only |
+| `opening_verified_on` | Datetime |  | read_only |
+| `opening_verification_hash` | Data |  | read_only |
+| `section_balances` | Section Break |  |  |
+| `booked_withholdings` | Currency |  | read_only |
+| `settled_releases` | Currency |  | read_only |
+| `active_reservations` | Currency |  | read_only |
+| `available_amount` | Currency |  | read_only |
+| `certified_cumulative` | Currency |  | read_only |
+| `certified_awaiting_booking` | Currency |  | read_only |
+| `certified_over_booked` | Currency |  | read_only |
+| `gl_balance` | Currency |  | read_only |
+| `reconciliation_difference` | Currency |  | read_only |
+| `last_reconciled_on` | Datetime |  | read_only |
+| `last_reconciled_by` | Link | User | read_only |
+| `notes` | Small Text |  |  |
+
+### Contract Held-Fund Release (`contract_held_fund_release/contract_held_fund_release.json`) - 68 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | CHFR-.##### | reqd |
+| `pool` | Link | Contract Held-Fund Pool | reqd, read_only |
+| `pool_key` | Data |  | reqd, read_only |
+| `status` | Select | Draft / Pending Finance Verification / Finance Verified / Approved / Settled / Cancelled | reqd, read_only |
+| `settlement_state` | Select | Not Settled / Settled / Reversed | reqd, read_only |
+| `idempotency_key` | Data |  | reqd, unique |
+| `release_reference` | Data |  | reqd |
+| `company` | Link | Company | reqd, read_only |
+| `project` | Link | Project | reqd, read_only |
+| `customer` | Link | Customer | reqd, read_only |
+| `boq_header` | Link | BOQ Header | reqd, read_only |
+| `commercial_profile` | Link | Contract Commercial Profile | reqd, read_only |
+| `contract_reference` | Data |  | reqd, read_only |
+| `currency` | Link | Currency | reqd, read_only |
+| `section_release` | Section Break |  |  |
+| `release_trigger` | Select | Initial Handover / Final Handover + DLP / Social Insurance Clearance / Custom Multi-Tranche | reqd |
+| `tranche_reference` | Data |  | reqd |
+| `tranche_number` | Int |  |  |
+| `settlement_path` | Select | Cash Release / Defect Offset / Cash Against Retention LG | reqd |
+| `release_amount` | Currency |  | reqd |
+| `cash_amount` | Currency |  |  |
+| `offset_amount` | Currency |  |  |
+| `bank_account` | Link | Account |  |
+| `offset_expense_account` | Link | Account |  |
+| `retention_guarantee` | Link | Contract Bank Guarantee |  |
+| `lg_cover_reserved` | Check |  | read_only |
+| `lg_cover_reserved_amount` | Currency |  | read_only |
+| `lg_cover_hash` | Data |  | read_only |
+| `eligibility_date` | Date |  | reqd |
+| `eligibility_reference` | Data |  | reqd |
+| `posting_date` | Date |  | reqd |
+| `section_evidence` | Section Break |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `evidence_sha256` | Data |  | read_only |
+| `evidence_reference` | Data |  | reqd |
+| `evidence_date` | Date |  | reqd |
+| `section_preparation` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `section_finance` | Section Break |  |  |
+| `finance_verified_by` | Link | User | read_only |
+| `finance_verified_on` | Datetime |  | read_only |
+| `finance_verification_hash` | Data |  | read_only |
+| `section_approval` | Section Break |  |  |
+| `commercial_approved_by` | Link | User | read_only |
+| `commercial_approved_on` | Datetime |  | read_only |
+| `approval_hash` | Long Text |  | read_only |
+| `reservation_active` | Check |  | read_only |
+| `reserved_amount` | Currency |  | read_only |
+| `section_settlement` | Section Break |  |  |
+| `settlement_voucher_type` | Link | DocType | read_only |
+| `settlement_voucher_no` | Dynamic Link | settlement_voucher_type | read_only |
+| `settlement_posting_date` | Date |  | read_only |
+| `settled_amount` | Currency |  | read_only |
+| `settlement_hash` | Data |  | read_only |
+| `settlement_request_hash` | Data |  | read_only |
+| `previous_settlement_voucher_type` | Link | DocType | read_only |
+| `previous_settlement_voucher_no` | Dynamic Link | previous_settlement_voucher_type | read_only |
+| `previous_settlement_hash` | Data |  | read_only |
+| `section_cancellation` | Section Break |  |  |
+| `cancelled_by` | Link | User | read_only |
+| `cancelled_on` | Datetime |  | read_only |
+| `cancellation_reason` | Small Text |  |  |
+| `reversal_voucher_type` | Link | DocType | read_only |
+| `reversal_voucher_no` | Dynamic Link | reversal_voucher_type | read_only |
+| `reversed_on` | Datetime |  | read_only |
+| `operation_fingerprint` | Long Text |  | read_only |
+| `notes` | Small Text |  |  |
+
+### Contract LG Amendment (`contract_lg_amendment/contract_lg_amendment.json`) - 47 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | CLGA-.##### | reqd |
+| `event_key` | Data |  | unique, read_only |
+| `guarantee` | Link | Contract Bank Guarantee | reqd |
+| `bank_credit_facility` | Link | Bank Credit Facility |  |
+| `company` | Link | Company |  |
+| `project` | Link | Project |  |
+| `currency` | Link | Currency |  |
+| `company_currency` | Link | Currency |  |
+| `event_type` | Select | Issuance / Quarterly Renewal / Extension / Progressive IPC Reduction / Cash Margin Release / Full Release / Return of Original LG / Employer Liquidation (Call) / Expiry Lapse (No Release) | reqd |
+| `status` | Select | Draft / Posted / Reversed | read_only |
+| `bank_reference` | Data |  | reqd |
+| `effective_date` | Date |  | reqd |
+| `posting_date` | Date |  |  |
+| `section_effect` | Section Break |  |  |
+| `face_before` | Currency |  | read_only |
+| `face_after` | Currency |  | read_only |
+| `face_delta` | Currency |  | read_only |
+| `margin_before` | Currency |  | read_only |
+| `margin_after` | Currency |  | read_only |
+| `margin_delta` | Currency |  | read_only |
+| `commission_amount` | Currency |  | read_only |
+| `called_amount` | Currency |  | read_only |
+| `called_margin_applied` | Currency |  | read_only |
+| `called_shortfall_amount` | Currency |  | read_only |
+| `expiry_before` | Date |  | read_only |
+| `expiry_after` | Date |  | read_only |
+| `status_before` | Data |  | read_only |
+| `status_after` | Data |  | read_only |
+| `section_chain` | Section Break |  |  |
+| `prior_event_hash` | Data |  | read_only |
+| `event_hash` | Data |  | read_only |
+| `journal_entry` | Link | Journal Entry | read_only |
+| `reduction_request` | Link | Contract LG Reduction Request |  |
+| `section_evidence` | Section Break |  |  |
+| `evidence_reference` | Data |  |  |
+| `evidence_sha256` | Data |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `section_audit` | Section Break |  |  |
+| `called_total_before` | Currency |  | read_only |
+| `margin_refunded_before` | Currency |  | read_only |
+| `commissions_before` | Currency |  | read_only |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `reversed_by` | Link | User | read_only |
+| `reversed_on` | Datetime |  | read_only |
+| `reversal_reason` | Small Text |  | read_only |
+| `notes` | Small Text |  |  |
+
+### Contract LG Reduction Request (`contract_lg_reduction_request/contract_lg_reduction_request.json`) - 25 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `naming_series` | Select | CLGR-.##### | reqd |
+| `guarantee` | Link | Contract Bank Guarantee | reqd |
+| `company` | Link | Company |  |
+| `project` | Link | Project |  |
+| `currency` | Link | Currency |  |
+| `status` | Select | Requested / Bank Endorsed / Partially Endorsed / Rejected / Cancelled | read_only |
+| `certificate_type` | Link | DocType |  |
+| `certificate` | Dynamic Link | certificate_type |  |
+| `section_terms` | Section Break |  |  |
+| `remaining_principal` | Currency |  | read_only |
+| `required_cover` | Currency |  | read_only |
+| `eligible_recoveries` | Currency |  | read_only |
+| `outstanding_requests` | Currency |  | read_only |
+| `requested_amount` | Currency |  | read_only |
+| `endorsed_amount` | Currency |  | read_only |
+| `section_evidence` | Section Break |  |  |
+| `bank_request_reference` | Data |  |  |
+| `evidence_reference` | Data |  |  |
+| `effective_date` | Date |  |  |
+| `last_event` | Link | Contract LG Amendment | read_only |
+| `bank_reference` | Data |  | read_only |
+| `section_audit` | Section Break |  |  |
+| `prepared_by` | Link | User | read_only |
+| `prepared_on` | Datetime |  | read_only |
+| `notes` | Small Text |  |  |
 
 ### Contract Quantity Tolerance Policy (`contract_quantity_tolerance_policy/contract_quantity_tolerance_policy.json`) - 16 fields
 
@@ -755,7 +1257,31 @@
 | `negative_classification` | Select | None / Quantity Movement / Value Movement / Commercial Adjustment |  |
 | `item_reason` | Small Text |  |  |
 
-### IPC Calculation (`ipc_calculation/ipc_calculation.json`) - 91 fields
+### IPC Advance Settlement Evidence (`ipc_advance_settlement_evidence/ipc_advance_settlement_evidence.json`) - 19 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `evidence_key` | Data |  | reqd, unique, hidden, read_only |
+| `invoice` | Data |  | reqd |
+| `company` | Link | Company | reqd |
+| `classification` | Select | Order Advance / Separate Party Advance / Unallocated Advance / Cash | reqd |
+| `status` | Select | Active / Reversed / Superseded | reqd |
+| `voucher_section` | Section Break |  |  |
+| `voucher_type` | Link | DocType | reqd |
+| `voucher_no` | Dynamic Link | voucher_type | reqd |
+| `voucher_detail_no` | Data |  | read_only |
+| `allocation_key` | Data |  | hidden, read_only |
+| `source_section` | Section Break |  |  |
+| `source_voucher_type` | Link | DocType | read_only |
+| `source_voucher_no` | Dynamic Link | source_voucher_type | read_only |
+| `amount` | Currency |  | reqd |
+| `effective_date` | Date |  | reqd |
+| `reversal_section` | Section Break |  |  |
+| `reversed_on` | Datetime |  | read_only |
+| `reason` | Small Text |  | read_only |
+| `native_evidence` | Long Text |  | read_only |
+
+### IPC Calculation (`ipc_calculation/ipc_calculation.json`) - 119 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -809,8 +1335,8 @@
 | `cb_net_totals` | Column Break |  |  |
 | `system_calculated_net_payable` | Currency |  | read_only |
 | `submitted_net_payable` | Currency |  | read_only |
-| `owner_certified_net_payable` | Currency |  |  |
-| `approved_net_payable` | Currency |  |  |
+| `owner_certified_net_payable` | Currency |  | read_only |
+| `approved_net_payable` | Currency |  | read_only |
 | `cumulative_prior_net_payable` | Currency |  | read_only |
 | `cumulative_current_net_payable` | Currency |  | read_only |
 | `closing_advance_balance_snapshot` | Currency |  | read_only |
@@ -818,11 +1344,27 @@
 | `closing_final_retention_balance_snapshot` | Currency |  | read_only |
 | `closing_balances_snapshotted` | Check |  | hidden, read_only |
 | `financial_summary` | Table | IPC Financial Summary | reqd |
+| `sb_deductions` | Section Break |  |  |
+| `deduction_engine_version` | Data |  | read_only |
+| `deduction_calculation_mode_snapshot` | Data |  | read_only |
+| `deduction_schedule_hash` | Data |  | read_only |
+| `deduction_schedule_snapshot` | Long Text |  | read_only |
+| `deduction_parity_status` | Data |  | read_only |
+| `taxable_base_period_snapshot` | Currency |  | read_only |
+| `taxable_base_cum_snapshot` | Currency |  | read_only |
+| `tax_withholding_pct_snapshot` | Percent |  | read_only |
+| `negative_supply_route` | Select |  / None / Pending Reconciliation / Carry Forward | read_only |
+| `negative_supply_carry` | Link | IPC Negative Supply Carry | read_only |
+| `deduction_lines` | Table | IPC Deduction Line |  |
 | `sb_owner_evidence` | Section Break |  |  |
 | `owner_ipc_reference` | Data |  |  |
 | `owner_ipc_document` | Attach |  |  |
 | `owner_ipc_document_hash` | Data |  | read_only |
 | `consultant_certified_date` | Date |  |  |
+| `certification_basis` | Select |  / Internal Only / External Recorded / External Signed Document |  |
+| `external_certifier_name` | Data |  |  |
+| `external_certifier_role` | Data |  |  |
+| `external_certification_channel` | Data |  |  |
 | `cb_override` | Column Break |  |  |
 | `net_override_amount` | Currency |  | read_only |
 | `net_override_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
@@ -847,11 +1389,23 @@
 | `commercial_approval_time` | Datetime |  | read_only |
 | `finance_verified_by` | Link | User | read_only |
 | `finance_verified_on` | Datetime |  | read_only |
+| `finance_verification_hash` | Data |  | read_only |
+| `finance_attested_by` | Link | User | read_only |
+| `finance_attested_on` | Datetime |  | read_only |
+| `finance_attested_snapshot_sha256` | Data |  | read_only |
+| `finance_attestation_reference` | Data |  |  |
 | `valuation_rule_version` | Data |  | read_only |
 | `applied_adjustment_names_json` | Long Text |  | read_only |
 | `approved_snapshot_sha256` | Data |  | read_only |
+| `taxable_base_period_effective_snapshot` | Currency |  | read_only |
+| `vat_segments_snapshot` | Long Text |  | read_only |
+| `vat_segments_hash` | Data |  | read_only |
+| `negative_supply_base_snapshot` | Currency |  | read_only |
+| `negative_supply_tax_regime_snapshot` | Data |  | read_only |
+| `negative_supply_vat_rate_snapshot` | Percent |  | read_only |
+| `negative_supply_carry_amount_snapshot` | Currency |  | read_only |
 
-### IPC Calculation Item (`ipc_calculation_item/ipc_calculation_item.json`) - 68 fields
+### IPC Calculation Item (`ipc_calculation_item/ipc_calculation_item.json`) - 73 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -878,6 +1432,11 @@
 | `prior_certified_cum_qty` | Float |  | read_only |
 | `period_certified_qty` | Float |  | read_only |
 | `current_certified_cum_qty` | Float |  |  |
+| `system_calculated_qty` | Float |  | read_only |
+| `owner_certified_qty` | Float |  |  |
+| `approved_qty` | Float |  |  |
+| `variance_owner_system_qty` | Float |  | read_only |
+| `variance_approved_system_qty` | Float |  | read_only |
 | `uncertified_wip_qty` | Float |  | read_only |
 | `over_under_qty` | Float |  | read_only |
 | `percent_complete` | Percent |  | read_only |
@@ -924,7 +1483,7 @@
 | `negative_classification` | Select | None / Quantity Movement / Value Movement / Commercial Adjustment |  |
 | `pre_opening_history_unavailable` | Check |  | read_only |
 
-### IPC Contract Certificate (`ipc_contract_certificate/ipc_contract_certificate.json`) - 83 fields
+### IPC Contract Certificate (`ipc_contract_certificate/ipc_contract_certificate.json`) - 111 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -983,11 +1542,27 @@
 | `closing_final_retention_balance_snapshot` | Currency |  | read_only |
 | `closing_balances_snapshotted` | Check |  | hidden, read_only |
 | `financial_summary` | Table | IPC Financial Summary |  |
+| `sb_deductions` | Section Break |  |  |
+| `deduction_engine_version` | Data |  | read_only |
+| `deduction_calculation_mode_snapshot` | Data |  | read_only |
+| `deduction_schedule_hash` | Data |  | read_only |
+| `deduction_schedule_snapshot` | Long Text |  | read_only |
+| `deduction_parity_status` | Data |  | read_only |
+| `taxable_base_period_snapshot` | Currency |  | read_only |
+| `taxable_base_cum_snapshot` | Currency |  | read_only |
+| `tax_withholding_pct_snapshot` | Percent |  | read_only |
+| `negative_supply_route` | Select |  / None / Pending Reconciliation / Carry Forward | read_only |
+| `negative_supply_carry` | Link | IPC Negative Supply Carry | read_only |
+| `deduction_lines` | Table | IPC Deduction Line |  |
 | `sb_owner_evidence` | Section Break |  |  |
 | `owner_ipc_reference` | Data |  |  |
 | `owner_ipc_document` | Attach |  |  |
 | `owner_ipc_document_hash` | Data |  | read_only |
 | `consultant_certified_date` | Date |  |  |
+| `certification_basis` | Select |  / Internal Only / External Recorded / External Signed Document |  |
+| `external_certifier_name` | Data |  |  |
+| `external_certifier_role` | Data |  |  |
+| `external_certification_channel` | Data |  |  |
 | `cb_override` | Column Break |  |  |
 | `net_override_amount` | Currency |  | read_only |
 | `net_override_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
@@ -1008,9 +1583,21 @@
 | `commercial_approval_time` | Datetime |  | read_only |
 | `finance_verified_by` | Link | User | read_only |
 | `finance_verified_on` | Datetime |  | read_only |
+| `finance_verification_hash` | Data |  | read_only |
+| `finance_attested_by` | Link | User | read_only |
+| `finance_attested_on` | Datetime |  | read_only |
+| `finance_attested_snapshot_sha256` | Data |  | read_only |
+| `finance_attestation_reference` | Data |  |  |
 | `valuation_rule_version` | Data |  | read_only |
 | `applied_adjustment_names_json` | Long Text |  | read_only |
 | `approved_snapshot_sha256` | Data |  | read_only |
+| `taxable_base_period_effective_snapshot` | Currency |  | read_only |
+| `vat_segments_snapshot` | Long Text |  | read_only |
+| `vat_segments_hash` | Data |  | read_only |
+| `negative_supply_base_snapshot` | Currency |  | read_only |
+| `negative_supply_tax_regime_snapshot` | Data |  | read_only |
+| `negative_supply_vat_rate_snapshot` | Percent |  | read_only |
+| `negative_supply_carry_amount_snapshot` | Currency |  | read_only |
 
 ### IPC Contract Certificate Member (`ipc_contract_certificate_member/ipc_contract_certificate_member.json`) - 9 fields
 
@@ -1025,6 +1612,62 @@
 | `cumulative_net_certified_work` | Currency |  | read_only |
 | `prior_cumulative_net_certified_work` | Currency |  | read_only |
 | `period_net_certified_work` | Currency |  | read_only |
+
+### IPC Deduction Line (`ipc_deduction_line/ipc_deduction_line.json`) - 30 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `rule_code` | Data |  | reqd |
+| `sequence` | Int |  |  |
+| `deduction_type` | Link | Contract Deduction Type |  |
+| `summary_bucket` | Select | Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference |  |
+| `calculation_method` | Data |  |  |
+| `trigger_cadence` | Data |  |  |
+| `formula_mode` | Data |  |  |
+| `base_reference` | Data |  |  |
+| `basis_amount_used` | Currency |  |  |
+| `applied_rate_or_fixed` | Data |  |  |
+| `prior_approved_cum_amount` | Currency |  |  |
+| `system_cum_amount` | Currency |  |  |
+| `owner_cum_amount` | Currency |  |  |
+| `approved_cum_amount` | Currency |  |  |
+| `period_system_amount` | Currency |  |  |
+| `period_owner_amount` | Currency |  |  |
+| `period_approved_amount` | Currency |  |  |
+| `variance_amount` | Currency |  |  |
+| `variance_reason_code` | Select |  / Consultant Disputed Qty / Rate Pending / Owner Deduction Format / Retention Adjustment / Rounding / Committee Cap / Advance Adjustment / Other |  |
+| `variance_reason` | Small Text |  |  |
+| `supporting_evidence` | Attach |  |  |
+| `held_fund_pool` | Data |  |  |
+| `occurrence_key` | Data |  |  |
+| `occurrence_state` | Data |  |  |
+| `triggered` | Check |  |  |
+| `trigger_reason` | Data |  |  |
+| `override_policy` | Data |  |  |
+| `affects_taxable_base` | Check |  |  |
+| `audit_json` | Long Text |  |  |
+| `rule_version` | Data |  |  |
+
+### IPC Financial Account Mapping (`ipc_financial_account_mapping/ipc_financial_account_mapping.json`) - 3 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `component_type` | Select | Gross Certified Work (Original) / Gross Certified Work (Variations) / Gross Certified Value (Total) / Stockpiled Materials (Net) / Materials Price Differences / VAT Added / VAT Withheld / Advance Recovery / Initial Retention / Final Retention / Insurance / Social Insurance / Tax Withholding / Penalty / Liquidated Damages / Commercial Adjustment / Other Deductions / Additions / Tax Adjustment / Reference / Approved Net Payable / Margin with Banks (Restricted) / Bank LG Commissions Expense / Bank LG Liquidation Shortfall | reqd |
+| `account` | Link | Account | reqd |
+| `cost_center` | Link | Cost Center |  |
+
+### IPC Financial Account Profile (`ipc_financial_account_profile/ipc_financial_account_profile.json`) - 8 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `company` | Link | Company | reqd, unique |
+| `status` | Select | Draft / Approved / Retired | reqd |
+| `company_currency` | Link | Currency | reqd |
+| `cb_approval` | Column Break |  |  |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+| `accounts` | Table | IPC Financial Account Mapping | reqd |
+| `notes` | Small Text |  |  |
 
 ### IPC Financial Summary (`ipc_financial_summary/ipc_financial_summary.json`) - 12 fields
 
@@ -1087,6 +1730,34 @@
 | `revision_ids` | Long Text |  | read_only |
 | `source_response_hash` | Data |  | read_only |
 | `evidence_manifest_hash` | Data |  | read_only |
+
+### IPC Negative Supply Carry (`ipc_negative_supply_carry/ipc_negative_supply_carry.json`) - 23 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `source_certificate_type` | Data |  | reqd |
+| `source_certificate` | Data |  | reqd |
+| `source_period_end` | Date |  |  |
+| `commercial_profile` | Link | Contract Commercial Profile |  |
+| `rule_code` | Data |  |  |
+| `carry_amount` | Currency |  | reqd |
+| `tax_regime` | Data |  |  |
+| `vat_rate_pct` | Percent |  |  |
+| `prices_include_vat` | Check |  |  |
+| `status` | Select | Pending / Consumed / Cancelled | reqd |
+| `consumed_by_certificate_type` | Data |  |  |
+| `consumed_by_certificate` | Data |  |  |
+| `consumed_on` | Datetime |  |  |
+| `finance_reviewed_by` | Link | User |  |
+| `finance_reviewed_on` | Datetime |  |  |
+| `reason` | Small Text |  |  |
+| `source_period_start` | Date |  | read_only |
+| `source_sequence_no` | Int |  | read_only |
+| `source_taxable_base` | Currency |  | read_only |
+| `source_effective_taxable_base` | Currency |  | read_only |
+| `source_approved_snapshot_sha256` | Data |  | read_only |
+| `source_finance_verification_hash` | Data |  | read_only |
+| `consumed_by_sequence_no` | Int |  | read_only |
 
 ### Modern Theme Settings (`modern_theme_settings/modern_theme_settings.json`) - 10 fields
 

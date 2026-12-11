@@ -29,6 +29,7 @@ from construction.services.ipc_service import (
     record_contract_consultant_certification,
     submit_contract_certificate,
     verify_contract_certificate_finance,
+    verify_ipc_finance,
 )
 from construction.services.progress_measurement import (
     accept_progress_measurement,
@@ -38,7 +39,7 @@ from construction.services.quantity_revisions import create_lock_baseline
 from construction.tests.test_boq_helpers import FIXTURE_PROJECT_NAME, get_or_create_test_project
 
 
-class TestIPCSlice2D(FrappeTestCase):
+class _IPCSlice2DHelpers(FrappeTestCase):
     def setUp(self):
         frappe.set_user("Administrator")
         self.project = get_or_create_test_project(FIXTURE_PROJECT_NAME)
@@ -293,8 +294,9 @@ class TestIPCSlice2D(FrappeTestCase):
         contract_reference: str,
         with_policies: bool = True,
         deduction_mode: str = "none",
+        customer: str | None = None,
     ):
-        customer = self._make_customer()
+        customer = customer or self._make_customer()
         currency = frappe.db.get_value("Company", self.company, "default_currency") or "EGP"
         frappe.set_user(drafter)
         profile = frappe.get_doc(
@@ -461,6 +463,11 @@ class TestIPCSlice2D(FrappeTestCase):
     def _build_contract_sales_invoice(self, *, cert_doc, net_amount: str, vat_amount: str):
         item_code = self._make_service_item()
         income_acc, tax_acc = self._get_income_and_tax_accounts()
+        summary = {"source_certificate_type": cert_doc.doctype}
+        if cert_doc.doctype == "IPC Contract Certificate":
+            summary["ipc_contract_certificate"] = cert_doc.name
+        elif cert_doc.doctype == "IPC Calculation":
+            summary["ipc_calculation"] = cert_doc.name
         return frappe.get_doc(
             {
                 "doctype": "Sales Invoice",
@@ -472,12 +479,7 @@ class TestIPCSlice2D(FrappeTestCase):
                 "due_date": add_days(nowdate(), 30),
                 "disable_rounded_total": 1,
                 "is_ipc_invoice": 1,
-                "ipc_summary": [
-                    {
-                        "source_certificate_type": "IPC Contract Certificate",
-                        "ipc_contract_certificate": cert_doc.name,
-                    }
-                ],
+                "ipc_summary": [summary],
                 "items": [
                     {
                         "item_code": item_code,
@@ -498,6 +500,8 @@ class TestIPCSlice2D(FrappeTestCase):
             }
         )
 
+
+class TestIPCSlice2D(_IPCSlice2DHelpers):
     def _seed_live_walkthrough(self):
         users = self._setup_roles()
         qs_user = users["qs_user"]
@@ -672,6 +676,9 @@ class TestIPCSlice2D(FrappeTestCase):
         )
         pdf1 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=ipcc1.name)
         submit_contract_certificate(ipcc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", ipcc1.name)
+        frappe.set_user(qs_user)
         record_contract_consultant_certification(
             ipcc1.name,
             owner_ipc_reference="OWN-2D-13",
@@ -702,6 +709,8 @@ class TestIPCSlice2D(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Certificate 13 contractual deductions",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", ipcc1.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(ipcc1.name)
         ipcc1.reload()
@@ -781,6 +790,9 @@ class TestIPCSlice2D(FrappeTestCase):
         )
         pdf2 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=ipcc2.name)
         submit_contract_certificate(ipcc2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", ipcc2.name)
+        frappe.set_user(qs_user)
         record_contract_consultant_certification(
             ipcc2.name,
             owner_ipc_reference="OWN-2D-14",
@@ -811,6 +823,8 @@ class TestIPCSlice2D(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Certificate 14 contractual deductions",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", ipcc2.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(ipcc2.name)
         ipcc2.reload()
@@ -985,12 +999,17 @@ class TestIPCSlice2D(FrappeTestCase):
         ipc = prepare_ipc_calculation(hdr.name, add_days(d1, -5), d1, cutoff_date=d1)
         pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc.name)
         submit_ipc_for_certification(ipc.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(qs_user)
         record_consultant_certification(
             ipc.name,
             owner_ipc_reference="OWN-FC-1",
             owner_ipc_document=pdf.file_url,
             consultant_certified_date=d1,
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
         frappe.set_user(cm_user)
         approve_ipc_commercial(ipc.name)
         ipc.reload()
@@ -1307,3 +1326,702 @@ class TestIPCSlice2D(FrappeTestCase):
         frappe.set_user(partial_user)
         payload = ipc_api.get_ipc_register_report(filters={"boq_header": hdr_sa.name})
         self.assertEqual(payload["row_count"], 0)
+
+    def test_matching_foreign_currency_receivable_ar_reconciliation_live(self):
+        """100 USD @ 50, 40 USD (2,000 base) allocated -> 60 USD / 3,000 base remaining."""
+        users = self._setup_roles()
+        qs_user, se_user, fin_user, cm_user = (
+            users["qs_user"],
+            users["se_user"],
+            users["fin_user"],
+            users["cm_user"],
+        )
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value(
+            "Accounts Settings", "allow_multi_currency_invoices_against_single_party_account", 1
+        )
+        company_currency = frappe.db.get_value("Company", self.company, "default_currency") or "EGP"
+        self.assertNotEqual(company_currency, "USD")
+        abbr = frappe.db.get_value("Company", self.company, "abbr")
+        usd_account = f"Debtors USD - {abbr}"
+        if not frappe.db.exists("Account", usd_account):
+            parent = frappe.db.get_value(
+                "Account",
+                {"company": self.company, "is_group": 1, "account_name": ["like", "%Current Assets%"]},
+                "name",
+            ) or frappe.db.get_value(
+                "Account", {"company": self.company, "is_group": 1, "root_type": "Asset"}, "name"
+            )
+            frappe.get_doc(
+                {
+                    "doctype": "Account",
+                    "account_name": "Debtors USD",
+                    "company": self.company,
+                    "parent_account": parent,
+                    "account_type": "Receivable",
+                    "account_currency": "USD",
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+        usd_customer = "_Test IPC 2D USD Customer"
+        if not frappe.db.exists("Customer", usd_customer):
+            cust = frappe.get_doc(
+                {
+                    "doctype": "Customer",
+                    "customer_name": usd_customer,
+                    "default_currency": "USD",
+                    "customer_group": frappe.db.get_value("Customer Group", {}, "name"),
+                    "territory": frappe.db.get_value("Territory", {}, "name"),
+                }
+            )
+            cust.append("accounts", {"company": self.company, "account": usd_account})
+            cust.insert(ignore_permissions=True)
+        frappe.db.set_value("Project", self.project, "customer", usd_customer)
+
+        hdr, items, _ = self._make_locked_boq(
+            f"S2D Matching USD AR {frappe.generate_hash(length=4)}",
+            [{"title": "USD Package", "qty": 10, "rate": 10}],
+        )
+        prof, _adv, _init, _fin = self._setup_contract_profile(
+            hdr,
+            drafter=qs_user,
+            activator=cm_user,
+            contract_reference=f"FC-USD-{frappe.generate_hash(length=4)}",
+            with_policies=False,
+            customer=usd_customer,
+        )
+        frappe.set_user("Administrator")
+        prof.reload()
+        prof.currency = "USD"
+        prof.vat_rate_pct = "0"
+        prof.vat_withholding_applies = 0
+        prof.vat_regime = "Exempt / Other"
+        prof.vat_withholding_regime = "None"
+        prof.save(ignore_permissions=True)
+
+        from construction.services.ipc_service import (
+            approve_ipc_commercial,
+            create_opening_baseline_ipc,
+            lock_opening_baseline_ipc,
+            prepare_ipc_calculation,
+            record_consultant_certification,
+            submit_ipc_for_certification,
+            verify_opening_baseline_finance,
+        )
+
+        d0 = add_days(nowdate(), -15)
+        d1 = add_days(nowdate(), -5)
+        frappe.set_user(qs_user)
+        ipc0 = create_opening_baseline_ipc(hdr.name, d0)
+        frappe.set_user(fin_user)
+        verify_opening_baseline_finance(ipc0.name)
+        frappe.set_user(cm_user)
+        lock_opening_baseline_ipc(ipc0.name)
+        self._record_pm_lines(
+            hdr,
+            site_eng=se_user,
+            qs_eng=qs_user,
+            cutoff_date=d1,
+            lines=[
+                {
+                    "boq_item": items[0].name,
+                    "entry_mode": "Incremental",
+                    "entered_value": 10,
+                    "location_ref": "USD-AR",
+                    "percent_retention": "0",
+                }
+            ],
+        )
+        frappe.set_user(qs_user)
+        ipc = prepare_ipc_calculation(hdr.name, add_days(d1, -5), d1, cutoff_date=d1)
+        pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc.name)
+        submit_ipc_for_certification(ipc.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(qs_user)
+        record_consultant_certification(
+            ipc.name,
+            owner_ipc_reference="OWN-USD-AR-1",
+            owner_ipc_document=pdf.file_url,
+            consultant_certified_date=d1,
+        )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(cm_user)
+        approve_ipc_commercial(ipc.name)
+        ipc.reload()
+
+        income_acc, tax_acc = self._get_income_and_tax_accounts()
+        frappe.set_user(fin_user)
+        si = frappe.get_doc(
+            {
+                "doctype": "Sales Invoice",
+                "company": self.company,
+                "customer": usd_customer,
+                "project": self.project,
+                "currency": "USD",
+                "conversion_rate": 50.0,
+                "price_list_currency": "USD",
+                "plc_conversion_rate": 50.0,
+                "ignore_pricing_rule": 1,
+                "debit_to": usd_account,
+                "posting_date": nowdate(),
+                "due_date": add_days(nowdate(), 30),
+                "disable_rounded_total": 1,
+                "is_ipc_invoice": 1,
+                "ipc_summary": [{"source_certificate_type": "IPC Calculation", "ipc_calculation": ipc.name}],
+                "items": [
+                    {
+                        "item_code": self._make_service_item(),
+                        "qty": 1,
+                        "rate": 100.0,
+                        "income_account": income_acc,
+                        "is_progress_billing": 0,
+                    }
+                ],
+                "taxes": [
+                    {
+                        "charge_type": "Actual",
+                        "account_head": tax_acc,
+                        "description": "IPC Zero VAT",
+                        "tax_amount": 0.0,
+                    }
+                ],
+            }
+        ).insert()
+        si.submit()
+        si.reload()
+        self.assertEqual(si.party_account_currency, "USD")
+        self.assertEqual(Decimal(str(si.grand_total)), Decimal("100.00"))
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("100.00"))
+
+        from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+        frappe.set_user("Administrator")
+        pe = get_payment_entry("Sales Invoice", si.name, party_amount=40.0)
+        pe.paid_amount = 40.0
+        pe.received_amount = 2000.0
+        pe.source_exchange_rate = 50.0
+        pe.target_exchange_rate = 1.0
+        pe.reference_no = f"FX-USD-{frappe.generate_hash(length=6)}"
+        pe.reference_date = nowdate()
+        if pe.references:
+            pe.references[0].allocated_amount = 40.0
+        pe.insert(ignore_permissions=True)
+        pe.submit()
+        si.reload()
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("60.00"))
+
+        frappe.set_user(fin_user)
+        rep = query_report.run(
+            "IPC Register and Contract Financial Status",
+            filters={"company": self.company, "boq_header": hdr.name},
+        )
+        row = next(r for r in rep["result"] if r["certificate_name"] == ipc.name)
+        self.assertEqual(row["ar_currency"], "USD")
+        self.assertEqual(Decimal(str(row["ar_invoice_total"])), Decimal("100.00"))
+        self.assertEqual(Decimal(str(row["paid_amount"])), Decimal("40.00"))
+        self.assertEqual(Decimal(str(row["outstanding_amount"])), Decimal("60.00"))
+        self.assertEqual(row["has_reconciliation_mismatch"], 0)
+        cards = {c["label"]: c for c in rep["report_summary"]}
+        self.assertEqual(Decimal(str(cards["Total Invoiced Gross"]["value"])), Decimal("100.00"))
+        self.assertEqual(cards["Total Invoiced Gross"]["currency"], "USD")
+        self.assertEqual(Decimal(str(cards["Total Open AR Outstanding"]["value"])), Decimal("60.00"))
+        self.assertEqual(cards["Total Open AR Outstanding"]["currency"], "USD")
+
+        payload = ipc_api.get_ipc_register_report(filters={"company": self.company, "boq_header": hdr.name})
+        self.assertEqual(payload["mismatch_count"], 0)
+
+
+class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
+    """Live zero-cash JE after a native advance allocation on the synthetic rehearsal company."""
+
+    COMPANY = "ZZ-FD11-REH Contracting (SYNTHETIC)"
+    PROJECT_NAME = "ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)"
+    CUSTOMER = "ZZ-FD11-REH Employer Authority (SYNTHETIC)"
+
+    def setUp(self):
+        super().setUp()
+        frappe.set_user("Administrator")
+        self.company = self.COMPANY
+        self.project = frappe.db.get_value("Project", {"project_name": self.PROJECT_NAME}, "name")
+        self.assertIsNotNone(self.project)
+        self.assertIsNotNone(frappe.db.get_value("Company", self.company, "name"))
+
+    def _make_customer(self):
+        return self.CUSTOMER
+
+    def test_native_zero_cash_invoice_referenced_journal_entry_after_advance_allocation_live(self):
+        from construction.services.ipc_service import (
+            approve_ipc_commercial,
+            create_opening_baseline_ipc,
+            lock_opening_baseline_ipc,
+            prepare_ipc_calculation,
+            record_consultant_certification,
+            submit_ipc_for_certification,
+            verify_opening_baseline_finance,
+        )
+        from construction.services.ipc_settlement import get_ipc_settlement_requirements
+
+        users = self._setup_roles()
+        qs_user, se_user, fin_user, cm_user = (
+            users["qs_user"],
+            users["se_user"],
+            users["fin_user"],
+            users["cm_user"],
+        )
+
+        hdr, items, _ = self._make_locked_boq(
+            f"ZZ-FD11-REH ZC BOQ {frappe.generate_hash(length=4)}",
+            [{"title": "Zero Cash Package", "qty": 10, "rate": 100}],
+        )
+        prof, adv_pol, init_ret, _final_ret = self._setup_contract_profile(
+            hdr,
+            drafter=qs_user,
+            activator=cm_user,
+            contract_reference=f"ZC-{frappe.generate_hash(length=4)}",
+            with_policies=True,
+        )
+
+        frappe.set_user("Administrator")
+        prof.reload()
+        prof.vat_rate_pct = "0"
+        prof.vat_withholding_applies = 0
+        prof.vat_regime = "Exempt / Other"
+        prof.vat_withholding_regime = "None"
+        prof.save(ignore_permissions=True)
+        adv_pol.reload()
+        # Synthetic fixture setup before any approval: the rollup guard owns this field during
+        # governed IPC transitions, so seed the starting balance directly in the test transaction.
+        frappe.db.set_value(
+            "Advance Recovery Policy",
+            adv_pol.name,
+            {
+                "original_advance_amount": "200",
+                "recovery_percentage": "20",
+                "remaining_advance_balance": "200",
+                "opening_recovered_amount": "0",
+                "recovery_ceiling": "200",
+            },
+            update_modified=False,
+        )
+        init_ret.reload()
+        frappe.db.set_value("Retention Policy", init_ret.name, {"percentage": "10"}, update_modified=False)
+        adv_pol.reload()
+        init_ret.reload()
+
+        d0 = add_days(nowdate(), -10)
+        d1 = add_days(nowdate(), -2)
+        frappe.set_user(qs_user)
+        ipc0 = create_opening_baseline_ipc(hdr.name, d0)
+        frappe.set_user(fin_user)
+        verify_opening_baseline_finance(ipc0.name)
+        frappe.set_user(cm_user)
+        lock_opening_baseline_ipc(ipc0.name)
+
+        self._record_pm_lines(
+            hdr,
+            site_eng=se_user,
+            qs_eng=qs_user,
+            cutoff_date=d1,
+            lines=[
+                {
+                    "boq_item": items[0].name,
+                    "entry_mode": "Incremental",
+                    "entered_value": 10,
+                    "location_ref": "ZC-1",
+                    "percent_retention": "0",
+                }
+            ],
+        )
+
+        frappe.set_user(qs_user)
+        ipc = prepare_ipc_calculation(hdr.name, add_days(d0, 1), d1, cutoff_date=d1)
+        pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc.name)
+        submit_ipc_for_certification(ipc.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(qs_user)
+        record_consultant_certification(
+            ipc.name,
+            owner_ipc_reference="ZC-OWN-1",
+            owner_ipc_document=pdf.file_url,
+            consultant_certified_date=d1,
+            summary_overrides=[
+                {
+                    "component_type": "Advance Recovery",
+                    "owner_certified_amount": "200.00",
+                    "approved_amount": "200.00",
+                },
+                {
+                    "component_type": "Initial Retention",
+                    "owner_certified_amount": "100.00",
+                    "approved_amount": "100.00",
+                },
+            ],
+        )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(cm_user)
+        approve_ipc_commercial(ipc.name)
+        ipc.reload()
+
+        self.assertEqual(Decimal(str(ipc.approved_net_payable)), Decimal("700.00"))
+        mapping = {
+            row.component_type: row
+            for row in frappe.get_doc("IPC Financial Account Profile", self.company).accounts
+        }
+        retention_account = mapping["Initial Retention"].account
+        debit_to = frappe.db.get_value("Company", self.company, "default_receivable_account")
+        cash_account = frappe.db.get_value(
+            "Account",
+            {"company": self.company, "account_type": "Cash", "is_group": 0},
+            "name",
+        )
+
+        # A plain unallocated receipt: native ERPNext offers it to the invoice's advances grid.
+        frappe.set_user(fin_user)
+        advance_pe = frappe.get_doc(
+            {
+                "doctype": "Payment Entry",
+                "payment_type": "Receive",
+                "company": self.company,
+                "posting_date": nowdate(),
+                "party_type": "Customer",
+                "party": self.CUSTOMER,
+                "paid_from": debit_to,
+                "paid_to": cash_account,
+                "paid_amount": 200,
+                "received_amount": 200,
+                "reference_no": f"ZC-ADV-{frappe.generate_hash(length=4)}",
+                "reference_date": nowdate(),
+                "project": self.project,
+            }
+        ).insert()
+        advance_pe.submit()
+        advance_pe.reload()
+        self.assertEqual(Decimal(str(advance_pe.unallocated_amount)), Decimal("200.00"))
+
+        si = self._build_contract_sales_invoice(cert_doc=ipc, net_amount="1000.00", vat_amount="0.00")
+        si.insert()
+        si.set_advances()
+        advance_rows = [row for row in si.advances if row.reference_name == advance_pe.name]
+        self.assertEqual(len(advance_rows), 1)
+        self.assertEqual(Decimal(str(advance_rows[0].allocated_amount)), Decimal("200.00"))
+        si.submit()
+        si.reload()
+        self.assertEqual(Decimal(str(si.total_advance)), Decimal("200.00"))
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("800.00"))
+
+        evidence = frappe.get_all(
+            "IPC Advance Settlement Evidence",
+            filters={
+                "invoice": si.name,
+                "voucher_type": "Payment Entry",
+                "voucher_no": advance_pe.name,
+                "status": "Active",
+            },
+            fields=["name", "classification", "amount", "source_voucher_type", "source_voucher_no"],
+        )
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual(Decimal(str(evidence[0]["amount"])), Decimal("200.00"))
+        self.assertIn(
+            evidence[0]["classification"], ("Order Advance", "Separate Party Advance", "Unallocated Advance")
+        )
+
+        # Native invoice-referenced Journal Entry: mapped retention debit against AR, no cash row.
+        je = frappe.get_doc(
+            {
+                "doctype": "Journal Entry",
+                "voucher_type": "Journal Entry",
+                "company": self.company,
+                "posting_date": nowdate(),
+                "user_remark": f"ZC retention settlement for {si.name}",
+                "accounts": [
+                    {
+                        "account": retention_account,
+                        "debit_in_account_currency": 100,
+                        "credit_in_account_currency": 0,
+                        "user_remark": "IPC-COMPONENT::Initial Retention",
+                    },
+                    {
+                        "account": debit_to,
+                        "reference_type": "Sales Invoice",
+                        "reference_name": si.name,
+                        "party_type": "Customer",
+                        "party": self.CUSTOMER,
+                        "project": self.project,
+                        "debit_in_account_currency": 0,
+                        "credit_in_account_currency": 100,
+                    },
+                ],
+            }
+        )
+        je.insert()
+        je.submit()
+        si.reload()
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("700.00"))
+
+        requirements = get_ipc_settlement_requirements(si.name)
+        self.assertEqual(Decimal(str(requirements["advance_applied"])), Decimal("200.00"))
+        self.assertEqual(Decimal(str(requirements["outstanding_amount"])), Decimal("700.00"))
+        self.assertEqual(Decimal(str(requirements["component_used"]["Initial Retention"])), Decimal("100.00"))
+        self.assertEqual(Decimal(str(requirements["prior_settled_amount"])), Decimal("300.00"))
+
+        cash_rows = []
+        for row in je.accounts:
+            account_type = frappe.db.get_value("Account", row.account, "account_type")
+            if account_type in ("Bank", "Cash"):
+                cash_rows.append(row)
+        self.assertEqual(cash_rows, [])
+
+        gl = frappe.get_all(
+            "GL Entry",
+            filters={"voucher_type": "Journal Entry", "voucher_no": je.name, "is_cancelled": 0},
+            fields=["account", "debit", "credit", "party"],
+        )
+        debit = sum(Decimal(str(row.debit)) for row in gl)
+        credit = sum(Decimal(str(row.credit)) for row in gl)
+        self.assertEqual(debit, Decimal("100.00"))
+        self.assertEqual(credit, Decimal("100.00"))
+        self.assertFalse(any(row.account == cash_account for row in gl))
+
+    def _build_usd_profile_certificate(self, users, customer, tag):
+        from construction.services.ipc_service import (
+            approve_ipc_commercial,
+            create_opening_baseline_ipc,
+            lock_opening_baseline_ipc,
+            prepare_ipc_calculation,
+            record_consultant_certification,
+            submit_ipc_for_certification,
+            verify_opening_baseline_finance,
+        )
+
+        frappe.set_user("Administrator")
+        qs_user, se_user, fin_user, cm_user = (
+            users["qs_user"],
+            users["se_user"],
+            users["fin_user"],
+            users["cm_user"],
+        )
+        hdr, items, _ = self._make_locked_boq(
+            f"ZZ-FD11-REH FX {tag} {frappe.generate_hash(length=4)}",
+            [{"title": f"FX {tag} Package", "qty": 10, "rate": 10}],
+        )
+        prof, _adv, _init, _fin = self._setup_contract_profile(
+            hdr,
+            drafter=qs_user,
+            activator=cm_user,
+            contract_reference=f"FX-{tag}-{frappe.generate_hash(length=4)}",
+            with_policies=False,
+            customer=customer,
+        )
+        frappe.set_user("Administrator")
+        prof.reload()
+        prof.currency = "USD"
+        prof.vat_rate_pct = "0"
+        prof.vat_withholding_applies = 0
+        prof.vat_regime = "Exempt / Other"
+        prof.vat_withholding_regime = "None"
+        prof.save(ignore_permissions=True)
+
+        d0 = add_days(nowdate(), -12)
+        d1 = add_days(nowdate(), -3)
+        frappe.set_user(qs_user)
+        ipc0 = create_opening_baseline_ipc(hdr.name, d0)
+        frappe.set_user(fin_user)
+        verify_opening_baseline_finance(ipc0.name)
+        frappe.set_user(cm_user)
+        lock_opening_baseline_ipc(ipc0.name)
+        self._record_pm_lines(
+            hdr,
+            site_eng=se_user,
+            qs_eng=qs_user,
+            cutoff_date=d1,
+            lines=[
+                {
+                    "boq_item": items[0].name,
+                    "entry_mode": "Incremental",
+                    "entered_value": 10,
+                    "location_ref": tag,
+                    "percent_retention": "0",
+                }
+            ],
+        )
+        frappe.set_user(qs_user)
+        ipc = prepare_ipc_calculation(hdr.name, add_days(d1, -5), d1, cutoff_date=d1)
+        pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc.name)
+        submit_ipc_for_certification(ipc.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(qs_user)
+        record_consultant_certification(
+            ipc.name,
+            owner_ipc_reference=f"FX-OWN-{tag}",
+            owner_ipc_document=pdf.file_url,
+            consultant_certified_date=d1,
+        )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc.name)
+        frappe.set_user(cm_user)
+        approve_ipc_commercial(ipc.name)
+        return hdr, ipc.reload()
+
+    def _make_usd_invoice(self, ipc, customer, debit_to, currency_usd=True):
+        income_acc, tax_acc = self._get_income_and_tax_accounts()
+        frappe.set_user(self._zero_cash_fin_user)
+        si = frappe.get_doc(
+            {
+                "doctype": "Sales Invoice",
+                "company": self.company,
+                "customer": customer,
+                "project": self.project,
+                "currency": "USD",
+                "conversion_rate": 50.0,
+                "price_list_currency": "USD",
+                "plc_conversion_rate": 50.0,
+                "ignore_pricing_rule": 1,
+                "debit_to": debit_to,
+                "posting_date": nowdate(),
+                "due_date": add_days(nowdate(), 30),
+                "disable_rounded_total": 1,
+                "is_ipc_invoice": 1,
+                "ipc_summary": [{"source_certificate_type": "IPC Calculation", "ipc_calculation": ipc.name}],
+                "items": [
+                    {
+                        "item_code": self._make_service_item(),
+                        "qty": 1,
+                        "rate": 100.0,
+                        "income_account": income_acc,
+                        "is_progress_billing": 0,
+                    }
+                ],
+                "taxes": [
+                    {
+                        "charge_type": "Actual",
+                        "account_head": tax_acc,
+                        "description": "IPC Zero VAT",
+                        "tax_amount": 0.0,
+                    }
+                ],
+            }
+        ).insert()
+        si.submit()
+        si.reload()
+        return si
+
+    def test_egp_company_common_and_matching_fx_receivable_live(self):
+        """Required EGP evidence: 100 USD @ 50, 2,000 EGP allocated -> 3,000 EGP remaining."""
+        from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+        users = self._setup_roles()
+        self._zero_cash_fin_user = users["fin_user"]
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value(
+            "Accounts Settings", "allow_multi_currency_invoices_against_single_party_account", 1
+        )
+        egp_customer = self.CUSTOMER
+        egp_receivable = frappe.db.get_value("Company", self.company, "default_receivable_account")
+        usd_account = f"Debtors USD - {frappe.db.get_value('Company', self.company, 'abbr')}"
+        if not frappe.db.exists("Account", usd_account):
+            parent = frappe.db.get_value(
+                "Account", {"company": self.company, "is_group": 1, "root_type": "Asset"}, "name"
+            )
+            frappe.get_doc(
+                {
+                    "doctype": "Account",
+                    "account_name": "Debtors USD",
+                    "company": self.company,
+                    "parent_account": parent,
+                    "account_type": "Receivable",
+                    "account_currency": "USD",
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+        usd_customer = "_ZZ FD11 FX USD Customer"
+        if not frappe.db.exists("Customer", usd_customer):
+            cust = frappe.get_doc(
+                {
+                    "doctype": "Customer",
+                    "customer_name": usd_customer,
+                    "default_currency": "USD",
+                    "customer_group": frappe.db.get_value("Customer Group", {}, "name"),
+                    "territory": frappe.db.get_value("Territory", {}, "name"),
+                }
+            )
+            cust.append("accounts", {"company": self.company, "account": usd_account})
+            cust.insert(ignore_permissions=True)
+
+        # Common company-currency (EGP) receivable against a USD invoice.
+        hdr, ipc = self._build_usd_profile_certificate(users, egp_customer, "EGP-AR")
+        self.assertEqual(Decimal(str(ipc.approved_net_payable)), Decimal("100.00"))
+        frappe.db.set_value("Project", self.project, "customer", egp_customer)
+        si = self._make_usd_invoice(ipc, egp_customer, egp_receivable)
+        self.assertEqual(si.currency, "USD")
+        self.assertEqual(si.party_account_currency, "EGP")
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("5000.00"))
+        frappe.set_user("Administrator")
+        pe = get_payment_entry("Sales Invoice", si.name, party_amount=2000.0)
+        pe.paid_amount = 2000.0
+        pe.received_amount = 2000.0
+        pe.reference_no = f"FX-EGP-{frappe.generate_hash(length=6)}"
+        pe.reference_date = nowdate()
+        if pe.references:
+            pe.references[0].allocated_amount = 2000.0
+        pe.insert(ignore_permissions=True)
+        pe.submit()
+        si.reload()
+        self.assertEqual(Decimal(str(si.outstanding_amount)), Decimal("3000.00"))
+        frappe.set_user(users["fin_user"])
+        rep = query_report.run(
+            "IPC Register and Contract Financial Status",
+            filters={"company": self.company, "boq_header": hdr.name},
+        )
+        row = next(r for r in rep["result"] if r["certificate_name"] == ipc.name)
+        self.assertEqual(row["ar_currency"], "EGP")
+        self.assertEqual(Decimal(str(row["ar_invoice_total"])), Decimal("5000.00"))
+        self.assertEqual(Decimal(str(row["paid_amount"])), Decimal("2000.00"))
+        self.assertEqual(Decimal(str(row["outstanding_amount"])), Decimal("3000.00"))
+        self.assertEqual(row["has_reconciliation_mismatch"], 0)
+        cards = {c["label"]: c for c in rep["report_summary"]}
+        self.assertEqual(Decimal(str(cards["Total Invoiced Gross"]["value"])), Decimal("100.00"))
+        self.assertEqual(cards["Total Invoiced Gross"]["currency"], "USD")
+        self.assertEqual(Decimal(str(cards["Total Open AR Outstanding"]["value"])), Decimal("3000.00"))
+        self.assertEqual(cards["Total Open AR Outstanding"]["currency"], "EGP")
+
+        # Matching USD receivable against the same USD document currency.
+        hdr2, ipc2 = self._build_usd_profile_certificate(users, usd_customer, "USD-AR")
+        frappe.db.set_value("Project", self.project, "customer", usd_customer)
+        si2 = self._make_usd_invoice(ipc2, usd_customer, usd_account)
+        self.assertEqual(si2.party_account_currency, "USD")
+        self.assertEqual(Decimal(str(si2.outstanding_amount)), Decimal("100.00"))
+        frappe.set_user("Administrator")
+        pe2 = get_payment_entry("Sales Invoice", si2.name, party_amount=40.0)
+        pe2.paid_amount = 40.0
+        pe2.received_amount = 2000.0
+        pe2.source_exchange_rate = 50.0
+        pe2.target_exchange_rate = 1.0
+        pe2.reference_no = f"FX-USD-{frappe.generate_hash(length=6)}"
+        pe2.reference_date = nowdate()
+        if pe2.references:
+            pe2.references[0].allocated_amount = 40.0
+        pe2.insert(ignore_permissions=True)
+        pe2.submit()
+        si2.reload()
+        self.assertEqual(Decimal(str(si2.outstanding_amount)), Decimal("60.00"))
+        frappe.set_user(users["fin_user"])
+        rep2 = query_report.run(
+            "IPC Register and Contract Financial Status",
+            filters={"company": self.company, "boq_header": hdr2.name},
+        )
+        row2 = next(r for r in rep2["result"] if r["certificate_name"] == ipc2.name)
+        self.assertEqual(row2["ar_currency"], "USD")
+        self.assertEqual(Decimal(str(row2["ar_invoice_total"])), Decimal("100.00"))
+        self.assertEqual(Decimal(str(row2["paid_amount"])), Decimal("40.00"))
+        self.assertEqual(Decimal(str(row2["outstanding_amount"])), Decimal("60.00"))
+        self.assertEqual(row2["has_reconciliation_mismatch"], 0)
+        cards2 = {c["label"]: c for c in rep2["report_summary"]}
+        self.assertEqual(Decimal(str(cards2["Total Invoiced Gross"]["value"])), Decimal("100.00"))
+        self.assertEqual(cards2["Total Invoiced Gross"]["currency"], "USD")
+        self.assertEqual(Decimal(str(cards2["Total Open AR Outstanding"]["value"])), Decimal("60.00"))
+        self.assertEqual(cards2["Total Open AR Outstanding"]["currency"], "USD")

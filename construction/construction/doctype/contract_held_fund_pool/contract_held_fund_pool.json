@@ -1,0 +1,487 @@
+{
+  "actions": [],
+  "autoname": "naming_series:",
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "pool_key",
+    "status",
+    "company",
+    "project",
+    "customer",
+    "boq_header",
+    "commercial_profile",
+    "contract_reference",
+    "currency",
+    "company_currency",
+    "section_pool",
+    "rule_code",
+    "deduction_type",
+    "summary_bucket",
+    "pool_code",
+    "pool_name",
+    "accounting_class",
+    "release_rule_summary",
+    "section_ledger",
+    "receivable_account",
+    "cost_center",
+    "opening_booked_balance",
+    "opening_certified_balance",
+    "opening_as_of_date",
+    "opening_source",
+    "opening_reconciliation_reference",
+    "opening_evidence",
+    "opening_evidence_sha256",
+    "cutover",
+    "cutover_reference",
+    "schedule_hash",
+    "section_verification",
+    "prepared_by",
+    "prepared_on",
+    "opening_verified_by",
+    "opening_verified_on",
+    "opening_verification_hash",
+    "section_balances",
+    "booked_withholdings",
+    "settled_releases",
+    "active_reservations",
+    "available_amount",
+    "certified_cumulative",
+    "certified_awaiting_booking",
+    "certified_over_booked",
+    "gl_balance",
+    "reconciliation_difference",
+    "last_reconciled_on",
+    "last_reconciled_by",
+    "notes"
+  ],
+  "fields": [
+    {
+      "default": "CHFP-.#####",
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "CHFP-.#####",
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "pool_key",
+      "fieldtype": "Data",
+      "label": "Pool Key",
+      "length": 255,
+      "read_only": 1,
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "default": "Draft Opening",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Draft Opening\nActive\nClosed\nCancelled",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Company",
+      "options": "Company",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "project",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project",
+      "options": "Project",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_standard_filter": 1,
+      "label": "Customer",
+      "options": "Customer",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "boq_header",
+      "fieldtype": "Link",
+      "label": "BOQ Header",
+      "options": "BOQ Header",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Commercial Profile",
+      "options": "Contract Commercial Profile",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "contract_reference",
+      "fieldtype": "Data",
+      "label": "Contract Reference",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Contract Currency",
+      "options": "Currency",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "company_currency",
+      "fieldtype": "Link",
+      "label": "Company Currency",
+      "options": "Currency",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_pool",
+      "fieldtype": "Section Break",
+      "label": "Pool Definition"
+    },
+    {
+      "fieldname": "rule_code",
+      "fieldtype": "Data",
+      "label": "Rule Code",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "deduction_type",
+      "fieldtype": "Link",
+      "label": "Deduction Type",
+      "options": "Contract Deduction Type",
+      "read_only": 1
+    },
+    {
+      "fieldname": "summary_bucket",
+      "fieldtype": "Data",
+      "label": "Summary Bucket",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "pool_code",
+      "fieldtype": "Data",
+      "label": "Pool Code",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "pool_name",
+      "fieldtype": "Data",
+      "label": "Pool Name",
+      "read_only": 1
+    },
+    {
+      "fieldname": "accounting_class",
+      "fieldtype": "Data",
+      "label": "Accounting Class",
+      "read_only": 1
+    },
+    {
+      "fieldname": "release_rule_summary",
+      "fieldtype": "Small Text",
+      "label": "Release Rule Summary",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_ledger",
+      "fieldtype": "Section Break",
+      "label": "Ledger and Opening Reconciliation"
+    },
+    {
+      "fieldname": "receivable_account",
+      "fieldtype": "Link",
+      "label": "Pool Receivable Account",
+      "options": "Account",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "cost_center",
+      "fieldtype": "Link",
+      "label": "Cost Center",
+      "options": "Cost Center",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_booked_balance",
+      "fieldtype": "Currency",
+      "label": "Opening Booked Balance",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "description": "Certified cumulative amount at cutover. Used only to display certified-but-unbooked; never added to the booked balance.",
+      "fieldname": "opening_certified_balance",
+      "fieldtype": "Currency",
+      "label": "Opening Certified Balance",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_as_of_date",
+      "fieldtype": "Date",
+      "label": "Opening As Of Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "GL Reconciliation",
+      "fieldname": "opening_source",
+      "fieldtype": "Select",
+      "label": "Opening Source",
+      "options": "GL Reconciliation",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_reconciliation_reference",
+      "fieldtype": "Data",
+      "label": "Opening Reconciliation Reference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_evidence",
+      "fieldtype": "Attach",
+      "label": "Opening Reconciliation Evidence",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_evidence_sha256",
+      "fieldtype": "Data",
+      "label": "Opening Evidence SHA-256",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cutover",
+      "fieldtype": "Link",
+      "label": "Deduction Cutover",
+      "options": "Contract Deduction Cutover",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cutover_reference",
+      "fieldtype": "Data",
+      "label": "Cutover Reference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "schedule_hash",
+      "fieldtype": "Data",
+      "label": "Schedule Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_verification",
+      "fieldtype": "Section Break",
+      "label": "Opening Verification"
+    },
+    {
+      "fieldname": "prepared_by",
+      "fieldtype": "Link",
+      "label": "Prepared By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "prepared_on",
+      "fieldtype": "Datetime",
+      "label": "Prepared On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_verified_by",
+      "fieldtype": "Link",
+      "label": "Opening Verified By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_verified_on",
+      "fieldtype": "Datetime",
+      "label": "Opening Verified On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_verification_hash",
+      "fieldtype": "Data",
+      "label": "Opening Verification Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_balances",
+      "fieldtype": "Section Break",
+      "label": "Current Balances (reconciled)"
+    },
+    {
+      "fieldname": "booked_withholdings",
+      "fieldtype": "Currency",
+      "label": "Booked Withholdings",
+      "read_only": 1
+    },
+    {
+      "fieldname": "settled_releases",
+      "fieldtype": "Currency",
+      "label": "Settled Releases / Offsets",
+      "read_only": 1
+    },
+    {
+      "fieldname": "active_reservations",
+      "fieldtype": "Currency",
+      "label": "Active Reservations",
+      "read_only": 1
+    },
+    {
+      "fieldname": "available_amount",
+      "fieldtype": "Currency",
+      "label": "Available Amount",
+      "read_only": 1
+    },
+    {
+      "fieldname": "certified_cumulative",
+      "fieldtype": "Currency",
+      "label": "Certified Cumulative",
+      "read_only": 1
+    },
+    {
+      "fieldname": "certified_awaiting_booking",
+      "fieldtype": "Currency",
+      "label": "Certified Awaiting Booking",
+      "read_only": 1
+    },
+    {
+      "fieldname": "certified_over_booked",
+      "fieldtype": "Currency",
+      "label": "Certified Over Booked",
+      "read_only": 1
+    },
+    {
+      "fieldname": "gl_balance",
+      "fieldtype": "Currency",
+      "label": "GL Balance",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reconciliation_difference",
+      "fieldtype": "Currency",
+      "label": "GL Reconciliation Difference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_reconciled_on",
+      "fieldtype": "Datetime",
+      "label": "Last Reconciled On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_reconciled_by",
+      "fieldtype": "Link",
+      "label": "Last Reconciled By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Notes"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Held-Fund Pool",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "share": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant",
+      "share": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Contracts Manager",
+      "share": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Project Manager",
+      "share": 1
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Construction Owner",
+      "share": 1
+    },
+    {
+      "role": "QS Engineer",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1,
+      "report": 1,
+      "share": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "title_field": "pool_name",
+  "track_changes": 1
+}

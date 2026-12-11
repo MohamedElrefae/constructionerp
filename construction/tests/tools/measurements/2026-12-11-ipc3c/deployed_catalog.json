@@ -1,0 +1,52 @@
+{
+  "deployed_catalog": {
+    "catalog_rows": 20013,
+    "construction_catalog_rows": 2761,
+    "effective_samples": {
+      "Bank guarantee expiry reminder": "تذكير بانتهاء خطاب ضمان بنكي",
+      "Company '{0}' does not exist.": "الشركة '{0}' غير موجودة.",
+      "Desktop": "سطح المكتب",
+      "Guarantee event '{0}' does not exist.": "حدث الضمان '{0}' غير موجود.",
+      "Reduction request {0} does not exist.": "طلب التخفيض {0} غير موجود."
+    },
+    "missing_keys": 0,
+    "packaged_rows": 4337,
+    "po_keys": 2738,
+    "po_translation_mismatches": 0,
+    "site": "v16.localhost",
+    "total_ar_rows": 27041
+  },
+  "deployment": {
+    "command": "bench --site v16.localhost console < sync_commit.session (sync_translation_catalog(dry_run=False) + frappe.db.commit())",
+    "first_run": "created=3581 updated=6590",
+    "idempotent_rerun": "created=0 updated=0",
+    "post_state": {
+      "by_app": {
+        "construction": 2761,
+        "erpnext": 10748,
+        "frappe": 6504
+      },
+      "catalog_rows": 20013,
+      "packaged_rows": 4337,
+      "total_ar_rows": 27041
+    },
+    "pre_state": {
+      "by_app": {
+        "construction": 1525,
+        "erpnext": 8999,
+        "frappe": 5908
+      },
+      "catalog_rows": 16432,
+      "packaged_rows": 4337,
+      "total_ar_rows": 23460
+    }
+  },
+  "mo_catalog": {
+    "fresh_msgfmt_keys": 2151,
+    "key_set_equal": true,
+    "site_mo_keys": 2151,
+    "value_differences": "header only"
+  },
+  "recorded_utc": "2026-12-10T23:50:00Z",
+  "site": "v16.localhost"
+}

@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "component_type",
+  "account",
+  "cost_center"
+ ],
+ "fields": [
+  {
+   "fieldname": "component_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Component Type",
+   "options": "Gross Certified Work (Original)\nGross Certified Work (Variations)\nGross Certified Value (Total)\nStockpiled Materials (Net)\nMaterials Price Differences\nVAT Added\nVAT Withheld\nAdvance Recovery\nInitial Retention\nFinal Retention\nInsurance / Social Insurance\nTax Withholding\nPenalty / Liquidated Damages\nCommercial Adjustment\nOther Deductions / Additions\nTax Adjustment / Reference\nApproved Net Payable\nMargin with Banks (Restricted)\nBank LG Commissions Expense\nBank LG Liquidation Shortfall",
+   "reqd": 1
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "construction",
+ "name": "IPC Financial Account Mapping",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

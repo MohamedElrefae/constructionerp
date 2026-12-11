@@ -70,6 +70,7 @@ STUBBED_MODULE_NAMES = (
     "construction.services.boq_transaction_validation",
     "construction.services.feature_flags",
     "construction.services.scope_resolution",
+    "construction.services.ipc_settlement",
 )
 
 
@@ -342,6 +343,17 @@ def _load_production_modules():
         )
         _load_module("construction.overrides.scope_enforcement", overrides / "scope_enforcement.py")
 
+        # Slice 3A binds an IPC settlement guard to Journal Entry validate.  This BOQ
+        # fixture has no IPC invoice, so the guard's documented non-IPC path is a no-op;
+        # expose that path rather than pulling the full settlement stack into this harness.
+        ipc_settlement = types.ModuleType("construction.services.ipc_settlement")
+
+        def _validate_journal_entry(doc, method=None):
+            return None
+
+        ipc_settlement.validate_journal_entry = _validate_journal_entry
+        sys.modules["construction.services.ipc_settlement"] = ipc_settlement
+
         journal_project = None
         journal_project_error = None
         if JOURNAL_MODULE_PATH.is_file():
@@ -362,6 +374,7 @@ def _load_production_modules():
             scope_resolution=sys.modules["construction.services.scope_resolution"],
             boq_journal_project=journal_project,
             boq_journal_project_error=journal_project_error,
+            ipc_settlement=ipc_settlement,
         )
     finally:
         for name, previous in saved.items():
@@ -418,6 +431,7 @@ def journal_entry_validate_handlers(hooks_path=HOOKS_PATH):
 HANDLER_MODULES = {
     "construction.services.boq_transaction_validation": "boq_transaction_validation",
     "construction.services.boq_journal_project": "boq_journal_project",
+    "construction.services.ipc_settlement": "ipc_settlement",
 }
 
 BOQ_PROJECT = "PROJ-A"

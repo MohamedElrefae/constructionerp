@@ -28,6 +28,11 @@
     "prior_certified_cum_qty",
     "period_certified_qty",
     "current_certified_cum_qty",
+    "system_calculated_qty",
+    "owner_certified_qty",
+    "approved_qty",
+    "variance_owner_system_qty",
+    "variance_approved_system_qty",
     "uncertified_wip_qty",
     "over_under_qty",
     "percent_complete",
@@ -227,6 +232,34 @@
       "fieldtype": "Float",
       "in_list_view": 1,
       "label": "Current Certified Cum Qty (K)"
+    },
+    {
+      "fieldname": "system_calculated_qty",
+      "fieldtype": "Float",
+      "label": "System Calculated Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "owner_certified_qty",
+      "fieldtype": "Float",
+      "label": "Owner Certified Qty"
+    },
+    {
+      "fieldname": "approved_qty",
+      "fieldtype": "Float",
+      "label": "Approved Qty"
+    },
+    {
+      "fieldname": "variance_owner_system_qty",
+      "fieldtype": "Float",
+      "label": "Variance Owner - System Qty",
+      "read_only": 1
+    },
+    {
+      "fieldname": "variance_approved_system_qty",
+      "fieldtype": "Float",
+      "label": "Variance Approved - System Qty",
+      "read_only": 1
     },
     {
       "default": "0",

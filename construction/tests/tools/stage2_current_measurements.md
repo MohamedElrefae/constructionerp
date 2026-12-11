@@ -469,3 +469,126 @@ frozen counts could no longer be trusted. Re-measured with
 
 The `stage2-current-contract/2026-12-02-phase1` block is preserved verbatim
 under `previous_frozen_contract_kept_as_history`. **Review status: PENDING.**
+
+---
+
+## 2026-12-10 — re-measurement after Slice 3A IPC Settlement / Payment Reconciliation (M1L)
+
+Slice 3A added the shared settlement guard, advance-settlement evidence and
+financial-account-profile DocTypes, plus 162 localized Arabic source strings in
+`construction/locale/ar.po`. The approved CSV payload, vendor catalog baseline and
+inventory manifest are unchanged. Re-measured with
+`GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-07-phase2` |
+| gate | `catalog=2233 files=428 wrapped=1984 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, vendor catalog baseline, inventory manifest |
+| raw artifact | `construction/tests/tools/measurements/2026-12-10-slice3a/source_scan.txt` |
+| environment | shared checkout `develop` working tree; unpatched vendor (frappe `2871914b`), so the raw artifact records the expected `vendor-delta` line |
+
+The `stage2-current-contract/2026-12-07-phase2` (M1K) block is preserved verbatim
+under `previous_frozen_contract_kept_as_history`. **Review status: PENDING.**
+
+---
+
+## 2026-12-10 — Slice 3B localization completion (M1M)
+
+Slice 3B added the deduction-cutover and negative-supply-carry user-facing
+messages. The appended catalog block contained 183 empty `msgstr` entries,
+including truncated fragments of adjacent Python literals, four stale fragments
+and malformed rows copied from gate output. The completion pass replaced them
+with the full runtime strings and genuine Arabic translations (157 entries),
+added six pre-existing concatenated-literal messages surfaced by parser-based
+inventory, filled three pre-existing active empties used by the Slice 3B UI,
+removed the stale/malformed rows, and translated the remaining UI labels. Python extraction now parses source with `ast`, so implicit string
+concatenation is compared as the runtime key rather than as its first fragment.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-07-phase2` |
+| gate | `catalog=2414 files=445 wrapped=2165 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po` only |
+| source pins unchanged | manifest (file unchanged), approved CSV, vendor catalog baseline, inventory manifest |
+| raw artifact | `construction/tests/tools/measurements/2026-12-10-slice3b/source_scan.txt` |
+| remaining local errors | `manifest-stale`, `freshness-stale` (no authorized site collection performed; both artifacts retain their last real collection) and `vendor-delta` (unpatched local frappe `2871914b`) |
+
+The `stage2-current-contract/2026-12-07-phase2` (M1L) block is preserved verbatim
+under `previous_frozen_contract_kept_as_history`. **Review status: PENDING.**
+
+---
+
+## 2026-12-10 — Slice 3B principal-limit binding (M1N)
+
+The closure adds nine Arabic messages for the versioned principal-limit
+verification (legacy frozen-schedule mismatch, missing snapshot, signed-cap
+bridge and the generic verification failure), and records the current source
+scan. No historical evidence, contract root, HEAD binding or vendor pin was
+rewritten.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-07-phase2` |
+| gate | `catalog=2424 files=446 wrapped=2175 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins | not re-recorded in this slice (current-contract pins retain the prior review) |
+| raw artifact | `construction/tests/tools/measurements/2026-12-10-slice3b-principal/source_scan.txt` (sha256 `64961538ccb7cc1fd7c12633f916996a8f75c95f23f7f09a0fec1fe3ec06b2b1`) |
+| remaining local errors | `manifest-stale`, `freshness-stale` (the source changed; both artifacts retain their last real authorized-site collection) and `vendor-delta` (unpatched local frappe `2871914b`) |
+
+**Review status: PENDING** (builder measurement only; no owner/tester review and no
+`--update-baselines`).
+
+---
+
+## 2026-12-11 — IPC 3A/3B/3C localization closure (M1O)
+
+The uncommitted IPC 3A/3B/3C candidate added the settlement, deduction,
+held-fund and bank-guarantee source messages. `ar.po` and the localization
+manifest were re-recorded from live bytes; the approved CSV, vendor baseline
+and inventory manifest are unchanged. Re-measured with:
+
+`GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only`
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-11-ipc3c` |
+| gate | `catalog=2738 files=470 wrapped=2482 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, vendor catalog baseline, inventory manifest |
+| raw artifact | `construction/tests/tools/measurements/2026-12-11-ipc3c/source_scan.txt` |
+| environment | shared checkout `develop` HEAD `e83e3d5` with the uncommitted IPC 3A/3B/3C working tree; shared frappe `2871914b`, erpnext `7474d9e7` |
+| remaining local error | the expected `vendor-delta` only (shared frappe `2871914b` != pinned `af440917`); the isolated reference reconstructs the pinned vendor and exits 0 |
+
+The active `v16.localhost` app catalog was deployed with the authorized
+`sync_translation_catalog(dry_run=False)` path: the first committed run created
+3581 catalog rows and updated 6590 (site catalog 16432 -> 20013 rows; packaged
+rows 4337 unchanged), and the idempotent re-run recorded `created=0 updated=0`.
+The historical `stage2` evidence set is not rewritten; the current capture set is
+stored separately under
+`docs/ai/work-items/erp-arabic-bilingual-data/evidence/raw-logs/stage2-2026-12-11`
+and is validated with `--evidence-dir`.
+
+**Catalog and key validation.** M1R records the deployed catalog
+(`deployed_catalog.json`: 2738 PO keys, 0 missing, 0 `ct_po_translation`
+mismatches, site `.mo` keys equal to a fresh `msgfmt`); M1S records
+`msgfmt -c` exit 0, 1704 unique Python runtime keys with zero missing from the
+construction catalog plus `vendor_covered.txt`, and zero governed placeholder
+mismatches. The 588 empty singular entries are pre-existing catalog rows outside
+the 3A–3C delta; the gate contract does not require every historical entry to be
+translated.
+
+**Evidence-inclusive gate.** The current capture set was assembled into
+`docs/ai/work-items/erp-arabic-bilingual-data/evidence/raw-logs/stage2-2026-12-11`
+and validated with `--evidence-dir ... --expected-evidence-site v16.localhost`.
+The isolated pinned-vendor reference exits `0` (measurement M1Q); the shared
+checkout exits `1` with only the documented `vendor-delta`. The historical
+`raw-logs/stage2` set is untouched.
+
+The `stage2-current-contract/2026-12-07-phase2` frozen block is preserved
+verbatim under `previous_frozen_contract_kept_as_history`. **Review status:
+PENDING** (builder measurement only; no owner/tester review).

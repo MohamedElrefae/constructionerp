@@ -1,0 +1,117 @@
+{
+  "actions": [],
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "deduction_code",
+    "deduction_name_en",
+    "deduction_name_ar",
+    "accounting_class",
+    "summary_bucket",
+    "affects_taxable_base",
+    "is_releasable",
+    "lg_replacement_allowed",
+    "default_gl_account_role",
+    "description"
+  ],
+  "fields": [
+    {
+      "fieldname": "deduction_code",
+      "fieldtype": "Data",
+      "label": "Deduction Code",
+      "reqd": 1,
+      "unique": 1,
+      "in_list_view": 1,
+      "length": 40
+    },
+    {
+      "fieldname": "deduction_name_en",
+      "fieldtype": "Data",
+      "label": "Deduction Name (English)",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "deduction_name_ar",
+      "fieldtype": "Data",
+      "label": "Deduction Name (Arabic)"
+    },
+    {
+      "fieldname": "accounting_class",
+      "fieldtype": "Select",
+      "label": "Accounting Class",
+      "options": "Refundable / Releasable Held Fund\nAdvance Amortization\nTax / Authority Remittance Clearing\nNon-Refundable Backcharge / Expense\nContractual Addition",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "summary_bucket",
+      "fieldtype": "Select",
+      "label": "Summary Bucket",
+      "options": "Stockpiled Materials (Net)\nMaterials Price Differences\nVAT Added\nVAT Withheld\nAdvance Recovery\nInitial Retention\nFinal Retention\nInsurance / Social Insurance\nTax Withholding\nPenalty / Liquidated Damages\nCommercial Adjustment\nOther Deductions / Additions\nTax Adjustment / Reference",
+      "reqd": 1
+    },
+    {
+      "fieldname": "affects_taxable_base",
+      "fieldtype": "Check",
+      "label": "Affects Taxable Base"
+    },
+    {
+      "fieldname": "is_releasable",
+      "fieldtype": "Check",
+      "label": "Is Releasable"
+    },
+    {
+      "fieldname": "lg_replacement_allowed",
+      "fieldtype": "Check",
+      "label": "LG Replacement Allowed"
+    },
+    {
+      "fieldname": "default_gl_account_role",
+      "fieldtype": "Data",
+      "label": "Default GL Account Role"
+    },
+    {
+      "fieldname": "description",
+      "fieldtype": "Small Text",
+      "label": "Description"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Deduction Type",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Contracts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "autoname": "field:deduction_code",
+  "title_field": "deduction_name_en",
+  "search_fields": "deduction_name_en,deduction_name_ar"
+}

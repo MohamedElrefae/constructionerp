@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-07T17:28:05Z",
-    "contract_id": "stage2-current-contract/2026-12-07-phase2",
+    "latest_review_utc": "2026-12-10T23:45:00Z",
+    "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -150,9 +150,46 @@
           "json_labels": 89
         },
         "note": "Phase 2 IPC re-measurement (M1K): counters and ar.po / localization_manifest.json digests remeasured; review status PENDING."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-07-phase2",
+        "reviewed_utc": "2026-12-09T22:20:59Z",
+        "frozen_gate": {
+          "catalog": 2233,
+          "files": 428,
+          "wrapped": 1984,
+          "missing": 0,
+          "json_labels": 89
+        },
+        "note": "Slice 3A IPC settlement / payment reconciliation re-measurement (M1L): 162 Arabic source strings added; ar.po and localization_manifest.json digests remeasured; review status PENDING."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-07-phase2",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 2414,
+          "files": 445,
+          "wrapped": 2165,
+          "missing": 0,
+          "json_labels": 89
+        },
+        "note": "Slice 3B localization completion re-measurement (M1M): parser-based AST extraction joins implicit Python literals; 183 empty appended entries were translated/cleaned and 3 pre-existing active empties were filled; ar.po digest remeasured. No authorized site collection, so freshness/manifest remain environmental misses. Builder measurement only; owner/tester review pending."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
+        "reviewed_utc": "2026-12-10T23:45:00Z",
+        "frozen_gate": {
+          "catalog": 2738,
+          "files": 470,
+          "wrapped": 2482,
+          "missing": 0,
+          "json_labels": 89
+        },
+        "note": "Builder re-measurement for IPC 3A-3C localization closure (M1O). No owner/tester review claimed; review status PENDING. The prior 2026-12-07-phase2 frozen block is preserved under previous_frozen_contract_kept_as_history."
       }
     ],
-    "review_status": "PENDING — builder re-measurement recorded 2026-12-07 (M1K); no owner/tester review has occurred yet."
+    "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L) and 2026-12-10 (M1M); no owner/tester review has occurred yet."
   },
   "environment": {
     "working_directory": "/tmp/opencode/f44-bench/apps/construction",
@@ -634,14 +671,225 @@
         "json_labels": 89
       },
       "note": "Local measurement against the unpatched vendor (frappe 2871914b), so the recorded raw artifact contains the expected vendor-delta line; CI applies the reviewed private vendor divergence."
+    },
+    {
+      "id": "M1L",
+      "name": "Slice 3A IPC settlement / payment reconciliation catalog and source scan",
+      "command": "GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "artifact": "construction/tests/tools/measurements/2026-12-10-slice3a/source_scan.txt",
+      "artifact_sha256": "2b021072a99b566399163aa04e00c1a1c18d95bb7e29b4968f6d8a764db7dfa0",
+      "measured_utc": "2026-12-09T22:20:59Z",
+      "measured": {
+        "catalog": 2233,
+        "files": 428,
+        "wrapped": 1984,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "note": "Local measurement against the unpatched vendor (frappe 2871914b), so the recorded raw artifact contains the expected vendor-delta line; CI applies the reviewed private vendor divergence. The approved CSV, vendor pin, vendor baseline and inventory manifest are unchanged."
+    },
+    {
+      "id": "M1M",
+      "name": "Slice 3B localization completion catalog and source scan",
+      "command": "GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "artifact": "construction/tests/tools/measurements/2026-12-10-slice3b/source_scan.txt",
+      "artifact_sha256": "4d22f9a45a693978d912eaef27f4c6c129f9633d83b1d7590834f5afdd254427",
+      "measured_utc": "2026-12-10T13:20:00Z",
+      "measured": {
+        "catalog": 2414,
+        "files": 445,
+        "wrapped": 2165,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "note": "Parser-based (AST) extraction joins implicit Python literal concatenation so truncated fragments cannot satisfy extraction. The 183 empty appended entries were replaced by 157 genuine Arabic translations plus 6 pre-existing concatenated-literal messages, and 3 pre-existing active empties used by the Slice 3B UI; stale fragments and malformed gate-output rows were removed. Remaining local errors are manifest-stale and freshness-stale (no authorized site collection was performed) plus the expected vendor-delta. The approved CSV, vendor pin, vendor baseline and inventory manifest are unchanged."
+    },
+    {
+      "id": "M1N",
+      "name": "Slice 3B principal-limit binding source scan",
+      "command": "GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "artifact": "construction/tests/tools/measurements/2026-12-10-slice3b-principal/source_scan.txt",
+      "artifact_sha256": "64961538ccb7cc1fd7c12633f916996a8f75c95f23f7f09a0fec1fe3ec06b2b1",
+      "measured_utc": "2026-12-10T15:21:35Z",
+      "measured": {
+        "catalog": 2424,
+        "files": 446,
+        "wrapped": 2175,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "note": "Adds nine principal-limit verification messages to ar.po (Arabic). The only source-scan errors are the known freshness-stale and manifest-stale records (both retain their last authorized-site collection) and the expected vendor-delta (local frappe 2871914b vs pinned af440917). The frozen historical evidence contract and vendor pins were not rewritten."
+    },
+    {
+      "id": "M1O",
+      "what": "checker source-scan counts RE-MEASURED for the IPC 3A/3B/3C localization closure on the shared candidate",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 1,
+      "result": {
+        "catalog": 2738,
+        "files": 470,
+        "wrapped": 2482,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 1
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2738, \"csv_rows\": 4337, \"extract\": {\"files\": 470, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2482}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1",
+      "artifact": "construction/tests/tools/measurements/2026-12-11-ipc3c/source_scan.txt",
+      "artifact_sha256": "890ae42433681a01bad898dedae0dfdd8ba5fd14a1eebaa8e8935b1fa1f90c8e",
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "e83e3d5fd460c35611932eb9b7d75a5aeec67b3c",
+        "vendor_head": {
+          "frappe": "2871914b69b6e14a4b023d9b7cc52dc3e269cc1b",
+          "erpnext": "7474d9e786277383de1242ab882f16856d17a9c9"
+        },
+        "measured_utc": "2026-12-10T23:45:00Z",
+        "notes": [
+          "The single error is the expected vendor-delta: the shared bench frappe tree is at 2871914b while the reviewed pin is af440917. The catalog bytes are identical; the isolated reference reconstructs the pinned commit and exits 0.",
+          "The manifest and freshness evidence were re-recorded from live bytes after the committed site catalog sync; no vendor baseline or vendor inventory was re-pinned. The final manifest content digest is 96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca."
+        ]
+      }
+    },
+    {
+      "id": "M1P",
+      "what": "isolated pinned-vendor reference re-run of the same source scan (M1O) without modifying the shared bench vendor trees or the pinned vendor baseline",
+      "command": "cd /tmp/opencode/ipc3c-ref-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 0,
+      "result": {
+        "catalog": 2738,
+        "files": 470,
+        "wrapped": 2482,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 0
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2738, \"csv_rows\": 4337, \"extract\": {\"files\": 470, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2482}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=0",
+      "artifact": "construction/tests/tools/measurements/2026-12-11-ipc3c/reference_source_scan.txt",
+      "artifact_sha256": "7740842c1a2f792ae5a6cd920c19136e7d37b4bedddef415ecfcd39828c74fe0",
+      "measurement_environment": {
+        "root": "/tmp/opencode/ipc3c-ref-bench/apps/construction",
+        "app_head": "e83e3d5fd460c35611932eb9b7d75a5aeec67b3c",
+        "vendor_head": {
+          "frappe": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+          "erpnext": "7474d9e786277383de1242ab882f16856d17a9c9"
+        },
+        "frappe_reconstruction": "private Pillow 13 divergence reconstructed locally from .github/ci/vendor_patches/frappe-pillow13-vendor-divergence.json + the recorded commit object; no remote fetch, no shared-tree write",
+        "measured_utc": "2026-12-10T23:45:00Z",
+        "notes": [
+          "The construction working tree was copied byte-for-byte from the shared candidate; only the two vendor siblings and the root path differ from M1O.",
+          "This run exits 0 with the same counts, proving the remaining shared-candidate vendor-delta is an environment discrepancy, not a source or catalog defect."
+        ]
+      }
+    },
+    {
+      "id": "M1Q",
+      "what": "isolated pinned-vendor reference execution of the evidence-inclusive full localization gate over the regenerated current capture set",
+      "command": "cd /tmp/opencode/ipc3c-ref-bench/apps/construction && python3 scripts/check_localization_gates.py --evidence-dir docs/ai/work-items/erp-arabic-bilingual-data/evidence/raw-logs/stage2-2026-12-11 --expected-evidence-site v16.localhost",
+      "exit_code": 0,
+      "result": {
+        "catalog": 2738,
+        "files": 470,
+        "wrapped": 2482,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 0
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2738, \"csv_rows\": 4337, \"extract\": {\"files\": 470, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2482}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=0",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-11-ipc3c/reference_full_gate.txt",
+          "sha256": "7740842c1a2f792ae5a6cd920c19136e7d37b4bedddef415ecfcd39828c74fe0"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-11-ipc3c/reference_evidence_index.txt",
+          "sha256": "c83fa1dc91f3bb55b1e0fa82da9221858f237a0240b8d61a0b5fd10dbf24303a"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/tmp/opencode/ipc3c-ref-bench/apps/construction",
+        "app_head": "e83e3d5fd460c35611932eb9b7d75a5aeec67b3c",
+        "vendor_head": {
+          "frappe": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+          "erpnext": "7474d9e786277383de1242ab882f16856d17a9c9"
+        },
+        "measured_utc": "2026-12-10T23:49:00Z",
+        "notes": [
+          "The current capture set is validated from a root whose only differences from the shared candidate are the two vendor siblings and the root path; the construction working tree bytes and HEAD are identical.",
+          "On the shared candidate the same gate exits 1 with only vendor-delta; the reference exits 0."
+        ]
+      }
+    },
+    {
+      "id": "M1R",
+      "what": "authorized deployed-catalog measurement on v16.localhost after the committed app catalog sync",
+      "command": "bench --site v16.localhost console (deployed_check_module) + sync_translation_catalog(dry_run=False)",
+      "exit_code": 0,
+      "result": {
+        "po_keys": 2738,
+        "construction_catalog_rows": 2761,
+        "missing_keys": 0,
+        "po_translation_mismatches": 0,
+        "packaged_rows": 4337,
+        "catalog_rows": 20013,
+        "site_mo_keys_equal": true
+      },
+      "artifact": "construction/tests/tools/measurements/2026-12-11-ipc3c/deployed_catalog.json",
+      "artifact_sha256": "1a64bcc639599b0a905e5a86bc74b1343a2411994abe99c81bca6a0cdbc983b1",
+      "measurement_environment": {
+        "site": "v16.localhost",
+        "pre_catalog_rows": 16432,
+        "post_catalog_rows": 20013,
+        "pre_total_ar_rows": 23460,
+        "post_total_ar_rows": 27041,
+        "measured_utc": "2026-12-10T23:50:00Z"
+      }
+    },
+    {
+      "id": "M1S",
+      "what": "ar.po msgfmt, full Python runtime-key coverage, and governed placeholder validation",
+      "command": "msgfmt -c -o /tmp/opencode/ar.validate.mo construction/locale/ar.po; AST extraction of construction/**/*.py plus vendor_covered.txt",
+      "exit_code": 0,
+      "result": {
+        "po_entries": 2738,
+        "fuzzy": 0,
+        "msgfmt_exit": 0,
+        "python_unique_keys": 1704,
+        "missing_from_construction_and_vendor": 0,
+        "gate_rule_placeholder_mismatches": 0,
+        "strict_duplicate_aware_observation": 1
+      },
+      "artifact": "construction/tests/tools/measurements/2026-12-11-ipc3c/key_placeholder_validation.json",
+      "artifact_sha256": "f4912591b7353fa702b537b0df0c928d9248f5359da07a86b7d3021e5ef7cc25",
+      "measurement_environment": {
+        "measured_utc": "2026-12-10T23:50:00Z",
+        "note": "The five Python keys outside the construction catalog are vendor-covered (Yes/No/Login required/Project/Status). The one strict duplicate-aware observation is a source string that repeats {1}; the governed gate uses the unique placeholder set and passes."
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-07-phase2",
+    "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
     "gate": {
-      "catalog": 2071,
-      "files": 419,
-      "wrapped": 1826,
+      "catalog": 2738,
+      "files": 470,
+      "wrapped": 2482,
       "missing": 0,
       "json_labels": 89
     },
@@ -667,16 +915,15 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "b3cdb9fb279f53eec48d3663b24a5ca8ca5d95a1e3c3c1045b05873f301ab1dd",
+      "construction/locale/ar.po": "a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-      "construction/data/localization/localization_manifest.json": "c54cdfea51d3188e5e78f17def33af8dbb240e10a5cbfd742f555fb08d2023f0",
+      "construction/data/localization/localization_manifest.json": "96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
       "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
     },
     "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
-    "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
-    "reconciled_utc": "2026-12-07T17:28:05Z",
-    "reconciliation_note": "Re-measured after Phase 2 IPC (develop a9ff3fa, 0a9a299, 2b31fed, b6ee161). catalog moved 1516 -> 2071, files 370 -> 419, wrapped 1298 -> 1826, json_labels 80 -> 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only; the only gate error was the expected local vendor-delta (frappe HEAD 2871914b != pinned af440917)."
+    "reconciled_utc": "2026-12-10T23:45:00Z",
+    "reconciliation_note": "Re-measured for the IPC 3A-3C localization closure. catalog 2414 -> 2738, files 445 -> 470, wrapped 2165 -> 2482, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. The local shared frappe HEAD remains 2871914b, so the local source scan records the expected vendor-delta; the isolated reference reconstructs af440917 and exits 0. Review status PENDING. The authorized site catalog sync (3581 created / 6590 updated on first committed run, 0/0 afterwards) was deployed before the final freshness/manifest re-record; packaged rows and runtime digest are unchanged."
   },
   "previous_frozen_contract_kept_as_history": [
     {
@@ -1098,6 +1345,90 @@
       "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
       "reconciled_utc": "2026-11-25T16:50:00Z",
       "reconciliation_note": "Re-measured after D-A1 Option 3 strict exclusivity (develop 83b2ed4 plus 2026-11-25 D-A1 Option 3 changes). catalog moved 1298 -> 1302, files stays 351, wrapped moved 1094 -> 1098, json_labels stays 80, missing stays 0. Freshness evidence collected on disposable non-production lab p3-lab.localhost (/tmp/p3-isolated.pmpttI/sites). Source pins re-recorded for ar.po and localization_manifest.json only."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-07-phase2",
+      "gate": {
+        "catalog": 2071,
+        "files": 419,
+        "wrapped": 1826,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "b3cdb9fb279f53eec48d3663b24a5ca8ca5d95a1e3c3c1045b05873f301ab1dd",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/localization/localization_manifest.json": "c54cdfea51d3188e5e78f17def33af8dbb240e10a5cbfd742f555fb08d2023f0",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
+      "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
+      "reconciled_utc": "2026-12-07T17:28:05Z",
+      "reconciliation_note": "Re-measured after Phase 2 IPC (develop a9ff3fa, 0a9a299, 2b31fed, b6ee161). catalog moved 1516 -> 2071, files 370 -> 419, wrapped 1298 -> 1826, json_labels 80 -> 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only; the only gate error was the expected local vendor-delta (frappe HEAD 2871914b != pinned af440917)."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-07-phase2",
+      "gate": {
+        "catalog": 2414,
+        "files": 445,
+        "wrapped": 2165,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "14105358a9917a9810b302a78b999d5de88a7f07f5e81b5c066cd0fbc6ba5b3e",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/localization/localization_manifest.json": "86a2d627521e44b4ddd082c5eab99aa587d5af1a3c1a1cff70a69f36eac0bcbe",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
+      "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
+      "reconciled_utc": "2026-12-07T17:28:05Z",
+      "reconciliation_note": "Re-measured after Phase 2 IPC (develop a9ff3fa, 0a9a299, 2b31fed, b6ee161). catalog moved 1516 -> 2071, files 370 -> 419, wrapped 1298 -> 1826, json_labels 80 -> 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only; the only gate error was the expected local vendor-delta (frappe HEAD 2871914b != pinned af440917)."
     }
   ],
   "historical_expectation_kept_separate": {

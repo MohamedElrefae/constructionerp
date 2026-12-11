@@ -1,0 +1,208 @@
+{
+  "actions": [],
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "rule_code",
+    "sequence",
+    "deduction_type",
+    "summary_bucket",
+    "calculation_method",
+    "trigger_cadence",
+    "formula_mode",
+    "base_reference",
+    "basis_amount_used",
+    "applied_rate_or_fixed",
+    "prior_approved_cum_amount",
+    "system_cum_amount",
+    "owner_cum_amount",
+    "approved_cum_amount",
+    "period_system_amount",
+    "period_owner_amount",
+    "period_approved_amount",
+    "variance_amount",
+    "variance_reason_code",
+    "variance_reason",
+    "supporting_evidence",
+    "held_fund_pool",
+    "occurrence_key",
+    "occurrence_state",
+    "triggered",
+    "trigger_reason",
+    "override_policy",
+    "affects_taxable_base",
+    "audit_json",
+    "rule_version"
+  ],
+  "fields": [
+    {
+      "fieldname": "rule_code",
+      "fieldtype": "Data",
+      "label": "Rule Code",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "sequence",
+      "fieldtype": "Int",
+      "label": "Sequence"
+    },
+    {
+      "fieldname": "deduction_type",
+      "fieldtype": "Link",
+      "label": "Deduction Type",
+      "options": "Contract Deduction Type"
+    },
+    {
+      "fieldname": "summary_bucket",
+      "fieldtype": "Select",
+      "label": "Summary Bucket",
+      "options": "Stockpiled Materials (Net)\nMaterials Price Differences\nVAT Added\nVAT Withheld\nAdvance Recovery\nInitial Retention\nFinal Retention\nInsurance / Social Insurance\nTax Withholding\nPenalty / Liquidated Damages\nCommercial Adjustment\nOther Deductions / Additions\nTax Adjustment / Reference"
+    },
+    {
+      "fieldname": "calculation_method",
+      "fieldtype": "Data",
+      "label": "Calculation Method"
+    },
+    {
+      "fieldname": "trigger_cadence",
+      "fieldtype": "Data",
+      "label": "Trigger Cadence"
+    },
+    {
+      "fieldname": "formula_mode",
+      "fieldtype": "Data",
+      "label": "Formula Mode"
+    },
+    {
+      "fieldname": "base_reference",
+      "fieldtype": "Data",
+      "label": "Base Reference"
+    },
+    {
+      "fieldname": "basis_amount_used",
+      "fieldtype": "Currency",
+      "label": "Basis Amount Used"
+    },
+    {
+      "fieldname": "applied_rate_or_fixed",
+      "fieldtype": "Data",
+      "label": "Applied Rate or Fixed"
+    },
+    {
+      "fieldname": "prior_approved_cum_amount",
+      "fieldtype": "Currency",
+      "label": "Prior Approved Cumulative"
+    },
+    {
+      "fieldname": "system_cum_amount",
+      "fieldtype": "Currency",
+      "label": "System Cumulative"
+    },
+    {
+      "fieldname": "owner_cum_amount",
+      "fieldtype": "Currency",
+      "label": "Owner Cumulative"
+    },
+    {
+      "fieldname": "approved_cum_amount",
+      "fieldtype": "Currency",
+      "label": "Approved Cumulative"
+    },
+    {
+      "fieldname": "period_system_amount",
+      "fieldtype": "Currency",
+      "label": "Period System"
+    },
+    {
+      "fieldname": "period_owner_amount",
+      "fieldtype": "Currency",
+      "label": "Period Owner"
+    },
+    {
+      "fieldname": "period_approved_amount",
+      "fieldtype": "Currency",
+      "label": "Period Approved"
+    },
+    {
+      "fieldname": "variance_amount",
+      "fieldtype": "Currency",
+      "label": "Variance Amount"
+    },
+    {
+      "fieldname": "variance_reason_code",
+      "fieldtype": "Select",
+      "label": "Variance Reason Code",
+      "options": "\nConsultant Disputed Qty\nRate Pending\nOwner Deduction Format\nRetention Adjustment\nRounding\nCommittee Cap\nAdvance Adjustment\nOther"
+    },
+    {
+      "fieldname": "variance_reason",
+      "fieldtype": "Small Text",
+      "label": "Variance Reason"
+    },
+    {
+      "fieldname": "supporting_evidence",
+      "fieldtype": "Attach",
+      "label": "Supporting Evidence"
+    },
+    {
+      "fieldname": "held_fund_pool",
+      "fieldtype": "Data",
+      "label": "Held Fund Pool"
+    },
+    {
+      "fieldname": "occurrence_key",
+      "fieldtype": "Data",
+      "label": "Occurrence Key"
+    },
+    {
+      "fieldname": "occurrence_state",
+      "fieldtype": "Data",
+      "label": "Occurrence State"
+    },
+    {
+      "fieldname": "triggered",
+      "fieldtype": "Check",
+      "label": "Triggered"
+    },
+    {
+      "fieldname": "trigger_reason",
+      "fieldtype": "Data",
+      "label": "Trigger Reason"
+    },
+    {
+      "fieldname": "override_policy",
+      "fieldtype": "Data",
+      "label": "Override Policy"
+    },
+    {
+      "fieldname": "affects_taxable_base",
+      "fieldtype": "Check",
+      "label": "Affects Taxable Base"
+    },
+    {
+      "fieldname": "audit_json",
+      "fieldtype": "Long Text",
+      "label": "Signed Audit Lines JSON"
+    },
+    {
+      "fieldname": "rule_version",
+      "fieldtype": "Data",
+      "label": "Rule Version"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Deduction Line",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

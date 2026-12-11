@@ -867,6 +867,15 @@ def _workflow_runtime():
             sys.modules.pop(mod_name, None)
 
 
+def _verify_regular_finance(rt, doctype: str, name: str):
+    previous = rt.frappe.session.user
+    rt.frappe.session.user = "fin@test"
+    try:
+        return rt.ipc_service.verify_ipc_finance(doctype, name)
+    finally:
+        rt.frappe.session.user = previous
+
+
 class TestIPCWorkflowOffline(unittest.TestCase):
     def _seed_contract_actors(self, env: _InMemoryFrappeEnv):
         env.add_user("qs@test", ["QS Engineer", "Project Manager"])
@@ -1111,6 +1120,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             svc.submit_contract_certificate(cert1.name)
             pdf1 = self._attach_pdf(env, "IPC Contract Certificate", cert1.name, "WT-IPC-001")
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.record_contract_consultant_certification(
                 cert1.name,
                 owner_ipc_reference="OWNER-WT-001",
@@ -1127,9 +1137,11 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             # Administrator without Commercial role blocked; preparer blocked by SoD
             frappe.session.user = "Administrator"
             with self.assertRaises(frappe.PermissionError):
+                _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
                 svc.approve_contract_certificate_commercial(cert1.name)
 
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.approve_contract_certificate_commercial(cert1.name)
             cert1.reload()
             self.assertEqual(cert1.status, "Commercial Approved")
@@ -1255,6 +1267,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             svc.submit_contract_certificate(cert2.name)
             pdf2 = self._attach_pdf(env, "IPC Contract Certificate", cert2.name, "WT-IPC-002")
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert2.name)
             svc.record_contract_consultant_certification(
                 cert2.name,
                 owner_ipc_reference="OWNER-WT-002",
@@ -1268,6 +1281,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                 ],
             )
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert2.name)
             svc.approve_contract_certificate_commercial(cert2.name)
             cert2.reload()
 
@@ -1448,6 +1462,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             # Step 2: Consultant reconciliation ALSO preserves per-node rates & reproduces -18,000.00
             svc.submit_ipc_for_certification(ipc1.name)
             pdf1 = self._attach_pdf(env, "IPC Calculation", ipc1.name, "MR-IPC-1")
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWNER-MR-001",
@@ -1472,6 +1487,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                 '[{"from_qty":"0","to_qty":"7200","qty":"7200","rate":"1250"}]'
             )
             svc.submit_ipc_for_certification(ipc1.name)
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWNER-MR-001-CAPPED",
@@ -1500,6 +1516,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             # Commercial approval never lets Engine B/C override approved_value
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.approve_ipc_commercial(ipc1.name)
             ipc1.reload()
             self.assertEqual(ipc1.status, "Commercial Approved")
@@ -1698,6 +1715,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             svc.submit_contract_certificate(cert_a1.name)
             pdf_a1 = self._attach_pdf(env, "IPC Contract Certificate", cert_a1.name, "CTR-A-1")
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert_a1.name)
             svc.record_contract_consultant_certification(
                 cert_a1.name,
                 owner_ipc_reference="CTR-A-001",
@@ -1705,6 +1723,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                 consultant_certified_date="2026-01-31",
             )
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert_a1.name)
             svc.approve_contract_certificate_commercial(cert_a1.name)
             cert_a1.reload()
             cert_b1.reload()
@@ -1911,6 +1930,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             # Reconciliation preserves the exact same distinction across snapshot reload
             svc.submit_ipc_for_certification(ipc1.name)
             pdf = self._attach_pdf(env, "IPC Calculation", ipc1.name, "RATE-IPC-1")
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWNER-RATE-001",
@@ -2007,6 +2027,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             cert1 = svc.prepare_contract_certificate(["BOQ-POL-A1", "BOQ-POL-A2"], "2026-01-02", "2026-01-31")
             svc.submit_contract_certificate(cert1.name)
             pdf = self._attach_pdf(env, "IPC Contract Certificate", cert1.name, "POL-A-1")
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.record_contract_consultant_certification(
                 cert1.name,
                 owner_ipc_reference="OWNER-POL-A-001",
@@ -2018,6 +2039,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                 ],
             )
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.approve_contract_certificate_commercial(cert1.name)
 
             self.assertEqual(
@@ -2127,6 +2149,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             cert1 = svc.prepare_contract_certificate(["BOQ-GOV-SA", "BOQ-GOV-TA"], "2026-01-02", "2026-01-31")
             svc.submit_contract_certificate(cert1.name)
             pdf1 = self._attach_pdf(env, "IPC Contract Certificate", cert1.name, "GOV-NEG-1")
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.record_contract_consultant_certification(
                 cert1.name,
                 owner_ipc_reference="OWNER-GOV-NEG-1",
@@ -2211,6 +2234,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             pdf1 = self._attach_pdf(env, "IPC Calculation", ipc1.name, "CAP-S1")
 
             # Case 1a & 1b: Retain 25 m3 cap when committee_cap_qty omitted
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="CAP-S1-RETAIN",
@@ -2226,6 +2250,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             self.assertEqual(Decimal(row1.uncertified_wip_qty), Decimal("15"))
             self.assertLess(Decimal(row1.cap_artifact), Decimal("0"))
 
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="CAP-S1-RETAIN-EMPTY-OV",
@@ -2240,6 +2265,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             # Case 2: Clear cap without replacement current_certified_cum_qty recalculates from 40 m3
             with self.assertRaises(frappe.ValidationError):
+                _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
                 svc.record_consultant_certification(
                     ipc1.name,
                     owner_ipc_reference="CAP-S1-CLEAR-NOREASON",
@@ -2247,6 +2273,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                     consultant_certified_date="2026-01-31",
                     item_overrides=[{"boq_item": "ITEM-BOQ-CAP-S1", "committee_cap_qty": None}],
                 )
+            _verify_regular_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="CAP-S1-CLEAR-RECALC",
@@ -2278,6 +2305,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             ipc2 = svc.prepare_ipc_calculation("BOQ-CAP-S2", "2026-01-02", "2026-01-31")
             svc.submit_ipc_for_certification(ipc2.name)
             pdf2 = self._attach_pdf(env, "IPC Calculation", ipc2.name, "CAP-S2")
+            _verify_regular_finance(rt, "IPC Calculation", ipc2.name)
             svc.record_consultant_certification(
                 ipc2.name,
                 owner_ipc_reference="CAP-S2-CAPPED",
@@ -2295,6 +2323,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             ipc2.reload()
             self.assertEqual(ipc2.items[0].committee_cap_applied, 1)
             self.assertEqual(Decimal(ipc2.items[0].approved_value), Decimal("19625.00"))
+            _verify_regular_finance(rt, "IPC Calculation", ipc2.name)
             svc.record_consultant_certification(
                 ipc2.name,
                 owner_ipc_reference="CAP-S2-UNCAPPED",
@@ -2325,6 +2354,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             svc.submit_ipc_for_certification(ipc3.name)
             pdf3 = self._attach_pdf(env, "IPC Calculation", ipc3.name, "CAP-S3")
             with self.assertRaises(frappe.ValidationError):
+                _verify_regular_finance(rt, "IPC Calculation", ipc3.name)
                 svc.record_consultant_certification(
                     ipc3.name,
                     owner_ipc_reference="CAP-S3-NO-REASON",
@@ -2343,6 +2373,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             self.assertEqual(ipc3.items[0].committee_cap_applied, 1)
             self.assertEqual(Decimal(ipc3.items[0].committee_cap_qty), Decimal("25.000000000"))
 
+            _verify_regular_finance(rt, "IPC Calculation", ipc3.name)
             svc.record_consultant_certification(
                 ipc3.name,
                 owner_ipc_reference="CAP-S3-DOC-OVERRIDE",
@@ -2370,6 +2401,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                 "Committee cap cleared; consultant certifies 25 m3 pending core test",
             )
             with self.assertRaises(frappe.ValidationError):
+                _verify_regular_finance(rt, "IPC Calculation", ipc3.name)
                 svc.record_consultant_certification(
                     ipc3.name,
                     owner_ipc_reference="CAP-S3-WIPE-REASON",
@@ -2384,6 +2416,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                     ],
                 )
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Calculation", ipc3.name)
             svc.approve_ipc_commercial(ipc3.name)
             ipc3.reload()
             self.assertEqual(ipc3.items[0].override_approver, "comm@test")
@@ -2423,6 +2456,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             m_ca_name = next(m.ipc_calculation for m in cert1.members if m.boq_header == "BOQ-CAP-CA")
 
             # Case 1: retain 25 cap on contract member
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.record_contract_consultant_certification(
                 cert1.name,
                 owner_ipc_reference="CAP-CC-RETAIN",
@@ -2434,6 +2468,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             self.assertEqual(Decimal(m_ca.items[0].approved_value), Decimal("19625.00"))
 
             # Case 2: clear via empty string -> recalculate from 40 m3
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.record_contract_consultant_certification(
                 cert1.name,
                 owner_ipc_reference="CAP-CC-CLEAR",
@@ -2458,6 +2493,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
 
             # Fresh contract bundle for clean Case 3 contract assertion
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert1.name)
             svc.approve_contract_certificate_commercial(cert1.name)
             self._seed_contract_bundle(
                 env,
@@ -2483,6 +2519,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             svc.submit_contract_certificate(cert2.name)
             pdf_cc2 = self._attach_pdf(env, "IPC Contract Certificate", cert2.name, "CAP-CC2")
             with self.assertRaises(frappe.ValidationError):
+                _verify_regular_finance(rt, "IPC Contract Certificate", cert2.name)
                 svc.record_contract_consultant_certification(
                     cert2.name,
                     owner_ipc_reference="CAP-CC3-NOREASON",
@@ -2498,6 +2535,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
                         ]
                     },
                 )
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert2.name)
             svc.record_contract_consultant_certification(
                 cert2.name,
                 owner_ipc_reference="CAP-CC3-OVERRIDE",
@@ -2522,6 +2560,7 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             self.assertEqual(Decimal(m_ca3.items[0].approved_value), Decimal("19625.00"))
             self.assertEqual(Decimal(m_ca3.items[0].uncertified_wip_qty), Decimal("15"))
             frappe.session.user = "comm@test"
+            _verify_regular_finance(rt, "IPC Contract Certificate", cert2.name)
             svc.approve_contract_certificate_commercial(cert2.name)
             m_ca3.reload()
             self.assertEqual(m_ca3.items[0].override_approver, "comm@test")

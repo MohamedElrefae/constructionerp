@@ -1,0 +1,206 @@
+{
+  "actions": [],
+  "autoname": "field:evidence_key",
+  "creation": "2026-12-09 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "evidence_key",
+    "invoice",
+    "company",
+    "classification",
+    "status",
+    "voucher_section",
+    "voucher_type",
+    "voucher_no",
+    "voucher_detail_no",
+    "allocation_key",
+    "source_section",
+    "source_voucher_type",
+    "source_voucher_no",
+    "amount",
+    "effective_date",
+    "reversal_section",
+    "reversed_on",
+    "reason",
+    "native_evidence"
+  ],
+  "fields": [
+    {
+      "fieldname": "evidence_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Evidence Key",
+      "read_only": 1,
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "description": "Sales Invoice name kept as Data so a draft invoice delete is never link-blocked; the audit trail must survive reissue.",
+      "fieldname": "invoice",
+      "fieldtype": "Data",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "IPC Sales Invoice",
+      "reqd": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Company",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "default": "Unallocated Advance",
+      "fieldname": "classification",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Classification",
+      "options": "Order Advance\nSeparate Party Advance\nUnallocated Advance\nCash",
+      "reqd": 1
+    },
+    {
+      "default": "Active",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "label": "Status",
+      "options": "Active\nReversed\nSuperseded",
+      "reqd": 1
+    },
+    {
+      "fieldname": "voucher_section",
+      "fieldtype": "Section Break",
+      "label": "Allocation Voucher"
+    },
+    {
+      "fieldname": "voucher_type",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Voucher Type",
+      "options": "DocType",
+      "reqd": 1
+    },
+    {
+      "fieldname": "voucher_no",
+      "fieldtype": "Dynamic Link",
+      "in_list_view": 1,
+      "label": "Voucher No",
+      "options": "voucher_type",
+      "reqd": 1
+    },
+    {
+      "fieldname": "voucher_detail_no",
+      "fieldtype": "Data",
+      "label": "Voucher Detail No",
+      "read_only": 1
+    },
+    {
+      "fieldname": "allocation_key",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Allocation Key",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_section",
+      "fieldtype": "Section Break",
+      "label": "Native Advance Source"
+    },
+    {
+      "fieldname": "source_voucher_type",
+      "fieldtype": "Link",
+      "label": "Source Voucher Type",
+      "options": "DocType",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_voucher_no",
+      "fieldtype": "Dynamic Link",
+      "label": "Source Voucher No",
+      "options": "source_voucher_type",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amount",
+      "fieldtype": "Currency",
+      "in_list_view": 1,
+      "label": "Allocated Amount",
+      "reqd": 1
+    },
+    {
+      "fieldname": "effective_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Native Allocation Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "reversal_section",
+      "fieldtype": "Section Break",
+      "label": "Reversal"
+    },
+    {
+      "fieldname": "reversed_on",
+      "fieldtype": "Datetime",
+      "label": "Reversed On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason",
+      "read_only": 1
+    },
+    {
+      "fieldname": "native_evidence",
+      "fieldtype": "Long Text",
+      "label": "Native Evidence",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-12-09 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Advance Settlement Evidence",
+  "naming_rule": "By fieldname",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager"
+    },
+    {
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accountant"
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "states": [],
+  "track_changes": 1
+}

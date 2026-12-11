@@ -1454,6 +1454,22 @@ def _seed_contract_environment(rt, *, regime: str = "A") -> dict:
     }
 
 
+def _seed_finance_verification(rt, doctype: str, name: str) -> None:
+    """Test fixture: attach current-content Finance verification to a raw-inserted certificate."""
+    row = rt.env.tables[doctype][name]
+    row.setdefault("certification_basis", "External Signed Document")
+    row.setdefault("consultant_recorded_by", "qs@test.local")
+    row.setdefault("consultant_recorded_on", "2026-01-01 10:00:00")
+    if not row.get("external_certifier_name") and row.get("certification_basis") != "Internal Only":
+        row["external_certifier_name"] = "External Owner"
+    row["finance_verified_by"] = "fin@test.local"
+    row["finance_verified_on"] = "2026-01-02 10:00:00"
+    row["finance_verification_hash"] = rt.ipc_service._compute_finance_verification_hash(
+        rt.frappe.get_doc(doctype, name),
+        is_contract_cert=(doctype == "IPC Contract Certificate"),
+    )
+
+
 def _make_summary_si(
     rt, *, cert_type="IPC Contract Certificate", cert_name="IPCC-002", grand_total, vat_added
 ):
@@ -2437,6 +2453,7 @@ class TestIPCSlice2BOffline(unittest.TestCase):
                 period_work=Decimal("85500.00"),
                 net_pay=Decimal("68400.00"),
             )
+            _seed_finance_verification(rt, "IPC Contract Certificate", "IPCC-HIST-001")
             cert1 = svc.approve_contract_certificate_commercial("IPCC-HIST-001")
             self.assertEqual(cert1.closing_balances_snapshotted, 1)
             self.assertEqual(Decimal(str(cert1.closing_advance_balance_snapshot)), Decimal("7175.00"))
@@ -2456,6 +2473,7 @@ class TestIPCSlice2BOffline(unittest.TestCase):
                 period_work=Decimal("45625.00"),
                 net_pay=Decimal("36500.00"),
             )
+            _seed_finance_verification(rt, "IPC Contract Certificate", "IPCC-HIST-002")
             cert2 = svc.approve_contract_certificate_commercial("IPCC-HIST-002")
             self.assertEqual(Decimal(str(cert2.closing_advance_balance_snapshot)), Decimal("331.25"))
             self.assertEqual(
@@ -2640,6 +2658,7 @@ class TestIPCSlice2BOffline(unittest.TestCase):
                 },
             )
             rt.frappe.session.user = "cm@test.local"
+            _seed_finance_verification(rt, "IPC Calculation", "IPC-STD-1")
             std1 = svc.approve_ipc_commercial("IPC-STD-1")
             self.assertEqual(std1.closing_balances_snapshotted, 1)
             self.assertEqual(Decimal(str(std1.closing_advance_balance_snapshot)), Decimal("0.00"))

@@ -21,6 +21,7 @@ from construction.services.ipc_engine import (
     ZERO,
     compute_ipc_invoice_bridge_totals,
     dec_str,
+    invoice_base_tax_adjustment_amount,
     round_currency,
     to_decimal,
 )
@@ -484,6 +485,7 @@ def build_ipc_print_context(doc, *, include_audit_appendix: bool = False) -> dic
         doc.get("financial_summary") or (),
         precision=precision,
         rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
     )
 
     summary_rows = []

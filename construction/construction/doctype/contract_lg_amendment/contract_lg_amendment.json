@@ -1,0 +1,432 @@
+{
+ "doctype": "DocType",
+ "name": "Contract LG Amendment",
+ "module": "construction",
+ "custom": 0,
+ "autoname": "naming_series:",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 0,
+ "allow_rename": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "naming_series",
+  "event_key",
+  "guarantee",
+  "bank_credit_facility",
+  "company",
+  "project",
+  "currency",
+  "company_currency",
+  "event_type",
+  "status",
+  "bank_reference",
+  "effective_date",
+  "posting_date",
+  "section_effect",
+  "face_before",
+  "face_after",
+  "face_delta",
+  "margin_before",
+  "margin_after",
+  "margin_delta",
+  "commission_amount",
+  "called_amount",
+  "called_margin_applied",
+  "called_shortfall_amount",
+  "expiry_before",
+  "expiry_after",
+  "status_before",
+  "status_after",
+  "section_chain",
+  "prior_event_hash",
+  "event_hash",
+  "journal_entry",
+  "reduction_request",
+  "section_evidence",
+  "evidence_reference",
+  "evidence_sha256",
+  "supporting_evidence",
+  "section_audit",
+  "called_total_before",
+  "margin_refunded_before",
+  "commissions_before",
+  "prepared_by",
+  "prepared_on",
+  "reversed_by",
+  "reversed_on",
+  "reversal_reason",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CLGA-.#####",
+   "default": "CLGA-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "event_key",
+   "fieldtype": "Data",
+   "label": "Event Key",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "guarantee",
+   "fieldtype": "Link",
+   "label": "Contract Bank Guarantee",
+   "options": "Contract Bank Guarantee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank_credit_facility",
+   "fieldtype": "Link",
+   "label": "Bank Credit Facility",
+   "options": "Bank Credit Facility"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "company_currency",
+   "fieldtype": "Link",
+   "label": "Company Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "event_type",
+   "fieldtype": "Select",
+   "label": "Event Type",
+   "options": "Issuance\nQuarterly Renewal / Extension\nProgressive IPC Reduction\nCash Margin Release\nFull Release / Return of Original LG\nEmployer Liquidation (Call)\nExpiry Lapse (No Release)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPosted\nReversed",
+   "default": "Draft",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_reference",
+   "fieldtype": "Data",
+   "label": "Bank Advice Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "section_effect",
+   "fieldtype": "Section Break",
+   "label": "Authoritative Event Effect"
+  },
+  {
+   "fieldname": "face_before",
+   "fieldtype": "Currency",
+   "label": "Face Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "face_after",
+   "fieldtype": "Currency",
+   "label": "Face After",
+   "read_only": 1
+  },
+  {
+   "fieldname": "face_delta",
+   "fieldtype": "Currency",
+   "label": "Face Delta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_before",
+   "fieldtype": "Currency",
+   "label": "Margin Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_after",
+   "fieldtype": "Currency",
+   "label": "Margin After",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_delta",
+   "fieldtype": "Currency",
+   "label": "Margin Delta",
+   "read_only": 1
+  },
+  {
+   "fieldname": "commission_amount",
+   "fieldtype": "Currency",
+   "label": "Commission Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_amount",
+   "fieldtype": "Currency",
+   "label": "Called Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_margin_applied",
+   "fieldtype": "Currency",
+   "label": "Margin Applied on Call",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_shortfall_amount",
+   "fieldtype": "Currency",
+   "label": "Bank-funded Shortfall",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expiry_before",
+   "fieldtype": "Date",
+   "label": "Expiry Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expiry_after",
+   "fieldtype": "Date",
+   "label": "Expiry After",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status_before",
+   "fieldtype": "Data",
+   "label": "Status Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status_after",
+   "fieldtype": "Data",
+   "label": "Status After",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_chain",
+   "fieldtype": "Section Break",
+   "label": "Immutable Hash Chain"
+  },
+  {
+   "fieldname": "prior_event_hash",
+   "fieldtype": "Data",
+   "label": "Prior Event Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "event_hash",
+   "fieldtype": "Data",
+   "label": "Event Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reduction_request",
+   "fieldtype": "Link",
+   "label": "Reduction Request",
+   "options": "Contract LG Reduction Request"
+  },
+  {
+   "fieldname": "section_evidence",
+   "fieldtype": "Section Break",
+   "label": "Bank Advice Evidence"
+  },
+  {
+   "fieldname": "evidence_reference",
+   "fieldtype": "Data",
+   "label": "Evidence Reference"
+  },
+  {
+   "fieldname": "evidence_sha256",
+   "fieldtype": "Data",
+   "label": "Evidence SHA-256"
+  },
+  {
+   "fieldname": "supporting_evidence",
+   "fieldtype": "Attach",
+   "label": "Bank Advice (private PDF)"
+  },
+  {
+   "fieldname": "section_audit",
+   "fieldtype": "Section Break",
+   "label": "Audit"
+  },
+  {
+   "fieldname": "called_total_before",
+   "fieldtype": "Currency",
+   "label": "Called Total Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "margin_refunded_before",
+   "fieldtype": "Currency",
+   "label": "Margin Refunded Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "commissions_before",
+   "fieldtype": "Currency",
+   "label": "Commissions Before",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_on",
+   "fieldtype": "Datetime",
+   "label": "Prepared On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversed_by",
+   "fieldtype": "Link",
+   "label": "Reversed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversed_on",
+   "fieldtype": "Datetime",
+   "label": "Reversed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_reason",
+   "fieldtype": "Small Text",
+   "label": "Reversal Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "QS Engineer",
+   "share": 1
+  }
+ ],
+ "modified": "2026-12-10 00:00:00.000000"
+}

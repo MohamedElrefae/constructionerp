@@ -1,0 +1,206 @@
+{
+  "actions": [],
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "source_certificate_type",
+    "source_certificate",
+    "source_period_end",
+    "source_period_start",
+    "source_sequence_no",
+    "source_taxable_base",
+    "source_effective_taxable_base",
+    "source_approved_snapshot_sha256",
+    "source_finance_verification_hash",
+    "commercial_profile",
+    "rule_code",
+    "carry_amount",
+    "tax_regime",
+    "vat_rate_pct",
+    "prices_include_vat",
+    "status",
+    "consumed_by_certificate_type",
+    "consumed_by_certificate",
+    "consumed_on",
+    "consumed_by_sequence_no",
+    "finance_reviewed_by",
+    "finance_reviewed_on",
+    "reason"
+  ],
+  "fields": [
+    {
+      "fieldname": "source_certificate_type",
+      "fieldtype": "Data",
+      "label": "Source Certificate Type",
+      "reqd": 1
+    },
+    {
+      "fieldname": "source_certificate",
+      "fieldtype": "Data",
+      "label": "Source Certificate",
+      "reqd": 1
+    },
+    {
+      "fieldname": "source_period_end",
+      "fieldtype": "Date",
+      "label": "Source Period End"
+    },
+    {
+      "fieldname": "commercial_profile",
+      "fieldtype": "Link",
+      "label": "Commercial Profile",
+      "options": "Contract Commercial Profile"
+    },
+    {
+      "fieldname": "rule_code",
+      "fieldtype": "Data",
+      "label": "Rule Code"
+    },
+    {
+      "fieldname": "carry_amount",
+      "fieldtype": "Currency",
+      "label": "Carry Amount",
+      "reqd": 1
+    },
+    {
+      "fieldname": "tax_regime",
+      "fieldtype": "Data",
+      "label": "Tax Regime"
+    },
+    {
+      "fieldname": "vat_rate_pct",
+      "fieldtype": "Percent",
+      "label": "VAT Rate %"
+    },
+    {
+      "fieldname": "prices_include_vat",
+      "fieldtype": "Check",
+      "label": "Prices Include VAT"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Pending\nConsumed\nCancelled",
+      "default": "Pending",
+      "reqd": 1
+    },
+    {
+      "fieldname": "consumed_by_certificate_type",
+      "fieldtype": "Data",
+      "label": "Consumed By Certificate Type"
+    },
+    {
+      "fieldname": "consumed_by_certificate",
+      "fieldtype": "Data",
+      "label": "Consumed By Certificate"
+    },
+    {
+      "fieldname": "consumed_on",
+      "fieldtype": "Datetime",
+      "label": "Consumed On"
+    },
+    {
+      "fieldname": "finance_reviewed_by",
+      "fieldtype": "Link",
+      "label": "Finance Reviewed By",
+      "options": "User"
+    },
+    {
+      "fieldname": "finance_reviewed_on",
+      "fieldtype": "Datetime",
+      "label": "Finance Reviewed On"
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "Reason"
+    },
+    {
+      "fieldname": "source_period_start",
+      "fieldtype": "Date",
+      "label": "Source Period Start",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_sequence_no",
+      "fieldtype": "Int",
+      "label": "Source Sequence No",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_taxable_base",
+      "fieldtype": "Currency",
+      "label": "Source Taxable Base",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_effective_taxable_base",
+      "fieldtype": "Currency",
+      "label": "Source Effective Taxable Base",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_approved_snapshot_sha256",
+      "fieldtype": "Data",
+      "label": "Source Approved Snapshot Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "source_finance_verification_hash",
+      "fieldtype": "Data",
+      "label": "Source Finance Verification Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "consumed_by_sequence_no",
+      "fieldtype": "Int",
+      "label": "Consumed By Sequence No",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 0,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "IPC Negative Supply Carry",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Contracts Manager",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    },
+    {
+      "role": "Accountant",
+      "read": 1,
+      "export": 1,
+      "print": 1,
+      "email": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [],
+  "autoname": "format:NSC-{#####}"
+}

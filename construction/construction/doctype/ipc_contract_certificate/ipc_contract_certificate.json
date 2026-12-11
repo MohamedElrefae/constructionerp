@@ -60,11 +60,34 @@
     "closing_final_retention_balance_snapshot",
     "closing_balances_snapshotted",
     "financial_summary",
+    "sb_deductions",
+    "deduction_engine_version",
+    "deduction_calculation_mode_snapshot",
+    "deduction_schedule_hash",
+    "deduction_schedule_snapshot",
+    "deduction_parity_status",
+    "taxable_base_period_snapshot",
+    "taxable_base_cum_snapshot",
+    "taxable_base_period_effective_snapshot",
+    "vat_segments_snapshot",
+    "vat_segments_hash",
+    "negative_supply_base_snapshot",
+    "negative_supply_tax_regime_snapshot",
+    "negative_supply_vat_rate_snapshot",
+    "negative_supply_carry_amount_snapshot",
+    "tax_withholding_pct_snapshot",
+    "negative_supply_route",
+    "negative_supply_carry",
+    "deduction_lines",
     "sb_owner_evidence",
     "owner_ipc_reference",
     "owner_ipc_document",
     "owner_ipc_document_hash",
     "consultant_certified_date",
+    "certification_basis",
+    "external_certifier_name",
+    "external_certifier_role",
+    "external_certification_channel",
     "cb_override",
     "net_override_amount",
     "net_override_reason_code",
@@ -85,6 +108,11 @@
     "commercial_approval_time",
     "finance_verified_by",
     "finance_verified_on",
+    "finance_verification_hash",
+    "finance_attested_by",
+    "finance_attested_on",
+    "finance_attested_snapshot_sha256",
+    "finance_attestation_reference",
     "valuation_rule_version",
     "applied_adjustment_names_json",
     "approved_snapshot_sha256"
@@ -485,6 +513,79 @@
       "options": "IPC Financial Summary"
     },
     {
+      "fieldname": "sb_deductions",
+      "fieldtype": "Section Break",
+      "label": "Effective-Dated Deduction Schedule & Audit (Slice 3B)"
+    },
+    {
+      "fieldname": "deduction_engine_version",
+      "fieldtype": "Data",
+      "label": "Deduction Engine Version",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_calculation_mode_snapshot",
+      "fieldtype": "Data",
+      "label": "Deduction Calculation Mode Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_schedule_hash",
+      "fieldtype": "Data",
+      "label": "Deduction Schedule Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_schedule_snapshot",
+      "fieldtype": "Long Text",
+      "label": "Deduction Schedule Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_parity_status",
+      "fieldtype": "Data",
+      "label": "Deduction Parity Status",
+      "read_only": 1
+    },
+    {
+      "fieldname": "taxable_base_period_snapshot",
+      "fieldtype": "Currency",
+      "label": "Taxable Base Period Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "taxable_base_cum_snapshot",
+      "fieldtype": "Currency",
+      "label": "Taxable Base Cumulative Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "tax_withholding_pct_snapshot",
+      "fieldtype": "Percent",
+      "label": "Tax Withholding % Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_route",
+      "fieldtype": "Select",
+      "label": "Negative Supply Base Route",
+      "options": "\nNone\nPending Reconciliation\nCarry Forward",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_carry",
+      "fieldtype": "Link",
+      "label": "Negative Supply Carry",
+      "options": "IPC Negative Supply Carry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deduction_lines",
+      "fieldtype": "Table",
+      "label": "Deduction Lines",
+      "options": "IPC Deduction Line"
+    },
+    {
       "fieldname": "sb_owner_evidence",
       "fieldtype": "Section Break",
       "label": "External Consultant Certificate & Reconciliation"
@@ -513,6 +614,27 @@
       "fieldtype": "Date",
       "label": "Consultant Certified Date",
       "no_copy": 1
+    },
+    {
+      "fieldname": "certification_basis",
+      "fieldtype": "Select",
+      "label": "Certification Basis",
+      "options": "\nInternal Only\nExternal Recorded\nExternal Signed Document"
+    },
+    {
+      "fieldname": "external_certifier_name",
+      "fieldtype": "Data",
+      "label": "External Certifier Name"
+    },
+    {
+      "fieldname": "external_certifier_role",
+      "fieldtype": "Data",
+      "label": "External Certifier Role"
+    },
+    {
+      "fieldname": "external_certification_channel",
+      "fieldtype": "Data",
+      "label": "External Certification Channel"
     },
     {
       "fieldname": "cb_override",
@@ -648,6 +770,36 @@
       "read_only": 1
     },
     {
+      "fieldname": "finance_verification_hash",
+      "fieldtype": "Data",
+      "label": "Finance Verification Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_attested_by",
+      "fieldtype": "Link",
+      "label": "Legacy Finance Attested By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_attested_on",
+      "fieldtype": "Datetime",
+      "label": "Legacy Finance Attested On",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_attested_snapshot_sha256",
+      "fieldtype": "Data",
+      "label": "Legacy Finance Attested Snapshot SHA-256",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finance_attestation_reference",
+      "fieldtype": "Data",
+      "label": "Legacy Finance Attestation Reference"
+    },
+    {
       "default": "ipc-valuation/v1",
       "fieldname": "valuation_rule_version",
       "fieldtype": "Data",
@@ -666,6 +818,48 @@
       "fieldtype": "Data",
       "label": "Approved Snapshot SHA-256",
       "no_copy": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "taxable_base_period_effective_snapshot",
+      "fieldtype": "Currency",
+      "label": "Effective Taxable Base (Period)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_segments_snapshot",
+      "fieldtype": "Long Text",
+      "label": "VAT Segments Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "vat_segments_hash",
+      "fieldtype": "Data",
+      "label": "VAT Segments Hash",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_base_snapshot",
+      "fieldtype": "Currency",
+      "label": "Negative Supply Base Snapshot",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_tax_regime_snapshot",
+      "fieldtype": "Data",
+      "label": "Negative Supply Tax Regime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_vat_rate_snapshot",
+      "fieldtype": "Percent",
+      "label": "Negative Supply VAT Rate",
+      "read_only": 1
+    },
+    {
+      "fieldname": "negative_supply_carry_amount_snapshot",
+      "fieldtype": "Currency",
+      "label": "Applied Carry Amount",
       "read_only": 1
     }
   ],

@@ -1,0 +1,636 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-10 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "pool",
+  "pool_key",
+  "status",
+  "settlement_state",
+  "idempotency_key",
+  "release_reference",
+  "company",
+  "project",
+  "customer",
+  "boq_header",
+  "commercial_profile",
+  "contract_reference",
+  "currency",
+  "section_release",
+  "release_trigger",
+  "tranche_reference",
+  "tranche_number",
+  "settlement_path",
+  "release_amount",
+  "cash_amount",
+  "offset_amount",
+  "bank_account",
+  "offset_expense_account",
+  "retention_guarantee",
+  "lg_cover_reserved",
+  "lg_cover_reserved_amount",
+  "lg_cover_hash",
+  "eligibility_date",
+  "eligibility_reference",
+  "posting_date",
+  "section_evidence",
+  "supporting_evidence",
+  "evidence_sha256",
+  "evidence_reference",
+  "evidence_date",
+  "section_preparation",
+  "prepared_by",
+  "prepared_on",
+  "section_finance",
+  "finance_verified_by",
+  "finance_verified_on",
+  "finance_verification_hash",
+  "section_approval",
+  "commercial_approved_by",
+  "commercial_approved_on",
+  "approval_hash",
+  "reservation_active",
+  "reserved_amount",
+  "section_settlement",
+  "settlement_voucher_type",
+  "settlement_voucher_no",
+  "settlement_posting_date",
+  "settled_amount",
+  "settlement_hash",
+  "settlement_request_hash",
+  "previous_settlement_voucher_type",
+  "previous_settlement_voucher_no",
+  "previous_settlement_hash",
+  "section_cancellation",
+  "cancelled_by",
+  "cancelled_on",
+  "cancellation_reason",
+  "reversal_voucher_type",
+  "reversal_voucher_no",
+  "reversed_on",
+  "operation_fingerprint",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "CHFR-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CHFR-.#####",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "pool",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Held-Fund Pool",
+   "options": "Contract Held-Fund Pool",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "pool_key",
+   "fieldtype": "Data",
+   "label": "Pool Key",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPending Finance Verification\nFinance Verified\nApproved\nSettled\nCancelled",
+   "read_only": 1,
+   "reqd": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "default": "Not Settled",
+   "fieldname": "settlement_state",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Settlement State",
+   "options": "Not Settled\nSettled\nReversed",
+   "read_only": 1,
+   "reqd": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "description": "Stable caller key. A retry with the same key and identical content returns the existing release; a conflicting reuse is refused.",
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency Key",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "release_reference",
+   "fieldtype": "Data",
+   "label": "Release Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 0,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_standard_filter": 0,
+   "label": "Project",
+   "options": "Project",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "boq_header",
+   "fieldtype": "Link",
+   "label": "BOQ Header",
+   "options": "BOQ Header",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "commercial_profile",
+   "fieldtype": "Link",
+   "label": "Commercial Profile",
+   "options": "Contract Commercial Profile",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "contract_reference",
+   "fieldtype": "Data",
+   "label": "Contract Reference",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_release",
+   "fieldtype": "Section Break",
+   "label": "Release Tranche"
+  },
+  {
+   "fieldname": "release_trigger",
+   "fieldtype": "Select",
+   "label": "Release Trigger",
+   "options": "Initial Handover\nFinal Handover + DLP\nSocial Insurance Clearance\nCustom Multi-Tranche",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tranche_reference",
+   "fieldtype": "Data",
+   "label": "Tranche Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tranche_number",
+   "fieldtype": "Int",
+   "label": "Tranche Number"
+  },
+  {
+   "fieldname": "settlement_path",
+   "fieldtype": "Select",
+   "label": "Settlement Path",
+   "options": "Cash Release\nDefect Offset\nCash Against Retention LG",
+   "reqd": 1
+  },
+  {
+   "fieldname": "release_amount",
+   "fieldtype": "Currency",
+   "label": "Release Amount",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cash_amount",
+   "fieldtype": "Currency",
+   "label": "Cash Amount"
+  },
+  {
+   "fieldname": "offset_amount",
+   "fieldtype": "Currency",
+   "label": "Documented Offset Amount"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank / Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "offset_expense_account",
+   "fieldtype": "Link",
+   "label": "Offset Expense / Contra Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "retention_guarantee",
+   "fieldtype": "Link",
+   "label": "Retention Guarantee",
+   "options": "Contract Bank Guarantee",
+   "depends_on": "eval:doc.settlement_path=='Cash Against Retention LG'"
+  },
+  {
+   "fieldname": "lg_cover_reserved",
+   "fieldtype": "Check",
+   "label": "LG Cover Reserved",
+   "read_only": 1,
+   "default": "0",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_reserved_amount",
+   "fieldtype": "Currency",
+   "label": "LG Cover Reserved Amount",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_hash",
+   "fieldtype": "Data",
+   "label": "LG Cover Reservation Hash",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "eligibility_date",
+   "fieldtype": "Date",
+   "label": "Eligibility Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "eligibility_reference",
+   "fieldtype": "Data",
+   "label": "Eligibility Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Requested Posting Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_evidence",
+   "fieldtype": "Section Break",
+   "label": "Private Supporting Evidence"
+  },
+  {
+   "fieldname": "supporting_evidence",
+   "fieldtype": "Attach",
+   "label": "Supporting Evidence (private PDF)",
+   "description": "Private PDF. Required before Finance verification; attach it to the saved release, profile or BOQ Header."
+  },
+  {
+   "fieldname": "evidence_sha256",
+   "fieldtype": "Data",
+   "label": "Evidence SHA-256",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence_reference",
+   "fieldtype": "Data",
+   "label": "Evidence Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "evidence_date",
+   "fieldtype": "Date",
+   "label": "Evidence Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_preparation",
+   "fieldtype": "Section Break",
+   "label": "Preparation"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_on",
+   "fieldtype": "Datetime",
+   "label": "Prepared On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_finance",
+   "fieldtype": "Section Break",
+   "label": "Finance Verification"
+  },
+  {
+   "fieldname": "finance_verified_by",
+   "fieldtype": "Link",
+   "label": "Finance Verified By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finance_verified_on",
+   "fieldtype": "Datetime",
+   "label": "Finance Verified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "finance_verification_hash",
+   "fieldtype": "Data",
+   "label": "Finance Verification Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_approval",
+   "fieldtype": "Section Break",
+   "label": "Commercial Approval / Reservation"
+  },
+  {
+   "fieldname": "commercial_approved_by",
+   "fieldtype": "Link",
+   "label": "Commercial Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "commercial_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Commercial Approved On",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "approval_hash",
+   "fieldtype": "Long Text",
+   "label": "Approval Hash",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "reservation_active",
+   "fieldtype": "Check",
+   "label": "Reservation Active",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reserved_amount",
+   "fieldtype": "Currency",
+   "label": "Reserved Amount",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_settlement",
+   "fieldtype": "Section Break",
+   "label": "Settlement"
+  },
+  {
+   "fieldname": "settlement_voucher_type",
+   "fieldtype": "Link",
+   "label": "Settlement Voucher Type",
+   "options": "DocType",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "settlement_voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Settlement Voucher No",
+   "options": "settlement_voucher_type",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "settlement_posting_date",
+   "fieldtype": "Date",
+   "label": "Settlement Posting Date",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "settled_amount",
+   "fieldtype": "Currency",
+   "label": "Settled Amount",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "settlement_hash",
+   "fieldtype": "Data",
+   "label": "Settlement Voucher Hash",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "settlement_request_hash",
+   "fieldtype": "Data",
+   "label": "Settlement Request Hash",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_settlement_voucher_type",
+   "fieldtype": "Link",
+   "label": "Previous Settlement Voucher Type",
+   "options": "DocType",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_settlement_voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Previous Settlement Voucher No",
+   "options": "previous_settlement_voucher_type",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_settlement_hash",
+   "fieldtype": "Data",
+   "label": "Previous Settlement Hash",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cancellation",
+   "fieldtype": "Section Break",
+   "label": "Cancellation / Reversal"
+  },
+  {
+   "fieldname": "cancelled_by",
+   "fieldtype": "Link",
+   "label": "Cancelled By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancelled_on",
+   "fieldtype": "Datetime",
+   "label": "Cancelled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cancellation_reason",
+   "fieldtype": "Small Text",
+   "label": "Cancellation Reason"
+  },
+  {
+   "fieldname": "reversal_voucher_type",
+   "fieldtype": "Link",
+   "label": "Reversal Voucher Type",
+   "options": "DocType",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversal_voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Reversal Voucher No",
+   "options": "reversal_voucher_type",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversed_on",
+   "fieldtype": "Datetime",
+   "label": "Reversed On",
+   "allow_on_submit": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "operation_fingerprint",
+   "fieldtype": "Long Text",
+   "label": "Operation Fingerprint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-10 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "construction",
+ "name": "Contract Held-Fund Release",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 0,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager",
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "create": 1,
+   "write": 1
+  },
+  {
+   "role": "QS Engineer",
+   "read": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "report": 1,
+   "share": 1,
+   "create": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "tranche_reference",
+ "track_changes": 1
+}

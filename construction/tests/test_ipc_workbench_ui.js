@@ -417,6 +417,67 @@ test("Workbench filters, badges, KPI cards, and legacy unavailable display rende
 	assert.ok(finHtml.includes("95,625.00"));
 });
 
+test("Workbench deduction schedule renders governed rule lines and edit affordance", () => {
+	const { wb } = loadWorkbenchHarness();
+	const data = {
+		header: { can_edit_deductions: true, currency: "EGP" },
+		kpis: { currency: "EGP", rounding_precision: 2 },
+		deduction_mode: "Policy Assisted",
+		deduction_schedule_hash: "abcdef0123456789abcdef",
+		taxable_base_period_snapshot: "115000.00",
+		taxable_base_period_effective_snapshot: "105000.00",
+		deduction_rules: [
+			{
+				rule_code: "10",
+				summary_bucket: "Stockpiled Materials (Net)",
+				calculation_method: "Cumulative-to-Date Delta",
+				formula_mode: "Manual Verified",
+				override_policy: "Policy Assisted",
+			},
+		],
+		deduction_lines: [
+			{
+				rule_code: "10",
+				summary_bucket: "Stockpiled Materials (Net)",
+				basis_amount_used: "10000.00",
+				applied_rate_or_fixed: "Manual",
+				prior_approved_cum_amount: "0.00",
+				system_cum_amount: "10000.00",
+				owner_cum_amount: "10000.00",
+				approved_cum_amount: "10000.00",
+				period_approved_amount: "10000.00",
+				variance_amount: "0.00",
+				variance_reason_code: "",
+				variance_reason: "",
+				supporting_evidence: "",
+			},
+		],
+		negative_supply: { route: "None", carry: "", applied_amount: "0", pending_amount: "0" },
+	};
+	const html = wb.renderDeductionScheduleHtml(data);
+	assert.ok(html.includes("Contract Deduction Schedule (3B)"));
+	assert.ok(html.includes("Policy Assisted"));
+	assert.ok(html.includes("Stockpiled Materials (Net)"));
+	assert.ok(html.includes("10,000.00"));
+	assert.ok(html.includes('data-action="edit-deductions"'));
+	assert.equal(typeof wb.openDeductionModal, "function");
+
+	const readOnly = wb.renderDeductionScheduleHtml({
+		...data,
+		header: { can_edit_deductions: false, currency: "EGP" },
+	});
+	assert.ok(!readOnly.includes('data-action="edit-deductions"'));
+
+	const manual = wb.renderDeductionScheduleHtml({
+		...data,
+		header: { can_edit_deductions: false, currency: "EGP" },
+		deduction_lines: [],
+		deduction_mode: "Manual Verified Summary",
+	});
+	assert.ok(manual.includes("manual verified summary"));
+	assert.ok(!manual.includes("edit-deductions"));
+});
+
 test("Workbench items table, rate bands, evidence drawer, PDF iframe safety, and D12 panel", () => {
 	const { wb, doc } = loadWorkbenchHarness();
 	const data = sampleWorkbenchPayload();
@@ -735,9 +796,13 @@ test("Desk Workflow transition buttons dispatch exact IPC Calculation & Contract
 	assert.equal(calls.at(-1).method, "construction.api.ipc_api.record_consultant_certification");
 	assert.deepEqual(Object.assign({}, calls.at(-1).args), {
 		ipc_name: "IPC-SA-001",
+		certification_basis: "",
 		owner_ipc_reference: "OWN-001",
 		consultant_certified_date: "2026-12-07",
 		owner_ipc_document: "/private/files/own_001.pdf",
+		external_certifier_name: "",
+		external_certifier_role: "",
+		external_certification_channel: "",
 	});
 
 	submittedCalc._buttons["Returned"].fn();
@@ -759,9 +824,9 @@ test("Desk Workflow transition buttons dispatch exact IPC Calculation & Contract
 	handlers["IPC Contract Certificate"].refresh(signedCert);
 	signedCert._buttons["Owner Signed IPC Document"].fn();
 	calls.at(-1).cb({
-		owner_ipc_reference: "OWN-002",
-		consultant_certified_date: "2026-12-07",
-		owner_ipc_document: "/private/files/own_002.pdf",
+		owner_ipc_reference: "",
+		consultant_certified_date: "",
+		owner_ipc_document: "",
 	});
 	assert.equal(
 		calls.at(-1).method,

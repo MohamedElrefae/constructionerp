@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 from contextvars import ContextVar
+from datetime import timedelta
 from decimal import Decimal
 
 import frappe
@@ -27,6 +28,7 @@ from construction.services.ipc_engine import (
     HUNDRED,
     IPC_VALUATION_RULE_VERSION,
     ONE,
+    SYSTEM_COMPUTED_SUMMARY_COMPONENTS,
     ZERO,
     aggregate_contract_period_headers,
     apply_approved_adjustments_to_prior_state,
@@ -36,12 +38,52 @@ from construction.services.ipc_engine import (
     compute_three_engine_item_rollup,
     dec_str,
     evaluate_tolerance_ad04,
+    invoice_base_tax_adjustment_amount,
     round_currency,
     to_decimal,
     validate_financial_summary_bridge,
     value_quantity_from_bands,
 )
 from construction.services.ipc_handoff import get_ipc_handoff_snapshot
+
+
+def _load_ipc_deductions():
+    """Load the Slice 3B deduction engine safely in Frappe and guarded offline suites."""
+    try:
+        from construction.services import ipc_deductions as mod
+
+        return mod
+    except (ImportError, AssertionError):
+        import importlib.util
+        import sys
+        from pathlib import Path
+
+        cached = sys.modules.get("construction.services.ipc_deductions")
+        if cached is not None:
+            return cached
+        path = Path(__file__).resolve().with_name("ipc_deductions.py")
+        spec = importlib.util.spec_from_file_location("construction.services.ipc_deductions", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Could not locate ipc_deductions.py at {path}")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["construction.services.ipc_deductions"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
+
+_ipc_deductions = _load_ipc_deductions()
+DEDUCTION_RULE_VERSION = _ipc_deductions.DEDUCTION_RULE_VERSION
+RULE_SCHEDULE_HASH_VERSION = _ipc_deductions.RULE_SCHEDULE_HASH_VERSION
+LEGACY_RULE_SCHEDULE_HASH_VERSION = _ipc_deductions.LEGACY_RULE_SCHEDULE_HASH_VERSION
+VALID_DEDUCTION_CALCULATION_MODES = _ipc_deductions.VALID_DEDUCTION_CALCULATION_MODES
+TAXABLE_BASE_COMPONENTS = _ipc_deductions.TAXABLE_BASE_COMPONENTS
+build_canonical_summary_rows = _ipc_deductions.build_canonical_summary_rows
+compute_rule_schedule_sha256 = _ipc_deductions.compute_rule_schedule_sha256
+compute_rule_schedule_sha256_v2 = _ipc_deductions.compute_rule_schedule_sha256_v2
+evaluate_deduction_schedule = _ipc_deductions.evaluate_deduction_schedule
+schedule_to_snapshot_json = _ipc_deductions.schedule_to_snapshot_json
+validate_deduction_schedule = _ipc_deductions.validate_deduction_schedule
+
 from construction.services.progress_measurement import _check_scope_context_for_user
 from construction.services.quantity_revisions import (
     compute_file_sha256,
@@ -56,6 +98,8 @@ _IPC_INVOICING_GUARD: ContextVar[str | None] = ContextVar("ipc_invoicing_guard",
 _CONTRACT_CERT_INVOICING_GUARD: ContextVar[str | None] = ContextVar(
     "ipc_contract_cert_invoicing_guard", default=None
 )
+_DEDUCTION_CUTOVER_GUARD: ContextVar[str | None] = ContextVar("deduction_cutover_guard", default=None)
+_NEGATIVE_CARRY_GUARD: ContextVar[str | None] = ContextVar("negative_carry_guard", default=None)
 
 OPEN_IPC_STATUSES = frozenset(
     {
@@ -139,6 +183,32 @@ def is_profile_transition_guard(profile_name: str | None) -> bool:
     return bool(profile_name and _PROFILE_TRANSITION_GUARD.get() == profile_name)
 
 
+@contextmanager
+def _deduction_cutover_transition_context(cutover_name: str):
+    token = _DEDUCTION_CUTOVER_GUARD.set(cutover_name)
+    try:
+        yield
+    finally:
+        _DEDUCTION_CUTOVER_GUARD.reset(token)
+
+
+@contextmanager
+def _negative_carry_transition_context(carry_name: str):
+    token = _NEGATIVE_CARRY_GUARD.set(carry_name)
+    try:
+        yield
+    finally:
+        _NEGATIVE_CARRY_GUARD.reset(token)
+
+
+def is_deduction_cutover_transition_guard(cutover_name: str | None) -> bool:
+    return bool(cutover_name and _DEDUCTION_CUTOVER_GUARD.get() == cutover_name)
+
+
+def is_negative_carry_transition_guard(carry_name: str | None) -> bool:
+    return bool(carry_name and _NEGATIVE_CARRY_GUARD.get() == carry_name)
+
+
 def is_contract_cert_transition_guard(cert_name: str | None) -> bool:
     return bool(cert_name and _CONTRACT_CERT_TRANSITION_GUARD.get() == cert_name)
 
@@ -149,6 +219,234 @@ def is_ipc_invoicing_guard(ipc_name: str | None) -> bool:
 
 def is_contract_cert_invoicing_guard(cert_name: str | None) -> bool:
     return bool(cert_name and _CONTRACT_CERT_INVOICING_GUARD.get() == cert_name)
+
+
+PROTECTED_ITEM_FIELDS = (
+    "current_certified_cum_qty",
+    "period_certified_qty",
+    "system_calculated_qty",
+    "owner_certified_qty",
+    "approved_qty",
+    "variance_owner_system_qty",
+    "variance_approved_system_qty",
+    "system_calculated_value",
+    "owner_certified_value",
+    "approved_value",
+    "period_approved_value",
+    "variance_qty",
+    "variance_value",
+    "override_reason_code",
+    "override_reason",
+    "supporting_evidence",
+    "override_approver",
+    "override_approval_time",
+)
+PROTECTED_SUMMARY_FIELDS = (
+    "system_calculated_amount",
+    "owner_certified_amount",
+    "approved_amount",
+    "variance_amount",
+    "variance_reason_code",
+    "variance_reason",
+    "supporting_evidence",
+    "approval_status",
+    "cumulative_previous_amount",
+    "cumulative_current_amount",
+)
+
+
+def _same_numeric(a, b) -> bool:
+    try:
+        return to_decimal(a) == to_decimal(b)
+    except (TypeError, ValueError):
+        return (a or "") == (b or "")
+
+
+DERIVED_TOTAL_FIELDS = (
+    "cumulative_gross_before_deductions",
+    "cumulative_progress_deductions",
+    "cumulative_net_certified_work",
+    "prior_cumulative_net_certified_work",
+    "period_net_certified_work",
+    "system_calculated_net_payable",
+    "submitted_net_payable",
+    "owner_certified_net_payable",
+    "approved_net_payable",
+    "cumulative_prior_net_payable",
+    "cumulative_current_net_payable",
+    "net_override_amount",
+)
+
+
+def assert_derived_totals_unchanged(doc, prev) -> None:
+    """Refuse direct Desk/REST edits of derived parent financial totals (R4).
+
+    Every value in ``DERIVED_TOTAL_FIELDS`` is computed by the IPC engine and written only
+    inside a governed workflow transition context.  A direct draft save (Desk, REST,
+    ``frappe.client.set_value``) has no such context and must not move any of them.  ``prev``
+    is ``None`` for a new document, in which case every derived total must still be zero.
+    """
+    from construction.services.ipc_engine import to_decimal
+
+    for field in DERIVED_TOTAL_FIELDS:
+        if not doc.meta.has_field(field):
+            continue
+        if prev is None:
+            changed = to_decimal(doc.get(field) or 0) != to_decimal(0)
+        else:
+            changed = to_decimal(doc.get(field) or 0) != to_decimal(prev.get(field) or 0)
+        if changed:
+            frappe.throw(
+                _(
+                    "Field '{0}' is a derived Finance-protected total and can only be set by a governed IPC workflow transition."
+                ).format(field),
+                frappe.ValidationError,
+            )
+
+
+def enforce_protected_child_fields(
+    doc,
+    prev,
+    *,
+    item_field: str = "items",
+    summary_field: str = "financial_summary",
+    item_key: str = "boq_item",
+    item_fields: tuple[str, ...] = PROTECTED_ITEM_FIELDS,
+    summary_fields: tuple[str, ...] = PROTECTED_SUMMARY_FIELDS,
+    snapshot_field: str | None = "measurement_snapshots",
+) -> None:
+    """Refuse direct Desk/REST edits of protected child financial/audit values outside governed services (F-06)."""
+    current_items = list(doc.get(item_field) or ())
+    previous_items = list(prev.get(item_field) or ())
+    if len(current_items) != len(previous_items):
+        frappe.throw(
+            _("Child table '{0}' can only be changed through governed IPC workflow services.").format(
+                item_field
+            ),
+            frappe.ValidationError,
+        )
+    previous_by_key = {str(row.get(item_key) or ""): row for row in previous_items}
+    for row in current_items:
+        prior = previous_by_key.get(str(row.get(item_key) or ""))
+        if prior is None:
+            frappe.throw(
+                _("Child table '{0}' can only be changed through governed IPC workflow services.").format(
+                    item_field
+                ),
+                frappe.ValidationError,
+            )
+        for field in item_fields:
+            if not _same_numeric(row.get(field), prior.get(field)):
+                frappe.throw(
+                    _(
+                        "Protected child field '{0}' can only be changed through governed IPC services."
+                    ).format(field),
+                    frappe.ValidationError,
+                )
+
+    current_summary = list(doc.get(summary_field) or ())
+    previous_summary = list(prev.get(summary_field) or ())
+    if len(current_summary) != len(previous_summary):
+        frappe.throw(
+            _("Child table '{0}' can only be changed through governed IPC workflow services.").format(
+                summary_field
+            ),
+            frappe.ValidationError,
+        )
+    previous_summary_by_type = {str(row.get("component_type") or ""): row for row in previous_summary}
+    for row in current_summary:
+        prior = previous_summary_by_type.get(str(row.get("component_type") or ""))
+        if prior is None:
+            frappe.throw(
+                _("Child table '{0}' can only be changed through governed IPC workflow services.").format(
+                    summary_field
+                ),
+                frappe.ValidationError,
+            )
+        for field in summary_fields:
+            if not _same_numeric(row.get(field), prior.get(field)):
+                frappe.throw(
+                    _(
+                        "Protected child field '{0}' can only be changed through governed IPC services."
+                    ).format(field),
+                    frappe.ValidationError,
+                )
+
+    if snapshot_field:
+        current_snaps = list(doc.get(snapshot_field) or ())
+        previous_snaps = list(prev.get(snapshot_field) or ())
+        if len(current_snaps) != len(previous_snaps):
+            frappe.throw(
+                _("Child table '{0}' can only be changed through governed IPC workflow services.").format(
+                    snapshot_field
+                ),
+                frappe.ValidationError,
+            )
+        for current_row, prior_row in zip(current_snaps, previous_snaps, strict=True):
+            current_keys = (
+                set(current_row.keys()) if hasattr(current_row, "keys") else set(current_row.as_dict().keys())
+            )
+            prior_keys = (
+                set(prior_row.keys()) if hasattr(prior_row, "keys") else set(prior_row.as_dict().keys())
+            )
+            for key in current_keys | prior_keys:
+                if key in {
+                    "name",
+                    "idx",
+                    "parent",
+                    "parenttype",
+                    "parentfield",
+                    "doctype",
+                    "creation",
+                    "modified",
+                    "owner",
+                    "modified_by",
+                    "docstatus",
+                }:
+                    continue
+                if not _same_numeric(current_row.get(key), prior_row.get(key)):
+                    frappe.throw(
+                        _(
+                            "Protected snapshot field '{0}' can only be changed through governed IPC services."
+                        ).format(key),
+                        frappe.ValidationError,
+                    )
+
+    _enforce_protected_deduction_lines(doc, prev)
+
+
+def _enforce_protected_deduction_lines(doc, prev) -> None:
+    current_lines = list(doc.get("deduction_lines") or ())
+    prior_lines = list(prev.get("deduction_lines") or ())
+    if len(current_lines) != len(prior_lines):
+        frappe.throw(
+            _("Deduction lines can only be changed through governed IPC workflow services."),
+            frappe.ValidationError,
+        )
+    meta = {
+        "name",
+        "idx",
+        "parent",
+        "parenttype",
+        "parentfield",
+        "doctype",
+        "creation",
+        "modified",
+        "owner",
+        "modified_by",
+        "docstatus",
+    }
+    for current_row, prior_row in zip(current_lines, prior_lines, strict=True):
+        for key in set(current_row.keys()) | set(prior_row.keys()):
+            if key in meta:
+                continue
+            if not _same_numeric(current_row.get(key), prior_row.get(key)):
+                frappe.throw(
+                    _(
+                        "Protected deduction field '{0}' can only be changed through governed IPC services."
+                    ).format(key),
+                    frappe.ValidationError,
+                )
 
 
 def _assert_child_tables_unchanged(
@@ -461,6 +759,50 @@ def _append_closing_balance_snapshot_payload(
     )
 
 
+def _append_deduction_snapshot_payload(payload: dict, doc, *, include_audit: bool = True) -> None:
+    """Append the frozen Slice 3B schedule and lines only when they exist (legacy hash safe)."""
+    if not (doc.get("deduction_schedule_snapshot") or doc.get("deduction_lines")):
+        return
+    money_fields = (
+        "basis_amount_used",
+        "prior_approved_cum_amount",
+        "system_cum_amount",
+        "owner_cum_amount",
+        "approved_cum_amount",
+        "period_system_amount",
+        "period_owner_amount",
+        "period_approved_amount",
+        "variance_amount",
+    )
+    payload["deduction_engine_version"] = doc.get("deduction_engine_version") or ""
+    payload["deduction_calculation_mode_snapshot"] = doc.get("deduction_calculation_mode_snapshot") or ""
+    payload["deduction_schedule_hash"] = doc.get("deduction_schedule_hash") or ""
+    payload["deduction_schedule_snapshot"] = doc.get("deduction_schedule_snapshot") or ""
+    payload["taxable_base_period_snapshot"] = dec_str(to_decimal(doc.get("taxable_base_period_snapshot")))
+    payload["taxable_base_cum_snapshot"] = dec_str(to_decimal(doc.get("taxable_base_cum_snapshot")))
+    payload["negative_supply_route"] = doc.get("negative_supply_route") or ""
+    if doc.get("taxable_base_period_effective_snapshot") not in (None, ""):
+        payload["taxable_base_period_effective_snapshot"] = dec_str(
+            to_decimal(doc.get("taxable_base_period_effective_snapshot"))
+        )
+    if doc.get("negative_supply_carry_amount_snapshot") not in (None, ""):
+        payload["negative_supply_carry_amount_snapshot"] = dec_str(
+            to_decimal(doc.get("negative_supply_carry_amount_snapshot"))
+        )
+    lines = []
+    for row in doc.get("deduction_lines") or ():
+        entry = {
+            "rule_code": row.get("rule_code") or "",
+            "summary_bucket": row.get("summary_bucket") or "",
+            "occurrence_key": row.get("occurrence_key") or "",
+            **{field: dec_str(to_decimal(row.get(field))) for field in money_fields},
+        }
+        if include_audit:
+            entry["audit_json"] = row.get("audit_json") or ""
+        lines.append(entry)
+    payload["deduction_lines"] = lines
+
+
 def _compute_approved_snapshot_hash(ipc_doc, *, include_closing_balances: bool | None = None) -> str:
     payload = {
         "name": ipc_doc.name,
@@ -496,7 +838,386 @@ def _compute_approved_snapshot_hash(ipc_doc, *, include_closing_balances: bool |
     _append_closing_balance_snapshot_payload(
         payload, ipc_doc, include_closing_balances=include_closing_balances
     )
+    _append_fd11_snapshot_payload(payload, ipc_doc)
+    _append_deduction_snapshot_payload(payload, ipc_doc)
     return compute_canonical_sha256(payload)
+
+
+CERTIFICATION_BASES = frozenset({"Internal Only", "External Recorded", "External Signed Document"})
+
+
+def _fd11_snapshot_enabled(doc) -> bool:
+    """Return True when an FD-11 (Slice 3A) field is present, keeping legacy hashes stable."""
+    return bool(
+        (doc.get("certification_basis") or "").strip() or (doc.get("finance_verification_hash") or "").strip()
+    )
+
+
+def _append_fd11_snapshot_payload(payload: dict, doc) -> None:
+    if not _fd11_snapshot_enabled(doc):
+        return
+    payload["fd11_evidence"] = {
+        "certification_basis": (doc.get("certification_basis") or "").strip(),
+        "owner_ipc_reference": (doc.get("owner_ipc_reference") or "").strip(),
+        "owner_ipc_document_hash": (doc.get("owner_ipc_document_hash") or "").strip(),
+        "consultant_certified_date": str(doc.get("consultant_certified_date") or ""),
+        "external_certifier_name": (doc.get("external_certifier_name") or "").strip(),
+        "external_certifier_role": (doc.get("external_certifier_role") or "").strip(),
+        "external_certification_channel": (doc.get("external_certification_channel") or "").strip(),
+    }
+    payload["fd11_quantity_audit"] = [
+        {
+            "boq_item": row.boq_item,
+            "system_calculated_qty": dec_str(to_decimal(row.get("system_calculated_qty"))),
+            "owner_certified_qty": dec_str(to_decimal(row.get("owner_certified_qty"))),
+            "approved_qty": dec_str(to_decimal(row.get("approved_qty"))),
+            "variance_owner_system_qty": dec_str(to_decimal(row.get("variance_owner_system_qty"))),
+            "variance_approved_system_qty": dec_str(to_decimal(row.get("variance_approved_system_qty"))),
+        }
+        for row in (doc.get("items") or ())
+    ]
+
+
+def _compute_finance_verification_hash(doc, *, is_contract_cert: bool = False) -> str:
+    """Hash the effective financial content Finance verified; the stamp itself is excluded."""
+    payload = {
+        "doctype": "IPC Contract Certificate" if is_contract_cert else "IPC Calculation",
+        "name": doc.name,
+        "boq_header": doc.get("boq_header") or "",
+        "lead_boq_header": doc.get("lead_boq_header") or "",
+        "contract_reference": doc.get("contract_reference") or "",
+        "ipc_number": doc.get("ipc_number") or "",
+        "certificate_number": doc.get("certificate_number") or "",
+        "project": doc.get("project") or "",
+        "company": doc.get("company") or "",
+        "customer": doc.get("customer") or "",
+        "currency": doc.get("currency") or "",
+        "sequence_no": cint(doc.get("sequence_no")),
+        "is_opening_baseline": cint(doc.get("is_opening_baseline")),
+        "cutoff_date": str(doc.get("cutoff_date") or ""),
+        "valuation_rule_version": doc.get("valuation_rule_version") or "",
+        "certification_basis": (doc.get("certification_basis") or "").strip(),
+        "owner_ipc_reference": (doc.get("owner_ipc_reference") or "").strip(),
+        "owner_ipc_document_hash": (doc.get("owner_ipc_document_hash") or "").strip(),
+        "consultant_certified_date": str(doc.get("consultant_certified_date") or ""),
+        "external_certifier_name": (doc.get("external_certifier_name") or "").strip(),
+        "external_certifier_role": (doc.get("external_certifier_role") or "").strip(),
+        "external_certification_channel": (doc.get("external_certification_channel") or "").strip(),
+        "owner_certified_net_payable": dec_str(to_decimal(doc.get("owner_certified_net_payable"))),
+        "approved_net_payable": dec_str(to_decimal(doc.get("approved_net_payable"))),
+        "period_net_certified_work": dec_str(to_decimal(doc.get("period_net_certified_work"))),
+        "cumulative_current_net_payable": dec_str(to_decimal(doc.get("cumulative_current_net_payable"))),
+        "items": [
+            {
+                "boq_item": row.boq_item,
+                "accepted_measured_cum_qty": dec_str(to_decimal(row.get("accepted_measured_cum_qty"))),
+                "prior_certified_cum_qty": dec_str(to_decimal(row.get("prior_certified_cum_qty"))),
+                "current_certified_cum_qty": dec_str(to_decimal(row.get("current_certified_cum_qty"))),
+                "period_certified_qty": dec_str(to_decimal(row.get("period_certified_qty"))),
+                "system_calculated_qty": dec_str(to_decimal(row.get("system_calculated_qty"))),
+                "owner_certified_qty": dec_str(to_decimal(row.get("owner_certified_qty"))),
+                "approved_qty": dec_str(to_decimal(row.get("approved_qty"))),
+                "system_calculated_value": dec_str(to_decimal(row.get("system_calculated_value"))),
+                "owner_certified_value": dec_str(to_decimal(row.get("owner_certified_value"))),
+                "approved_value": dec_str(to_decimal(row.get("approved_value"))),
+                "period_approved_value": dec_str(to_decimal(row.get("period_approved_value"))),
+                "negative_classification": row.get("negative_classification") or "None",
+            }
+            for row in (doc.get("items") or ())
+        ],
+        "financial_summary": [
+            {
+                "component_type": row.component_type,
+                "direction": row.direction or FINANCIAL_COMPONENT_DIRECTIONS.get(row.component_type, ""),
+                "system_calculated_amount": dec_str(to_decimal(row.get("system_calculated_amount"))),
+                "owner_certified_amount": dec_str(to_decimal(row.get("owner_certified_amount"))),
+                "approved_amount": dec_str(to_decimal(row.get("approved_amount"))),
+                "variance_amount": dec_str(to_decimal(row.get("variance_amount"))),
+                "cumulative_previous_amount": dec_str(to_decimal(row.get("cumulative_previous_amount"))),
+                "cumulative_current_amount": dec_str(to_decimal(row.get("cumulative_current_amount"))),
+            }
+            for row in (doc.get("financial_summary") or ())
+        ],
+    }
+    if is_contract_cert:
+        payload["members"] = [
+            {
+                "boq_header": row.boq_header,
+                "ipc_calculation": row.ipc_calculation,
+                "cumulative_net_certified_work": dec_str(
+                    to_decimal(row.get("cumulative_net_certified_work"))
+                ),
+                "period_net_certified_work": dec_str(to_decimal(row.get("period_net_certified_work"))),
+            }
+            for row in (doc.get("members") or ())
+        ]
+        payload["member_items"] = []
+        for row in doc.get("members") or ():
+            if not row.ipc_calculation or not frappe.db.exists("IPC Calculation", row.ipc_calculation):
+                continue
+            member = frappe.get_doc("IPC Calculation", row.ipc_calculation)
+            payload["member_items"].append(
+                {
+                    "ipc_calculation": row.ipc_calculation,
+                    "items": [
+                        {
+                            "boq_item": item.boq_item,
+                            "current_certified_cum_qty": dec_str(
+                                to_decimal(item.get("current_certified_cum_qty"))
+                            ),
+                            "system_calculated_qty": dec_str(to_decimal(item.get("system_calculated_qty"))),
+                            "owner_certified_qty": dec_str(to_decimal(item.get("owner_certified_qty"))),
+                            "approved_qty": dec_str(to_decimal(item.get("approved_qty"))),
+                            "system_calculated_value": dec_str(
+                                to_decimal(item.get("system_calculated_value"))
+                            ),
+                            "owner_certified_value": dec_str(to_decimal(item.get("owner_certified_value"))),
+                            "approved_value": dec_str(to_decimal(item.get("approved_value"))),
+                            "period_approved_value": dec_str(to_decimal(item.get("period_approved_value"))),
+                        }
+                        for item in (member.get("items") or ())
+                    ],
+                }
+            )
+    _append_deduction_snapshot_payload(payload, doc, include_audit=False)
+    return compute_canonical_sha256(payload)
+
+
+def _resolve_certification_evidence(
+    *,
+    attached_doctype: str,
+    attached_name: str,
+    certification_basis: str | None,
+    owner_ipc_reference: str | None,
+    owner_ipc_document: str | None,
+    consultant_certified_date: str | None,
+    external_certifier_name: str | None,
+    external_certifier_role: str | None,
+    external_certification_channel: str | None,
+) -> dict:
+    """Validate optional FD-11 external evidence and classify the certification path (D-01)."""
+    reference = (owner_ipc_reference or "").strip()
+    document = (owner_ipc_document or "").strip()
+    certifier = (external_certifier_name or "").strip()
+    basis = (certification_basis or "").strip()
+    if basis and basis not in CERTIFICATION_BASES:
+        frappe.throw(
+            _("Certification Basis must be one of: {0}.").format(", ".join(sorted(CERTIFICATION_BASES)))
+        )
+    if not basis:
+        if document:
+            basis = "External Signed Document"
+        elif certifier or reference:
+            basis = "External Recorded"
+        else:
+            basis = "Internal Only"
+    if basis == "External Signed Document" and not document:
+        frappe.throw(_("An external signed certification requires a private PDF attachment."))
+    if basis == "External Recorded" and not certifier:
+        frappe.throw(_("An externally recorded certification requires the external certifier name."))
+    if basis == "Internal Only" and certifier:
+        frappe.throw(_("External certifier identity is inconsistent with an Internal Only certification."))
+
+    file_doc = None
+    pdf_sha = None
+    if document:
+        file_doc = validate_private_pdf_attachment(
+            document,
+            attached_doctype,
+            attached_name,
+            require_present=True,
+            label=_("Owner Signed IPC Document"),
+        )
+        pdf_sha = compute_file_sha256(file_doc)
+    certified_date = getdate(consultant_certified_date).isoformat() if consultant_certified_date else None
+    return {
+        "certification_basis": basis,
+        "owner_ipc_reference": reference,
+        "owner_ipc_document": file_doc.file_url if file_doc else None,
+        "owner_ipc_document_hash": pdf_sha,
+        "consultant_certified_date": certified_date,
+        "external_certifier_name": certifier or None,
+        "external_certifier_role": (external_certifier_role or "").strip() or None,
+        "external_certification_channel": (external_certification_channel or "").strip() or None,
+    }
+
+
+def _validate_certification_evidence_on_approval(doc, *, attached_doctype: str) -> str | None:
+    """Re-validate frozen evidence on approval; external PDF remains optional (F-01)."""
+    basis = (doc.get("certification_basis") or "").strip()
+    if not basis or basis not in CERTIFICATION_BASES:
+        frappe.throw(
+            _("A governance certification record (Internal Only or external) is required before approval.")
+        )
+    if not (doc.get("consultant_recorded_by") or "").strip() or not doc.get("consultant_recorded_on"):
+        frappe.throw(_("The internal certification recorder and timestamp are required before approval."))
+    document = (doc.get("owner_ipc_document") or "").strip()
+    if not document:
+        if basis == "External Signed Document":
+            frappe.throw(_("The external signed certification PDF is missing."))
+        if basis == "External Recorded" and not (doc.get("external_certifier_name") or "").strip():
+            frappe.throw(_("The external certifier name is missing."))
+        return None
+    file_doc = validate_private_pdf_attachment(
+        document,
+        attached_doctype,
+        doc.name,
+        require_present=True,
+        label=_("Owner Signed IPC Document"),
+    )
+    pdf_sha = compute_file_sha256(file_doc)
+    if doc.get("owner_ipc_document_hash") and pdf_sha != doc.owner_ipc_document_hash:
+        frappe.throw(
+            _("Owner Signed IPC Document SHA-256 mismatch; re-upload or re-record certification."),
+            frappe.ValidationError,
+        )
+    return pdf_sha
+
+
+def verify_ipc_finance(doctype: str, docname: str):
+    """Independent Finance verification of current effective content for either certificate path (F-02)."""
+    user = _enforce_authenticated_active_user()
+    if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
+        frappe.throw(
+            _("Only an explicit Accountant or Accounts Manager can verify IPC financial content."),
+            frappe.PermissionError,
+        )
+    if doctype == "IPC Contract Certificate":
+        cert_doc = frappe.get_doc(doctype, docname)
+        member_headers = [m.boq_header for m in (cert_doc.members or ())]
+        _load_and_validate_contract_headers(
+            member_headers,
+            user=user,
+            allowed_roles=FINANCE_VERIFIER_ROLES,
+            lead_boq_header=cert_doc.lead_boq_header,
+            contract_reference=cert_doc.contract_reference,
+            require_explicit_role=True,
+        )
+        _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, member_headers)
+        doc = frappe.get_doc(doctype, docname)
+        if cint(doc.is_opening_baseline) == 1:
+            frappe.throw(_("Use opening-certificate Finance verification for IPC-000."))
+        if doc.status not in (
+            "Submitted for Certification",
+            "Consultant Signed — Pending Commercial Approval",
+            "Pending Reconciliation",
+        ):
+            frappe.throw(_("Finance verification applies only to submitted or certified certificates."))
+        if user in {doc.prepared_by, doc.submitted_by, doc.consultant_recorded_by}:
+            frappe.throw(
+                _("Segregation of Duties violation: Finance verifier must be independent."),
+                frappe.PermissionError,
+            )
+        now_str = str(now_datetime())
+        with _contract_cert_transition_context(doc.name):
+            doc.finance_verified_by = user
+            doc.finance_verified_on = now_str
+            doc.finance_verification_hash = _compute_finance_verification_hash(doc, is_contract_cert=True)
+            doc.save(ignore_permissions=True)
+        return doc
+
+    if doctype != "IPC Calculation":
+        frappe.throw(_("Unsupported doctype for Finance verification: {0}.").format(doctype))
+    doc = frappe.get_doc(doctype, docname)
+    _enforce_standalone_ipc_not_contract_bound(doc, "verify_ipc_finance")
+    _enforce_ipc_project_access(user, doc.project, doc.boq_header)
+    _lock_ipc_chain(doc.boq_header)
+    doc = frappe.get_doc(doctype, docname)
+    if cint(doc.is_opening_baseline) == 1:
+        frappe.throw(_("Use verify_opening_baseline_finance for IPC-000."))
+    if doc.status not in (
+        "Submitted for Certification",
+        "Consultant Signed — Pending Commercial Approval",
+        "Pending Reconciliation",
+    ):
+        frappe.throw(_("Finance verification applies only to submitted or certified IPCs."))
+    if user in {doc.prepared_by, doc.submitted_by, doc.consultant_recorded_by}:
+        frappe.throw(
+            _("Segregation of Duties violation: Finance verifier must be independent."),
+            frappe.PermissionError,
+        )
+    now_str = str(now_datetime())
+    with _ipc_transition_context(doc.name):
+        doc.finance_verified_by = user
+        doc.finance_verified_on = now_str
+        doc.finance_verification_hash = _compute_finance_verification_hash(doc)
+        doc.save(ignore_permissions=True)
+    return doc
+
+
+def assert_ipc_finance_verified(doc, *, is_contract_cert: bool = False) -> str:
+    """Return 'current' or 'legacy_attested'; raise when approval evidence is absent or stale."""
+    current_hash = _compute_finance_verification_hash(doc, is_contract_cert=is_contract_cert)
+    stored = (doc.get("finance_verification_hash") or "").strip()
+    if stored:
+        if stored != current_hash:
+            frappe.throw(
+                _(
+                    "Finance verification is out of date after a financial edit; re-verify before approval or settlement."
+                ),
+                frappe.ValidationError,
+            )
+        return "current"
+    approved_hash = (doc.get("approved_snapshot_sha256") or "").strip()
+    if approved_hash and _verify_approved_snapshot_hash(doc, is_contract_cert=is_contract_cert):
+        if (
+            (doc.get("finance_attested_snapshot_sha256") or "").strip() == approved_hash
+            and (doc.get("finance_attested_by") or "").strip()
+            and doc.get("finance_attested_on")
+        ):
+            return "legacy_attested"
+        frappe.throw(
+            _(
+                "Legacy approval requires a linked Finance attestation against its exact approved snapshot before settlement."
+            ),
+            frappe.ValidationError,
+        )
+    frappe.throw(_("Finance verification is required before approval or settlement."), frappe.ValidationError)
+
+
+def attest_legacy_ipc_finance(doctype: str, docname: str, *, reference: str):
+    """Record Finance attestation against an existing pre-3A approved snapshot (metadata-only write)."""
+    user = _enforce_authenticated_active_user()
+    if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
+        frappe.throw(_("Only Finance can attest a legacy certificate."), frappe.PermissionError)
+    if doctype not in ("IPC Calculation", "IPC Contract Certificate"):
+        frappe.throw(_("Unsupported doctype for legacy attestation."))
+    if not (reference or "").strip():
+        frappe.throw(_("A legacy Finance attestation reference is required."))
+    doc = frappe.get_doc(doctype, docname)
+    is_cert = doctype == "IPC Contract Certificate"
+    if doc.status not in APPROVED_IPC_STATUSES:
+        frappe.throw(_("Only approved legacy certificates can be attested."))
+    if (doc.get("finance_verification_hash") or "").strip():
+        frappe.throw(_("This certificate already carries current Finance verification."))
+    if not _verify_approved_snapshot_hash(doc, is_contract_cert=is_cert):
+        frappe.throw(_("The approved snapshot hash is missing or invalid; attestation refused."))
+    # Direct setter is deliberate: the approved certificate is frozen and only audit metadata changes.
+    frappe.db.set_value(
+        doctype,
+        docname,
+        {
+            "finance_attested_by": user,
+            "finance_attested_on": now_datetime(),
+            "finance_attested_snapshot_sha256": doc.approved_snapshot_sha256,
+            "finance_attestation_reference": reference.strip(),
+        },
+    )
+    return frappe.get_doc(doctype, docname)
+
+
+def compute_quantity_audit(system_qty, owner_qty, approved_qty) -> dict:
+    """Return the AD-06 quantity reconciliation triple and explicit variances."""
+    system_val = to_decimal(system_qty)
+    owner_val = to_decimal(owner_qty)
+    approved_val = to_decimal(approved_qty)
+    return {
+        "system_calculated_qty": system_val,
+        "owner_certified_qty": owner_val,
+        "approved_qty": approved_val,
+        "variance_owner_system_qty": owner_val - system_val,
+        "variance_approved_system_qty": approved_val - system_val,
+    }
 
 
 def _build_engine_nodes_from_evidence(
@@ -627,6 +1348,2667 @@ def _stamp_closing_policy_balances(doc, closing_balances: dict[str, Decimal]) ->
         closing_balances["closing_final_retention_balance"]
     )
     doc.closing_balances_snapshotted = 1
+
+
+DEDUCTION_LINE_FIELDS = (
+    "rule_code",
+    "sequence",
+    "deduction_type",
+    "summary_bucket",
+    "calculation_method",
+    "trigger_cadence",
+    "formula_mode",
+    "base_reference",
+    "basis_amount_used",
+    "applied_rate_or_fixed",
+    "prior_approved_cum_amount",
+    "system_cum_amount",
+    "owner_cum_amount",
+    "approved_cum_amount",
+    "period_system_amount",
+    "period_owner_amount",
+    "period_approved_amount",
+    "variance_amount",
+    "variance_reason_code",
+    "variance_reason",
+    "supporting_evidence",
+    "held_fund_pool",
+    "occurrence_key",
+    "occurrence_state",
+    "triggered",
+    "trigger_reason",
+    "override_policy",
+    "affects_taxable_base",
+    "audit_json",
+    "rule_version",
+)
+
+
+def _deduction_calculation_mode(profile) -> str:
+    mode = (profile.get("deduction_calculation_mode") or "Manual Verified Summary").strip()
+    return mode if mode in VALID_DEDUCTION_CALCULATION_MODES else "Manual Verified Summary"
+
+
+def _cutover_openings_map(cut) -> dict[str, Decimal]:
+    return {str(row.rule_code): to_decimal(row.opening_cum_amount) for row in (cut.get("openings") or ())}
+
+
+def _compute_cutover_verification_hash(cut) -> str:
+    """Immutable hash of the economic and source-chain content of a cutover."""
+    openings = []
+    for row in cut.get("openings") or ():
+        openings.append(
+            {
+                "rule_code": str(row.get("rule_code") or ""),
+                "summary_bucket": row.get("summary_bucket") or "",
+                "opening_cum_amount": dec_str(to_decimal(row.get("opening_cum_amount"))),
+                "source": row.get("source") or "",
+                "legacy_amount": (
+                    dec_str(to_decimal(row.get("legacy_amount")))
+                    if row.get("legacy_amount") not in (None, "")
+                    else ""
+                ),
+            }
+        )
+    openings.sort(key=lambda row: row["rule_code"])
+    payload = {
+        "commercial_profile": cut.get("commercial_profile") or "",
+        "boq_header": cut.get("boq_header") or "",
+        "project": cut.get("project") or "",
+        "contract_reference": cut.get("contract_reference") or "",
+        "currency": cut.get("currency") or "",
+        "cutover_reference": cut.get("cutover_reference") or "",
+        "cutover_date": str(cut.get("cutover_date") or ""),
+        "source_mode": cut.get("source_mode") or "",
+        "legacy_total": (
+            dec_str(to_decimal(cut.get("legacy_total"))) if cut.get("legacy_total") not in (None, "") else ""
+        ),
+        "schedule_hash": cut.get("schedule_hash") or "",
+        "source_certificate_type": cut.get("source_certificate_type") or "",
+        "source_certificate": cut.get("source_certificate") or "",
+        "source_sequence_no": cint(cut.get("source_sequence_no")),
+        "source_approved_hash": cut.get("source_approved_hash") or "",
+        "source_summary_hash": cut.get("source_summary_hash") or "",
+        "reference_shadow_hash": cut.get("reference_shadow_hash") or "",
+        "openings": openings,
+    }
+    return compute_canonical_sha256(payload)
+
+
+def _compute_deduction_parity_hash(
+    cut_name: str, schedule_hash: str, reference_shadow_hash: str, checked: int
+) -> str:
+    return compute_canonical_sha256(
+        {
+            "cutover": cut_name,
+            "schedule_hash": schedule_hash,
+            "reference_shadow_hash": reference_shadow_hash or "",
+            "checked": int(checked),
+        }
+    )
+
+
+def compute_policy_enforced_attestation_hash(profile, *, schedule_hash: str | None = None) -> str:
+    """Bind the explicit Policy Enforced mode attestation to the mode, schedule and actors."""
+    rules = _rule_schedule_payload(profile)
+    if schedule_hash is None:
+        schedule_hash = compute_rule_schedule_sha256_v2(rules)
+    return compute_canonical_sha256(
+        {
+            "mode": _deduction_calculation_mode(profile),
+            "schedule_hash": schedule_hash,
+            "exception_reference": (profile.get("policy_enforced_exception_reference") or "").strip(),
+            "finance_approved_by": (profile.get("policy_enforced_finance_approved_by") or "").strip(),
+            "finance_approved_on": str(profile.get("policy_enforced_finance_approved_on") or ""),
+            "commercial_approved_by": (profile.get("policy_enforced_commercial_approved_by") or "").strip(),
+            "commercial_approved_on": str(profile.get("policy_enforced_commercial_approved_on") or ""),
+        }
+    )
+
+
+def _cutover_binding_error(
+    profile, cut, *, require_applied: bool = True, require_hash: bool = True
+) -> str | None:
+    """Return a human-readable reason when a cutover is not bound to this profile."""
+    if cut is None:
+        return "No deduction cutover is bound to the profile."
+    if (cut.get("commercial_profile") or "") != profile.name:
+        return "The deduction cutover belongs to another commercial profile."
+    if (cut.get("boq_header") or "") != (profile.get("boq_header") or ""):
+        return "The deduction cutover belongs to another BOQ Header."
+    if (cut.get("contract_reference") or "") != (profile.get("contract_reference") or ""):
+        return "The deduction cutover belongs to another contract reference."
+    if (cut.get("currency") or "") != (profile.get("currency") or ""):
+        return "The deduction cutover currency does not match the profile currency."
+    project = frappe.db.get_value("BOQ Header", profile.get("boq_header"), "project")
+    if project and project != (profile.get("project") or ""):
+        return "The deduction cutover project does not match the profile project."
+    if (cut.get("project") or "") and (cut.get("project") or "") != (profile.get("project") or ""):
+        return "The deduction cutover row belongs to another project."
+    source = _cutover_source_document(profile, cut.get("cutover_date"))
+    if (cut.get("source_certificate") or "") != (source.name if source else ""):
+        return "The deduction cutover source certificate does not match the approved chain at its date."
+    if source is not None:
+        if (cut.get("source_approved_hash") or "") != (source.get("approved_snapshot_sha256") or ""):
+            return "The deduction cutover source approval hash does not verify."
+        expected_summary = compute_canonical_sha256(
+            [
+                [row.component_type, dec_str(to_decimal(row.cumulative_current_amount))]
+                for row in (source.get("financial_summary") or ())
+            ]
+        )
+        if (cut.get("source_summary_hash") or "") != expected_summary:
+            return "The deduction cutover source summary hash does not verify."
+    if require_applied and (cut.get("status") or "") != "Applied":
+        return "The deduction cutover has not been applied."
+    if require_hash:
+        if not (cut.get("finance_verified_by") or "").strip():
+            return "The deduction cutover has no Finance verification."
+        if not cut.get("finance_verified_on"):
+            return "The deduction cutover has no Finance verification date."
+        expected_hash = _compute_cutover_verification_hash(cut)
+        if (cut.get("finance_verification_hash") or "") != expected_hash:
+            return "The deduction cutover Finance verification hash does not verify."
+    rules = _rule_schedule_payload(profile)
+    current_hash, legacy_hash = _rule_schedule_hashes(rules)
+    cut_hash = (cut.get("schedule_hash") or "").strip()
+    matched_hash = _matched_rule_schedule_hash(cut_hash, rules)
+    if matched_hash is None:
+        return "The deduction cutover schedule hash does not match the current schedule."
+    if matched_hash == legacy_hash and legacy_hash != current_hash:
+        reason = _frozen_schedule_principal_error(
+            profile,
+            rules,
+            profile.get("deduction_schedule_snapshot"),
+            label=_("The legacy deduction cutover schedule"),
+        )
+        if reason:
+            return reason
+    rule_codes = [str(rule.get("rule_code")) for rule in rules]
+    if len(rule_codes) != len(set(rule_codes)):
+        return "The deduction schedule contains duplicate rule codes."
+    openings = _cutover_openings_map(cut)
+    if set(openings) != set(rule_codes) or len(cut.get("openings") or ()) != len(rule_codes):
+        return "The deduction cutover openings do not match the schedule rules exactly."
+    return None
+
+
+def _activated_deduction_cutover(profile):
+    """Return the applied cutover only when the full activation binding verifies."""
+    if _deduction_calculation_mode(profile) == "Manual Verified Summary":
+        return None
+    if not _rule_schedule_payload(profile):
+        return None
+    cutover_name = (profile.get("deduction_activation_cutover") or "").strip()
+    if not cutover_name:
+        return None
+    try:
+        if not frappe.db.exists("Contract Deduction Cutover", cutover_name):
+            return None
+        cut = frappe.get_doc("Contract Deduction Cutover", cutover_name)
+    except Exception:
+        return None
+    if (profile.get("deduction_parity_status") or "") != "Passed":
+        return None
+    rules = _rule_schedule_payload(profile)
+    current_hash, legacy_hash = _rule_schedule_hashes(rules)
+    matched_hash = _matched_rule_schedule_hash(profile.get("deduction_schedule_hash"), rules)
+    if matched_hash is None:
+        return None
+    if matched_hash == legacy_hash and legacy_hash != current_hash:
+        # Applied historical schedule: the legacy fingerprint does not bind the principal, so
+        # the frozen activation snapshot must still agree with the live effective rules.
+        if _frozen_schedule_principal_error(
+            profile,
+            rules,
+            profile.get("deduction_schedule_snapshot"),
+            label=_("The applied legacy deduction schedule"),
+        ):
+            return None
+    if _cutover_binding_error(profile, cut, require_applied=True):
+        return None
+    expected_parity_hash = _compute_deduction_parity_hash(
+        cut.name,
+        matched_hash,
+        cut.get("reference_shadow_hash") or "",
+        2,
+    )
+    if (profile.get("deduction_parity_hash") or "") != expected_parity_hash:
+        return None
+    if (cut.get("parity_hash") or "") != expected_parity_hash:
+        return None
+    return cut
+
+
+def _is_assisted_deductions(profile) -> bool:
+    """True only for a fully activated, verified schedule.
+
+    Mode + a non-empty rule table is not sufficient: a direct save or a normal
+    ``activate_commercial_profile`` must never switch calculation to assisted before the
+    Finance-verified cutover, two-certificate parity and immutable schedule binding exist.
+    """
+    return _activated_deduction_cutover(profile) is not None
+
+
+_OPTIONAL_RULE_NUMERIC_FIELDS = tuple(field for field, _flag in _ipc_deductions.OPTIONAL_RULE_NUMERIC_FIELDS)
+
+
+def _rule_schedule_payload(profile) -> list[dict]:
+    rows = []
+    for row in profile.get("deduction_rules") or ():
+        plain = row.as_dict() if callable(getattr(row, "as_dict", None)) else dict(row)
+        # Currency/Percent columns persist a blank as numeric 0, so presence is carried by
+        # the companion ``*_specified`` flag.  Legacy rows keep a non-zero value without the
+        # flag; an unflagged zero stays ambiguous and therefore unbounded.  Resolve once here
+        # so hashing, snapshots, validation, the engine and cutovers all see the same value.
+        for field in _OPTIONAL_RULE_NUMERIC_FIELDS:
+            resolved = _ipc_deductions.resolve_optional_numeric(plain, field)
+            if resolved is None:
+                plain[field] = ""
+            elif resolved == ZERO:
+                # Keep an explicit zero distinguishable after this payload is hashed or
+                # normalized again (a bare Decimal zero would look like a blank legacy row).
+                plain[field] = "0"
+            else:
+                plain[field] = resolved
+        rows.append(plain)
+    return rows
+
+
+def _rule_schedule_hashes(rules) -> tuple[str, str]:
+    """Return ``(current_v2, legacy_v1)`` schedule fingerprints for a resolved rule set."""
+    return _ipc_deductions.accepted_rule_schedule_sha256(rules)
+
+
+def _matched_rule_schedule_hash(stored_hash, rules) -> str | None:
+    """Return the accepted fingerprint a stored hash was issued under, else ``None``."""
+    stored = (stored_hash or "").strip()
+    if not stored:
+        return None
+    current, legacy = _rule_schedule_hashes(rules)
+    if stored == current:
+        return current
+    if stored == legacy:
+        return legacy
+    return None
+
+
+def _principal_value_string(value) -> str:
+    if value in (None, ""):
+        return ""
+    if isinstance(value, str) and not value.strip():
+        return ""
+    return dec_str(to_decimal(value))
+
+
+def _live_principal_map(rules) -> dict[str, str]:
+    result = {}
+    for rule in rules or ():
+        code = str(rule.get("rule_code") or "")
+        if not code:
+            continue
+        resolved = _ipc_deductions.resolve_optional_numeric(rule, "principal_limit")
+        result[code] = dec_str(resolved) if resolved is not None else ""
+    return result
+
+
+def _snapshot_principal_rows(snapshot_json) -> dict[str, dict]:
+    """Map rule code to its frozen principal/cap settings.
+
+    ``principal_recorded`` is False for snapshots written before principal-limit
+    serialization; those rows cannot prove the principal and are handled by a narrow
+    signed-cap compatibility check rather than a silent fallback.
+    """
+    if not snapshot_json:
+        return {}
+    try:
+        rows = json.loads(snapshot_json) if isinstance(snapshot_json, str) else list(snapshot_json)
+    except (TypeError, ValueError) as exc:
+        raise frappe.ValidationError(_("The frozen deduction schedule snapshot cannot be read.")) from exc
+    result = {}
+    for row in rows or ():
+        if not isinstance(row, dict):
+            continue
+        code = str(row.get("rule_code") or "")
+        if not code:
+            continue
+        result[code] = {
+            "principal_recorded": "principal_limit" in row,
+            "principal": _principal_value_string(row.get("principal_limit")),
+            "cap_amount": _principal_value_string(row.get("cap_amount")),
+        }
+    return result
+
+
+def _frozen_schedule_principal_error(profile, rules, snapshot_json, *, label: str) -> str | None:
+    """Fail closed unless the frozen schedule's principal settings match the live rules.
+
+    New snapshots record ``principal_limit`` explicitly.  Historical snapshots written before
+    that serializer change have no such key; for those the live principal is accepted only when
+    it is absent or exactly equals the frozen (legacy-signed) cap amount.  Any other value is a
+    mismatch that must invalidate the legacy schedule rather than silently change recovery.
+    """
+    live = _live_principal_map(rules)
+    frozen = _snapshot_principal_rows(snapshot_json)
+    if not frozen:
+        offending = sorted(code for code, value in live.items() if value)
+        if offending:
+            return _(
+                "{0} has no frozen schedule snapshot; live principal limits for {1} cannot be verified."
+            ).format(label, ", ".join(offending))
+        return None
+    for code in sorted(set(live) | set(frozen)):
+        live_value = live.get(code, "")
+        frozen_row = frozen.get(code)
+        if frozen_row is None:
+            if live_value:
+                return _(
+                    "{0} does not freeze a schedule row for '{1}' but the live rule sets principal limit {2}."
+                ).format(label, code, live_value)
+            continue
+        if frozen_row["principal_recorded"]:
+            if frozen_row["principal"] != live_value:
+                return _("{0} freezes principal limit {1} for '{2}' but the live rule resolves {3}.").format(
+                    label, frozen_row["principal"] or "none", code, live_value or "none"
+                )
+            continue
+        # Legacy serializer: tie the live principal to the legacy-signed cap.
+        if live_value and live_value != frozen_row["cap_amount"]:
+            return _(
+                "{0} predates principal-limit freezing for '{1}'; the live principal {2} does not "
+                "match the signed cap {3}."
+            ).format(label, code, live_value, frozen_row["cap_amount"] or "none")
+    return None
+
+
+def _assert_frozen_schedule_principal(profile, rules, snapshot_json, *, label: str) -> None:
+    reason = _frozen_schedule_principal_error(profile, rules, snapshot_json, label=label)
+    if reason:
+        frappe.throw(
+            _("Deduction schedule principal verification failed: {0}").format(reason),
+            frappe.ValidationError,
+        )
+
+
+def _verified_deduction_cutover(profile):
+    """Return (openings_by_rule, cutover_doc) for the fully verified applied cutover."""
+    cut = _activated_deduction_cutover(profile)
+    if cut is None:
+        return {}, None
+    return _cutover_openings_map(cut), cut
+
+
+def _component_cum_map(doc) -> dict[str, Decimal]:
+    if not doc:
+        return {}
+    return {
+        str(row.component_type): to_decimal(row.cumulative_current_amount)
+        for row in (doc.get("financial_summary") or ())
+    }
+
+
+def _prior_rule_cum(prev_doc, openings: dict[str, Decimal], rules=None) -> dict[str, Decimal]:
+    """Prior per-rule cumulative from frozen lines, otherwise the per-rule openings.
+
+    A legacy summary bucket is never copied into every rule that shares it.  Openings are
+    per rule and are reconciled to the signed prior summary at cutover verification; a
+    multi-rule bucket therefore requires an explicit Finance split.
+    """
+    if prev_doc and cint(prev_doc.get("is_opening_baseline")) == 0:
+        if prev_doc.get("deduction_lines"):
+            result = {
+                str(line.rule_code): to_decimal(line.approved_cum_amount)
+                for line in (prev_doc.get("deduction_lines") or ())
+            }
+            for rule in rules or ():
+                code = str(rule.get("rule_code"))
+                if code not in result:
+                    if code in (openings or {}):
+                        result[code] = to_decimal(openings[code])
+                    else:
+                        frappe.throw(
+                            _(
+                                "Rule '{0}' has no frozen prior cumulative in certificate '{1}' "
+                                "and no verified opening."
+                            ).format(code, prev_doc.get("name")),
+                            frappe.ValidationError,
+                        )
+            return result
+        # Legacy manual predecessor: the cutover openings (not the summary bucket) are the
+        # authoritative per-rule opening.  A bucket shared by two rules must have been split.
+        return dict(openings or {})
+    return dict(openings or {})
+
+
+def _prior_taxable_base(prev_doc, prior_summary_cum: dict[str, Decimal]) -> Decimal:
+    if prev_doc:
+        snapshot = prev_doc.get("taxable_base_cum_snapshot")
+        engine_version = str(prev_doc.get("deduction_engine_version") or "").strip()
+        # A real 3B certificate carries the engine version even when its frozen cumulative
+        # taxable base is exactly zero, so that zero must be trusted.  Rows without the
+        # version predate 3B (including opening baselines that persist a numeric 0 column):
+        # trust only a non-zero frozen snapshot and otherwise derive from their summary.
+        if engine_version == DEDUCTION_RULE_VERSION:
+            return round_currency(to_decimal(snapshot))
+        if snapshot not in (None, "") and to_decimal(snapshot) != ZERO:
+            return to_decimal(snapshot)
+    return round_currency(
+        prior_summary_cum.get("Gross Certified Value (Total)", ZERO)
+        + prior_summary_cum.get("Stockpiled Materials (Net)", ZERO)
+        + prior_summary_cum.get("Materials Price Differences", ZERO)
+    )
+
+
+def _profile_contract_value(profile, boq_headers) -> Decimal:
+    total = ZERO
+    for hdr in sorted({h for h in (boq_headers or ()) if h}):
+        vals = frappe.db.get_value(
+            "BOQ Header", hdr, ["total_revised_value", "total_contract_value"], as_dict=True
+        )
+        if not vals:
+            continue
+        val = vals.get("total_revised_value")
+        if val in (None, "") or to_decimal(val) == ZERO:
+            val = vals.get("total_contract_value")
+        total = round_currency(total + to_decimal(val))
+    return total
+
+
+def _carry_source_document(carry):
+    source_type = (carry.get("source_certificate_type") or "").strip()
+    source_name = (carry.get("source_certificate") or "").strip()
+    if source_type not in ("IPC Calculation", "IPC Contract Certificate") or not source_name:
+        return None
+    if not frappe.db.exists(source_type, source_name):
+        return None
+    return frappe.get_doc(source_type, source_name)
+
+
+def _carry_binding_error(
+    carry, profile, *, period_start=None, exclude_certificate=None, lock_source: bool = False
+) -> str | None:
+    """Fail closed when a pending carry is not bound to an approved, reviewed source."""
+    if (carry.get("commercial_profile") or "") != profile.name:
+        return "The carry belongs to another commercial profile."
+    if (carry.get("status") or "") != "Pending":
+        return "The carry is not Pending."
+    source_type = (carry.get("source_certificate_type") or "").strip()
+    source_name = (carry.get("source_certificate") or "").strip()
+    if lock_source and source_type and source_name and frappe.db.exists(source_type, source_name):
+        frappe.db.get_value(source_type, source_name, "name", for_update=True)
+    source = _carry_source_document(carry)
+    if source is None:
+        return "The carry source certificate no longer exists."
+    if (source.get("status") or "") not in APPROVED_IPC_STATUSES:
+        return "The carry source certificate is not finally approved."
+    if not (carry.get("finance_reviewed_by") or "").strip() or not carry.get("finance_reviewed_on"):
+        return "The carry has no Finance review."
+    source_hash = source.get("approved_snapshot_sha256") or ""
+    if (carry.get("source_approved_snapshot_sha256") or "") != source_hash:
+        return "The carry source approval hash does not verify."
+    if source_hash:
+        try:
+            if (source.get("doctype") or "") == "IPC Contract Certificate":
+                actual_source_hash = _compute_contract_cert_approved_snapshot_hash(source)
+            else:
+                actual_source_hash = _compute_approved_snapshot_hash(source)
+        except Exception:
+            return "The carry source approval hash cannot be recomputed."
+        if actual_source_hash != source_hash:
+            return "The carry source approval hash does not verify against the current source."
+    if (carry.get("source_finance_verification_hash") or "") != (
+        source.get("finance_verification_hash") or ""
+    ):
+        return "The carry source Finance verification hash does not verify."
+    if (carry.get("source_sequence_no") or 0) and cint(carry.get("source_sequence_no")) != cint(
+        source.get("sequence_no")
+    ):
+        return "The carry source sequence does not match the source certificate."
+    if (carry.get("source_period_start") or "") and (source.get("ipc_period_start") or ""):
+        if str(carry.get("source_period_start"))[:10] != str(source.get("ipc_period_start"))[:10]:
+            return "The carry source period start does not match the source certificate."
+    if (carry.get("source_period_end") or "") and (source.get("ipc_period_end") or ""):
+        if str(carry.get("source_period_end"))[:10] != str(source.get("ipc_period_end"))[:10]:
+            return "The carry source period end does not match the source certificate."
+    source_period_end = source.get("ipc_period_end")
+    if period_start and source_period_end and getdate(source_period_end) >= getdate(period_start):
+        return "The carry source period is not strictly earlier than the target period."
+    if exclude_certificate and (source.get("name") or "") == exclude_certificate:
+        return "A certificate cannot consume its own carry."
+    carry_amount = to_decimal(carry.get("carry_amount"))
+    if carry_amount >= ZERO:
+        return "A negative-supply carry amount must be negative."
+    source_effective = to_decimal(source.get("taxable_base_period_effective_snapshot"))
+    if source_effective >= ZERO:
+        return "The carry source effective taxable base is not negative."
+    if round_currency(carry_amount) != round_currency(source_effective):
+        return "The carry amount does not equal the signed source effective taxable residual."
+    if round_currency(to_decimal(carry.get("source_effective_taxable_base"))) != round_currency(
+        source_effective
+    ):
+        return "The carry source effective taxable base does not match the source certificate."
+    if round_currency(to_decimal(carry.get("source_taxable_base"))) != round_currency(
+        to_decimal(source.get("taxable_base_period_snapshot"))
+    ):
+        return "The carry source taxable base does not match the source certificate."
+    source_inclusive = bool(cint(source.get("prices_include_vat_snapshot")))
+    if bool(cint(carry.get("prices_include_vat"))) != source_inclusive:
+        return "The carry VAT-inclusive treatment does not match its source."
+    source_rate = to_decimal(source.get("vat_rate_pct_snapshot"))
+    if round_currency(to_decimal(carry.get("vat_rate_pct"))) != round_currency(source_rate):
+        return "The carry VAT rate does not match its source."
+    source_regime = source.get("vat_regime_snapshot") or ""
+    derived_regime = _ipc_deductions.vat_regime_from_rate(
+        source.get("vat_rate_pct_snapshot"), source_inclusive
+    )
+    if (carry.get("tax_regime") or "") not in (source_regime, derived_regime):
+        return "The carry tax regime does not match its source."
+    # A residual that mixes VAT treatments cannot be represented by a single carry rate.
+    raw_segments = source.get("vat_segments_snapshot")
+    if raw_segments:
+        try:
+            segments = json.loads(raw_segments) if isinstance(raw_segments, str) else list(raw_segments)
+        except (TypeError, ValueError):
+            return "The carry source VAT segments cannot be read; route the carry to Finance."
+        treatments = {
+            (
+                dec_str(to_decimal(seg.get("vat_rate_pct"))),
+                1 if cint(seg.get("prices_include_vat")) else 0,
+            )
+            for seg in segments
+            if isinstance(seg, dict)
+        }
+        if len(treatments) > 1:
+            return (
+                "The carry source mixes VAT treatments; a single-rate carry is unsupported and "
+                "must be routed to Finance."
+            )
+        if treatments:
+            rate, inclusive = next(iter(treatments))
+            if to_decimal(rate) != source_rate or bool(inclusive) != source_inclusive:
+                return "The carry source VAT segments do not match the effective tax treatment."
+    return None
+
+
+def _pending_negative_supply_carry(profile, boq_header=None, *, period_start=None, exclude_certificate=None):
+    """Deterministically select the earliest reviewed, finally approved pending carry.
+
+    A Pending carry that is not yet applicable (its source period is not earlier than the
+    target period) is skipped.  Any other binding failure is fatal: silently dropping the
+    amount would re-open the negative base without a Finance decision.
+    """
+    try:
+        names = frappe.get_all(
+            "IPC Negative Supply Carry",
+            filters={"commercial_profile": profile.name, "status": "Pending"},
+            pluck="name",
+            order_by="source_period_end asc, creation asc",
+            ignore_permissions=True,
+        )
+    except Exception:
+        names = []
+    errors = []
+    not_yet_applicable = "The carry source period is not strictly earlier than the target period."
+    for name in names or ():
+        carry = frappe.get_doc("IPC Negative Supply Carry", name)
+        error = _carry_binding_error(
+            carry,
+            profile,
+            period_start=period_start,
+            exclude_certificate=exclude_certificate,
+        )
+        if error is None:
+            return carry
+        if error == not_yet_applicable:
+            continue
+        errors.append(f"{name}: {error}")
+    if errors:
+        frappe.throw(
+            _(
+                "A Pending negative supply carry failed its integrity binding and cannot be "
+                "silently skipped: {0}"
+            ).format("; ".join(errors)),
+            frappe.ValidationError,
+        )
+    return None
+
+
+def _deduction_line_payload(line: dict) -> dict:
+    return {field: line.get(field) for field in DEDUCTION_LINE_FIELDS if field in line}
+
+
+def _deduction_audit_json(line: dict) -> str:
+    payload = {
+        "rule_code": line.get("rule_code"),
+        "rule_version": line.get("rule_version"),
+        "lines": [
+            {
+                "role": role,
+                "amount": line.get(field),
+                "signed": dec_str(to_decimal(line.get(field))),
+            }
+            for role, field in (
+                ("System", "system_cum_amount"),
+                ("Owner", "owner_cum_amount"),
+                ("Approved", "approved_cum_amount"),
+            )
+        ],
+    }
+    payload["signed_sha256"] = compute_canonical_sha256(payload)
+    return json.dumps(payload, sort_keys=True)
+
+
+def _profile_vat_segments(profile):
+    raw = profile.get("vat_segments_json")
+    segments = []
+    if raw:
+        try:
+            segments = json.loads(raw) if isinstance(raw, str) else raw
+        except (TypeError, ValueError) as exc:
+            frappe.throw(_("Profile VAT segments are not valid JSON."), frappe.ValidationError)
+    if not segments:
+        return [], ""
+    segments = list(segments)
+    expected = _ipc_deductions.compute_vat_segments_sha256(segments)
+    if (profile.get("vat_segments_hash") or "") != expected:
+        frappe.throw(
+            _("Profile VAT segments do not match their recorded Finance-approved hash."),
+            frappe.ValidationError,
+        )
+    return segments, expected
+
+
+def _profile_deduction_exceptions(profile, rules, *, period_start, period_end, schedule_hash):
+    raw = profile.get("deduction_exceptions_json")
+    if not raw:
+        return {}
+    try:
+        records = json.loads(raw) if isinstance(raw, str) else list(raw)
+    except (TypeError, ValueError):
+        frappe.throw(_("Profile deduction exceptions are not valid JSON."), frappe.ValidationError)
+    expected = compute_canonical_sha256(records)
+    if (profile.get("deduction_exceptions_hash") or "") != expected:
+        frappe.throw(
+            _("Profile deduction exceptions do not match their recorded hash."),
+            frappe.ValidationError,
+        )
+    by_code = {str(rule.get("rule_code")): rule for rule in rules}
+    # New exceptions bind the v2 fingerprint; exceptions recorded before the principal was
+    # bound keep their legacy fingerprint and remain usable only inside an already verified
+    # assisted schedule (their amounts are re-attested by the engine).
+    accepted_hashes = {schedule_hash, *_rule_schedule_hashes(rules)}
+    result = {}
+    for record in records or ():
+        if not isinstance(record, dict):
+            continue
+        code = str(record.get("rule_code") or "")
+        if code not in by_code:
+            continue
+        if str(record.get("period_start") or "") != str(period_start or "")[:10]:
+            continue
+        if str(record.get("period_end") or "") != str(period_end or "")[:10]:
+            continue
+        if (record.get("schedule_hash") or "") not in accepted_hashes:
+            continue
+        result[code] = record
+    return result
+
+
+def _assisted_deduction_context(
+    *,
+    profile,
+    prev_doc,
+    base_rows,
+    period_start,
+    period_end,
+    sequence_no,
+    cum_work_total,
+    period_work_total,
+    prior_cum_work_total,
+    boq_headers,
+    manual_inputs=None,
+    overrides=None,
+    enforced_exceptions=None,
+    precision=2,
+    rounding_mode="ROUND_HALF_UP",
+    consume_carry=True,
+    vat_segments=None,
+    document_name=None,
+) -> dict:
+    """Evaluate the effective-dated schedule and merge it into the canonical 17 rows."""
+    rules = _rule_schedule_payload(profile)
+    openings, _cutover = _verified_deduction_cutover(profile)
+    if _cutover is not None:
+        boundary = str(_cutover.get("cutover_date") or "")[:10]
+        if boundary and str(period_start or "")[:10] < boundary:
+            frappe.throw(
+                _("An assisted certificate cannot start before its cutover effective date ({0}).").format(
+                    boundary
+                ),
+                frappe.ValidationError,
+            )
+    prior_rule_cum = _prior_rule_cum(prev_doc, openings, rules)
+    prior_summary_cum = _component_cum_map(prev_doc)
+    prior_taxable = _prior_taxable_base(prev_doc, prior_summary_cum)
+    contract_value = _profile_contract_value(profile, boq_headers)
+    prices_include_vat = bool(cint(profile.get("prices_include_vat")))
+    vat_rate_pct = to_decimal(profile.get("vat_rate_pct"))
+    withholding = profile.get("vat_withholding_regime") or "None"
+    tax_withholding_pct = profile.get("tax_withholding_pct")
+    schedule_hash = compute_rule_schedule_sha256_v2(rules)
+
+    recorded_segments, segments_hash = _profile_vat_segments(profile)
+    if vat_segments:
+        if not recorded_segments:
+            frappe.throw(
+                _("VAT segments must be recorded and Finance approved on the profile first."),
+                frappe.ValidationError,
+            )
+        if _ipc_deductions.compute_vat_segments_sha256(vat_segments) != segments_hash:
+            frappe.throw(
+                _("Caller-supplied VAT segments do not match the Finance-approved profile snapshot."),
+                frappe.ValidationError,
+            )
+        vat_segments = recorded_segments
+    else:
+        vat_segments = recorded_segments
+
+    recorded_exceptions = _profile_deduction_exceptions(
+        profile,
+        rules,
+        period_start=period_start,
+        period_end=period_end,
+        schedule_hash=schedule_hash,
+    )
+    if enforced_exceptions:
+        frappe.throw(
+            _("Policy Enforced exceptions must be recorded on the profile with both attestations."),
+            frappe.ValidationError,
+        )
+    enforced_exceptions = recorded_exceptions
+
+    carry_doc = None
+    carry_amount = ZERO
+    carry_rate = None
+    carry_inclusive = False
+    if consume_carry:
+        carry_doc = _pending_negative_supply_carry(
+            profile,
+            boq_headers[0] if boq_headers else None,
+            period_start=period_start,
+            exclude_certificate=document_name,
+        )
+        if carry_doc is not None:
+            carry_amount = to_decimal(carry_doc.get("carry_amount"))
+            carry_rate = to_decimal(carry_doc.get("vat_rate_pct"))
+            carry_inclusive = bool(cint(carry_doc.get("prices_include_vat")))
+
+    consumed_occurrences = set()
+    for chain_doc in _approved_chain(profile):
+        if not chain_doc.get("deduction_lines"):
+            continue
+        for line in chain_doc.get("deduction_lines") or ():
+            if line.get("occurrence_key") and (
+                (line.get("occurrence_state") or "") == "New" or cint(line.get("triggered"))
+            ):
+                consumed_occurrences.add(str(line.get("occurrence_key")))
+
+    try:
+        result = evaluate_deduction_schedule(
+            rules=rules,
+            period_start=period_start,
+            period_end=period_end,
+            sequence_no=sequence_no,
+            contract_value=contract_value,
+            cum_work_total=cum_work_total,
+            period_work_total=period_work_total,
+            prior_cum_work_total=prior_cum_work_total,
+            prior_rule_cum=prior_rule_cum,
+            opening_rule_cum=openings,
+            prior_taxable_base=prior_taxable,
+            prices_include_vat=prices_include_vat,
+            vat_rate_pct=vat_rate_pct,
+            vat_withholding_regime=withholding,
+            tax_withholding_pct=tax_withholding_pct,
+            supply_carry_amount=carry_amount,
+            supply_carry_vat_rate_pct=carry_rate,
+            supply_carry_prices_include_vat=carry_inclusive,
+            vat_segments=vat_segments,
+            manual_inputs=manual_inputs,
+            consumed_occurrences=consumed_occurrences,
+            overrides=overrides,
+            enforced_exceptions=enforced_exceptions,
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+    except _ipc_deductions.IPCValidationError as exc:
+        frappe.throw(
+            _("Deduction schedule calculation failed: {0}").format(getattr(exc, "message", str(exc))),
+            frappe.ValidationError,
+        )
+    rows = build_canonical_summary_rows(
+        base_rows=base_rows,
+        component_period=result["component_period"],
+        component_period_system=result["component_period_system"],
+        component_period_owner=result["component_period_owner"],
+        component_period_approved=result["component_period_approved"],
+        prior_cum_by_component=prior_summary_cum,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    prior_net = prior_summary_cum.get("Approved Net Payable", ZERO)
+    net_period = result["approved_net_payable"]
+    net_cum = round_currency(prior_net + net_period, precision=precision, rounding_mode=rounding_mode)
+    for row in rows:
+        if row["component_type"] == "Approved Net Payable":
+            row["system_calculated_amount"] = dec_str(net_period)
+            row["owner_certified_amount"] = dec_str(net_period)
+            row["approved_amount"] = dec_str(net_period)
+            row["cumulative_previous_amount"] = dec_str(prior_net)
+            row["cumulative_current_amount"] = dec_str(net_cum)
+
+    lines = []
+    for line in result["lines"]:
+        line = _deduction_line_payload(line)
+        line["audit_json"] = _deduction_audit_json(line)
+        lines.append(line)
+
+    return {
+        "rows": rows,
+        "lines": lines,
+        "result": result,
+        "mode": _deduction_calculation_mode(profile),
+        "schedule_hash": schedule_hash,
+        "schedule_json": schedule_to_snapshot_json(rules),
+        "taxable_base_period": result["taxable_base_period"],
+        "taxable_base_cum": result["taxable_base_cum"],
+        "taxable_base_period_effective": result["taxable_base_period_effective"],
+        "tax_withholding_pct": tax_withholding_pct,
+        "negative_supply_route": result["negative_supply_route"],
+        "negative_supply_carry": carry_doc,
+        "pending_carry": result["pending_carry"],
+        "carry_amount": carry_amount,
+        "vat_segments": vat_segments,
+        "vat_segments_hash": segments_hash,
+        "engine_version": DEDUCTION_RULE_VERSION,
+        "prior_summary_cum": prior_summary_cum,
+        "net_period": net_period,
+        "net_cum": net_cum,
+    }
+
+
+def _stamp_assisted_deduction_fields(doc, ctx: dict) -> None:
+    doc.deduction_engine_version = ctx["engine_version"]
+    doc.deduction_calculation_mode_snapshot = ctx["mode"]
+    doc.deduction_schedule_hash = ctx["schedule_hash"]
+    doc.deduction_schedule_snapshot = ctx["schedule_json"]
+    doc.taxable_base_period_snapshot = dec_str(ctx["taxable_base_period"])
+    doc.taxable_base_cum_snapshot = dec_str(ctx["taxable_base_cum"])
+    if hasattr(doc, "taxable_base_period_effective_snapshot"):
+        doc.taxable_base_period_effective_snapshot = dec_str(ctx["taxable_base_period_effective"])
+    if hasattr(doc, "vat_segments_snapshot") and ctx.get("vat_segments"):
+        doc.vat_segments_snapshot = json.dumps(ctx["vat_segments"], sort_keys=True, default=str)
+        doc.vat_segments_hash = ctx.get("vat_segments_hash") or ""
+    if ctx.get("tax_withholding_pct") not in (None, ""):
+        doc.tax_withholding_pct_snapshot = to_decimal(ctx["tax_withholding_pct"])
+    doc.negative_supply_route = ctx["negative_supply_route"] or "None"
+    carry_doc = ctx.get("negative_supply_carry")
+    doc.negative_supply_carry = carry_doc.name if carry_doc is not None else None
+    doc.negative_supply_carry_amount_snapshot = dec_str(
+        ctx.get("carry_amount") if carry_doc is not None else ZERO
+    )
+    pending = (ctx.get("pending_carry") or [None])[0]
+    if hasattr(doc, "negative_supply_base_snapshot"):
+        doc.negative_supply_base_snapshot = (pending or {}).get("carry_amount") or ""
+    if hasattr(doc, "negative_supply_tax_regime_snapshot"):
+        doc.negative_supply_tax_regime_snapshot = (pending or {}).get("tax_regime") or ""
+    if hasattr(doc, "negative_supply_vat_rate_snapshot"):
+        doc.negative_supply_vat_rate_snapshot = (pending or {}).get("vat_rate_pct") or ""
+    doc.set("deduction_lines", ctx["lines"])
+
+
+def _persist_pending_negative_supply_carry(doc, carries, profile_name=None) -> None:
+    """Deprecated: carries are created only after final approval in ``_finalize_negative_supply_carry``."""
+    return None
+
+
+def _finalize_negative_supply_carry(doc, actor: str) -> None:
+    """Consume any applied carry and create the reviewed residual carry exactly once.
+
+    Called only after Commercial approval.  Draft preparation never creates or consumes a
+    carry, so a draft amount cannot inject itself into a later certificate.
+    """
+    profile_name = doc.get("commercial_profile") or doc.get("lead_commercial_profile")
+    if not profile_name:
+        return
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    carry_name = (doc.get("negative_supply_carry") or "").strip()
+    if carry_name:
+        # Lock the pending row and re-read it so two concurrent approvals cannot both win.
+        frappe.db.get_value("IPC Negative Supply Carry", carry_name, "name", for_update=True)
+        carry = frappe.get_doc("IPC Negative Supply Carry", carry_name)
+        if (carry.get("source_certificate") or "") == doc.name:
+            frappe.throw(_("A certificate cannot consume the carry it created."), frappe.ValidationError)
+        if (carry.get("status") or "") == "Consumed":
+            if (carry.get("consumed_by_certificate") or "") != doc.name:
+                frappe.throw(
+                    _("Negative supply carry '{0}' was already consumed by '{1}'.").format(
+                        carry_name, carry.get("consumed_by_certificate")
+                    ),
+                    frappe.ValidationError,
+                )
+        else:
+            error = _carry_binding_error(
+                carry,
+                profile,
+                period_start=doc.get("ipc_period_start"),
+                exclude_certificate=doc.name,
+                lock_source=True,
+            )
+            if error:
+                frappe.throw(
+                    _("Negative supply carry '{0}' cannot be consumed: {1}").format(carry_name, error),
+                    frappe.ValidationError,
+                )
+            applied = to_decimal(doc.get("negative_supply_carry_amount_snapshot"))
+            if applied != to_decimal(carry.get("carry_amount")):
+                frappe.throw(
+                    _("The approved certificate did not apply carry '{0}' exactly once.").format(carry_name),
+                    frappe.ValidationError,
+                )
+            with _negative_carry_transition_context(carry_name):
+                carry.status = "Consumed"
+                carry.consumed_by_certificate_type = doc.doctype
+                carry.consumed_by_certificate = doc.name
+                carry.consumed_by_sequence_no = cint(doc.get("sequence_no"))
+                carry.consumed_on = str(now_datetime())
+                carry.save(ignore_permissions=True)
+
+    effective_base = to_decimal(doc.get("taxable_base_period_effective_snapshot"))
+    existing = frappe.get_all(
+        "IPC Negative Supply Carry",
+        filters={
+            "source_certificate_type": doc.doctype,
+            "source_certificate": doc.name,
+            "status": "Pending",
+        },
+        pluck="name",
+        ignore_permissions=True,
+    )
+    if effective_base >= ZERO:
+        for stale in existing or ():
+            with _negative_carry_transition_context(stale):
+                old = frappe.get_doc("IPC Negative Supply Carry", stale)
+                old.status = "Cancelled"
+                old.reason = "Superseded: the approved effective taxable base is not negative."
+                old.save(ignore_permissions=True)
+        return
+    if existing:
+        return
+    if (
+        not (doc.get("finance_verified_by") or "").strip()
+        or not (doc.get("finance_verification_hash") or "").strip()
+    ):
+        frappe.throw(
+            _("A negative supply carry requires the source Finance verification."),
+            frappe.ValidationError,
+        )
+    with _negative_carry_transition_context("__new__"):
+        carry_doc = frappe.get_doc(
+            {
+                "doctype": "IPC Negative Supply Carry",
+                "source_certificate_type": doc.doctype,
+                "source_certificate": doc.name,
+                "source_sequence_no": cint(doc.get("sequence_no")),
+                "source_period_start": doc.get("ipc_period_start"),
+                "source_period_end": doc.get("ipc_period_end"),
+                "commercial_profile": profile_name,
+                "rule_code": "",
+                "carry_amount": dec_str(effective_base),
+                "tax_regime": doc.get("negative_supply_tax_regime_snapshot")
+                or doc.get("vat_regime_snapshot")
+                or "",
+                "vat_rate_pct": doc.get("negative_supply_vat_rate_snapshot")
+                or doc.get("vat_rate_pct_snapshot")
+                or 0,
+                "prices_include_vat": cint(doc.get("prices_include_vat_snapshot")),
+                "source_taxable_base": dec_str(to_decimal(doc.get("taxable_base_period_snapshot"))),
+                "source_effective_taxable_base": dec_str(effective_base),
+                "source_approved_snapshot_sha256": doc.get("approved_snapshot_sha256") or "",
+                "source_finance_verification_hash": doc.get("finance_verification_hash") or "",
+                "status": "Pending",
+                "finance_reviewed_by": doc.get("finance_verified_by"),
+                "finance_reviewed_on": doc.get("finance_verified_on"),
+                "reason": (
+                    "Negative effective supply base retained after a Finance-reviewed reversal; "
+                    "negative invoicing disabled (D-03)."
+                ),
+            }
+        )
+        carry_doc.insert(ignore_permissions=True)
+    return carry_doc
+
+
+def _consume_negative_supply_carry(doc, actor: str) -> None:
+    """Backward-compatible entry point: finalize consumption and the residual carry."""
+    _finalize_negative_supply_carry(doc, actor)
+
+
+def _stamp_deduction_audit_actors(
+    doc, *, owner_actor: str | None = None, approved_actor: str | None = None
+) -> None:
+    """Add the authenticated Owner/Commercial actors to each rule's signed audit JSON."""
+    for line in doc.get("deduction_lines") or ():
+        payload = json.loads(line.get("audit_json") or "{}")
+        for entry in payload.get("lines") or ():
+            if entry.get("role") == "Owner" and owner_actor:
+                entry["actor"] = owner_actor
+                entry["occurred_on"] = str(now_datetime())
+            if entry.get("role") == "Approved" and approved_actor:
+                entry["actor"] = approved_actor
+                entry["occurred_on"] = str(now_datetime())
+        payload["signed_sha256"] = compute_canonical_sha256(
+            {k: v for k, v in payload.items() if k != "signed_sha256"}
+        )
+        line.audit_json = json.dumps(payload, sort_keys=True)
+
+
+def _assert_assisted_schedule_binding(doc, profile) -> None:
+    """Reject an old draft prepared under a stale schedule or before the cutover boundary."""
+    mode = (doc.get("deduction_calculation_mode_snapshot") or "").strip()
+    if mode not in ("Policy Assisted", "Policy Enforced"):
+        return
+    cut = _activated_deduction_cutover(profile)
+    if cut is None:
+        frappe.throw(
+            _("The assisted deduction schedule is not activated for this profile."),
+            frappe.ValidationError,
+        )
+    rules = _rule_schedule_payload(profile)
+    current_hash, legacy_hash = _rule_schedule_hashes(rules)
+    matched_hash = _matched_rule_schedule_hash(doc.get("deduction_schedule_hash"), rules)
+    if matched_hash is None:
+        frappe.throw(
+            _("This draft was prepared under a different deduction schedule; re-prepare it before approval."),
+            frappe.ValidationError,
+        )
+    if matched_hash == legacy_hash and legacy_hash != current_hash:
+        # Legacy certificate: its fingerprint omits the principal, so re-verify the frozen
+        # snapshot principal against the live effective rules before allowing approval.
+        _assert_frozen_schedule_principal(
+            profile,
+            rules,
+            doc.get("deduction_schedule_snapshot"),
+            label=_("This legacy deduction certificate"),
+        )
+    period_start = getattr(doc, "ipc_period_start", None) or doc.get("ipc_period_start")
+    cutover_date = str(cut.get("cutover_date") or "")[:10]
+    if period_start and cutover_date and str(period_start)[:10] < cutover_date:
+        frappe.throw(
+            _("An assisted certificate cannot start before the cutover effective date ({0}).").format(
+                cutover_date
+            ),
+            frappe.ValidationError,
+        )
+
+
+def validate_assisted_deduction_lines(doc) -> None:
+    """Prove each canonical component equals its single-writer rule lines (approval guard)."""
+    if not doc.get("deduction_lines"):
+        mode = (doc.get("deduction_calculation_mode_snapshot") or "").strip()
+        if mode in ("Policy Assisted", "Policy Enforced"):
+            frappe.throw(
+                _("Assisted deduction certificate is missing its frozen deduction lines."),
+                frappe.ValidationError,
+            )
+        return
+    by_bucket: dict[str, Decimal] = {}
+    for line in doc.get("deduction_lines") or ():
+        bucket = (line.get("summary_bucket") or "").strip()
+        by_bucket[bucket] = round_currency(
+            by_bucket.get(bucket, ZERO) + to_decimal(line.get("period_approved_amount"))
+        )
+    summary = {
+        str(row.component_type): to_decimal(row.approved_amount)
+        for row in (doc.get("financial_summary") or ())
+    }
+    for bucket, amount in by_bucket.items():
+        if amount < ZERO and bucket in _ipc_deductions.NON_NEGATIVE_DEDUCTION_COMPONENTS:
+            # A negative delta is retained signed and routed to Finance; it must not reduce the bucket.
+            continue
+        if summary.get(bucket, ZERO) != amount:
+            frappe.throw(
+                _("Deduction line for '{0}' ({1}) diverges from the approved summary ({2}).").format(
+                    bucket, dec_str(amount), dec_str(summary.get(bucket, ZERO))
+                ),
+                frappe.ValidationError,
+            )
+
+
+def _approved_chain(profile):
+    """Return approved certificates for the profile's contract in sequence order."""
+    if not frappe.db.exists("Contract Commercial Profile", profile.name):
+        return []
+    if frappe.db.exists("IPC Contract Certificate", {"lead_commercial_profile": profile.name}):
+        names = frappe.get_all(
+            "IPC Contract Certificate",
+            filters={
+                "lead_commercial_profile": profile.name,
+                "status": ["in", ["Commercial Approved", "Opening Locked"]],
+            },
+            pluck="name",
+            order_by="sequence_no asc",
+            ignore_permissions=True,
+        )
+        return [frappe.get_doc("IPC Contract Certificate", n) for n in names]
+    names = frappe.get_all(
+        "IPC Calculation",
+        filters={
+            "boq_header": profile.boq_header,
+            "status": ["in", ["Commercial Approved", "Opening Locked"]],
+        },
+        pluck="name",
+        order_by="sequence_no asc",
+        ignore_permissions=True,
+    )
+    return [frappe.get_doc("IPC Calculation", n) for n in names]
+
+
+def _shadow_required_components() -> list[str]:
+    return [
+        comp
+        for comp, _direction in FINANCIAL_COMPONENT_SPECS
+        if comp not in SYSTEM_COMPUTED_SUMMARY_COMPONENTS and comp != "Approved Net Payable"
+    ]
+
+
+def _normalize_reference_shadow(profile, reference_shadow):
+    """Validate an explicit Finance reference shadow for two consecutive periods.
+
+    The shadow is the independently sourced benchmark Finance signs.  It must be bound to the
+    exact profile/contract scope, carry both periods explicitly (including every canonical row
+    and an explicit zero where the value is zero), use consecutive sequences and calendar
+    periods, and carry the tax/contract inputs the replay depends on.  Anything less is rejected
+    before any parity comparison can pass.
+    """
+    if not reference_shadow:
+        return []
+    entries = list(reference_shadow)
+    if len(entries) != 2:
+        raise frappe.ValidationError(
+            _("The parity reference shadow must contain exactly two consecutive periods.")
+        )
+    rules = _rule_schedule_payload(profile)
+    expected_codes = [str(rule.get("rule_code")) for rule in rules]
+    current_hash, legacy_hash = _rule_schedule_hashes(rules)
+    # New shadows bind the v2 fingerprint.  A frozen shadow issued under the legacy profile
+    # fingerprint stays valid only while that profile is still bound to the legacy hash.
+    accepted_schedule_hashes = {current_hash}
+    if _matched_rule_schedule_hash(profile.get("deduction_schedule_hash"), rules) == legacy_hash:
+        accepted_schedule_hashes.add(legacy_hash)
+    required_components = _shadow_required_components()
+    normalized = []
+    seen_certs = set()
+    seen_periods = set()
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise frappe.ValidationError(_("Reference shadow entry {0} must be an object.").format(idx + 1))
+        cert = str(entry.get("certificate") or "").strip()
+        if cert and cert in seen_certs:
+            raise frappe.ValidationError(_("Reference shadow repeats certificate '{0}'.").format(cert))
+        seen_certs.add(cert or f"__shadow_{idx + 1}")
+        for field, expected in (
+            ("commercial_profile", profile.name),
+            ("contract_reference", profile.get("contract_reference") or ""),
+            ("boq_header", profile.get("boq_header") or ""),
+        ):
+            supplied = str(entry.get(field) or "").strip()
+            if supplied and supplied != str(expected or ""):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} is outside this profile/contract scope.").format(idx + 1)
+                )
+        p_start = str(entry.get("period_start") or "").strip()
+        p_end = str(entry.get("period_end") or "").strip()
+        if not p_start or not p_end or p_end < p_start:
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} requires ordered period dates.").format(idx + 1)
+            )
+        period_key = (p_start, p_end)
+        if period_key in seen_periods:
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} duplicates the same period.").format(idx + 1)
+            )
+        seen_periods.add(period_key)
+        sequence_no = cint(entry.get("sequence_no"))
+        if sequence_no < 1:
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} requires a positive sequence number.").format(idx + 1)
+            )
+        if entry.get("schedule_hash") and str(entry.get("schedule_hash")) not in accepted_schedule_hashes:
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} was built from a different rule schedule.").format(idx + 1)
+            )
+        manual = entry.get("manual_inputs") or {}
+        if not isinstance(manual, dict):
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} manual_inputs must be an object.").format(idx + 1)
+            )
+        prior_rule_cum = entry.get("prior_rule_cum")
+        if not isinstance(prior_rule_cum, dict):
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} requires explicit prior_rule_cum values.").format(idx + 1)
+            )
+        missing_prior = [code for code in expected_codes if code not in prior_rule_cum]
+        if missing_prior:
+            raise frappe.ValidationError(
+                _("Reference shadow entry {0} prior_rule_cum is missing: {1}.").format(
+                    idx + 1, sorted(missing_prior)
+                )
+            )
+        components = entry.get("component_period")
+        if not cert:
+            if not isinstance(components, dict):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} component_period must be an object.").format(idx + 1)
+                )
+            unknown = set(components) - {comp for comp, _ in FINANCIAL_COMPONENT_SPECS}
+            if unknown:
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} has unknown components: {1}.").format(
+                        idx + 1, sorted(unknown)
+                    )
+                )
+            missing_components = [comp for comp in required_components if comp not in components]
+            if missing_components:
+                raise frappe.ValidationError(
+                    _(
+                        "Reference shadow entry {0} must include every canonical row explicitly, "
+                        "including zeroes; missing: {1}."
+                    ).format(idx + 1, sorted(missing_components))
+                )
+            for field in (
+                "net_payable",
+                "taxable_base_period",
+                "contract_value",
+                "cum_work_total",
+                "period_work_total",
+                "prior_cum_work_total",
+                "prior_taxable_base",
+            ):
+                if entry.get(field) in (None, ""):
+                    raise frappe.ValidationError(
+                        _("Reference shadow entry {0} requires an explicit {1}.").format(idx + 1, field)
+                    )
+            if entry.get("vat_rate_pct") in (None, ""):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} requires an explicit vat_rate_pct.").format(idx + 1)
+                )
+            if "prices_include_vat" not in entry:
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} requires an explicit prices_include_vat.").format(idx + 1)
+                )
+            # A new-profile shadow must use the current Finance-approved tax/contract inputs;
+            # a changed rate, inclusive flag, withholding or contract value is not a benchmark.
+            if cint(entry.get("prices_include_vat")) != cint(profile.get("prices_include_vat")):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} changes the VAT-inclusive treatment.").format(idx + 1)
+                )
+            if to_decimal(entry.get("vat_rate_pct")) != to_decimal(profile.get("vat_rate_pct")):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} changes the approved VAT rate.").format(idx + 1)
+                )
+            if (entry.get("vat_withholding_regime") or "None") != (
+                profile.get("vat_withholding_regime") or "None"
+            ):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} changes the VAT withholding regime.").format(idx + 1)
+                )
+            if entry.get("tax_withholding_pct") not in (None, "") and to_decimal(
+                entry.get("tax_withholding_pct")
+            ) != to_decimal(profile.get("tax_withholding_pct")):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} changes the tax withholding rate.").format(idx + 1)
+                )
+            profile_contract_value = _profile_contract_value(profile, [profile.boq_header])
+            if (
+                profile_contract_value > ZERO
+                and to_decimal(entry.get("contract_value")) != profile_contract_value
+            ):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} changes the contract value.").format(idx + 1)
+                )
+        else:
+            if not (entry.get("approved_snapshot_sha256") or "").strip():
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} certifies '{1}' without its approved hash.").format(
+                        idx + 1, cert
+                    )
+                )
+            if components is not None and not isinstance(components, dict):
+                raise frappe.ValidationError(
+                    _("Reference shadow entry {0} component_period must be an object.").format(idx + 1)
+                )
+        normalized.append(
+            {
+                **entry,
+                "certificate": cert,
+                "commercial_profile": profile.name,
+                "contract_reference": profile.get("contract_reference") or "",
+                "boq_header": profile.get("boq_header") or "",
+                "period_start": p_start,
+                "period_end": p_end,
+                "sequence_no": sequence_no,
+                "manual_inputs": manual,
+                "prior_rule_cum": {str(k): prior_rule_cum[k] for k in prior_rule_cum},
+            }
+        )
+    normalized.sort(key=lambda row: (row["period_end"], row["sequence_no"]))
+    previous = None
+    for entry in normalized:
+        if previous is not None:
+            if entry["sequence_no"] != previous["sequence_no"] + 1:
+                raise frappe.ValidationError(
+                    _("Reference shadow periods must use consecutive sequence numbers.")
+                )
+            if getdate(entry["period_start"]) != getdate(previous["period_end"]) + timedelta(days=1):
+                raise frappe.ValidationError(
+                    _("Reference shadow periods must be consecutive with no gap or overlap.")
+                )
+        previous = entry
+    return normalized
+
+
+def _reference_shadow_hash(entries) -> str:
+    return compute_canonical_sha256(
+        [
+            {
+                **entry,
+                "prior_rule_cum": {
+                    key: dec_str(to_decimal(value))
+                    for key, value in (entry.get("prior_rule_cum") or {}).items()
+                },
+                "component_period": {
+                    key: dec_str(to_decimal(value))
+                    for key, value in (entry.get("component_period") or {}).items()
+                },
+            }
+            for entry in entries or ()
+        ]
+    )
+
+
+def _compare_parity_period(
+    result, *, expected_period, expected_net, expected_taxable, precision, rounding_mode
+):
+    mismatches = []
+    for comp, _direction in FINANCIAL_COMPONENT_SPECS:
+        if comp in SYSTEM_COMPUTED_SUMMARY_COMPONENTS or comp == "Approved Net Payable":
+            continue
+        expected = round_currency(
+            (expected_period or {}).get(comp, ZERO),
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        assisted = round_currency(
+            result["component_period_approved"].get(comp, ZERO),
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        if expected != assisted:
+            mismatches.append(
+                {
+                    "component": comp,
+                    "expected": dec_str(expected),
+                    "assisted": dec_str(assisted),
+                    "difference": dec_str(
+                        round_currency(assisted - expected, precision=precision, rounding_mode=rounding_mode)
+                    ),
+                }
+            )
+    approved_net = round_currency(
+        result["approved_net_payable"], precision=precision, rounding_mode=rounding_mode
+    )
+    expected_net = round_currency(expected_net, precision=precision, rounding_mode=rounding_mode)
+    if approved_net != expected_net:
+        mismatches.append(
+            {
+                "component": "Approved Net Payable",
+                "expected": dec_str(expected_net),
+                "assisted": dec_str(approved_net),
+                "difference": dec_str(
+                    round_currency(
+                        approved_net - expected_net, precision=precision, rounding_mode=rounding_mode
+                    )
+                ),
+            }
+        )
+    if expected_taxable is not None:
+        expected_tax = round_currency(expected_taxable, precision=precision, rounding_mode=rounding_mode)
+        assisted_tax = round_currency(
+            result["taxable_base_period"], precision=precision, rounding_mode=rounding_mode
+        )
+        if expected_tax != assisted_tax:
+            mismatches.append(
+                {
+                    "component": "Taxable Base (period)",
+                    "expected": dec_str(expected_tax),
+                    "assisted": dec_str(assisted_tax),
+                    "difference": dec_str(
+                        round_currency(
+                            assisted_tax - expected_tax, precision=precision, rounding_mode=rounding_mode
+                        )
+                    ),
+                }
+            )
+    return mismatches
+
+
+def _replay_certificate_assisted(
+    doc,
+    prev_doc,
+    profile,
+    openings,
+    rules,
+    precision,
+    rounding_mode,
+    *,
+    reference_entry,
+):
+    """Recompute one historical certificate in assisted mode and compare every row."""
+    if not reference_entry:
+        return {
+            "mismatches": [
+                {
+                    "component": "__reference_shadow__",
+                    "expected": "",
+                    "assisted": "",
+                    "difference": "",
+                    "reason": "An explicit reference shadow entry is required to replay a legacy certificate.",
+                }
+            ],
+            "result": None,
+        }
+    if (reference_entry.get("approved_snapshot_sha256") or "") != (doc.get("approved_snapshot_sha256") or ""):
+        return {
+            "mismatches": [
+                {
+                    "component": "__approved_hash__",
+                    "expected": reference_entry.get("approved_snapshot_sha256") or "",
+                    "assisted": doc.get("approved_snapshot_sha256") or "",
+                    "difference": "",
+                    "reason": "The reference shadow does not bind the certificate's approved hash.",
+                }
+            ],
+            "result": None,
+        }
+    summary_period = {
+        str(row.component_type): to_decimal(row.approved_amount)
+        for row in (doc.get("financial_summary") or ())
+    }
+    prior_summary_cum = _component_cum_map(prev_doc)
+    prior_rule_cum = _prior_rule_cum(prev_doc, openings, rules)
+    for key, value in (reference_entry.get("prior_rule_cum") or {}).items():
+        prior_rule_cum[str(key)] = value
+    prior_work = to_decimal(prev_doc.get("cumulative_net_certified_work")) if prev_doc else ZERO
+    cum_work = to_decimal(doc.get("cumulative_net_certified_work"))
+    result = evaluate_deduction_schedule(
+        rules=rules,
+        period_start=str(doc.get("ipc_period_start")),
+        period_end=str(doc.get("ipc_period_end")),
+        sequence_no=cint(doc.get("sequence_no")),
+        contract_value=_profile_contract_value(
+            profile,
+            [m.boq_header for m in (doc.get("members") or ())]
+            if doc.get("members")
+            else [doc.get("boq_header")],
+        ),
+        cum_work_total=cum_work,
+        period_work_total=round_currency(cum_work - prior_work),
+        prior_cum_work_total=prior_work,
+        prior_rule_cum=prior_rule_cum,
+        opening_rule_cum=openings,
+        prior_taxable_base=_prior_taxable_base(prev_doc, prior_summary_cum),
+        prices_include_vat=bool(cint(doc.get("prices_include_vat_snapshot"))),
+        vat_rate_pct=to_decimal(doc.get("vat_rate_pct_snapshot")),
+        vat_withholding_regime=doc.get("vat_withholding_regime_snapshot") or "None",
+        tax_withholding_pct=profile.get("tax_withholding_pct"),
+        manual_inputs=reference_entry.get("manual_inputs") or {},
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    expected_taxable = round_currency(
+        summary_period.get("Gross Certified Value (Total)", ZERO)
+        + summary_period.get("Stockpiled Materials (Net)", ZERO)
+        + summary_period.get("Materials Price Differences", ZERO)
+        + (invoice_base_tax_adjustment_amount(doc) or ZERO),
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    mismatches = _compare_parity_period(
+        result,
+        expected_period=summary_period,
+        expected_net=doc.get("approved_net_payable"),
+        expected_taxable=expected_taxable,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    return {"mismatches": mismatches, "result": result}
+
+
+def _replay_reference_shadow_entry(profile, openings, rules, entry, precision, rounding_mode):
+    manual_inputs = entry.get("manual_inputs") or {}
+    prior_rule_cum = dict(openings or {})
+    for key, value in (entry.get("prior_rule_cum") or {}).items():
+        prior_rule_cum[str(key)] = value
+    result = evaluate_deduction_schedule(
+        rules=rules,
+        period_start=entry.get("period_start"),
+        period_end=entry.get("period_end"),
+        sequence_no=cint(entry.get("sequence_no")),
+        contract_value=to_decimal(entry.get("contract_value"))
+        if entry.get("contract_value") not in (None, "")
+        else _profile_contract_value(profile, [profile.boq_header]),
+        cum_work_total=entry.get("cum_work_total"),
+        period_work_total=entry.get("period_work_total"),
+        prior_cum_work_total=entry.get("prior_cum_work_total"),
+        prior_rule_cum=prior_rule_cum,
+        opening_rule_cum=openings,
+        prior_taxable_base=entry.get("prior_taxable_base"),
+        prices_include_vat=bool(cint(entry.get("prices_include_vat", profile.get("prices_include_vat")))),
+        vat_rate_pct=entry.get("vat_rate_pct", profile.get("vat_rate_pct")),
+        vat_withholding_regime=entry.get("vat_withholding_regime")
+        or profile.get("vat_withholding_regime")
+        or "None",
+        tax_withholding_pct=(
+            entry.get("tax_withholding_pct")
+            if entry.get("tax_withholding_pct") not in (None, "")
+            else profile.get("tax_withholding_pct")
+        ),
+        manual_inputs=manual_inputs,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    mismatches = _compare_parity_period(
+        result,
+        expected_period=entry.get("component_period") or {},
+        expected_net=entry.get("net_payable"),
+        expected_taxable=entry.get("taxable_base_period")
+        if entry.get("taxable_base_period") not in (None, "")
+        else None,
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    return {"mismatches": mismatches, "result": result}
+
+
+def _shadow_entry_end_state(
+    profile,
+    openings,
+    rules,
+    entry,
+    prev_doc,
+    precision,
+    rounding_mode,
+):
+    """Return (per-rule cumulative map, cumulative work, cumulative taxable) after an entry."""
+    cert = (entry.get("certificate") or "").strip()
+    if cert:
+        doc = frappe.get_doc("IPC Calculation", cert) if frappe.db.exists("IPC Calculation", cert) else None
+        if doc is None and frappe.db.exists("IPC Contract Certificate", cert):
+            doc = frappe.get_doc("IPC Contract Certificate", cert)
+        if doc is None:
+            return None
+        if doc.get("deduction_lines"):
+            rule_cum = {
+                str(line.rule_code): to_decimal(line.approved_cum_amount)
+                for line in (doc.get("deduction_lines") or ())
+            }
+        else:
+            replay = _replay_certificate_assisted(
+                doc,
+                prev_doc,
+                profile,
+                openings,
+                rules,
+                precision,
+                rounding_mode,
+                reference_entry=entry,
+            )
+            if replay.get("result") is None:
+                return None
+            rule_cum = {
+                str(line["rule_code"]): to_decimal(line["approved_cum_amount"])
+                for line in replay["result"]["lines"]
+            }
+        taxable = _prior_taxable_base(doc, _component_cum_map(doc))
+        work = to_decimal(doc.get("cumulative_net_certified_work"))
+        return rule_cum, work, taxable
+    replay = _replay_reference_shadow_entry(profile, openings, rules, entry, precision, rounding_mode)
+    if replay.get("result") is None:
+        return None
+    rule_cum = {
+        str(line["rule_code"]): to_decimal(line["approved_cum_amount"]) for line in replay["result"]["lines"]
+    }
+    taxable = round_currency(
+        to_decimal(entry.get("prior_taxable_base")) + to_decimal(replay["result"]["taxable_base_period"]),
+        precision=precision,
+        rounding_mode=rounding_mode,
+    )
+    return rule_cum, to_decimal(entry.get("cum_work_total")), taxable
+
+
+def _shadow_history_mismatches(profile, openings, shadow, rules, precision, rounding_mode):
+    """Reject a shadow whose carry-forward or opening history does not reconcile exactly."""
+    if len(shadow) != 2:
+        return [
+            {
+                "component": "__shadow_history__",
+                "expected": "2",
+                "assisted": str(len(shadow)),
+                "difference": "",
+                "reason": "Exactly two consecutive reference periods are required.",
+            }
+        ]
+    mismatches = []
+    first, second = shadow
+    expected_openings = {str(k): to_decimal(v) for k, v in (openings or {}).items()}
+    first_prior = {str(k): to_decimal(v) for k, v in (first.get("prior_rule_cum") or {}).items()}
+    first_is_certificate = bool((first.get("certificate") or "").strip())
+    if not first_is_certificate:
+        for code in [str(rule.get("rule_code")) for rule in rules]:
+            if round_currency(first_prior.get(code, ZERO)) != round_currency(
+                expected_openings.get(code, ZERO)
+            ):
+                mismatches.append(
+                    {
+                        "component": f"__opening_history__:{code}",
+                        "expected": dec_str(round_currency(expected_openings.get(code, ZERO))),
+                        "assisted": dec_str(round_currency(first_prior.get(code, ZERO))),
+                        "difference": "",
+                        "reason": "The first reference period does not start from the verified openings.",
+                    }
+                )
+    chain = _approved_chain(profile)
+    chain_index = {doc.name: idx for idx, doc in enumerate(chain)}
+    prev_doc = None
+    first_cert = (first.get("certificate") or "").strip()
+    if first_cert and first_cert in chain_index:
+        idx = chain_index[first_cert]
+        prev_doc = chain[idx - 1] if idx > 0 else None
+    end_state = _shadow_entry_end_state(profile, openings, rules, first, prev_doc, precision, rounding_mode)
+    if end_state is None:
+        mismatches.append(
+            {
+                "component": "__shadow_history__",
+                "expected": "",
+                "assisted": "",
+                "difference": "",
+                "reason": "The first reference period could not be replayed.",
+            }
+        )
+        return mismatches
+    rule_cum, work, taxable = end_state
+    second_prior = {str(k): to_decimal(v) for k, v in (second.get("prior_rule_cum") or {}).items()}
+    for code, value in rule_cum.items():
+        if round_currency(second_prior.get(code, ZERO)) != round_currency(value):
+            mismatches.append(
+                {
+                    "component": f"__carry_forward__:{code}",
+                    "expected": dec_str(round_currency(value)),
+                    "assisted": dec_str(round_currency(second_prior.get(code, ZERO))),
+                    "difference": "",
+                    "reason": "The second reference period does not carry the first period forward.",
+                }
+            )
+    second_is_certificate = bool((second.get("certificate") or "").strip())
+    if not second_is_certificate:
+        if round_currency(to_decimal(second.get("prior_cum_work_total"))) != round_currency(work):
+            mismatches.append(
+                {
+                    "component": "__carry_forward_work__",
+                    "expected": dec_str(round_currency(work)),
+                    "assisted": dec_str(round_currency(to_decimal(second.get("prior_cum_work_total")))),
+                    "difference": "",
+                    "reason": "The second reference period prior work does not match the first period.",
+                }
+            )
+        if round_currency(to_decimal(second.get("prior_taxable_base"))) != round_currency(taxable):
+            mismatches.append(
+                {
+                    "component": "__carry_forward_taxable__",
+                    "expected": dec_str(round_currency(taxable)),
+                    "assisted": dec_str(round_currency(to_decimal(second.get("prior_taxable_base")))),
+                    "difference": "",
+                    "reason": "The second reference period prior taxable base does not carry forward.",
+                }
+            )
+    return mismatches
+
+
+def run_deduction_cutover_parity(
+    profile,
+    openings,
+    *,
+    required_certificates: int = 2,
+    reference_shadow=None,
+):
+    """Replay **two** independent periods and require a 0.00 difference on every row.
+
+    Real approved certificates are replayed only with an explicit reference shadow that
+    binds each certificate's approved hash and manual inputs.  A profile without two
+    approved regular certificates must supply an explicit validated reference shadow; a
+    zero-certificate activation never passes on the strength of schema validation alone.
+    """
+    rules = validate_deduction_schedule(
+        _rule_schedule_payload(profile),
+        contract_value=_profile_contract_value(profile, [profile.boq_header]),
+        currency=profile.get("currency") or "",
+        precision=cint(profile.get("rounding_precision") or 2),
+        rounding_mode=profile.get("rounding_mode") or "ROUND_HALF_UP",
+    )
+    precision = cint(profile.get("rounding_precision") or 2)
+    rounding_mode = profile.get("rounding_mode") or "ROUND_HALF_UP"
+    shadow = _normalize_reference_shadow(profile, reference_shadow)
+    shadow_by_cert = {entry["certificate"]: entry for entry in shadow if entry.get("certificate")}
+    chain = _approved_chain(profile)
+    regular = [doc for doc in chain if cint(doc.get("is_opening_baseline")) == 0]
+    to_check = regular[-required_certificates:] if regular else []
+    mismatches = []
+    if shadow:
+        mismatches.extend(
+            _shadow_history_mismatches(profile, openings, shadow, rules, precision, rounding_mode)
+        )
+        # A certificate entry must reference an approved certificate in this chain, and any
+        # checked certificate must have its approved hash bound by the shadow.
+        chain_names = {doc.name for doc in chain}
+        for entry in shadow:
+            cert = (entry.get("certificate") or "").strip()
+            if cert and cert not in chain_names:
+                mismatches.append(
+                    {
+                        "component": "__reference_shadow__",
+                        "expected": "approved chain certificate",
+                        "assisted": cert,
+                        "difference": "",
+                        "reason": "The reference shadow binds a certificate outside this approved chain.",
+                        "certificate": cert,
+                    }
+                )
+    checked = 0
+    chain_index = {doc.name: idx for idx, doc in enumerate(chain)}
+    for doc in to_check:
+        idx = chain_index[doc.name]
+        prev_doc = chain[idx - 1] if idx > 0 else None
+        replay = _replay_certificate_assisted(
+            doc,
+            prev_doc,
+            profile,
+            openings,
+            rules,
+            precision,
+            rounding_mode,
+            reference_entry=shadow_by_cert.get(doc.name),
+        )
+        checked += 1
+        for item in replay["mismatches"]:
+            mismatches.append({**item, "certificate": doc.name})
+    # Fill any remaining checks from explicit, unbound reference-shadow periods.
+    if checked < required_certificates:
+        synthetic = [entry for entry in shadow if not entry.get("certificate")]
+        needed = required_certificates - checked
+        if len(synthetic) < needed:
+            mismatches.append(
+                {
+                    "component": "__reference_shadow__",
+                    "expected": str(required_certificates),
+                    "assisted": str(checked + len(synthetic)),
+                    "difference": "",
+                    "reason": (
+                        "Two independently replayed periods are required; provide approved "
+                        "history or an explicit validated reference shadow."
+                    ),
+                    "certificate": "",
+                }
+            )
+        for entry in synthetic[:needed]:
+            replay = _replay_reference_shadow_entry(profile, openings, rules, entry, precision, rounding_mode)
+            checked += 1
+            for item in replay["mismatches"]:
+                mismatches.append(
+                    {**item, "certificate": entry.get("certificate") or entry.get("period_end") or "shadow"}
+                )
+    return {
+        "passed": bool(checked >= required_certificates and not mismatches),
+        "checked": checked,
+        "mismatches": mismatches,
+        "reference_shadow_hash": _reference_shadow_hash(shadow) if shadow else "",
+    }
+
+
+def _openings_from_legacy(profile, last_doc):
+    """Derive per-rule openings from a locked approved legacy summary (manual fallback)."""
+    rules = _rule_schedule_payload(profile)
+    summary_cum = _component_cum_map(last_doc)
+    openings = []
+    bucket_counts = {}
+    for rule in rules:
+        bucket_counts[rule.get("summary_bucket")] = bucket_counts.get(rule.get("summary_bucket"), 0) + 1
+    for rule in rules:
+        bucket = rule.get("summary_bucket")
+        amount = summary_cum.get(bucket, ZERO) if bucket_counts.get(bucket) == 1 else ZERO
+        openings.append(
+            {
+                "rule_code": rule.get("rule_code"),
+                "deduction_type": rule.get("deduction_type"),
+                "summary_bucket": bucket,
+                "opening_cum_amount": dec_str(amount),
+                "source": "Legacy Summary",
+                "legacy_amount": dec_str(amount),
+                "note": ""
+                if bucket_counts.get(bucket) == 1
+                else "Multiple rules share this bucket; manual split required.",
+            }
+        )
+    return openings
+
+
+def _cutover_source_document(profile, cutover_date):
+    """Latest approved certificate whose period ends on/before the cutover date."""
+    chain = _approved_chain(profile)
+    eligible = [
+        doc
+        for doc in chain
+        if cint(doc.get("is_opening_baseline")) == 1
+        or not doc.get("ipc_period_end")
+        or str(doc.get("ipc_period_end")) <= str(cutover_date)[:10]
+    ]
+    return eligible[-1] if eligible else None
+
+
+def _verify_openings_against_source(profile, cut, rows):
+    """Compare the per-bucket opening split with the actual signed prior summary."""
+    rules = {str(rule.get("rule_code")): rule for rule in _rule_schedule_payload(profile)}
+    source = _cutover_source_document(profile, cut.get("cutover_date"))
+    bucket_totals: dict[str, Decimal] = {}
+    seen_codes = set()
+    for row in rows or ():
+        code = str(row.get("rule_code") or "")
+        if not code:
+            raise frappe.ValidationError(_("Every opening row requires a rule_code."))
+        if code in seen_codes:
+            raise frappe.ValidationError(_("Duplicate opening row for rule '{0}'.").format(code))
+        seen_codes.add(code)
+        if code not in rules:
+            raise frappe.ValidationError(_("Opening rule '{0}' is not in the current schedule.").format(code))
+        rule = rules[code]
+        bucket = row.get("summary_bucket") or rule.get("summary_bucket")
+        if bucket != rule.get("summary_bucket"):
+            raise frappe.ValidationError(
+                _("Opening rule '{0}' summary bucket does not match the schedule.").format(code)
+            )
+        amount = to_decimal(row.get("opening_cum_amount"))
+        bucket_totals[bucket] = round_currency(bucket_totals.get(bucket, ZERO) + amount)
+    missing = set(rules) - seen_codes
+    if missing:
+        raise frappe.ValidationError(_("Cutover openings are missing rules: {0}.").format(sorted(missing)))
+    if len(rows or ()) != len(rules):
+        raise frappe.ValidationError(_("Cutover openings must contain exactly one row per schedule rule."))
+    if not source:
+        if (cut.get("source_mode") or "") != "Manual":
+            raise frappe.ValidationError(
+                _("A profile without an approved predecessor at the cutover date requires a Manual opening.")
+            )
+        return None
+    summary_cum = _component_cum_map(source)
+    expected_by_bucket = dict(summary_cum)
+    if cint(source.get("is_opening_baseline")) == 1:
+        # An opening baseline freezes work/stock/price; governed policy balances supply the
+        # booked fund openings that the baseline summary may not repeat.
+        if profile.get("advance_recovery_policy_reference"):
+            adv = frappe.db.get_value(
+                "Advance Recovery Policy",
+                profile.get("advance_recovery_policy_reference"),
+                ["opening_recovered_amount", "original_advance_amount", "remaining_advance_balance"],
+                as_dict=True,
+            )
+            if adv:
+                expected_by_bucket["Advance Recovery"] = to_decimal(adv.get("opening_recovered_amount"))
+        for bucket, ref in (
+            ("Initial Retention", profile.get("initial_retention_policy_reference")),
+            ("Final Retention", profile.get("final_retention_policy_reference")),
+        ):
+            if not ref:
+                continue
+            ret = frappe.db.get_value("Retention Policy", ref, "cumulative_balance")
+            if ret not in (None, ""):
+                expected_by_bucket[bucket] = to_decimal(ret)
+    for bucket, total in bucket_totals.items():
+        expected = round_currency(expected_by_bucket.get(bucket, ZERO))
+        if expected != round_currency(total):
+            raise frappe.ValidationError(
+                _(
+                    "Opening split for '{0}' totals {1} but the signed prior summary/booked "
+                    "balance is {2} (source '{3}')."
+                ).format(bucket, dec_str(total), dec_str(expected), source.name)
+            )
+    return source
+
+
+def clone_deduction_template(profile_name: str, template_name: str):
+    """Clone a validated template rule set into a Draft/manual profile schedule."""
+    user = _enforce_authenticated_active_user()
+    frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    template = frappe.get_doc("Contract Deduction Template", template_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(
+        user, COMMERCIAL_APPROVER_ROLES | frozenset({"Accounts Manager", "System Manager"})
+    ):
+        frappe.throw(_("Not permitted to clone a deduction template."), frappe.PermissionError)
+    if (profile.get("approval_state") or "") == "Active" and _is_assisted_deductions(profile):
+        frappe.throw(
+            _("A governed schedule revision is required before replacing an active assisted schedule."),
+            frappe.ValidationError,
+        )
+    rows = []
+    for row in template.get("rules") or ():
+        plain = row.as_dict() if callable(getattr(row, "as_dict", None)) else dict(row)
+        rows.append(
+            {
+                key: plain.get(key)
+                for key in (
+                    "rule_code",
+                    "sequence",
+                    "deduction_type",
+                    "summary_bucket",
+                    "calculation_method",
+                    "trigger_cadence",
+                    "formula_mode",
+                    "base_reference",
+                    "rate_pct",
+                    "fixed_amount",
+                    "slabs_json",
+                    "cap_amount_specified",
+                    "cap_amount",
+                    "cap_pct_of_contract_specified",
+                    "cap_pct_of_contract",
+                    "effective_from",
+                    "effective_to",
+                    "interval_ipcs",
+                    "interval_months",
+                    "threshold_start_pct",
+                    "threshold_stop_pct",
+                    "threshold_apply_mode",
+                    "affects_taxable_base",
+                    "depends_on_rule_code",
+                    "referenced_rule_code",
+                    "override_policy",
+                    "gl_account_override",
+                    "release_rule_summary",
+                    "opening_cum_amount",
+                    "principal_limit_specified",
+                    "principal_limit",
+                    "currency",
+                )
+            }
+        )
+    with _profile_transition_context(profile.name):
+        profile.set("deduction_rules", rows)
+        profile.save()
+    return profile
+
+
+def record_deduction_cutover(
+    profile_name: str,
+    *,
+    cutover_reference: str,
+    cutover_date: str,
+    source_mode: str = "Legacy Summary",
+    openings: list[dict] | None = None,
+    legacy_total=None,
+):
+    """Create a Draft Finance cutover from the locked legacy summary or explicit manual split."""
+    user = _enforce_authenticated_active_user()
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(
+        user, FINANCE_VERIFIER_ROLES | COMMERCIAL_APPROVER_ROLES | frozenset({"System Manager"})
+    ):
+        frappe.throw(_("Not permitted to record a deduction cutover."), frappe.PermissionError)
+    if not (cutover_reference or "").strip():
+        frappe.throw(_("A cutover reference is required."), frappe.ValidationError)
+    if source_mode not in ("Legacy Summary", "Booked Balances", "Manual"):
+        frappe.throw(_("Unsupported cutover source mode."), frappe.ValidationError)
+    try:
+        getdate(cutover_date)
+    except Exception:
+        frappe.throw(_("A valid cutover date is required."), frappe.ValidationError)
+    if openings:
+        rows = [row.as_dict() if callable(getattr(row, "as_dict", None)) else dict(row) for row in openings]
+    else:
+        chain = _approved_chain(profile)
+        last_doc = chain[-1] if chain else None
+        if last_doc is None and source_mode != "Manual":
+            frappe.throw(
+                _("No approved legacy certificate exists; provide a manual opening split."),
+                frappe.ValidationError,
+            )
+        rows = (
+            _openings_from_legacy(profile, last_doc)
+            if last_doc
+            else [
+                {
+                    "rule_code": rule.get("rule_code"),
+                    "deduction_type": rule.get("deduction_type"),
+                    "summary_bucket": rule.get("summary_bucket"),
+                    "opening_cum_amount": "0",
+                    "source": "Manual",
+                    "note": "Manual opening required.",
+                }
+                for rule in _rule_schedule_payload(profile)
+            ]
+        )
+    source = _cutover_source_document(profile, cutover_date)
+    with _deduction_cutover_transition_context("__new__"):
+        cut = frappe.get_doc(
+            {
+                "doctype": "Contract Deduction Cutover",
+                "boq_header": profile.boq_header,
+                "commercial_profile": profile.name,
+                "project": profile.project,
+                "contract_reference": profile.contract_reference,
+                "currency": profile.currency,
+                "cutover_reference": cutover_reference.strip(),
+                "cutover_date": cutover_date,
+                "source_mode": source_mode,
+                "legacy_total": dec_str(to_decimal(legacy_total)) if legacy_total is not None else "",
+                "schedule_hash": compute_rule_schedule_sha256_v2(_rule_schedule_payload(profile)),
+                "source_certificate_type": source.doctype if source else "",
+                "source_certificate": source.name if source else "",
+                "source_sequence_no": cint(source.get("sequence_no")) if source else 0,
+                "source_approved_hash": (source.get("approved_snapshot_sha256") or "") if source else "",
+                "source_summary_hash": (
+                    compute_canonical_sha256(
+                        [
+                            [row.component_type, dec_str(to_decimal(row.cumulative_current_amount))]
+                            for row in (source.get("financial_summary") or ())
+                        ]
+                    )
+                    if source
+                    else ""
+                ),
+                "recorded_by": user,
+                "openings": rows,
+                "status": "Draft",
+            }
+        )
+        cut.insert(ignore_permissions=True)
+    return cut
+
+
+def verify_deduction_cutover(cutover_name: str, *, reference_shadow: list[dict] | None = None):
+    """Finance verifies the per-rule opening split and freezes its signed hash."""
+    user = _enforce_authenticated_active_user()
+    # Lock in one order everywhere: profile first, then cutover.  This serializes verification
+    # against activation and schedule edits for the same profile/contract.
+    probe = frappe.get_doc("Contract Deduction Cutover", cutover_name)
+    frappe.db.get_value("Contract Commercial Profile", probe.commercial_profile, "name", for_update=True)
+    frappe.db.get_value("Contract Deduction Cutover", cutover_name, "name", for_update=True)
+    cut = frappe.get_doc("Contract Deduction Cutover", cutover_name)
+    _enforce_ipc_project_access(
+        user, frappe.db.get_value("BOQ Header", cut.boq_header, "project"), cut.boq_header
+    )
+    if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
+        frappe.throw(
+            _("Only an explicit Accountant or Accounts Manager can verify a deduction cutover."),
+            frappe.PermissionError,
+        )
+    if cut.status != "Draft":
+        frappe.throw(_("Only Draft deduction cutovers can be Finance verified."))
+    if (cut.get("recorded_by") or "").strip() == user:
+        frappe.throw(
+            _("Segregation of Duties violation: the cutover preparer cannot Finance verify it."),
+            frappe.PermissionError,
+        )
+    profile = frappe.get_doc("Contract Commercial Profile", cut.commercial_profile)
+    binding = _cutover_binding_error(profile, cut, require_applied=False, require_hash=False)
+    if binding:
+        frappe.throw(
+            _("Contract Deduction Cutover is not bound: {0}").format(binding), frappe.ValidationError
+        )
+    rules = validate_deduction_schedule(
+        _rule_schedule_payload(profile),
+        contract_value=_profile_contract_value(profile, [profile.boq_header]),
+        currency=profile.get("currency") or "",
+        precision=cint(profile.get("rounding_precision") or 2),
+        rounding_mode=profile.get("rounding_mode") or "ROUND_HALF_UP",
+    )
+    source = _verify_openings_against_source(profile, cut, cut.openings)
+    shadow = _normalize_reference_shadow(profile, reference_shadow)
+    if (
+        _deduction_calculation_mode(profile) != "Manual Verified Summary"
+        and profile.get("deduction_rules")
+        and not shadow
+    ):
+        frappe.throw(
+            _(
+                "Finance must freeze a two-period reference shadow (exact scope, dates, sequence, "
+                "all canonical rows/net/taxable, carry-forward and signed hash) before an assisted "
+                "cutover can be verified."
+            ),
+            frappe.ValidationError,
+        )
+    if shadow:
+        # The latest reference period must be effective at/after the cutover boundary; a
+        # legacy-only shadow with approved certificates may predate it.
+        has_synthetic = any(not (entry.get("certificate") or "").strip() for entry in shadow)
+        if has_synthetic and str(shadow[-1]["period_start"]) < str(cut.get("cutover_date") or "")[:10]:
+            frappe.throw(
+                _("Reference shadow periods cannot start before the cutover effective date."),
+                frappe.ValidationError,
+            )
+    shadow_hash = _reference_shadow_hash(shadow) if shadow else ""
+    if shadow_hash and cut.get("reference_shadow_hash") not in (None, "", shadow_hash):
+        frappe.throw(_("The cutover reference shadow has already been frozen."), frappe.ValidationError)
+    with _deduction_cutover_transition_context(cut.name):
+        cut.project = profile.project
+        cut.currency = profile.currency
+        cut.contract_reference = profile.contract_reference
+        cut.schedule_hash = compute_rule_schedule_sha256_v2(_rule_schedule_payload(profile))
+        cut.source_certificate_type = source.doctype if source else ""
+        cut.source_certificate = source.name if source else ""
+        cut.source_sequence_no = cint(source.get("sequence_no")) if source else 0
+        cut.source_approved_hash = (source.get("approved_snapshot_sha256") or "") if source else ""
+        cut.source_summary_hash = (
+            compute_canonical_sha256(
+                [
+                    [row.component_type, dec_str(to_decimal(row.cumulative_current_amount))]
+                    for row in (source.get("financial_summary") or ())
+                ]
+            )
+            if source
+            else ""
+        )
+        cut.reference_shadow_json = json.dumps(shadow, sort_keys=True) if shadow else ""
+        cut.reference_shadow_hash = shadow_hash
+        cut.status = "Finance Verified"
+        cut.finance_verified_by = user
+        cut.finance_verified_on = str(now_datetime())
+        cut.finance_verification_hash = _compute_cutover_verification_hash(cut)
+        cut.save(ignore_permissions=True)
+    return cut
+
+
+def attempt_assisted_deduction_activation(
+    profile_name: str,
+    *,
+    cutover_name: str | None = None,
+    reference_shadow: list[dict] | None = None,
+):
+    """Enforce two-period parity, then activate; recover to manual on failure."""
+    user = _enforce_authenticated_active_user()
+    # Serialize activation against verification and schedule edits for the same profile.
+    frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(
+        user, COMMERCIAL_APPROVER_ROLES | frozenset({"Accounts Manager", "System Manager"})
+    ):
+        frappe.throw(_("Not permitted to activate a deduction schedule."), frappe.PermissionError)
+    mode = _deduction_calculation_mode(profile)
+    if mode == "Manual Verified Summary" or not profile.get("deduction_rules"):
+        frappe.throw(
+            _("A complete validated schedule and an assisted mode are required for assisted activation."),
+            frappe.ValidationError,
+        )
+    if mode == "Policy Enforced":
+        attestation_hash = (profile.get("policy_enforced_attestation_hash") or "").strip()
+        finance_by = (profile.get("policy_enforced_finance_approved_by") or "").strip()
+        commercial_by = (profile.get("policy_enforced_commercial_approved_by") or "").strip()
+        rules = _rule_schedule_payload(profile)
+        attestation_matches = bool(attestation_hash) and any(
+            attestation_hash == compute_policy_enforced_attestation_hash(profile, schedule_hash=hash_value)
+            for hash_value in _rule_schedule_hashes(rules)
+        )
+        if not (
+            (profile.get("policy_enforced_exception_reference") or "").strip()
+            and finance_by
+            and commercial_by
+            and finance_by != commercial_by
+            and profile.get("policy_enforced_finance_approved_on")
+            and profile.get("policy_enforced_commercial_approved_on")
+            and attestation_matches
+        ):
+            frappe.throw(
+                _(
+                    "Policy Enforced requires a governed mode attestation with a signed exception "
+                    "reference and distinct, dated Finance and Commercial approvals bound to the "
+                    "current schedule."
+                ),
+                frappe.ValidationError,
+            )
+    if cutover_name:
+        cut = frappe.get_doc("Contract Deduction Cutover", cutover_name)
+    else:
+        verified = frappe.get_all(
+            "Contract Deduction Cutover",
+            filters={"commercial_profile": profile.name, "status": ["in", ["Finance Verified", "Applied"]]},
+            pluck="name",
+            order_by="creation desc",
+            ignore_permissions=True,
+        )
+        if len(verified or ()) != 1:
+            frappe.throw(
+                _(
+                    "Specify the Finance-verified deduction cutover; {0} candidates exist for this profile."
+                ).format(len(verified or ())),
+                frappe.ValidationError,
+            )
+        cut = frappe.get_doc("Contract Deduction Cutover", verified[0])
+    frappe.db.get_value("Contract Deduction Cutover", cut.name, "name", for_update=True)
+    cut = frappe.get_doc("Contract Deduction Cutover", cut.name)
+    binding = _cutover_binding_error(profile, cut, require_applied=False)
+    if binding:
+        frappe.throw(_("Cutover cannot activate this profile: {0}").format(binding), frappe.ValidationError)
+    if cut.status not in ("Finance Verified", "Applied"):
+        frappe.throw(_("The deduction cutover must be Finance Verified before activation."))
+    if (cut.get("finance_verified_by") or "").strip() == user:
+        frappe.throw(
+            _("Segregation of Duties violation: the Finance verifier cannot also activate the schedule."),
+            frappe.PermissionError,
+        )
+    if cut.status == "Applied":
+        current = _activated_deduction_cutover(profile)
+        if current is not None and current.name == cut.name:
+            return {
+                "activated": True,
+                "profile": profile.name,
+                "parity": {"passed": True, "checked": 2, "mismatches": []},
+                "already_active": True,
+            }
+    expected_hash = _compute_cutover_verification_hash(cut)
+    if (cut.get("finance_verification_hash") or "") != expected_hash:
+        frappe.throw(
+            _("The cutover Finance verification hash no longer verifies; re-verify the openings."),
+            frappe.ValidationError,
+        )
+    frozen_hash = (cut.get("reference_shadow_hash") or "").strip()
+    if reference_shadow and not frozen_hash:
+        frappe.throw(
+            _(
+                "Finance did not freeze a reference shadow for this cutover; a caller-supplied "
+                "shadow cannot be accepted after verification."
+            ),
+            frappe.ValidationError,
+        )
+    if frozen_hash:
+        try:
+            shadow = json.loads(cut.get("reference_shadow_json") or "[]")
+        except (TypeError, ValueError) as exc:
+            frappe.throw(_("The frozen reference shadow cannot be read."), frappe.ValidationError)
+        shadow = _normalize_reference_shadow(profile, shadow)
+        if _reference_shadow_hash(shadow) != frozen_hash:
+            frappe.throw(_("The frozen reference shadow hash does not verify."), frappe.ValidationError)
+        if reference_shadow:
+            supplied_hash = _reference_shadow_hash(_normalize_reference_shadow(profile, reference_shadow))
+            if supplied_hash != frozen_hash:
+                frappe.throw(
+                    _("The supplied reference shadow does not match the Finance-frozen shadow."),
+                    frappe.ValidationError,
+                )
+    else:
+        shadow = []
+        frappe.throw(
+            _(
+                "A Finance-frozen two-period reference shadow is required to activate an assisted "
+                "deduction schedule."
+            ),
+            frappe.ValidationError,
+        )
+    has_synthetic = any(not (entry.get("certificate") or "").strip() for entry in shadow)
+    if has_synthetic and str(shadow[-1]["period_start"]) < str(cut.get("cutover_date") or "")[:10]:
+        frappe.throw(
+            _("Frozen reference periods cannot start before the cutover effective date."),
+            frappe.ValidationError,
+        )
+    openings = {str(row.rule_code): to_decimal(row.opening_cum_amount) for row in (cut.openings or ())}
+    parity = run_deduction_cutover_parity(profile, openings, required_certificates=2, reference_shadow=shadow)
+    schedule_hash = compute_rule_schedule_sha256_v2(_rule_schedule_payload(profile))
+    if not parity["passed"]:
+        detail = "; ".join(
+            f"{m.get('certificate')}:{m['component']} exp {m['expected']} got {m['assisted']} "
+            f"diff {m['difference']} {m.get('reason', '')}"
+            for m in parity["mismatches"]
+        )
+        with _profile_transition_context(profile.name):
+            profile.deduction_parity_status = "Failed"
+            profile.deduction_parity_detail = detail[:1000]
+            profile.deduction_parity_hash = ""
+            profile.deduction_calculation_mode = "Manual Verified Summary"
+            profile.deduction_activation_cutover = ""
+            profile.save(ignore_permissions=True)
+        return {"activated": False, "profile": profile.name, "parity": parity}
+    parity_hash = _compute_deduction_parity_hash(
+        cut.name, schedule_hash, cut.get("reference_shadow_hash") or "", parity["checked"]
+    )
+    with _profile_transition_context(profile.name):
+        if (cut.get("parity_hash") or "") != parity_hash:
+            with _deduction_cutover_transition_context(cut.name):
+                cut.parity_hash = parity_hash
+                cut.save(ignore_permissions=True)
+        if cut.status == "Finance Verified":
+            with _deduction_cutover_transition_context(cut.name):
+                cut.status = "Applied"
+                cut.applied_by = user
+                cut.applied_on = str(now_datetime())
+                cut.commercial_approved_by = user
+                cut.commercial_approved_on = str(now_datetime())
+                cut.save(ignore_permissions=True)
+        profile.deduction_parity_status = "Passed"
+        profile.deduction_parity_detail = (
+            f"Checked {parity['checked']} certificate(s) at 0.00 difference on every row."
+        )
+        profile.deduction_parity_hash = parity_hash
+        if (profile.get("deduction_schedule_hash") or "") != schedule_hash:
+            profile.deduction_schedule_revision = cint(profile.get("deduction_schedule_revision")) + 1
+        profile.deduction_schedule_hash = schedule_hash
+        profile.deduction_schedule_snapshot = schedule_to_snapshot_json(_rule_schedule_payload(profile))
+        profile.deduction_activated_by = user
+        profile.deduction_activated_on = str(now_datetime())
+        profile.deduction_activation_cutover = cut.name
+        profile.save(ignore_permissions=True)
+    return {"activated": True, "profile": profile.name, "parity": parity}
+
+
+def compute_vat_review_hash(profile, segments=None) -> str:
+    """Hash the exact VAT treatment a Finance review approves."""
+    segments = segments if segments is not None else getattr(profile, "vat_segments_json", None)
+    if isinstance(segments, str):
+        try:
+            segments = json.loads(segments) if segments else []
+        except (TypeError, ValueError):
+            segments = []
+    segments = segments or []
+    payload = {
+        "vat_regime": profile.get("vat_regime") or "",
+        "vat_rate_pct": dec_str(to_decimal(profile.get("vat_rate_pct"))),
+        "prices_include_vat": 1 if cint(profile.get("prices_include_vat")) else 0,
+        "vat_withholding_applies": 1 if cint(profile.get("vat_withholding_applies")) else 0,
+        "vat_withholding_regime": profile.get("vat_withholding_regime") or "None",
+        "tax_withholding_pct": dec_str(to_decimal(profile.get("tax_withholding_pct")))
+        if profile.get("tax_withholding_pct") not in (None, "")
+        else "",
+        "effective_from": str(profile.get("effective_from") or ""),
+        "effective_to": str(profile.get("effective_to") or ""),
+        "segments_hash": _ipc_deductions.compute_vat_segments_sha256(segments) if segments else "",
+        "reference": (
+            profile.get("vat_review_reference")
+            or next(
+                (seg.get("review_reference") for seg in segments if seg.get("review_reference")),
+                "",
+            )
+        ),
+    }
+    return compute_canonical_sha256(payload)
+
+
+def record_finance_vat_review(
+    profile_name: str,
+    *,
+    vat_segments: list[dict] | None = None,
+    reference: str = "",
+    vat_regime: str | None = None,
+    vat_rate_pct=None,
+    prices_include_vat=None,
+    vat_withholding_applies=None,
+    vat_withholding_regime: str | None = None,
+    tax_withholding_pct=None,
+    effective_from: str | None = None,
+    effective_to: str | None = None,
+):
+    """Record a Finance review bound to the exact current VAT treatment and dated segments.
+
+    Supplying tax fields applies the reviewed change and its hash together, so a prior
+    profile-level Finance stamp can never authorise a later VAT edit.
+    """
+    user = _enforce_authenticated_active_user()
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES | frozenset({"System Manager"})):
+        frappe.throw(_("Not permitted to record a Finance VAT review."), frappe.PermissionError)
+    if not (reference or "").strip():
+        frappe.throw(_("A Finance VAT review reference is required."), frappe.ValidationError)
+    changes = {
+        "vat_regime": vat_regime,
+        "vat_rate_pct": vat_rate_pct,
+        "prices_include_vat": prices_include_vat,
+        "vat_withholding_applies": vat_withholding_applies,
+        "vat_withholding_regime": vat_withholding_regime,
+        "tax_withholding_pct": tax_withholding_pct,
+        "effective_from": effective_from,
+        "effective_to": effective_to,
+    }
+    segments = []
+    if vat_segments:
+        stamped = []
+        for seg in vat_segments:
+            stamped.append(
+                {
+                    **seg,
+                    "finance_approved_by": user,
+                    "finance_approved_on": str(now_datetime()),
+                    "review_reference": reference.strip(),
+                }
+            )
+        try:
+            seg_start = min(getdate(seg.get("period_start")) for seg in stamped)
+            seg_end = max(getdate(seg.get("period_end")) for seg in stamped)
+            segments = _ipc_deductions.normalize_vat_segments(
+                stamped,
+                period_start=seg_start,
+                period_end=seg_end,
+                precision=cint(profile.get("rounding_precision") or 2),
+                rounding_mode=profile.get("rounding_mode") or "ROUND_HALF_UP",
+            )
+        except _ipc_deductions.IPCValidationError as exc:
+            frappe.throw(
+                _("Invalid VAT segment review: {0}").format(getattr(exc, "message", str(exc))),
+                frappe.ValidationError,
+            )
+        except (TypeError, ValueError):
+            frappe.throw(
+                _("Every VAT segment requires valid period start and end dates."),
+                frappe.ValidationError,
+            )
+    with _profile_transition_context(profile.name):
+        for field, value in changes.items():
+            if value is not None:
+                if field in ("effective_from", "effective_to"):
+                    value = str(value or "")
+                setattr(profile, field, value)
+        profile.vat_segments_json = json.dumps(segments, sort_keys=True, default=str) if segments else ""
+        profile.vat_segments_hash = _ipc_deductions.compute_vat_segments_sha256(segments) if segments else ""
+        profile.vat_review_reference = reference.strip()
+        profile.finance_reviewed_by = user
+        profile.finance_reviewed_on = str(now_datetime())
+        profile.vat_review_hash = compute_vat_review_hash(profile, segments)
+        profile.save(ignore_permissions=True)
+    return profile
+
+
+def record_policy_enforced_attestation(profile_name: str, *, exception_reference: str):
+    """Governed two-party attestation that explicitly selects Policy Enforced mode.
+
+    The Commercial approver records the first half and also sets the explicit mode; a distinct
+    Finance verifier records the second half.  The signed hash binds the mode, current schedule
+    and both actors so a later schedule edit invalidates the attestation.
+    """
+    user = _enforce_authenticated_active_user()
+    frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(user, COMMERCIAL_APPROVER_ROLES | FINANCE_VERIFIER_ROLES):
+        frappe.throw(
+            _("Not permitted to attest a Policy Enforced deduction mode."),
+            frappe.PermissionError,
+        )
+    reference = (exception_reference or "").strip() or (
+        profile.get("policy_enforced_exception_reference") or ""
+    ).strip()
+    if not reference:
+        frappe.throw(
+            _("A Policy Enforced attestation requires the signed exception reference."),
+            frappe.ValidationError,
+        )
+    if not _rule_schedule_payload(profile):
+        frappe.throw(
+            _("A validated deduction schedule is required before selecting Policy Enforced."),
+            frappe.ValidationError,
+        )
+    now_str = str(now_datetime())
+    commercial_by = (profile.get("policy_enforced_commercial_approved_by") or "").strip()
+    finance_by = (profile.get("policy_enforced_finance_approved_by") or "").strip()
+    if not commercial_by:
+        if not _has_explicit_role(user, COMMERCIAL_APPROVER_ROLES):
+            frappe.throw(
+                _("The first Policy Enforced attestation must be recorded by Commercial."),
+                frappe.PermissionError,
+            )
+        profile.policy_enforced_commercial_approved_by = user
+        profile.policy_enforced_commercial_approved_on = now_str
+    elif not finance_by:
+        if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
+            frappe.throw(
+                _("The second Policy Enforced attestation must be recorded by Finance."),
+                frappe.PermissionError,
+            )
+        if commercial_by == user:
+            frappe.throw(
+                _("Finance and Commercial Policy Enforced attestations must be distinct users."),
+                frappe.PermissionError,
+            )
+        profile.policy_enforced_finance_approved_by = user
+        profile.policy_enforced_finance_approved_on = now_str
+    else:
+        frappe.throw(_("This Policy Enforced mode already has both attestations."))
+    profile.policy_enforced_exception_reference = reference
+    profile.deduction_calculation_mode = "Policy Enforced"
+    profile.policy_enforced_attestation_hash = compute_policy_enforced_attestation_hash(profile)
+    with _profile_transition_context(profile.name):
+        profile.save(ignore_permissions=True)
+    return profile
+
+
+def record_deduction_exception(
+    profile_name: str,
+    *,
+    rule_code: str,
+    period_start: str,
+    period_end: str,
+    system_cum_amount,
+    approved_cum_amount,
+    reference: str,
+    supporting_evidence: str,
+):
+    """Record the Commercial then Finance halves of a Policy Enforced exception."""
+    user = _enforce_authenticated_active_user()
+    frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    rules = {str(rule.get("rule_code")): rule for rule in _rule_schedule_payload(profile)}
+    if rule_code not in rules:
+        frappe.throw(_("Unknown deduction rule '{0}'.").format(rule_code), frappe.ValidationError)
+    if not (reference or "").strip() or not (supporting_evidence or "").strip():
+        frappe.throw(
+            _("A deduction exception requires a reference and supporting evidence."),
+            frappe.ValidationError,
+        )
+    records = []
+    if profile.get("deduction_exceptions_json"):
+        try:
+            records = json.loads(profile.get("deduction_exceptions_json"))
+        except (TypeError, ValueError) as exc:
+            frappe.throw(_("Recorded deduction exceptions are invalid."), frappe.ValidationError)
+    key = (rule_code, str(period_start), str(period_end))
+    record = None
+    for existing in records:
+        if (
+            str(existing.get("rule_code") or ""),
+            str(existing.get("period_start") or ""),
+            str(existing.get("period_end") or ""),
+        ) == key:
+            record = existing
+            break
+    now_str = str(now_datetime())
+    if record is None:
+        record = {
+            "rule_code": rule_code,
+            "period_start": str(period_start),
+            "period_end": str(period_end),
+            "schedule_hash": compute_rule_schedule_sha256_v2(_rule_schedule_payload(profile)),
+            "schedule_hash_version": RULE_SCHEDULE_HASH_VERSION,
+            "system_cum_amount": dec_str(to_decimal(system_cum_amount)),
+            "approved_cum_amount": dec_str(to_decimal(approved_cum_amount)),
+            "reference": reference.strip(),
+            "supporting_evidence": supporting_evidence.strip(),
+            "commercial_approved_by": "",
+            "commercial_approved_on": "",
+            "finance_approved_by": "",
+            "finance_approved_on": "",
+            "attestation_hash": "",
+        }
+        records.append(record)
+    if not record.get("commercial_approved_by"):
+        if not _has_explicit_role(user, COMMERCIAL_APPROVER_ROLES):
+            frappe.throw(
+                _("The first exception attestation must be recorded by Commercial."),
+                frappe.PermissionError,
+            )
+        record["commercial_approved_by"] = user
+        record["commercial_approved_on"] = now_str
+    elif not record.get("finance_approved_by"):
+        if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES):
+            frappe.throw(
+                _("The second exception attestation must be recorded by Finance."),
+                frappe.PermissionError,
+            )
+        if record.get("commercial_approved_by") == user:
+            frappe.throw(
+                _("Commercial and Finance exception attestations must be distinct users."),
+                frappe.PermissionError,
+            )
+        record["finance_approved_by"] = user
+        record["finance_approved_on"] = now_str
+    else:
+        frappe.throw(_("This deduction exception already has both attestations."))
+    record["attestation_hash"] = _ipc_deductions.compute_override_attestation_sha256(record)
+    with _profile_transition_context(profile.name):
+        profile.deduction_exceptions_json = json.dumps(records, sort_keys=True)
+        profile.deduction_exceptions_hash = compute_canonical_sha256(records)
+        profile.save(ignore_permissions=True)
+    return profile
+
+
+def recover_to_manual_mode(profile_name: str, *, reason: str):
+    """Return a profile to Manual Verified Summary while preserving approved history."""
+    user = _enforce_authenticated_active_user()
+    if not (reason or "").strip():
+        frappe.throw(_("A recovery reason is required."))
+    frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
+    profile = frappe.get_doc("Contract Commercial Profile", profile_name)
+    _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if not _has_explicit_role(
+        user, COMMERCIAL_APPROVER_ROLES | frozenset({"Accounts Manager", "System Manager"})
+    ):
+        frappe.throw(_("Not permitted to recover a deduction schedule."), frappe.PermissionError)
+    with _profile_transition_context(profile.name):
+        profile.deduction_calculation_mode = "Manual Verified Summary"
+        profile.deduction_parity_status = "Recovered To Manual"
+        profile.deduction_parity_detail = reason.strip()[:1000]
+        profile.deduction_parity_hash = ""
+        profile.deduction_activation_cutover = ""
+        profile.save(ignore_permissions=True)
+    return profile
 
 
 def _rollup_financial_policies(
@@ -775,6 +4157,11 @@ def activate_commercial_profile(profile_name: str, *, finance_review: bool = Fal
             profile.finance_reviewed_by = user
             profile.finance_reviewed_on = now_str
         profile.save()
+    if _deduction_calculation_mode(profile) != "Manual Verified Summary" and profile.get("deduction_rules"):
+        # Fail closed: an intended assisted profile cannot become Active without the
+        # Finance-verified cutover and two-period parity activation succeeding.
+        attempt_assisted_deduction_activation(profile.name)
+        profile = frappe.get_doc("Contract Commercial Profile", profile.name)
     return profile
 
 
@@ -965,6 +4352,11 @@ def _create_opening_ipc_doc_internal(
                 "prior_certified_cum_qty": "0",
                 "period_certified_qty": dec_str(cert_qty),
                 "current_certified_cum_qty": dec_str(cert_qty),
+                "system_calculated_qty": dec_str(cert_qty),
+                "owner_certified_qty": dec_str(cert_qty),
+                "approved_qty": dec_str(cert_qty),
+                "variance_owner_system_qty": "0",
+                "variance_approved_system_qty": "0",
                 "uncertified_wip_qty": "0",
                 "over_under_qty": dec_str(cert_qty - rev_qty),
                 "percent_complete": dec_str((cert_qty / rev_qty) * HUNDRED) if rev_qty > ZERO else "0",
@@ -1425,6 +4817,11 @@ def _build_ipc_rows_from_handoff(
     tol_policy,
     committee_caps: dict | None,
     cap_at_contract_qty: bool,
+    ipc_period_start: str | None = None,
+    deduction_inputs: dict | None = None,
+    deduction_overrides: dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ) -> dict:
     """Compute exact Decimal item rows, snapshot rows, financial summary, and header totals."""
     precision = cint(profile.rounding_precision or 2)
@@ -1697,6 +5094,11 @@ def _build_ipc_rows_from_handoff(
                 "m_effective": dec_str(rollup["m_effective"]) if rollup["m_effective"] is not None else None,
                 "m_effective_undefined": 1 if rollup["m_effective_undefined"] else 0,
                 "m_effective_reference_basis": rollup["m_effective_reference_basis"],
+                "system_calculated_qty": dec_str(k_qty),
+                "owner_certified_qty": dec_str(k_qty),
+                "approved_qty": dec_str(k_qty),
+                "variance_owner_system_qty": "0",
+                "variance_approved_system_qty": "0",
                 "variance_qty": "0",
                 "variance_value": "0",
                 "negative_classification": "Quantity Movement" if period_qty < ZERO else "None",
@@ -1806,7 +5208,32 @@ def _build_ipc_rows_from_handoff(
             row["approved_amount"] = dec_str(period_net_work)
             row["cumulative_current_amount"] = dec_str(curr_cum_net_payable)
 
-    return {
+    assisted_ctx = None
+    if _is_assisted_deductions(profile):
+        assisted_ctx = _assisted_deduction_context(
+            profile=profile,
+            prev_doc=prev_ipc,
+            base_rows=summary_rows,
+            period_start=ipc_period_start
+            or (prev_ipc.ipc_period_end if prev_ipc else handoff["period_cutoff_date"]),
+            period_end=handoff["period_cutoff_date"],
+            sequence_no=cint(prev_ipc.sequence_no if prev_ipc else 0) + 1,
+            cum_work_total=cum_net_after,
+            period_work_total=period_net_work,
+            prior_cum_work_total=prior_cum_net,
+            boq_headers=[profile.boq_header],
+            manual_inputs=deduction_inputs,
+            overrides=deduction_overrides,
+            enforced_exceptions=enforced_exceptions,
+            vat_segments=vat_segments,
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        summary_rows = assisted_ctx["rows"]
+        curr_cum_net_payable = assisted_ctx["net_cum"]
+        period_net_work = assisted_ctx["net_period"]
+
+    result = {
         "items": ipc_items,
         "measurement_snapshots": snapshot_rows,
         "financial_summary": summary_rows,
@@ -1814,7 +5241,7 @@ def _build_ipc_rows_from_handoff(
         "cumulative_progress_deductions": dec_str(cum_progress_ded),
         "cumulative_net_certified_work": dec_str(cum_net_after),
         "prior_cumulative_net_certified_work": dec_str(prior_cum_net),
-        "period_net_certified_work": dec_str(period_net_work),
+        "period_net_certified_work": dec_str(cum_net_after - prior_cum_net),
         "system_calculated_net_payable": dec_str(period_net_work),
         "submitted_net_payable": dec_str(period_net_work),
         "owner_certified_net_payable": dec_str(period_net_work),
@@ -1825,6 +5252,41 @@ def _build_ipc_rows_from_handoff(
         "var_period_gross": var_period_gross,
         "applied_adjustment_names": adj_state["applied_adjustment_names"],
     }
+    if assisted_ctx is not None:
+        result.update(
+            {
+                "deduction_engine_version": assisted_ctx["engine_version"],
+                "deduction_calculation_mode_snapshot": assisted_ctx["mode"],
+                "deduction_schedule_hash": assisted_ctx["schedule_hash"],
+                "deduction_schedule_snapshot": assisted_ctx["schedule_json"],
+                "taxable_base_period_snapshot": dec_str(assisted_ctx["taxable_base_period"]),
+                "taxable_base_cum_snapshot": dec_str(assisted_ctx["taxable_base_cum"]),
+                "taxable_base_period_effective_snapshot": dec_str(
+                    assisted_ctx["taxable_base_period_effective"]
+                ),
+                "vat_segments_snapshot": json.dumps(assisted_ctx["vat_segments"], sort_keys=True, default=str)
+                if assisted_ctx.get("vat_segments")
+                else "",
+                "vat_segments_hash": assisted_ctx.get("vat_segments_hash") or "",
+                "negative_supply_route": assisted_ctx["negative_supply_route"] or "None",
+                "deduction_lines": assisted_ctx["lines"],
+            }
+        )
+        pending = (assisted_ctx.get("pending_carry") or [None])[0]
+        if pending:
+            result["negative_supply_base_snapshot"] = pending.get("carry_amount")
+            result["negative_supply_tax_regime_snapshot"] = pending.get("tax_regime")
+            result["negative_supply_vat_rate_snapshot"] = pending.get("vat_rate_pct")
+        if assisted_ctx.get("negative_supply_carry") is not None:
+            result["negative_supply_carry"] = assisted_ctx["negative_supply_carry"].name
+            result["negative_supply_carry_amount_snapshot"] = dec_str(
+                assisted_ctx.get("carry_amount") or ZERO
+            )
+        else:
+            result["negative_supply_pending_carry"] = assisted_ctx["pending_carry"]
+        if assisted_ctx.get("tax_withholding_pct") not in (None, ""):
+            result["tax_withholding_pct_snapshot"] = to_decimal(assisted_ctx["tax_withholding_pct"])
+    return result
 
 
 def _create_regular_ipc_doc_internal(
@@ -1841,6 +5303,10 @@ def _create_regular_ipc_doc_internal(
     supersedes_ipc: str | None = None,
     ipc_number_override: str | None = None,
     sequence_no_override: int | None = None,
+    deduction_inputs: dict | None = None,
+    deduction_overrides: dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ):
     """Build and insert a regular Draft IPC Calculation from live handoff."""
     p_start = getdate(ipc_period_start)
@@ -1873,11 +5339,22 @@ def _create_regular_ipc_doc_internal(
         tol_policy=tol_policy,
         committee_caps=committee_caps,
         cap_at_contract_qty=cap_at_contract_qty,
+        ipc_period_start=p_start.isoformat(),
+        deduction_inputs=deduction_inputs,
+        deduction_overrides=deduction_overrides,
+        enforced_exceptions=enforced_exceptions,
+        vat_segments=vat_segments,
     )
     computed_doc_fields = {
         k: v
         for k, v in computed.items()
-        if k not in ("orig_period_gross", "var_period_gross", "applied_adjustment_names")
+        if k
+        not in (
+            "orig_period_gross",
+            "var_period_gross",
+            "applied_adjustment_names",
+            "negative_supply_pending_carry",
+        )
     }
     applied_adj_json = json.dumps(
         sorted(set(computed.get("applied_adjustment_names") or ())), ensure_ascii=False
@@ -1939,6 +5416,10 @@ def prepare_ipc_calculation(
     cutoff_date: str | None = None,
     committee_caps: dict | None = None,
     cap_at_contract_qty: bool = False,
+    deduction_inputs: dict | None = None,
+    deduction_overrides: dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ):
     """Prepare a Draft regular ``IPC Calculation`` strictly under caller session authority."""
     user = _enforce_authenticated_active_user()
@@ -1968,6 +5449,20 @@ def prepare_ipc_calculation(
                 ),
                 frappe.ValidationError,
             )
+    # Durable open-draft guard independent of the advisory lock implementation.
+    open_names = frappe.get_all(
+        "IPC Calculation",
+        filters={"boq_header": header.name, "status": ["in", sorted(OPEN_IPC_STATUSES)]},
+        pluck="name",
+        ignore_permissions=True,
+    )
+    if open_names:
+        frappe.throw(
+            _("An open IPC Calculation ({0}) already exists for BOQ Header '{1}'.").format(
+                open_names[0], header.name
+            ),
+            frappe.ValidationError,
+        )
 
     prev_ipc = _previous_approved_ipc_doc(header.name)
     if not prev_ipc:
@@ -1985,6 +5480,10 @@ def prepare_ipc_calculation(
         cutoff_date=cutoff_date,
         committee_caps=committee_caps,
         cap_at_contract_qty=cap_at_contract_qty,
+        deduction_inputs=deduction_inputs,
+        deduction_overrides=deduction_overrides,
+        enforced_exceptions=enforced_exceptions,
+        vat_segments=vat_segments,
     )
     return doc
 
@@ -1994,6 +5493,10 @@ def refresh_draft_ipc(
     *,
     committee_caps: dict | None = None,
     cap_at_contract_qty: bool = False,
+    deduction_inputs: dict | None = None,
+    deduction_overrides: dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ):
     """Refresh a Draft regular IPC from live caller-session handoff."""
     user = _enforce_authenticated_active_user()
@@ -2018,6 +5521,11 @@ def refresh_draft_ipc(
         tol_policy=tol_policy,
         committee_caps=committee_caps,
         cap_at_contract_qty=cap_at_contract_qty,
+        ipc_period_start=doc.ipc_period_start,
+        deduction_inputs=deduction_inputs,
+        deduction_overrides=deduction_overrides,
+        enforced_exceptions=enforced_exceptions,
+        vat_segments=vat_segments,
     )
 
     with _ipc_transition_context(doc.name):
@@ -2051,6 +5559,20 @@ def refresh_draft_ipc(
             "cumulative_current_net_payable",
         ):
             doc.set(field, computed[field])
+        if computed.get("deduction_lines") is not None:
+            for field in (
+                "deduction_engine_version",
+                "deduction_calculation_mode_snapshot",
+                "deduction_schedule_hash",
+                "deduction_schedule_snapshot",
+                "taxable_base_period_snapshot",
+                "taxable_base_cum_snapshot",
+                "negative_supply_route",
+                "tax_withholding_pct_snapshot",
+            ):
+                if computed.get(field) is not None:
+                    doc.set(field, computed[field])
+            doc.set("deduction_lines", computed.get("deduction_lines") or [])
         doc.save()
     return doc
 
@@ -2093,6 +5615,9 @@ def submit_ipc_for_certification(ipc_name: str):
         doc.status = "Submitted for Certification"
         doc.submitted_by = user
         doc.submitted_on = str(now_datetime())
+        doc.finance_verified_by = None
+        doc.finance_verified_on = None
+        doc.finance_verification_hash = None
         doc.submitted_net_payable = dec_str(to_decimal(doc.system_calculated_net_payable))
         for row in doc.items or ():
             row.submitted_cum_qty = dec_str(to_decimal(row.current_certified_cum_qty))
@@ -2194,15 +5719,28 @@ def _reconcile_ipc_items_from_overrides(
             cap_qty = None
 
         if ov.get("current_certified_cum_qty") is not None and ov.get("current_certified_cum_qty") != "":
-            target_k = to_decimal(ov["current_certified_cum_qty"], label="Current certified cum qty")
+            system_qty = to_decimal(ov["current_certified_cum_qty"], label="Current certified cum qty")
             if cap_qty is not None:
-                target_k = min(target_k, cap_qty)
+                system_qty = min(system_qty, cap_qty)
         elif cap_qty is not None:
-            target_k = min(measured_cum, cap_qty)
+            system_qty = min(measured_cum, cap_qty)
         elif cap_cleared:
-            target_k = measured_cum
+            system_qty = measured_cum
         else:
-            target_k = to_decimal(row.current_certified_cum_qty)
+            system_qty = to_decimal(row.current_certified_cum_qty)
+
+        explicit_owner_qty = ov.get("owner_certified_qty") not in (None, "")
+        explicit_approved_qty = ov.get("approved_qty") not in (None, "")
+        owner_qty = (
+            to_decimal(ov["owner_certified_qty"], label="Owner certified qty")
+            if explicit_owner_qty
+            else system_qty
+        )
+        approved_qty = (
+            to_decimal(ov["approved_qty"], label="Approved qty") if explicit_approved_qty else owner_qty
+        )
+        target_k = approved_qty
+        qty_audit = compute_quantity_audit(system_qty, owner_qty, approved_qty)
 
         band_val = value_quantity_from_bands(
             target_k,
@@ -2291,6 +5829,11 @@ def _reconcile_ipc_items_from_overrides(
         var_val = round_currency(app_val - sys_val, precision=precision, rounding_mode=rounding_mode)
 
         row.current_certified_cum_qty = dec_str(target_k)
+        row.system_calculated_qty = dec_str(qty_audit["system_calculated_qty"])
+        row.owner_certified_qty = dec_str(qty_audit["owner_certified_qty"])
+        row.approved_qty = dec_str(qty_audit["approved_qty"])
+        row.variance_owner_system_qty = dec_str(qty_audit["variance_owner_system_qty"])
+        row.variance_approved_system_qty = dec_str(qty_audit["variance_approved_system_qty"])
         row.period_certified_qty = dec_str(period_qty)
         row.uncertified_wip_qty = dec_str(max(ZERO, measured_cum - target_k))
         row.over_under_qty = dec_str(target_k - eff_approved_qty)
@@ -2335,6 +5878,25 @@ def _reconcile_ipc_items_from_overrides(
         has_override_reason = bool(
             (row.override_reason_code or "").strip() and (row.override_reason or "").strip()
         )
+        qty_audit_varies = (
+            qty_audit["variance_owner_system_qty"] != ZERO
+            or qty_audit["variance_approved_system_qty"] != ZERO
+        )
+        if (explicit_owner_qty or explicit_approved_qty) and qty_audit_varies:
+            if not has_override_reason:
+                frappe.throw(
+                    _(
+                        "Item '{0}' has an Owner/approved quantity variance; override_reason_code and override_reason are required."
+                    ).format(row.boq_item),
+                    frappe.ValidationError,
+                )
+            if not (row.supporting_evidence or "").strip():
+                frappe.throw(
+                    _(
+                        "Item '{0}' has an Owner/approved quantity variance; supporting evidence is required."
+                    ).format(row.boq_item),
+                    frappe.ValidationError,
+                )
         if (var_qty != ZERO or var_val != ZERO) and not has_override_reason:
             frappe.throw(
                 _(
@@ -2613,17 +6175,22 @@ def _enforce_ipc_items_ad04_before_approval(
 def record_consultant_certification(
     ipc_name: str,
     *,
-    owner_ipc_reference: str,
-    owner_ipc_document: str,
-    consultant_certified_date: str,
+    certification_basis: str | None = None,
+    owner_ipc_reference: str | None = None,
+    owner_ipc_document: str | None = None,
+    consultant_certified_date: str | None = None,
+    external_certifier_name: str | None = None,
+    external_certifier_role: str | None = None,
+    external_certification_channel: str | None = None,
     item_overrides: list[dict] | None = None,
     summary_overrides: list[dict] | None = None,
     net_override_reason_code: str | None = None,
     net_override_reason: str | None = None,
 ):
-    """Record external signed owner certificate PDF (SHA-256) and reconciled owner/approved values.
+    """Record internal approval plus optional external evidence and reconciled owner/approved values.
 
-    NEVER auto-approves ``Commercial Approved`` (AD-02). Preserves ``system_calculated_*`` intact.
+    NEVER auto-approves ``Commercial Approved`` (AD-02). External PDF/reference/date are optional
+    under D-01; the authenticated internal recorder and timestamp are always retained.
     """
     user = _enforce_authenticated_active_user()
     doc = frappe.get_doc("IPC Calculation", ipc_name)
@@ -2632,11 +6199,7 @@ def record_consultant_certification(
     if user != "Administrator" and not _has_explicit_role(
         user, IPC_PREPARER_ROLES | frozenset({"System Manager"})
     ):
-        frappe.throw(_("Not permitted to record external consultant certification."), frappe.PermissionError)
-    if not (owner_ipc_reference or "").strip():
-        frappe.throw(_("Owner IPC Reference is required."), frappe.ValidationError)
-    if not consultant_certified_date:
-        frappe.throw(_("Consultant Certified Date is required."), frappe.ValidationError)
+        frappe.throw(_("Not permitted to record consultant certification."), frappe.PermissionError)
 
     _lock_ipc_chain(doc.boq_header)
     doc = frappe.get_doc("IPC Calculation", ipc_name)
@@ -2645,15 +6208,20 @@ def record_consultant_certification(
             _("Consultant certification can only be recorded after 'Submitted for Certification'."),
             frappe.ValidationError,
         )
+    assert_ipc_finance_verified(doc)
+    finance_verified_hash = (doc.finance_verification_hash or "").strip()
 
-    file_doc = validate_private_pdf_attachment(
-        owner_ipc_document,
-        "IPC Calculation",
-        doc.name,
-        require_present=True,
-        label=_("Owner Signed IPC Document"),
+    evidence = _resolve_certification_evidence(
+        attached_doctype="IPC Calculation",
+        attached_name=doc.name,
+        certification_basis=certification_basis,
+        owner_ipc_reference=owner_ipc_reference,
+        owner_ipc_document=owner_ipc_document,
+        consultant_certified_date=consultant_certified_date,
+        external_certifier_name=external_certifier_name,
+        external_certifier_role=external_certifier_role,
+        external_certification_channel=external_certification_channel,
     )
-    pdf_sha256 = compute_file_sha256(file_doc)
 
     profile, tol_policy, adv_policy, _init_ret, _final_ret = _load_profile_and_policies(doc.boq_header)
     precision = cint(doc.rounding_precision_snapshot or profile.rounding_precision or 2)
@@ -2698,12 +6266,20 @@ def record_consultant_certification(
         "Pending Reconciliation" if computed_net < ZERO else "Consultant Signed — Pending Commercial Approval"
     )
     with _ipc_transition_context(doc.name):
-        doc.owner_ipc_reference = owner_ipc_reference.strip()
-        doc.owner_ipc_document = file_doc.file_url
-        doc.owner_ipc_document_hash = pdf_sha256
-        doc.consultant_certified_date = getdate(consultant_certified_date).isoformat()
+        doc.certification_basis = evidence["certification_basis"]
+        doc.owner_ipc_reference = evidence["owner_ipc_reference"] or None
+        doc.owner_ipc_document = evidence["owner_ipc_document"]
+        doc.owner_ipc_document_hash = evidence["owner_ipc_document_hash"]
+        doc.consultant_certified_date = evidence["consultant_certified_date"]
+        doc.external_certifier_name = evidence["external_certifier_name"]
+        doc.external_certifier_role = evidence["external_certifier_role"]
+        doc.external_certification_channel = evidence["external_certification_channel"]
         doc.consultant_recorded_by = user
         doc.consultant_recorded_on = str(now_datetime())
+        if _compute_finance_verification_hash(doc) != finance_verified_hash:
+            doc.finance_verified_by = None
+            doc.finance_verified_on = None
+            doc.finance_verification_hash = None
         doc.cumulative_gross_before_deductions = dec_str(rec["cum_gross_before"])
         doc.cumulative_progress_deductions = dec_str(rec["cum_progress_ded"])
         doc.cumulative_net_certified_work = dec_str(rec["cum_net_after"])
@@ -2717,6 +6293,8 @@ def record_consultant_certification(
         if net_override_reason is not None:
             doc.net_override_reason = net_override_reason
         doc.set("financial_summary", bridge_res["final_summary_rows"])
+        if doc.get("deduction_lines"):
+            _stamp_deduction_audit_actors(doc, owner_actor=user)
         doc.status = next_status
         doc.save()
     return doc
@@ -2782,6 +6360,7 @@ def record_negative_reconciliation_stamp(ipc_name: str, role_type: str):
                 )
             doc.finance_verified_by = user
             doc.finance_verified_on = now_str
+            doc.finance_verification_hash = _compute_finance_verification_hash(doc)
         doc.save(ignore_permissions=(role_key == "Finance"))
     return doc
 
@@ -2828,6 +6407,18 @@ def approve_ipc_commercial(ipc_name: str):
             ),
             frappe.PermissionError,
         )
+    if doc.finance_verified_by and user == doc.finance_verified_by:
+        frappe.throw(
+            _(
+                "Segregation of Duties violation: Commercial Approver cannot be the Finance verifier for the same certificate."
+            ),
+            frappe.PermissionError,
+        )
+    if doc.qs_reconciled_by and user == doc.qs_reconciled_by:
+        frappe.throw(
+            _("Segregation of Duties violation: Commercial Approver cannot be the QS reconciler."),
+            frappe.PermissionError,
+        )
 
     if doc.status == "Pending Reconciliation":
         if not (doc.qs_reconciled_by and doc.finance_verified_by):
@@ -2845,19 +6436,8 @@ def approve_ipc_commercial(ipc_name: str):
                 frappe.PermissionError,
             )
 
-    file_doc = validate_private_pdf_attachment(
-        doc.owner_ipc_document,
-        "IPC Calculation",
-        doc.name,
-        require_present=True,
-        label=_("Owner Signed IPC Document"),
-    )
-    pdf_sha = compute_file_sha256(file_doc)
-    if doc.owner_ipc_document_hash and pdf_sha != doc.owner_ipc_document_hash:
-        frappe.throw(
-            _("Owner Signed IPC Document SHA-256 mismatch; re-upload the signed certificate."),
-            frappe.ValidationError,
-        )
+    assert_ipc_finance_verified(doc)
+    pdf_sha = _validate_certification_evidence_on_approval(doc, attached_doctype="IPC Calculation")
 
     profile, tol_policy, adv_policy, init_ret, final_ret = _load_profile_and_policies(doc.boq_header)
     precision = cint(doc.rounding_precision_snapshot or profile.rounding_precision or 2)
@@ -2866,6 +6446,10 @@ def approve_ipc_commercial(ipc_name: str):
     _enforce_ipc_items_ad04_before_approval(
         doc, tol_cfg=tol_cfg, precision=precision, rounding_mode=rounding_mode
     )
+    validate_assisted_deduction_lines(doc)
+    _assert_assisted_schedule_binding(doc, profile)
+    if doc.get("deduction_lines"):
+        _stamp_deduction_audit_actors(doc, owner_actor=doc.consultant_recorded_by, approved_actor=user)
 
     summary_dicts = [
         {
@@ -2906,7 +6490,10 @@ def approve_ipc_commercial(ipc_name: str):
 
     now_str = str(now_datetime())
     bridge_totals = compute_ipc_invoice_bridge_totals(
-        bridge["rows"], precision=precision, rounding_mode=rounding_mode
+        bridge["rows"],
+        precision=precision,
+        rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
     )
     closing_balances = _compute_closing_policy_balances(
         adv_policy=adv_policy,
@@ -2917,7 +6504,8 @@ def approve_ipc_commercial(ipc_name: str):
         rounding_mode=rounding_mode,
     )
     with _ipc_transition_context(doc.name):
-        doc.owner_ipc_document_hash = pdf_sha
+        if pdf_sha:
+            doc.owner_ipc_document_hash = pdf_sha
         doc.status = "Commercial Approved"
         doc.invoicing_status = (
             "Pending Invoice" if bridge_totals["requires_sales_invoice"] else "Zero-Net Closed"
@@ -2939,6 +6527,7 @@ def approve_ipc_commercial(ipc_name: str):
         doc.save()
 
     _rollup_approved_ipc_to_boq(doc)
+    _consume_negative_supply_carry(doc, user)
     return doc
 
 
@@ -3326,6 +6915,8 @@ def _compute_contract_cert_approved_snapshot_hash(
     _append_closing_balance_snapshot_payload(
         payload, cert_doc, include_closing_balances=include_closing_balances
     )
+    _append_fd11_snapshot_payload(payload, cert_doc)
+    _append_deduction_snapshot_payload(payload, cert_doc)
     return compute_canonical_sha256(payload)
 
 
@@ -3759,6 +7350,10 @@ def prepare_contract_certificate(
     supersedes_member_ipc_by_header: dict[str, str] | None = None,
     member_number_override_by_header: dict[str, str] | None = None,
     prev_cert_override=None,
+    deduction_inputs: dict | None = None,
+    deduction_overrides: dict | None = None,
+    enforced_exceptions: list[str] | None = None,
+    vat_segments: list[dict] | None = None,
 ):
     """Prepare a governed multi-header Contract Certificate aggregating BOQ Headers (FD-17)."""
     user = _enforce_authenticated_active_user()
@@ -3951,10 +7546,37 @@ def prepare_contract_certificate(
             }
         )
 
+    assisted_ctx = None
+    approved_period_net = period_net
+    approved_cum_net = curr_cum_net_payable
+
     next_seq = sequence_no_override if sequence_no_override is not None else (cint(prev_cert.sequence_no) + 1)
     cert_number = certificate_number_override or f"IPCC-{project}-{contract_ref}-{next_seq:03d}"
     combined_manifest_hash = compute_canonical_sha256(member_manifest_hashes)
     eff_cutoff = getdate(cutoff_date or ipc_period_end).isoformat()
+
+    if _is_assisted_deductions(lead_profile):
+        assisted_ctx = _assisted_deduction_context(
+            profile=lead_profile,
+            prev_doc=prev_cert,
+            base_rows=summary_rows,
+            period_start=p_start.isoformat(),
+            period_end=eff_cutoff,
+            sequence_no=next_seq,
+            cum_work_total=agg["cumulative_net_certified_work"],
+            period_work_total=agg["period_net_certified_work"],
+            prior_cum_work_total=agg["prior_cumulative_net_certified_work"],
+            boq_headers=ordered,
+            manual_inputs=deduction_inputs,
+            overrides=deduction_overrides,
+            enforced_exceptions=enforced_exceptions,
+            vat_segments=vat_segments,
+            precision=precision,
+            rounding_mode=rounding_mode,
+        )
+        final_rows = assisted_ctx["rows"]
+        approved_period_net = assisted_ctx["net_period"]
+        approved_cum_net = assisted_ctx["net_cum"]
 
     with _contract_cert_transition_context("__NEW_CONTRACT_CERT__"):
         cert_doc = frappe.get_doc(
@@ -3991,12 +7613,12 @@ def prepare_contract_certificate(
                 "cumulative_net_certified_work": dec_str(agg["cumulative_net_certified_work"]),
                 "prior_cumulative_net_certified_work": dec_str(agg["prior_cumulative_net_certified_work"]),
                 "period_net_certified_work": dec_str(period_net),
-                "system_calculated_net_payable": dec_str(period_net),
-                "submitted_net_payable": dec_str(period_net),
-                "owner_certified_net_payable": dec_str(period_net),
-                "approved_net_payable": dec_str(period_net),
+                "system_calculated_net_payable": dec_str(approved_period_net),
+                "submitted_net_payable": dec_str(approved_period_net),
+                "owner_certified_net_payable": dec_str(approved_period_net),
+                "approved_net_payable": dec_str(approved_period_net),
                 "cumulative_prior_net_payable": dec_str(prior_cum_net_payable),
-                "cumulative_current_net_payable": dec_str(curr_cum_net_payable),
+                "cumulative_current_net_payable": dec_str(approved_cum_net),
                 "evidence_manifest_hash": combined_manifest_hash,
                 "prepared_by": user,
                 "valuation_rule_version": IPC_VALUATION_RULE_VERSION,
@@ -4005,6 +7627,8 @@ def prepare_contract_certificate(
                 "financial_summary": final_rows,
             }
         )
+        if assisted_ctx is not None:
+            _stamp_assisted_deduction_fields(cert_doc, assisted_ctx)
         cert_doc.insert()
 
     for m_doc in member_docs:
@@ -4053,6 +7677,9 @@ def submit_contract_certificate(cert_name: str):
             m_doc.status = "Submitted for Certification"
             m_doc.submitted_by = user
             m_doc.submitted_on = now_str
+            m_doc.finance_verified_by = None
+            m_doc.finance_verified_on = None
+            m_doc.finance_verification_hash = None
             m_doc.submitted_net_payable = dec_str(to_decimal(m_doc.system_calculated_net_payable))
             for item_row in m_doc.items or ():
                 item_row.submitted_cum_qty = dec_str(to_decimal(item_row.current_certified_cum_qty))
@@ -4063,6 +7690,9 @@ def submit_contract_certificate(cert_name: str):
         cert_doc.status = "Submitted for Certification"
         cert_doc.submitted_by = user
         cert_doc.submitted_on = now_str
+        cert_doc.finance_verified_by = None
+        cert_doc.finance_verified_on = None
+        cert_doc.finance_verification_hash = None
         cert_doc.submitted_net_payable = dec_str(to_decimal(cert_doc.system_calculated_net_payable))
         cert_doc.save()
     return cert_doc
@@ -4109,26 +7739,25 @@ def return_contract_certificate_to_draft(cert_name: str, *, reason: str):
 def record_contract_consultant_certification(
     cert_name: str,
     *,
-    owner_ipc_reference: str,
-    owner_ipc_document: str,
-    consultant_certified_date: str,
+    certification_basis: str | None = None,
+    owner_ipc_reference: str | None = None,
+    owner_ipc_document: str | None = None,
+    consultant_certified_date: str | None = None,
+    external_certifier_name: str | None = None,
+    external_certifier_role: str | None = None,
+    external_certification_channel: str | None = None,
     item_overrides_by_header: dict[str, list[dict]] | None = None,
     summary_overrides: list[dict] | None = None,
     net_override_reason_code: str | None = None,
     net_override_reason: str | None = None,
 ):
-    """Record external signed owner certificate on multi-header Contract Certificate (FD-17).
+    """Record internal approval plus optional external evidence on multi-header Certificate (FD-17).
 
     Reconciles each member BOQ Header via ``_reconcile_ipc_items_from_overrides`` (preserving
     per-node ``reference_rate``), aggregates member totals via ``aggregate_contract_period_headers``,
     and applies VAT / Advance / Retentions ONCE at contract level.
     """
     user = _enforce_authenticated_active_user()
-    if not (owner_ipc_reference or "").strip():
-        frappe.throw(_("Owner IPC Reference is required."), frappe.ValidationError)
-    if not consultant_certified_date:
-        frappe.throw(_("Consultant Certified Date is required."), frappe.ValidationError)
-
     cert_doc = frappe.get_doc("IPC Contract Certificate", cert_name)
     member_headers = [m.boq_header for m in (cert_doc.members or ())]
     ctx = _load_and_validate_contract_headers(
@@ -4149,20 +7778,25 @@ def record_contract_consultant_certification(
             frappe.ValidationError,
         )
 
-    file_doc = validate_private_pdf_attachment(
-        owner_ipc_document,
-        "IPC Contract Certificate",
-        cert_doc.name,
-        require_present=True,
-        label=_("Owner Signed IPC Document"),
+    assert_ipc_finance_verified(cert_doc, is_contract_cert=True)
+    finance_verified_hash = (cert_doc.finance_verification_hash or "").strip()
+    evidence = _resolve_certification_evidence(
+        attached_doctype="IPC Contract Certificate",
+        attached_name=cert_doc.name,
+        certification_basis=certification_basis,
+        owner_ipc_reference=owner_ipc_reference,
+        owner_ipc_document=owner_ipc_document,
+        consultant_certified_date=consultant_certified_date,
+        external_certifier_name=external_certifier_name,
+        external_certifier_role=external_certifier_role,
+        external_certification_channel=external_certification_channel,
     )
-    pdf_sha256 = compute_file_sha256(file_doc)
 
     precision = cint(cert_doc.rounding_precision_snapshot or 2)
     rounding_mode = cert_doc.rounding_mode_snapshot or "ROUND_HALF_UP"
     ov_by_hdr = item_overrides_by_header or {}
     now_str = str(now_datetime())
-    cert_date_iso = getdate(consultant_certified_date).isoformat()
+    cert_date_iso = evidence["consultant_certified_date"]
 
     member_docs = []
     orig_period_sum = ZERO
@@ -4194,10 +7828,14 @@ def record_contract_consultant_certification(
             any_item_override_reasons = True
 
         with _ipc_transition_context(m_doc.name):
-            m_doc.owner_ipc_reference = owner_ipc_reference.strip()
-            m_doc.owner_ipc_document = file_doc.file_url
-            m_doc.owner_ipc_document_hash = pdf_sha256
+            m_doc.certification_basis = evidence["certification_basis"]
+            m_doc.owner_ipc_reference = evidence["owner_ipc_reference"] or None
+            m_doc.owner_ipc_document = evidence["owner_ipc_document"]
+            m_doc.owner_ipc_document_hash = evidence["owner_ipc_document_hash"]
             m_doc.consultant_certified_date = cert_date_iso
+            m_doc.external_certifier_name = evidence["external_certifier_name"]
+            m_doc.external_certifier_role = evidence["external_certifier_role"]
+            m_doc.external_certification_channel = evidence["external_certification_channel"]
             m_doc.consultant_recorded_by = user
             m_doc.consultant_recorded_on = now_str
             m_doc.cumulative_gross_before_deductions = dec_str(rec["cum_gross_before"])
@@ -4244,10 +7882,14 @@ def record_contract_consultant_certification(
             m_doc.save()
 
     with _contract_cert_transition_context(cert_doc.name):
-        cert_doc.owner_ipc_reference = owner_ipc_reference.strip()
-        cert_doc.owner_ipc_document = file_doc.file_url
-        cert_doc.owner_ipc_document_hash = pdf_sha256
+        cert_doc.certification_basis = evidence["certification_basis"]
+        cert_doc.owner_ipc_reference = evidence["owner_ipc_reference"] or None
+        cert_doc.owner_ipc_document = evidence["owner_ipc_document"]
+        cert_doc.owner_ipc_document_hash = evidence["owner_ipc_document_hash"]
         cert_doc.consultant_certified_date = cert_date_iso
+        cert_doc.external_certifier_name = evidence["external_certifier_name"]
+        cert_doc.external_certifier_role = evidence["external_certifier_role"]
+        cert_doc.external_certification_channel = evidence["external_certification_channel"]
         cert_doc.consultant_recorded_by = user
         cert_doc.consultant_recorded_on = now_str
         cert_doc.cumulative_gross_before_deductions = dec_str(agg["cumulative_gross_before_deductions"])
@@ -4264,6 +7906,12 @@ def record_contract_consultant_certification(
             cert_doc.net_override_reason = net_override_reason
         cert_doc.set("members", _member_rows_payload(member_docs))
         cert_doc.set("financial_summary", bridge_res["final_summary_rows"])
+        if cert_doc.get("deduction_lines"):
+            _stamp_deduction_audit_actors(cert_doc, owner_actor=user)
+        if _compute_finance_verification_hash(cert_doc, is_contract_cert=True) != finance_verified_hash:
+            cert_doc.finance_verified_by = None
+            cert_doc.finance_verified_on = None
+            cert_doc.finance_verification_hash = None
         cert_doc.status = next_status
         cert_doc.save()
     return cert_doc
@@ -4340,6 +7988,9 @@ def record_contract_negative_reconciliation_stamp(cert_name: str, role_type: str
                 )
             cert_doc.finance_verified_by = user
             cert_doc.finance_verified_on = now_str
+            cert_doc.finance_verification_hash = _compute_finance_verification_hash(
+                cert_doc, is_contract_cert=True
+            )
         cert_doc.save(ignore_permissions=(role_key == "Finance"))
     return cert_doc
 
@@ -4397,6 +8048,18 @@ def approve_contract_certificate_commercial(cert_name: str):
             ),
             frappe.PermissionError,
         )
+    if cert_doc.finance_verified_by and user == cert_doc.finance_verified_by:
+        frappe.throw(
+            _(
+                "Segregation of Duties violation: Commercial Approver cannot be the Finance verifier for the same certificate."
+            ),
+            frappe.PermissionError,
+        )
+    if cert_doc.qs_reconciled_by and user == cert_doc.qs_reconciled_by:
+        frappe.throw(
+            _("Segregation of Duties violation: Commercial Approver cannot be the QS reconciler."),
+            frappe.PermissionError,
+        )
 
     if cert_doc.status == "Pending Reconciliation":
         if not (cert_doc.qs_reconciled_by and cert_doc.finance_verified_by):
@@ -4414,19 +8077,10 @@ def approve_contract_certificate_commercial(cert_name: str):
                 frappe.PermissionError,
             )
 
-    file_doc = validate_private_pdf_attachment(
-        cert_doc.owner_ipc_document,
-        "IPC Contract Certificate",
-        cert_doc.name,
-        require_present=True,
-        label=_("Owner Signed IPC Document"),
+    assert_ipc_finance_verified(cert_doc, is_contract_cert=True)
+    pdf_sha = _validate_certification_evidence_on_approval(
+        cert_doc, attached_doctype="IPC Contract Certificate"
     )
-    pdf_sha = compute_file_sha256(file_doc)
-    if cert_doc.owner_ipc_document_hash and pdf_sha != cert_doc.owner_ipc_document_hash:
-        frappe.throw(
-            _("Owner Signed IPC Document SHA-256 mismatch; re-upload the signed certificate."),
-            frappe.ValidationError,
-        )
 
     precision = cint(cert_doc.rounding_precision_snapshot or 2)
     rounding_mode = cert_doc.rounding_mode_snapshot or "ROUND_HALF_UP"
@@ -4442,6 +8096,12 @@ def approve_contract_certificate_commercial(cert_name: str):
         )
 
     adv_pol, init_ret, final_ret = _load_contract_policies_from_cert(cert_doc)
+    validate_assisted_deduction_lines(cert_doc)
+    _assert_assisted_schedule_binding(cert_doc, ctx["profiles"][cert_doc.lead_boq_header][0])
+    if cert_doc.get("deduction_lines"):
+        _stamp_deduction_audit_actors(
+            cert_doc, owner_actor=cert_doc.consultant_recorded_by, approved_actor=user
+        )
     adv_rem_before = to_decimal(adv_pol.remaining_advance_balance) if adv_pol else None
     summary_dicts = [
         {
@@ -4485,7 +8145,10 @@ def approve_contract_certificate_commercial(cert_name: str):
 
     now_str = str(now_datetime())
     bridge_totals = compute_ipc_invoice_bridge_totals(
-        bridge["rows"], precision=precision, rounding_mode=rounding_mode
+        bridge["rows"],
+        precision=precision,
+        rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(cert_doc),
     )
     cert_invoicing_status = (
         "Pending Invoice" if bridge_totals["requires_sales_invoice"] else "Zero-Net Closed"
@@ -4501,7 +8164,8 @@ def approve_contract_certificate_commercial(cert_name: str):
 
     for m_doc in member_docs:
         with _ipc_transition_context(m_doc.name):
-            m_doc.owner_ipc_document_hash = pdf_sha
+            if pdf_sha:
+                m_doc.owner_ipc_document_hash = pdf_sha
             m_doc.status = "Commercial Approved"
             m_doc.invoicing_status = cert_invoicing_status
             m_doc.commercial_approver = user
@@ -4523,7 +8187,8 @@ def approve_contract_certificate_commercial(cert_name: str):
         _rollup_approved_ipc_to_boq(m_doc, skip_contract_financial_policies=True)
 
     with _contract_cert_transition_context(cert_doc.name):
-        cert_doc.owner_ipc_document_hash = pdf_sha
+        if pdf_sha:
+            cert_doc.owner_ipc_document_hash = pdf_sha
         cert_doc.status = "Commercial Approved"
         cert_doc.invoicing_status = cert_invoicing_status
         cert_doc.commercial_approver = user
@@ -4542,6 +8207,7 @@ def approve_contract_certificate_commercial(cert_name: str):
         precision=precision,
         rounding_mode=rounding_mode,
     )
+    _consume_negative_supply_carry(cert_doc, user)
     return cert_doc
 
 

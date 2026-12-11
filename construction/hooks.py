@@ -94,6 +94,14 @@ desk_links = {
     ]
 }
 
+# Scheduled treasury reminders.  Registered in code; the scheduler only runs after the
+# authorized site migration/activation.
+scheduler_events = {
+    "daily": [
+        "construction.services.ipc_bank_guarantee_service.daily_expiry_reminders",
+    ],
+}
+
 # Doctype-specific JavaScript files
 # Paths are relative to the app module folder (construction/construction/)
 doctype_js = {
@@ -109,6 +117,24 @@ doctype_js = {
     "Account": "public/js/bilingual/account_form.js",
     # Phase 2 Slice 2C Finance "Link Approved IPC" Picker & Live Variance Banner
     "Sales Invoice": "public/js/ipc_sales_invoice.js",
+    "Contract Held-Fund Pool": (
+        "construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js"
+    ),
+    "Contract Held-Fund Release": (
+        "construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js"
+    ),
+    "Bank Credit Facility": (
+        "construction/construction/doctype/bank_credit_facility/bank_credit_facility.js"
+    ),
+    "Contract Bank Guarantee": (
+        "construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js"
+    ),
+    "Contract LG Amendment": (
+        "construction/construction/doctype/contract_lg_amendment/contract_lg_amendment.js"
+    ),
+    "Contract LG Reduction Request": (
+        "construction/construction/doctype/contract_lg_reduction_request/contract_lg_reduction_request.js"
+    ),
 }
 
 doctype_list_js = {
@@ -205,7 +231,7 @@ app_include_js = [
     # Must load last: native Frappe affordances remain available after theme styling
     "/assets/construction/js/native_frappe_controls_compat.js?v=9",
     # Phase 2 Slice 2C Commercial Reconciliation Workbench
-    "/assets/construction/js/ipc_workbench.js?v=1",
+    "/assets/construction/js/ipc_workbench.js?v=4",
     # ─── Vite UI Phase 2: Form Config — auto-attaches to every form. MUST load LAST ───
     "/assets/construction/js/vite_layout_controls.js?v=1.29.1",
     # Phase 2: Generic Layout Engine — re-parents field wrappers per Form Layout Profile.
@@ -274,6 +300,9 @@ override_whitelisted_methods = {
 # construction.tests.test_translation_catalog covers catalog preservation and runtime upserts.
 override_doctype_class = {  # nosemgrep: override-doctype-class -- reviewed superclass-preserving Translation extension
     "Translation": "construction.overrides.translation.CustomTranslation",
+    # Slice 3A: gate the real Payment Reconciliation mutation boundary (whitelisted reconcile and
+    # the scheduled Process Payment Reconciliation both call reconcile_allocations directly).
+    "Payment Reconciliation": "construction.overrides.payment_reconciliation.CustomPaymentReconciliation",
 }
 
 # Boot session hook - inject user's theme into frappe.boot
@@ -308,6 +337,10 @@ doc_events = {
             "construction.services.boq_transaction_validation.validate_document",
         ]
     },
+    "Bank Guarantee": {
+        "validate": "construction.services.ipc_bank_guarantee_service.validate_native_bank_guarantee",
+        "before_cancel": "construction.services.ipc_bank_guarantee_service.before_cancel_native_bank_guarantee",
+    },
     "Journal Entry": {
         "validate": [
             # The shared BOQ validator normalizes the BOQ chain and validates the
@@ -317,7 +350,39 @@ doc_events = {
             # project (a Journal Entry has no parent ``project`` field).
             "construction.services.boq_transaction_validation.validate_document",
             "construction.services.boq_journal_project.validate_document",
-        ]
+            # Slice 3A: only activates for Journal Entry rows referencing an IPC
+            # Sales Invoice; ordinary non-IPC journals retain native behavior.
+            "construction.services.ipc_settlement.validate_journal_entry",
+            # Slice 3C stage one: only activates for a token-bearing held-fund release
+            # settlement; ordinary journals retain native behavior.
+            "construction.services.ipc_held_fund_service.validate_held_fund_journal_entry",
+            # Slice 3C stage two: only token-bearing guarantee event vouchers.
+            "construction.services.ipc_bank_guarantee_service.validate_event_journal_entry",
+        ],
+        "before_submit": [
+            "construction.services.ipc_settlement.before_submit_journal_entry",
+            "construction.services.ipc_held_fund_service.validate_held_fund_journal_entry",
+            "construction.services.ipc_bank_guarantee_service.validate_event_journal_entry",
+        ],
+        # Native reconciliation updates a submitted Journal Entry through this hook;
+        # ``validate`` is not executed for update-after-submit.
+        "before_update_after_submit": (
+            "construction.services.ipc_settlement.before_update_after_submit_journal_entry",
+            "construction.services.ipc_held_fund_service.before_update_after_submit_held_fund_journal_entry",
+            "construction.services.ipc_bank_guarantee_service.before_update_after_submit_event_journal_entry",
+        ),
+        "before_cancel": [
+            "construction.services.ipc_settlement.validate_settlement_cancellation",
+            "construction.services.ipc_held_fund_service.before_cancel_held_fund_booking",
+            "construction.services.ipc_held_fund_service.before_cancel_held_fund_journal_entry",
+            "construction.services.ipc_bank_guarantee_service.before_cancel_event_journal_entry",
+        ],
+        # Native reversal restores the pooled receivable and reopens the reservation, or
+        # restores the guarantee's face/margin and event chain.
+        "on_cancel": [
+            "construction.services.ipc_held_fund_service.on_cancel_held_fund_journal_entry",
+            "construction.services.ipc_bank_guarantee_service.on_cancel_event_journal_entry",
+        ],
     },
     "Sales Invoice": {
         "validate": [
@@ -327,10 +392,42 @@ doc_events = {
             "construction.services.boq_transaction_validation.validate_document",
         ],
         "on_update": "construction.services.ipc_invoice_bridge.on_update_sales_invoice",
-        "before_submit": "construction.services.ipc_invoice_bridge.before_submit_sales_invoice",
-        "on_submit": "construction.services.ipc_invoice_bridge.on_submit_sales_invoice",
-        "on_cancel": "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice",
+        "before_submit": [
+            "construction.services.ipc_invoice_bridge.before_submit_sales_invoice",
+            # Validate native invoice advance rows before ERPNext's on_submit applies them
+            # (Construction on_submit runs after the native advance application).
+            "construction.services.ipc_settlement.before_submit_sales_invoice_settlement",
+        ],
+        "on_submit": [
+            "construction.services.ipc_invoice_bridge.on_submit_sales_invoice",
+            "construction.services.ipc_settlement.on_submit_sales_invoice_settlement",
+        ],
+        "on_cancel": [
+            "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice",
+            "construction.services.ipc_settlement.on_cancel_sales_invoice_settlement",
+        ],
         "on_trash": "construction.services.ipc_invoice_bridge.on_trash_sales_invoice",
+    },
+    "Payment Entry": {
+        "validate": "construction.services.ipc_settlement.validate_payment_entry",
+        "before_submit": "construction.services.ipc_settlement.before_submit_payment_entry",
+        # Native reconciliation updates a submitted Payment Entry through this hook;
+        # ``validate`` is not executed for update-after-submit.
+        "before_update_after_submit": "construction.services.ipc_settlement.before_update_after_submit_payment_entry",
+        "before_cancel": [
+            "construction.services.ipc_settlement.validate_settlement_cancellation",
+            "construction.services.ipc_held_fund_service.before_cancel_held_fund_booking",
+        ],
+    },
+    "Payment Reconciliation": {
+        "validate": "construction.services.ipc_settlement.validate_payment_reconciliation",
+    },
+    "Unreconcile Payment": {
+        # Native on_submit removes posted references; gate it before the mutation.
+        "before_submit": [
+            "construction.services.ipc_settlement.validate_unreconcile_payment",
+            "construction.services.ipc_held_fund_service.before_unreconcile_held_fund_booking",
+        ],
     },
     "Material Request": {"validate": "construction.services.boq_transaction_validation.validate_document"},
     "BOQ Item Stage": {"before_delete": "construction.services.boq_lifecycle.before_delete_boq_item_stage"},
@@ -516,6 +613,12 @@ has_permission |= {
         "Journal Entry",
         "Payment Entry",
         "Payment Request",
+        "Contract Held-Fund Pool",
+        "Contract Held-Fund Release",
+        "Bank Credit Facility",
+        "Contract Bank Guarantee",
+        "Contract LG Amendment",
+        "Contract LG Reduction Request",
         "Asset",
         "Asset Movement",
         "Budget",

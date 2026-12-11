@@ -12,6 +12,8 @@ Enforces:
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 import frappe
 from frappe import _
 from frappe.utils import cint, now_datetime
@@ -22,6 +24,7 @@ from construction.services.ipc_engine import (
     ZERO,
     compute_ipc_invoice_bridge_totals,
     dec_str,
+    invoice_base_tax_adjustment_amount,
     round_currency,
     to_decimal,
     validate_sales_invoice_ipc_tieout,
@@ -194,7 +197,80 @@ def _load_target_and_profile(source_type: str, target_name: str) -> tuple:
     return target_doc, profile
 
 
-def _enforce_target_integrity_and_permissions(target_doc, source_type: str, user: str) -> str:
+def _enforce_contract_member_integrity(target_doc, user: str) -> None:
+    """Verify every contract-certificate member is approved and snapshot-consistent.
+
+    The certificate hash covers only member summary rows, so a settlement must also prove that
+    each linked member IPC still carries a valid approved snapshot and that the certificate row
+    matches that member's frozen figures.  Without this a member could be changed after the
+    certificate was approved and the parent hash would still verify.
+    """
+    from construction.services.ipc_engine import to_decimal
+
+    for m_row in target_doc.members or ():
+        member_name = (m_row.get("ipc_calculation") or "").strip()
+        if not member_name:
+            frappe.throw(
+                _("Contract Certificate '{0}' has a member row without an IPC Calculation.").format(
+                    target_doc.name
+                ),
+                frappe.ValidationError,
+            )
+        m_doc = frappe.get_doc("IPC Calculation", member_name)
+        frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user, throw=True)
+        if cint(m_doc.get("is_opening_baseline")) == 1:
+            frappe.throw(
+                _("Member IPC Calculation '{0}' is an opening baseline and cannot be invoiced.").format(
+                    member_name
+                ),
+                frappe.ValidationError,
+            )
+        if m_doc.status != "Commercial Approved":
+            frappe.throw(
+                _("Member IPC Calculation '{0}' is not Commercial Approved.").format(member_name),
+                frappe.ValidationError,
+            )
+        member_hash = _verify_approved_snapshot_hash(m_doc, is_contract_cert=False)
+        if not member_hash:
+            frappe.throw(
+                _("Member IPC Calculation '{0}' approved snapshot verification failed.").format(
+                    member_name
+                ),
+                frappe.ValidationError,
+            )
+        member_contract = (m_doc.get("contract_certificate") or "").strip()
+        if member_contract and member_contract != target_doc.name:
+            frappe.throw(
+                _("Member IPC Calculation '{0}' belongs to another certificate.").format(member_name),
+                frappe.ValidationError,
+            )
+        if (m_doc.get("boq_header") or "") != (m_row.get("boq_header") or ""):
+            frappe.throw(
+                _("Member IPC Calculation '{0}' BOQ Header does not match the certificate row.").format(
+                    member_name
+                ),
+                frappe.ValidationError,
+            )
+        for field in ("cumulative_net_certified_work", "period_net_certified_work"):
+            row_value = m_row.get(field)
+            if row_value in (None, ""):
+                continue
+            if abs(to_decimal(m_doc.get(field)) - to_decimal(row_value)) > Decimal("0.005"):
+                frappe.throw(
+                    _("Member IPC Calculation '{0}' has stale '{1}' versus the certificate snapshot.").format(
+                        member_name, field
+                    ),
+                    frappe.ValidationError,
+                )
+
+
+def _enforce_target_approved_integrity(target_doc, source_type: str, user: str) -> str:
+    """Common approved-certificate integrity used by invoicing and by settlement.
+
+    Settlement must work for a normally submitted invoice whose certificate is already
+    ``Invoiced``; the invoicing-only lifecycle-state check therefore belongs in
+    ``_enforce_target_integrity_and_permissions`` rather than here.
+    """
     frappe.has_permission(source_type, "read", doc=target_doc, user=user, throw=True)
     if cint(target_doc.is_opening_baseline) == 1:
         frappe.throw(
@@ -228,6 +304,13 @@ def _enforce_target_integrity_and_permissions(target_doc, source_type: str, user
             ).format(target_doc.name),
             frappe.ValidationError,
         )
+    if source_type == SOURCE_CONTRACT_CERTIFICATE:
+        _enforce_contract_member_integrity(target_doc, user)
+    return expected_hash
+
+
+def _enforce_target_integrity_and_permissions(target_doc, source_type: str, user: str) -> str:
+    expected_hash = _enforce_target_approved_integrity(target_doc, source_type, user)
     if target_doc.invoicing_status not in LINKABLE_INVOICING_STATUSES:
         frappe.throw(
             _("Certificate '{0}' has invalid invoicing status '{1}' for Sales Invoice linking.").format(
@@ -235,15 +318,6 @@ def _enforce_target_integrity_and_permissions(target_doc, source_type: str, user
             ),
             frappe.ValidationError,
         )
-    if source_type == SOURCE_CONTRACT_CERTIFICATE:
-        for m_row in target_doc.members or ():
-            m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
-            frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user, throw=True)
-            if m_doc.status != "Commercial Approved":
-                frappe.throw(
-                    _("Member IPC Calculation '{0}' is not Commercial Approved.").format(m_doc.name),
-                    frappe.ValidationError,
-                )
     return expected_hash
 
 
@@ -465,6 +539,7 @@ def _validate_ipc_invoice_document(doc, *, user: str, sync_summary: bool, acquir
         target_doc.financial_summary or (),
         precision=precision,
         rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(target_doc),
     )
     if not bridge_totals["requires_sales_invoice"]:
         frappe.throw(
@@ -867,6 +942,7 @@ def get_invoiceable_ipc_certificates(
             doc.financial_summary or (),
             precision=precision,
             rounding_mode=rounding_mode,
+            d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
         )
         neg_blocked = bool(
             (
@@ -945,6 +1021,7 @@ def get_invoiceable_ipc_certificates(
             doc.financial_summary or (),
             precision=precision,
             rounding_mode=rounding_mode,
+            d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
         )
         neg_blocked = bool(
             (
@@ -1001,6 +1078,7 @@ def build_ipc_invoice_summary_payload(source_certificate_type: str, certificate_
         target_doc.financial_summary or (),
         precision=precision,
         rounding_mode=rounding_mode,
+        d03_invoice_base_amount=invoice_base_tax_adjustment_amount(target_doc),
     )
     if not bridge_totals["requires_sales_invoice"]:
         frappe.throw(

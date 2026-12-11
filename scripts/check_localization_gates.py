@@ -35,6 +35,7 @@ the recorded historical evidence set was validated against).
 Exit 0 pass, 1 fail. Output sorted for determinism.
 """
 
+import ast
 import csv
 import hashlib
 import json
@@ -422,14 +423,51 @@ def load_vendor_covered(errors, root=None):
     return covered
 
 
+def _python_wrapped_strings(path):
+    """Constant strings passed to _()/__(), with Python implicit concatenation applied.
+
+    A regex over source text sees only the first literal of an adjacent-literal
+    call. Parsing the module yields the string the runtime actually looks up.
+    """
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return None
+    values = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not node.args:
+            continue
+        func = node.func
+        if isinstance(func, ast.Name):
+            name = func.id
+        elif isinstance(func, ast.Attribute):
+            name = func.attr
+        else:
+            name = None
+        if name not in ("_", "__"):
+            continue
+        arg = node.args[0]
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            values.add(arg.value)
+    return values
+
+
 def extract_wrapped(paths, root=None):
     root = _root(root)
     found = {}
     for rel in paths:
+        path = root / rel
         try:
-            text = (root / rel).read_text(encoding="utf-8")
+            text = path.read_text(encoding="utf-8")
         except OSError:
             continue
+        if path.suffix == ".py":
+            values = _python_wrapped_strings(path)
+            if values is not None:
+                for val in values:
+                    if val:
+                        found.setdefault(val, set()).add(str(rel))
+                continue
         for m in WRAP_RE.finditer(text):
             raw = m.group(2)
             try:
@@ -1697,7 +1735,69 @@ LEGACY_SOURCE_PINS = {}
 # module counts, aggregate (283) and dry-run (4337/0/0/4337/0) are unchanged.
 #
 # Recorded as measurement M1K in stage2_current_measurements.json. Review status: PENDING.
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-07-phase2"
+#
+# 2026-12-10 — re-measurement after Slice 3A IPC settlement / payment reconciliation.
+#
+# Slice 3A added the settlement guard, advance evidence, reconciliation additivity and the
+# financial-account-profile DocTypes, with 162 new localized Arabic source strings. The CSV
+# payload, vendor baseline and inventory manifest are unchanged; only ar.po and the
+# localization manifest moved. Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=2233 files=428 wrapped=1984 json_labels=89 missing=0 (csv_rows 4337,
+#      raw_text 7/0/2)
+#
+# The only remaining local error is the expected vendor-delta (frappe HEAD 2871914b !=
+# pinned af440917); CI reconstructs the reviewed private vendor divergence. Source pins
+# re-recorded for ar.po and localization_manifest.json only.
+#
+# Recorded as measurement M1L in stage2_current_measurements.json. Review status: PENDING.
+#
+# 2026-12-10 — re-measurement after Slice 3B localization completion.
+#
+# Slice 3B added deduction-cutover / negative-supply-carry source messages. The
+# inventory now uses Python AST extraction so implicit literal concatenation is
+# joined before comparison; a raw one-line regex could otherwise accept a
+# truncated fragment as a catalog key. The 183 empty entries in the appended
+# block were replaced by 157 genuine Arabic translations (plus 6 pre-existing
+# concatenated-literal messages), and 4 stale fragments plus malformed
+# gate-output rows were removed. Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=2414 files=445 wrapped=2165 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2)
+#
+# Remaining local errors are environmental only: manifest-stale and
+# freshness-stale (no authorized site collection was performed; both artifacts
+# retain their last real collection), and vendor-delta (frappe HEAD 2871914b !=
+# pinned af440917; CI reconstructs the reviewed private vendor divergence).
+# Source pins re-recorded for ar.po only; the manifest pin is unchanged because
+# the manifest itself is unchanged.
+#
+# Recorded as measurement M1M in stage2_current_measurements.json. Review status: PENDING.
+#
+# 2026-12-11 — re-measurement for the IPC 3A-3C localization closure (M1O).
+#
+# The uncommitted IPC 3A/3B/3C candidate added the settlement, deduction,
+# held-fund and bank-guarantee source messages. Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=2738 files=470 wrapped=2482 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2)
+#
+# ar.po and the localization manifest were re-recorded from live bytes; the
+# approved CSV, vendor baseline and inventory manifest are unchanged. The only
+# remaining local error is the expected vendor-delta (shared frappe HEAD
+# 2871914b != pinned af440917); the isolated reference reconstructs the pinned
+# vendor and exits 0. Source pins re-recorded for ar.po and the manifest only.
+#
+# The historical raw-logs/stage2 evidence set is preserved; the current capture
+# set is stored under raw-logs/stage2-2026-12-11 and validated with
+# --evidence-dir.
+#
+# Recorded as measurements M1O (shared candidate) and M1P (isolated reference)
+# in stage2_current_measurements.json. Review status: PENDING.
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-11-ipc3c"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -1712,9 +1812,9 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 2071,
-    "files": 419,
-    "wrapped": 1826,
+    "catalog": 2738,
+    "files": 470,
+    "wrapped": 2482,
     "json_labels": 89,
     "missing": 0,
 }
@@ -1723,12 +1823,12 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("b3cdb9fb279f53eec48d3663b24a5ca8ca5d95a1e3c3c1045b05873f301ab1dd"),
+    "construction/locale/ar.po": ("a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "c54cdfea51d3188e5e78f17def33af8dbb240e10a5cbfd742f555fb08d2023f0"
+        "96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit

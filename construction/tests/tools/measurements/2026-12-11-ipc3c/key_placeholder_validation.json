@@ -1,0 +1,32 @@
+{
+  "msgfmt": {
+    "exit": 0,
+    "stderr": ""
+  },
+  "placeholders": {
+    "gate_rule_mismatches": [],
+    "note": "The gate contract compares the target against the unique source placeholder set. The single strict duplicate-aware difference is the source string 'Utilized {0} {1}; available {2} {1}.' repeating {1}; its governed translation covers every unique placeholder, and adding the duplicate to the target is rejected by the frozen gate rule, so no change was made.",
+    "strict_duplicate_aware_mismatches": [
+      "Utilized {0} {1}; available {2} {1}."
+    ]
+  },
+  "po": {
+    "active": 2738,
+    "empty_singular": 588,
+    "entries": 2738,
+    "fuzzy": 0
+  },
+  "python_runtime_keys": {
+    "missing_from_construction_and_vendor": [],
+    "python_files": 353,
+    "unique_keys": 1704,
+    "vendor_covered": [
+      "Login required",
+      "No",
+      "Project",
+      "Status",
+      "Yes"
+    ]
+  },
+  "recorded_utc": "2026-12-10T23:50:00Z"
+}

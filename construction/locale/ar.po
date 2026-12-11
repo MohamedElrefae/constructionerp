@@ -1120,10 +1120,6 @@ msgid "3 Columns — dense, wide screens"
 msgstr ""
 
 #: construction/construction/doctype/form_layout_profile/form_layout_profile.py
-msgid "A default profile ({0}) already exists for {1}. "
-msgstr ""
-
-#: construction/construction/doctype/form_layout_profile/form_layout_profile.py
 msgid "A field entry in section '{0}' is missing 'fieldname'."
 msgstr ""
 
@@ -1290,7 +1286,7 @@ msgstr ""
 #: construction/api/boq_api.py
 #: construction/construction/doctype/variation_order/variation_order.py
 msgid "BOQ Header is required."
-msgstr ""
+msgstr "ترويسة جدول الكميات مطلوبة."
 
 #: construction/construction/doctype/variation_order/variation_order.js
 msgid "BOQ Header status is {0}; VO can only be saved against Locked BOQs."
@@ -1298,7 +1294,7 @@ msgstr ""
 
 #: construction/api/boq_api.py
 msgid "BOQ Header {0} does not exist."
-msgstr ""
+msgstr "ترويسة جدول الكميات {0} غير موجودة."
 
 #: construction/services/boq_import_service.py
 #: construction/services/wbs_generator.py
@@ -1437,10 +1433,6 @@ msgstr ""
 
 #: construction/construction/doctype/boq_item_stage/boq_item_stage.py
 msgid "Cannot modify certified BOQ Item Stage fields: {0}. Create an adjustment stage instead."
-msgstr ""
-
-#: construction/construction/doctype/boq_item/boq_item.py
-msgid "Cannot modify field '{0}': BOQ is in Pricing status. "
 msgstr ""
 
 #: construction/construction/doctype/boq_item_stage/boq_item_stage.py
@@ -1625,10 +1617,6 @@ msgstr ""
 
 #: construction/construction/doctype/boq_header/boq_header.js
 msgid "Creating Variation Order..."
-msgstr ""
-
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Custom CSS contains blocked pattern: {0}. "
 msgstr ""
 
 #: construction/public/js/vite_layout_controls.js
@@ -1972,22 +1960,6 @@ msgstr ""
 msgid "Loading sections..."
 msgstr ""
 
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Login Page Background Color is required when "
-msgstr ""
-
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Login Page Background Image is required when "
-msgstr ""
-
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Login Page Background Image was set to public. "
-msgstr ""
-
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Login Page Title must not exceed 30 characters. "
-msgstr ""
-
 #: construction/public/js/vite_layout_controls.js
 msgid "Manage Sections"
 msgstr ""
@@ -2197,14 +2169,6 @@ msgstr ""
 msgid "Only System Manager can resequence BOQ WBS codes."
 msgstr ""
 
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Only one theme can be the default dark theme. "
-msgstr ""
-
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Only one theme can be the default light theme. "
-msgstr ""
-
 #: construction/construction/doctype/user_desk_theme/user_desk_theme.js
 msgid "Open Typography Settings"
 msgstr ""
@@ -2386,7 +2350,7 @@ msgstr ""
 
 #: construction/construction/doctype/variation_order/variation_order.js
 msgid "Reject"
-msgstr ""
+msgstr "رفض"
 
 #: construction/construction/doctype/variation_order/variation_order.js
 msgid "Rejected — VO is locked; create a new VO if needed."
@@ -2552,10 +2516,6 @@ msgstr ""
 
 #: construction/public/js/vite_layout_controls.js
 msgid "Sections"
-msgstr ""
-
-#: construction/overrides/report_guard.py
-msgid "Security Error: Report scope enforcement is unavailable. "
 msgstr ""
 
 #: construction/overrides/scope_enforcement.py
@@ -2978,10 +2938,6 @@ msgstr ""
 msgid "WBS resequence is disabled in Construction Settings."
 msgstr ""
 
-#: construction/construction/doctype/construction_theme/construction_theme.py
-msgid "Warning: The following color pairs have contrast ratios below "
-msgstr ""
-
 #: construction/public/js/native_frappe_controls_compat.js
 msgid "Width in pixels. Leave empty to use automatic width."
 msgstr ""
@@ -3258,10 +3214,6 @@ msgstr ""
 msgid "User Scope Context records cannot be deleted. Update the record instead."
 msgstr ""
 
-#: construction/construction/doctype/user_scope_context/user_scope_context.py
-msgid "You can only modify your own User Scope Context. "
-msgstr ""
-
 #: construction/translation_service.py
 msgid "catalog fields not present"
 msgstr ""
@@ -3348,10 +3300,6 @@ msgstr ""
 
 #: construction/construction/utils/scope_validation.py
 msgid "Project '{0}' does not belong to Company '{1}'"
-msgstr ""
-
-#: construction/overrides/translation.py
-msgid "A translation with this key already exists ({0}). "
 msgstr ""
 
 #: construction/services/bilingual_service.py
@@ -4225,10 +4173,6 @@ msgstr "المظاهر والنطاق"
 #: proposed (not approved)
 msgid "This BOQ is being changed by another user. Retry the complete operation."
 msgstr "يجري مستخدم آخر تعديل جدول الكميات هذا. أعد تنفيذ العملية بالكامل."
-
-#: proposed (not approved)
-msgid "This audit mirrors current controller semantics: BOQ Header totals do not filter item docstatus; "
-msgstr "يعكس هذا التدقيق سلوك المتحكم الحالي: إجماليات رأس جدول الكميات لا تستبعد البنود بحسب حالة المستند؛ "
 
 #: proposed (not approved)
 msgid "This item is not an unresolved legacy cost basis."
@@ -8221,3 +8165,2049 @@ msgstr "لا يمكن أن تكون الكمية المعتمدة سالبة ف�
 
 msgid "Pricing factor must be greater than zero."
 msgstr "يجب أن يكون معامل التسعير أكبر من الصفر."
+
+#: Slice 3A IPC settlement / payment reconciliation source
+
+msgid "A governance certification record (Internal Only or external) is required before approval."
+msgstr "مطلوب سجل اعتماد حوكمي (داخلي فقط أو خارجي) قبل الاعتماد."
+
+msgid "A legacy Finance attestation reference is required."
+msgstr "مطلوب مرجع إقرار مالي قديم."
+
+msgid "A posted multi-invoice Payment Entry requires explicit invoice-level deduction detail."
+msgstr "قيد الدفع المرحّل متعدد الفواتير يتطلب تفاصيل خصم صريحة على مستوى الفاتورة."
+
+msgid "Account {0} belongs to company {1}."
+msgstr "الحساب {0} ينتمي إلى الشركة {1}."
+
+msgid "Account {0} currency does not match the company currency."
+msgstr "عملة الحساب {0} لا تطابق عملة الشركة."
+
+msgid "Account {0} does not exist."
+msgstr "الحساب {0} غير موجود."
+
+msgid "Account {0} is a group account."
+msgstr "الحساب {0} حساب تجميعي."
+
+msgid "Active IPC advance settlement evidence cannot be deleted; reverse it instead."
+msgstr "لا يمكن حذف دليل تسوية دفعة مقدمة المستخلص النشط؛ اعكسه بدلاً من ذلك."
+
+msgid "Advance allocation by '{0}' '{1}' has no active native Advance Payment Ledger Entry for source '{2}' '{3}'."
+msgstr "تخصيص الدفعة المقدمة بواسطة '{0}' '{1}' ليس له قيد دفتر دفعات مقدمة أصلي نشط للمصدر '{2}' '{3}'."
+
+msgid "Advance allocation {0} exceeds approved advance recovery {1} after posted advance {2}."
+msgstr "تخصيص الدفعة المقدمة {0} يتجاوز استرداد الدفعة المقدمة المعتمد {1} بعد الدفعة المقدمة المرحّلة {2}."
+
+msgid "Advance allocation {0} exceeds invoice outstanding {1}."
+msgstr "تخصيص الدفعة المقدمة {0} يتجاوز المبلغ المستحق على الفاتورة {1}."
+
+msgid "Advance allocation {0} for '{1}' '{2}' exceeds the active native advance source amount {3}."
+msgstr "تخصيص الدفعة المقدمة {0} لـ '{1}' '{2}' يتجاوز مبلغ مصدر الدفعة المقدمة الأصلي النشط {3}."
+
+msgid "An external signed certification requires a private PDF attachment."
+msgstr "الاعتماد الخارجي الموقّع يتطلب مرفق PDF خاصاً."
+
+msgid "An externally recorded certification requires the external certifier name."
+msgstr "الاعتماد المسجل خارجياً يتطلب اسم الجهة المُعتمدة الخارجية."
+
+msgid "Approved deduction component '{0}' cannot be negative."
+msgstr "مكوّن الخصم المعتمد '{0}' لا يمكن أن يكون سالباً."
+
+msgid "Approved settlement account '{0}' belongs to another company."
+msgstr "حساب التسوية المعتمد '{0}' ينتمي إلى شركة أخرى."
+
+msgid "Approved settlement account '{0}' cannot be a bank/cash account."
+msgstr "حساب التسوية المعتمد '{0}' لا يمكن أن يكون حساب بنك/نقد."
+
+msgid "Approved settlement account '{0}' currency '{1}' is neither the document currency '{2}' nor the company currency '{3}'."
+msgstr "عملة حساب التسوية المعتمد '{0}' '{1}' ليست عملة المستند '{2}' ولا عملة الشركة '{3}'."
+
+msgid "Approved settlement account '{0}' does not exist."
+msgstr "حساب التسوية المعتمد '{0}' غير موجود."
+
+msgid "Approved settlement account '{0}' is a group account."
+msgstr "حساب التسوية المعتمد '{0}' حساب تجميعي."
+
+msgid "Certificate '{0}' does not link back to Sales Invoice '{1}'."
+msgstr "الشهادة '{0}' لا ترتبط عكسياً بفاتورة المبيعات '{1}'."
+
+msgid "Certificate '{0}' has no Submitted audit event for Invoice '{1}'."
+msgstr "الشهادة '{0}' ليس لها حدث تدقيق بحالة مرحّل للفاتورة '{1}'."
+
+msgid "Certificate '{0}' invoicing status '{1}' is not settled by Invoice '{2}'."
+msgstr "حالة الفوترة '{1}' للشهادة '{0}' غير مسوّاة بالفاتورة '{2}'."
+
+msgid "Certificate '{0}' is not locked to Sales Invoice '{1}'."
+msgstr "الشهادة '{0}' غير مقفلة على فاتورة المبيعات '{1}'."
+
+msgid "Certification Basis must be one of: {0}."
+msgstr "يجب أن يكون أساس الاعتماد أحد ما يلي: {0}."
+
+msgid "Child table '{0}' can only be changed through governed IPC workflow services."
+msgstr "لا يمكن تغيير الجدول الفرعي '{0}' إلا عبر خدمات سير عمل المستخلص المحكومة."
+
+msgid "Company Currency must match the company default currency {0}."
+msgstr "يجب أن تطابق عملة الشركة العملة الافتراضية للشركة {0}."
+
+msgid "Company cannot be changed after the IPC Financial Account Profile is created."
+msgstr "لا يمكن تغيير الشركة بعد إنشاء ملف الحسابات المالية للمستخلص."
+
+msgid "Company {0} does not exist."
+msgstr "الشركة {0} غير موجودة."
+
+msgid "Component '{0}' has no Finance-approved settlement account."
+msgstr "المكوّن '{0}' ليس له حساب تسوية معتمد من المالية."
+
+msgid "Component '{0}' is mapped more than once."
+msgstr "تم ربط المكوّن '{0}' أكثر من مرة."
+
+msgid "Component '{0}' requires an account."
+msgstr "المكوّن '{0}' يتطلب حساباً."
+
+msgid "Component '{0}' settlement {1} exceeds approved limit {2} after prior allocations {3}."
+msgstr "تسوية المكوّن '{0}' البالغة {1} تتجاوز الحد المعتمد {2} بعد التخصيصات السابقة {3}."
+
+msgid "Contract Certificate '{0}' has a member row without an IPC Calculation."
+msgstr "شهادة العقد '{0}' تحتوي على صف عضو بدون حساب مستخلص."
+
+msgid "Cost Center {0} belongs to another company."
+msgstr "مركز التكلفة {0} ينتمي إلى شركة أخرى."
+
+msgid "Cost Center {0} does not exist."
+msgstr "مركز التكلفة {0} غير موجود."
+
+msgid "Cost Center {0} is a group cost center."
+msgstr "مركز التكلفة {0} مركز تكلفة تجميعي."
+
+msgid "Cumulative cash settlement {0} exceeds approved net payable {1} for invoice '{2}'."
+msgstr "تسوية النقد التراكمية {0} تتجاوز صافي المستحق المعتمد {1} للفاتورة '{2}'."
+
+msgid "Cumulative reconciliation exceeds the invoice grand total for '{0}'."
+msgstr "التسوية التراكمية تتجاوز إجمالي الفاتورة لـ '{0}'."
+
+msgid "Cumulative settlement exceeds the invoice grand total for '{0}'."
+msgstr "التسوية التراكمية تتجاوز إجمالي الفاتورة لـ '{0}'."
+
+msgid "Deduction account '{0}' is not the Finance-approved account '{1}' for component '{2}'."
+msgstr "حساب الخصم '{0}' ليس الحساب المعتمد من المالية '{1}' للمكوّن '{2}'."
+
+msgid "Deduction component '{0}' is not approved for this certificate."
+msgstr "مكوّن الخصم '{0}' غير معتمد لهذه الشهادة."
+
+msgid "Deduction cost center '{0}' does not match the approved cost center '{1}'."
+msgstr "مركز التكلفة للخصم '{0}' لا يطابق مركز التكلفة المعتمد '{1}'."
+
+msgid "Deduction detail references invoice '{0}' outside this voucher."
+msgstr "تفاصيل الخصم تشير إلى الفاتورة '{0}' خارج هذا القيد."
+
+msgid "Deduction project '{0}' does not match the certificate project."
+msgstr "مشروع الخصم '{0}' لا يطابق مشروع الشهادة."
+
+msgid "Deduction row for component '{0}' must name its GL account."
+msgstr "صف الخصم للمكوّن '{0}' يجب أن يحدد حساب الأستاذ العام."
+
+msgid "Every account mapping row requires a component type."
+msgstr "كل صف ربط حساب يتطلب نوع مكوّن."
+
+msgid "External certifier identity is inconsistent with an Internal Only certification."
+msgstr "هوية الجهة المُعتمدة الخارجية غير متسقة مع اعتماد داخلي فقط."
+
+msgid "Final reconciliation must apply approved advance exactly: applied {0} vs approved {1}."
+msgstr "يجب أن تطبق التسوية النهائية الدفعة المقدمة المعتمدة بالضبط: المطبق {0} مقابل المعتمد {1}."
+
+msgid "Final reconciliation must clear approved net payable exactly: cash {0} vs approved {1}."
+msgstr "يجب أن تسدد التسوية النهائية صافي المستحق المعتمد بالضبط: النقد {0} مقابل المعتمد {1}."
+
+msgid "Final reconciliation must clear component '{0}' exactly: settled {1} vs approved {2}."
+msgstr "يجب أن تسدد التسوية النهائية المكوّن '{0}' بالضبط: المسدد {1} مقابل المعتمد {2}."
+
+msgid "Final settlement must clear component '{0}' exactly: settled {1} vs approved {2}."
+msgstr "يجب أن تسدد التسوية النهائية المكوّن '{0}' بالضبط: المسدد {1} مقابل المعتمد {2}."
+
+msgid "Final settlement must clear the approved net payable exactly: cash {0} vs approved {1}."
+msgstr "يجب أن تسدد التسوية النهائية صافي المستحق المعتمد بالضبط: النقد {0} مقابل المعتمد {1}."
+
+msgid "Final settlement must have applied the approved advance exactly: applied {0} vs approved {1}."
+msgstr "يجب أن تكون التسوية النهائية قد طبقت الدفعة المقدمة المعتمدة بالضبط: المطبق {0} مقابل المعتمد {1}."
+
+msgid "Finance verification applies only to submitted or certified IPCs."
+msgstr "التحقق المالي ينطبق فقط على المستخلصات المرحّلة أو المعتمدة."
+
+msgid "Finance verification applies only to submitted or certified certificates."
+msgstr "التحقق المالي ينطبق فقط على الشهادات المرحّلة أو المعتمدة."
+
+msgid "Finance verification is out of date after a financial edit; re-verify before approval or settlement."
+msgstr "التحقق المالي أصبح قديماً بعد تعديل مالي؛ أعد التحقق قبل الاعتماد أو التسوية."
+
+msgid "Finance verification is required before approval or settlement."
+msgstr "التحقق المالي مطلوب قبل الاعتماد أو التسوية."
+
+msgid "Finance-approved IPC Financial Account Profile is required for company '{0}' before an IPC settlement can post deductions."
+msgstr "يلزم ملف الحسابات المالية للمستخلص المعتمد من المالية للشركة '{0}' قبل أن تتمكن تسوية المستخلص من ترحيل الخصومات."
+
+msgid "IPC Journal Entry must credit the invoice receivable for '{0}'."
+msgstr "يجب أن يقيّد قيد يومية المستخلص حساب مدين الفاتورة '{0}' دائناً."
+
+msgid "IPC Sales Invoice '{0}' is flagged as an IPC invoice but has no IPC Summary row."
+msgstr "فاتورة مبيعات المستخلص '{0}' موسومة كفاتورة مستخلص ولكن ليس لها صف ملخص مستخلص."
+
+msgid "IPC Sales Invoice '{0}' is missing its active certificate lock."
+msgstr "فاتورة مبيعات المستخلص '{0}' تفتقد قفل الشهادة النشط."
+
+msgid "IPC Sales Invoice '{0}' must be submitted before settlement."
+msgstr "يجب ترحيل فاتورة مبيعات المستخلص '{0}' قبل التسوية."
+
+msgid "IPC Sales Invoice '{0}' must reference exactly one certificate."
+msgstr "يجب أن تشير فاتورة مبيعات المستخلص '{0}' إلى شهادة واحدة فقط."
+
+msgid "IPC Summary approved net payable does not match the certificate."
+msgstr "صافي المستحق المعتمد في ملخص المستخلص لا يطابق الشهادة."
+
+msgid "IPC Summary does not point at IPC Calculation '{0}'."
+msgstr "ملخص المستخلص لا يشير إلى حساب المستخلص '{0}'."
+
+msgid "IPC Summary does not point at contract certificate '{0}'."
+msgstr "ملخص المستخلص لا يشير إلى شهادة العقد '{0}'."
+
+msgid "IPC Summary gross due does not match the Sales Invoice grand total."
+msgstr "إجمالي المستحق في ملخص المستخلص لا يطابق إجمالي فاتورة المبيعات."
+
+msgid "IPC Summary source type '{0}' does not match the resolved certificate."
+msgstr "نوع مصدر ملخص المستخلص '{0}' لا يطابق الشهادة المستخرجة."
+
+msgid "IPC advance settlement evidence requires an allocation voucher."
+msgstr "دليل تسوية دفعة مقدمة المستخلص يتطلب قيد تخصيص."
+
+msgid "IPC advance settlement evidence requires an invoice."
+msgstr "دليل تسوية دفعة مقدمة المستخلص يتطلب فاتورة."
+
+msgid "IPC invoice advances must reference a submitted Payment Entry or Journal Entry."
+msgstr "دفعات فاتورة المستخلص المقدمة يجب أن تشير إلى قيد دفع أو قيد يومية مرحّل."
+
+msgid "IPC settlement allocation must equal cash plus mapped settlement deductions."
+msgstr "تخصيص تسوية المستخلص يجب أن يساوي النقد مضافاً إليه خصومات التسوية المربوطة."
+
+msgid "IPC settlement changed concurrently. Roll back and retry the whole voucher."
+msgstr "تم تغيير تسوية المستخلص بشكل متزامن. تراجع وأعد محاولة القيد بالكامل."
+
+msgid "IPC settlement identity failed for invoice '{0}': allocated {1} is less than cash {2} plus deductions {3}."
+msgstr "فشل تطابق تسوية المستخلص للفاتورة '{0}': المخصص {1} أقل من النقد {2} مضافاً إليه الخصومات {3}."
+
+msgid "IPC settlement is locked by another transaction; roll back and retry the voucher."
+msgstr "تسوية المستخلص مقفلة بواسطة معاملة أخرى؛ تراجع وأعد محاولة القيد."
+
+msgid "IPC settlement must be a Customer receipt."
+msgstr "تسوية المستخلص يجب أن تكون إيصال عميل."
+
+msgid "IPC settlement requires final Commercial Approval (current: {0})."
+msgstr "تسوية المستخلص تتطلب الاعتماد التجاري النهائي (الحالي: {0})."
+
+msgid "IPC-INVOICE::<invoice> deduction detail also requires IPC-COMPONENT::<component>."
+msgstr "تفاصيل خصم IPC-INVOICE::<invoice> تتطلب أيضاً IPC-COMPONENT::<component>."
+
+msgid "Invalid IPC advance settlement classification."
+msgstr "تصنيف دليل تسوية دفعة مقدمة المستخلص غير صالح."
+
+msgid "Invalid IPC advance settlement evidence status."
+msgstr "حالة دليل تسوية دفعة مقدمة المستخلص غير صالحة."
+
+msgid "Invoice '{0}' cash allocation cannot be negative."
+msgstr "تخصيص النقد للفاتورة '{0}' لا يمكن أن يكون سالباً."
+
+msgid "Invoice '{0}' reports advance {1} but native posted references only show {2}; the advance allocation is missing or inconsistent."
+msgstr "الفاتورة '{0}' تظهر دفعة مقدمة {1} لكن المراجع الأصلية المرحّلة تظهر فقط {2}؛ تخصيص الدفعة المقدمة مفقود أو غير متسق."
+
+msgid "Invoice advance voucher '{0}' '{1}' is not a native advance; record it against a Sales Order or as a cash receipt."
+msgstr "قيد الدفعة المقدمة للفاتورة '{0}' '{1}' ليس دفعة مقدمة أصلية؛ سجله مقابل أمر بيع أو كإيصال نقدي."
+
+msgid "Invoice advance voucher '{0}' '{1}' is not submitted."
+msgstr "قيد الدفعة المقدمة للفاتورة '{0}' '{1}' غير مرحّل."
+
+msgid "Invoice advance voucher '{0}' belongs to another company."
+msgstr "قيد الدفعة المقدمة للفاتورة '{0}' ينتمي إلى شركة أخرى."
+
+msgid "Invoice advance voucher '{0}' belongs to another project."
+msgstr "قيد الدفعة المقدمة للفاتورة '{0}' ينتمي إلى مشروع آخر."
+
+msgid "Invoice advance voucher '{0}' is for another party."
+msgstr "قيد الدفعة المقدمة للفاتورة '{0}' لطرف آخر."
+
+msgid "Invoice advance voucher '{0}' receivable currency does not match the invoice."
+msgstr "عملة مدين قيد الدفعة المقدمة للفاتورة '{0}' لا تطابق الفاتورة."
+
+msgid "Invoice advance {0} exceeds approved advance recovery {1}."
+msgstr "الدفعة المقدمة للفاتورة {0} تتجاوز استرداد الدفعة المقدمة المعتمد {1}."
+
+msgid "Invoice advances {0} exceed approved advance recovery {1} after posted advance {2}."
+msgstr "دفعات الفاتورة المقدمة {0} تتجاوز استرداد الدفعة المقدمة المعتمد {1} بعد الدفعة المقدمة المرحّلة {2}."
+
+msgid "Invoice-submit advance allocation for Journal Entry '{0}' changed outside the validated invoice advance row."
+msgstr "تخصيص الدفعة المقدمة عند ترحيل الفاتورة لقيد اليومية '{0}' تغير خارج صف الدفعة المقدمة الذي تم التحقق منه."
+
+msgid "Invoice-submit advance allocation for Payment Entry '{0}' changed outside the validated invoice advance row."
+msgstr "تخصيص الدفعة المقدمة عند ترحيل الفاتورة لقيد الدفع '{0}' تغير خارج صف الدفعة المقدمة الذي تم التحقق منه."
+
+msgid "Item '{0}' has an Owner/approved quantity variance; override_reason_code and override_reason are required."
+msgstr "البند '{0}' لديه فرق كمية من المالك/الاعتماد؛ مطلوب override_reason_code و override_reason."
+
+msgid "Item '{0}' has an Owner/approved quantity variance; supporting evidence is required."
+msgstr "البند '{0}' لديه فرق كمية من المالك/الاعتماد؛ مطلوب دليل داعم."
+
+msgid "Journal Entry account '{0}' is neither the invoice receivable, a mapped settlement component, nor a bank/cash row."
+msgstr "حساب قيد اليومية '{0}' ليس مدين الفاتورة ولا مكوّن تسوية مربوطاً ولا صف بنك/نقد."
+
+msgid "Journal Entry cash account belongs to another company."
+msgstr "حساب النقد في قيد اليومية ينتمي إلى شركة أخرى."
+
+msgid "Legacy approval requires a linked Finance attestation against its exact approved snapshot before settlement."
+msgstr "الاعتماد القديم يتطلب إقراراً مالياً مرتبطاً مقابل لقطة الاعتماد الدقيقة قبل التسوية."
+
+msgid "Member IPC Calculation '{0}' BOQ Header does not match the certificate row."
+msgstr "ترويسة جدول الكميات لحساب المستخلص العضو '{0}' لا تطابق صف الشهادة."
+
+msgid "Member IPC Calculation '{0}' approved snapshot verification failed."
+msgstr "فشل التحقق من لقطة الاعتماد لحساب المستخلص العضو '{0}'."
+
+msgid "Member IPC Calculation '{0}' belongs to another certificate."
+msgstr "حساب المستخلص العضو '{0}' ينتمي إلى شهادة أخرى."
+
+msgid "Member IPC Calculation '{0}' has stale '{1}' versus the certificate snapshot."
+msgstr "حساب المستخلص العضو '{0}' لديه '{1}' قديم مقابل لقطة الشهادة."
+
+msgid "Member IPC Calculation '{0}' has stale invoicing status."
+msgstr "حساب المستخلص العضو '{0}' لديه حالة فوترة قديمة."
+
+msgid "Member IPC Calculation '{0}' is an opening baseline and cannot be invoiced."
+msgstr "حساب المستخلص العضو '{0}' خط أساس افتتاحي ولا يمكن فوترته."
+
+msgid "Member IPC Calculation '{0}' is not linked to Invoice '{1}'."
+msgstr "حساب المستخلص العضو '{0}' غير مرتبط بالفاتورة '{1}'."
+
+msgid "Mixed-invoice IPC Journal Entries must reference each cash account to an invoice or use separate vouchers."
+msgstr "قيود يومية المستخلص متعددة الفواتير يجب أن تربط كل حساب نقدي بفاتورة أو تستخدم قيوداً منفصلة."
+
+msgid "Mixed-invoice IPC Journal Entries require IPC-INVOICE::<invoice>::IPC-COMPONENT::<component> detail."
+msgstr "قيود يومية المستخلص متعددة الفواتير تتطلب تفاصيل IPC-INVOICE::<invoice>::IPC-COMPONENT::<component>."
+
+msgid "Mixed-invoice IPC settlements require IPC-INVOICE::<invoice>::IPC-COMPONENT::<component> deduction detail."
+msgstr "تسويات المستخلص متعددة الفواتير تتطلب تفاصيل خصم IPC-INVOICE::<invoice>::IPC-COMPONENT::<component>."
+
+msgid "Not permitted to record consultant certification."
+msgstr "غير مصرّح بتسجيل اعتماد الاستشاري."
+
+msgid "Only Finance can attest a legacy certificate."
+msgstr "يمكن للمالية فقط إقرار شهادة قديمة."
+
+msgid "Only Finance can cancel an IPC settlement voucher."
+msgstr "يمكن للمالية فقط إلغاء قيد تسوية المستخلص."
+
+msgid "Only Finance can inspect IPC settlement requirements."
+msgstr "يمكن للمالية فقط فحص متطلبات تسوية المستخلص."
+
+msgid "Only Finance can post an IPC settlement Journal Entry."
+msgstr "يمكن للمالية فقط ترحيل قيد يومية تسوية المستخلص."
+
+msgid "Only Finance can reconcile IPC invoices."
+msgstr "يمكن للمالية فقط تسوية فواتير المستخلص."
+
+msgid "Only Finance can settle an IPC Sales Invoice."
+msgstr "يمكن للمالية فقط تسوية فاتورة مبيعات المستخلص."
+
+msgid "Only Finance can unreconcile IPC invoices."
+msgstr "يمكن للمالية فقط إلغاء تسوية فواتير المستخلص."
+
+msgid "Only an explicit Accountant or Accounts Manager can verify IPC financial content."
+msgstr "يمكن فقط لمحاسب أو مدير حسابات صريح التحقق من المحتوى المالي للمستخلص."
+
+msgid "Only approved legacy certificates can be attested."
+msgstr "يمكن إقرار الشهادات القديمة المعتمدة فقط."
+
+msgid "Opening certificate '{0}' can never be settled."
+msgstr "الشهادة الافتتاحية '{0}' لا يمكن تسويتها أبداً."
+
+msgid "Owner Signed IPC Document SHA-256 mismatch; re-upload or re-record certification."
+msgstr "عدم تطابق SHA-256 لمستند المستخلص الموقّع من المالك؛ أعد الرفع أو أعد تسجيل الاعتماد."
+
+msgid "Prior Journal Entry '{0}' mixes multiple invoices without invoice-level deduction detail; Finance must reconcile or reissue it before more IPC settlement."
+msgstr "قيد اليومية السابق '{0}' يخلط عدة فواتير دون تفاصيل خصم على مستوى الفاتورة؛ يجب على المالية تسويته أو إعادة إصداره قبل المزيد من تسوية المستخلص."
+
+msgid "Prior Payment Entry '{0}' mixes multiple invoices without invoice-level deduction detail; Finance must reconcile or reissue it before more IPC settlement."
+msgstr "قيد الدفع السابق '{0}' يخلط عدة فواتير دون تفاصيل خصم على مستوى الفاتورة؛ يجب على المالية تسويته أو إعادة إصداره قبل المزيد من تسوية المستخلص."
+
+msgid "Prior deductions exceed prior non-advance allocations for invoice '{0}'."
+msgstr "الخصومات السابقة تتجاوز التخصيصات السابقة غير التابعة للدفعة المقدمة للفاتورة '{0}'."
+
+msgid "Protected child field '{0}' can only be changed through governed IPC services."
+msgstr "لا يمكن تغيير حقل الجدول الفرعي المحمي '{0}' إلا عبر خدمات المستخلص المحكومة."
+
+msgid "Protected snapshot field '{0}' can only be changed through governed IPC services."
+msgstr "لا يمكن تغيير حقل اللقطة المحمي '{0}' إلا عبر خدمات المستخلص المحكومة."
+
+msgid "Reconciliation advance allocation {0} exceeds approved advance recovery {1} after posted advance {2}."
+msgstr "تخصيص الدفعة المقدمة في التسوية {0} يتجاوز استرداد الدفعة المقدمة المعتمد {1} بعد الدفعة المقدمة المرحّلة {2}."
+
+msgid "Reconciliation allocation {0} exceeds current invoice outstanding {1}."
+msgstr "تخصيص التسوية {0} يتجاوز المبلغ المستحق الحالي على الفاتورة {1}."
+
+msgid "Reconciliation cash allocation {0} exceeds remaining approved net payable {1}."
+msgstr "تخصيص النقد في التسوية {0} يتجاوز صافي المستحق المعتمد المتبقي {1}."
+
+msgid "Sales Invoice '{0}' is not an IPC invoice."
+msgstr "فاتورة المبيعات '{0}' ليست فاتورة مستخلص."
+
+msgid "Sales Invoice company does not match the approved certificate."
+msgstr "شركة فاتورة المبيعات لا تطابق الشهادة المعتمدة."
+
+msgid "Sales Invoice currency does not match the approved certificate."
+msgstr "عملة فاتورة المبيعات لا تطابق الشهادة المعتمدة."
+
+msgid "Sales Invoice customer does not match the approved certificate."
+msgstr "عميل فاتورة المبيعات لا يطابق الشهادة المعتمدة."
+
+msgid "Sales Invoice project does not match the approved certificate."
+msgstr "مشروع فاتورة المبيعات لا يطابق الشهادة المعتمدة."
+
+msgid "Segregation of Duties violation: Commercial Approver cannot be the Finance verifier for the same certificate."
+msgstr "مخالفة فصل المهام: لا يمكن لمعتمد تجاري أن يكون المدقق المالي لنفس الشهادة."
+
+msgid "Segregation of Duties violation: Commercial Approver cannot be the QS reconciler."
+msgstr "مخالفة فصل المهام: لا يمكن لمعتمد تجاري أن يكون مسوّي QS."
+
+msgid "Segregation of Duties violation: Finance verifier must be independent."
+msgstr "مخالفة فصل المهام: يجب أن يكون المدقق المالي مستقلاً."
+
+msgid "Settlement allocation {0} exceeds invoice outstanding {1}."
+msgstr "تخصيص التسوية {0} يتجاوز المبلغ المستحق على الفاتورة {1}."
+
+msgid "Settlement company must match the approved certificate company."
+msgstr "شركة التسوية يجب أن تطابق شركة الشهادة المعتمدة."
+
+msgid "Settlement deduction rows must be positive debits; use the correct component direction."
+msgstr "صفوف خصم التسوية يجب أن تكون مدينات موجبة؛ استخدم اتجاه المكوّن الصحيح."
+
+msgid "Settlement deduction rows must be positive; use the correct component direction."
+msgstr "صفوف خصم التسوية يجب أن تكون موجبة؛ استخدم اتجاه المكوّن الصحيح."
+
+msgid "Settlement deduction rows require a component type."
+msgstr "صفوف خصم التسوية تتطلب نوع مكوّن."
+
+msgid "Settlement deduction rows require component detail (IPC-COMPONENT::<component>) when more than one component is approved; use a separate voucher for an ambiguous settlement."
+msgstr "صفوف خصم التسوية تتطلب تفاصيل المكوّن (IPC-COMPONENT::<component>) عند اعتماد أكثر من مكوّن؛ استخدم قيداً منفصلاً للتسوية الغامضة."
+
+msgid "Settlement deductions must carry component detail for mixed-invoice vouchers; use a separate voucher for an ambiguous settlement."
+msgstr "خصومات التسوية يجب أن تحمل تفاصيل المكوّن للقيود متعددة الفواتير؛ استخدم قيداً منفصلاً للتسوية الغامضة."
+
+msgid "Settlement party must match the approved certificate customer."
+msgstr "طرف التسوية يجب أن يطابق عميل الشهادة المعتمد."
+
+msgid "Settlement posting date {0} precedes final Commercial Approval on {1}."
+msgstr "تاريخ ترحيل التسوية {0} يسبق الاعتماد التجاري النهائي في {1}."
+
+msgid "Settlement project must match the approved certificate project."
+msgstr "مشروع التسوية يجب أن يطابق مشروع الشهادة المعتمد."
+
+msgid "Settlement receivable currency '{0}' must equal the IPC invoice/party currency '{1}'; record foreign bank currency through the paid_to account and native exchange rates."
+msgstr "عملة مدين التسوية '{0}' يجب أن تساوي عملة فاتورة/طرف المستخلص '{1}'؛ سجّل عملة البنك الأجنبية عبر حساب paid_to وأسعار الصرف الأصلية."
+
+msgid "The IPC Financial Account Profile has no Finance approver."
+msgstr "ملف الحسابات المالية للمستخلص ليس له معتمد من المالية."
+
+msgid "The IPC Financial Account Profile must be Approved."
+msgstr "يجب أن يكون ملف الحسابات المالية للمستخلص معتمداً."
+
+msgid "The IPC Financial Account Profile must be approved by an explicit Finance user."
+msgstr "يجب أن يعتمد ملف الحسابات المالية للمستخلص مستخدم مالية صريح."
+
+msgid "The approved snapshot hash is missing or invalid; attestation refused."
+msgstr "تجزئة لقطة الاعتماد مفقودة أو غير صالحة؛ تم رفض الإقرار."
+
+msgid "The external certifier name is missing."
+msgstr "اسم الجهة المُعتمدة الخارجية مفقود."
+
+msgid "The external signed certification PDF is missing."
+msgstr "ملف PDF للاعتماد الخارجي الموقّع مفقود."
+
+msgid "The internal certification recorder and timestamp are required before approval."
+msgstr "مسجل الاعتماد الداخلي والطابع الزمني مطلوبان قبل الاعتماد."
+
+msgid "This certificate already carries current Finance verification."
+msgstr "هذه الشهادة تحمل بالفعل تحققاً مالياً حالياً."
+
+msgid "This certificate has no approved settlement deduction components."
+msgstr "هذه الشهادة ليس لها مكوّنات خصم تسوية معتمدة."
+
+msgid "Unreferenced debit account '{0}' is not a bank/cash account; label it with a settlement component."
+msgstr "حساب المدين غير المرجعي '{0}' ليس حساب بنك/نقد؛ صنفه بمكوّن تسوية."
+
+msgid "Unsupported doctype for Finance verification: {0}."
+msgstr "نوع المستند غير مدعوم للتحقق المالي: {0}."
+
+msgid "Unsupported doctype for legacy attestation."
+msgstr "نوع المستند غير مدعوم للإقرار القديم."
+
+msgid "Use opening-certificate Finance verification for IPC-000."
+msgstr "استخدم التحقق المالي للشهادة الافتتاحية لـ IPC-000."
+
+msgid "Use verify_opening_baseline_finance for IPC-000."
+msgstr "استخدم verify_opening_baseline_finance لـ IPC-000."
+
+msgid "{0} deductions lack component detail while the certificate has multiple approved components; Finance must reconcile or reissue that voucher before further deductions are accepted."
+msgstr "الخصومات {0} تفتقد تفاصيل المكوّن بينما للشهادة عدة مكوّنات معتمدة؛ يجب على المالية تسوية ذلك القيد أو إعادة إصداره قبل قبول المزيد من الخصومات."
+
+msgid "An open IPC Calculation ({0}) already exists for BOQ Header '{1}'."
+msgstr "يوجد مستخلص IPC مفتوح ({0}) بالفعل لترويسة جدول الكميات '{1}'."
+
+msgid "Deduction line for '{0}' ({1}) diverges from the approved summary ({2})."
+msgstr "بند الخصم '{0}' ({1}) يختلف عن الملخص المعتمد ({2})."
+
+msgid "Negative supply carry '{0}' was already consumed."
+msgstr "تم استهلاك ترحيل التوريد السالب '{0}' بالفعل."
+
+msgid "Protected deduction field '{0}' can only be changed through governed IPC services."
+msgstr "حقل الخصم المحمي '{0}' لا يمكن تغييره إلا عبر خدمات المستخلص المعتمدة."
+
+msgid "A Finance-verified deduction cutover is required before assisted activation."
+msgstr "يلزم وجود تحول خصم متحقق منه مالياً قبل التفعيل المساعد."
+
+msgid "A VAT regime or rate change on an Active profile requires Finance review before saving."
+msgstr "تغيير نظام أو نسبة ضريبة القيمة المضافة على ملف نشط يتطلب مراجعة مالية قبل الحفظ."
+
+msgid "A complete validated schedule and an assisted mode are required for assisted activation."
+msgstr "يلزم جدول مكتمل ومعتمد ووضع مساعد لتفعيل الوضع المساعد."
+
+msgid "A recovery reason is required."
+msgstr "سبب الاسترجاع مطلوب."
+
+msgid "A validated deduction schedule is required; without it use Manual Verified Summary."
+msgstr "يلزم جدول خصم معتمد؛ وبدونه استخدم الملخص اليدوي المتحقق منه."
+
+msgid "Assisted certificates record rule-level overrides, not summary overrides."
+msgstr "تسجل الشهادات المساعدة تجاوزات على مستوى القاعدة وليس على مستوى الملخص."
+
+msgid "Assisted deduction certificate is missing its frozen deduction lines."
+msgstr "شهادة الخصم المساعدة تفتقد بنود الخصم المجمدة."
+
+msgid "Cutover openings must match the schedule rules exactly (missing: {0}; extra: {1})."
+msgstr "يجب أن تطابق أرصدة التحول قواعد الجدول تماماً (الناقص: {0}؛ الزائد: {1})."
+
+msgid "Deduction lines can only be changed through governed IPC workflow services."
+msgstr "لا يمكن تغيير بنود الخصم إلا عبر خدمات سير عمل المستخلص المعتمدة."
+
+msgid "Financial Deduction Mode must be one of: {0}."
+msgstr "يجب أن يكون وضع الخصم المالي أحد الخيارات: {0}."
+
+msgid "No approved legacy certificate exists; provide a manual opening split."
+msgstr "لا توجد شهادة قديمة معتمدة؛ قدم توزيعاً يدوياً للرصيد الافتتاحي."
+
+msgid "Not permitted to activate a deduction schedule."
+msgstr "غير مسموح بتفعيل جدول الخصم."
+
+msgid "Not permitted to record a deduction cutover."
+msgstr "غير مسموح بتسجيل تحول الخصم."
+
+msgid "Not permitted to recover a deduction schedule."
+msgstr "غير مسموح باسترجاع جدول الخصم."
+
+msgid "Only Draft deduction cutovers can be Finance verified."
+msgstr "يمكن التحقق المالي فقط من تحولات الخصم في حالة المسودة."
+
+msgid "Only an explicit Accountant or Accounts Manager can verify a deduction cutover."
+msgstr "يمكن لمحاسب أو مدير حسابات صريح فقط التحقق من تحول الخصم."
+
+msgid "Policy Enforced requires a recorded Commercial + Finance exception reference."
+msgstr "السياسة الملزمة تتطلب مرجع استثناء مسجل من التجاري والمالية."
+
+msgid "Policy Enforced requires a signed exception reference and both Finance and Commercial approvals."
+msgstr "السياسة الملزمة تتطلب مرجع استثناء موقّعاً وموافقة المالية والتجاري معاً."
+
+msgid "The cutover requires at least one opening rule."
+msgstr "يتطلب التحول قاعدة افتتاحية واحدة على الأقل."
+
+msgid "The deduction cutover must be Finance Verified before activation."
+msgstr "يجب أن يكون تحول الخصم متحققاً مالياً قبل التفعيل."
+
+msgid "Unsupported cutover source mode."
+msgstr "وضع مصدر التحول غير مدعوم."
+
+msgid "Deduction schedule validation failed: {0}"
+msgstr "فشل التحقق من جدول الخصم: {0}."
+
+msgid "Deduction schedule calculation failed: {0}"
+msgstr "فشل حساب جدول الخصم: {0}"
+
+msgid "Field '{0}' is a derived Finance-protected total and can only be set by a governed IPC workflow transition."
+msgstr "الحقل '{0}' إجمالي مشتق محمي مالياً ولا يمكن تعيينه إلا عبر انتقال معتمد في سير عمل المستخلص."
+
+msgid "Deduction schedule changes on an Active profile require a governed revision."
+msgstr "تغييرات جدول الخصم على ملف نشط تتطلب مراجعة معتمدة."
+
+msgid "A governed schedule revision is required before replacing an active assisted schedule."
+msgstr "يلزم مراجعة معتمدة للجدول قبل استبدال جدول مساعد نشط."
+
+msgid "Not permitted to clone a deduction template."
+msgstr "غير مسموح بنسخ قالب الخصم."
+#: Slice 3B localization completion — full source strings (parser-verified)
+
+msgid "A carry cannot be consumed by its own source certificate."
+msgstr "لا يمكن استهلاك ترحيل بواسطة شهادة مصدره نفسها."
+
+msgid "A carry must bind the source approved snapshot hash."
+msgstr "يجب أن يربط الترحيل بتجزئة لقطة المصدر المعتمدة."
+
+msgid "A carry requires the source Finance review."
+msgstr "يتطلب الترحيل مراجعة المالية للمصدر."
+
+msgid "A certificate cannot consume the carry it created."
+msgstr "لا يمكن لشهادة استهلاك الترحيل الذي أنشأته."
+
+msgid "A commercial profile is required."
+msgstr "يلزم وجود ملف تجاري."
+
+msgid "A consumed carry requires its consuming certificate and timestamp."
+msgstr "يتطلب الترحيل المستهلك شهادة الاستهلاك والطابع الزمني."
+
+msgid "A cutover reference and cutover date are required."
+msgstr "يلزم مرجع التحول وتاريخ التحول."
+
+msgid "A cutover reference is required."
+msgstr "يلزم مرجع التحول."
+
+msgid "A deduction exception requires a reference and supporting evidence."
+msgstr "يتطلب استثناء الخصم مرجعاً ومستنداً داعماً."
+
+msgid "A Finance VAT review reference is required."
+msgstr "يلزم مرجع مراجعة المالية لضريبة القيمة المضافة."
+
+msgid "A Finance Verified cutover requires its verification hash."
+msgstr "يتطلب التحول المتحقق منه مالياً تجزئة التحقق الخاصة به."
+
+msgid "An Active profile cannot use an assisted deduction mode without a verified, applied cutover and passed two-period parity."
+msgstr "لا يمكن للملف النشط استخدام وضع خصم مساعد دون تحول متحقق منه ومطبّق وتطابق ناجح للفترتين."
+
+msgid "An authenticated user is required."
+msgstr "يلزم مستخدم مصادق عليه."
+
+msgid "A negative supply carry amount must be negative."
+msgstr "يجب أن يكون مبلغ ترحيل التوريد السالب سالباً."
+
+msgid "A negative supply carry requires the source Finance verification."
+msgstr "يتطلب ترحيل التوريد السالب التحقق المالي للمصدر."
+
+msgid "A new carry must start Pending."
+msgstr "يجب أن يبدأ الترحيل الجديد بحالة معلّق."
+
+msgid "A new cutover must start in Draft status."
+msgstr "يجب أن يبدأ التحول الجديد بحالة مسودة."
+
+msgid "Approved cumulative override"
+msgstr "تجاوز التراكم المعتمد"
+
+msgid "Assisted contract certificates record rule-level overrides, not summary overrides."
+msgstr "تسجل شهادات العقد المساعدة تجاوزات على مستوى القاعدة وليس على مستوى الملخص."
+
+msgid "A valid cutover date is required."
+msgstr "يلزم تاريخ تحول صالح."
+
+msgid "A VAT treatment change requires a new Finance review bound to this change."
+msgstr "يتطلب تغيير معالجة ضريبة القيمة المضافة مراجعة مالية جديدة مرتبطة بهذا التغيير."
+
+msgid "Basis"
+msgstr "الأساس"
+
+msgid "Bucket"
+msgstr "الحاوية"
+
+msgid "Caller-supplied VAT segments do not match the Finance-approved profile snapshot."
+msgstr "شرائح ضريبة القيمة المضافة المقدمة من المستدعي لا تطابق لقطة الملف المعتمدة من المالية."
+
+msgid "Commercial and Finance exception attestations must be distinct users."
+msgstr "يجب أن يكون مستخدما إقرار استثناء التجاري والمالية مختلفين."
+
+msgid "Commercial Profile and BOQ Header are required."
+msgstr "يلزم الملف التجاري وترويسة جدول الكميات."
+
+msgid "Contract Deduction Cutover is not bound: {0}"
+msgstr "تحول خصم العقد غير مرتبط: {0}"
+
+msgid "Contract Deduction Schedule"
+msgstr "جدول خصم العقد"
+
+msgid "Contract Deduction Schedule (3B)"
+msgstr "جدول خصم العقد (3B)"
+
+msgid "Cutover cannot activate this profile: {0}"
+msgstr "لا يمكن للتحول تفعيل هذا الملف: {0}"
+
+msgid "Cutover opening rule codes must be unique."
+msgstr "يجب أن تكون رموز القواعد الافتتاحية للتحول فريدة."
+
+msgid "Cutover openings are missing rules: {0}."
+msgstr "أرصدة التحول الافتتاحية تفتقد قواعد: {0}."
+
+msgid "Cutover openings must contain exactly one row per schedule rule."
+msgstr "يجب أن تحتوي أرصدة التحول الافتتاحية على صف واحد بالضبط لكل قاعدة في الجدول."
+
+msgid "Cutover status transitions are governed by the service."
+msgstr "تخضع انتقالات حالة التحول للخدمة المحكومة."
+
+msgid "Deduction cutovers can only be changed through the governed service."
+msgstr "لا يمكن تغيير تحولات الخصم إلا عبر الخدمة المحكومة."
+
+msgid "Deduction cutovers must be recorded through the governed service."
+msgstr "يجب تسجيل تحولات الخصم عبر الخدمة المحكومة."
+
+msgid "Edit Deduction Inputs / Overrides"
+msgstr "تحرير مدخلات / تجاوزات الخصم"
+
+msgid "Every opening row requires a rule code."
+msgstr "كل صف افتتاحي يتطلب رمز قاعدة."
+
+msgid "Every opening row requires a rule_code."
+msgstr "كل صف افتتاحي يتطلب rule_code."
+
+msgid "Every VAT segment requires valid period start and end dates."
+msgstr "كل شريحة ضريبة قيمة مضافة تتطلب تاريخي بداية ونهاية فترة صالحين."
+
+msgid "Invalid negative supply carry: {0}"
+msgstr "ترحيل توريد سالب غير صالح: {0}"
+
+msgid "Invalid VAT segment review: {0}"
+msgstr "مراجعة شريحة ضريبة قيمة مضافة غير صالحة: {0}"
+
+msgid "Manual cumulative amount"
+msgstr "المبلغ التراكمي اليدوي"
+
+msgid "Manual period amount"
+msgstr "مبلغ الفترة اليدوي"
+
+msgid "Mode: {0}"
+msgstr "الوضع: {0}"
+
+msgid "Negative supply base route: {0}; applied carry {1}; pending carry {2}"
+msgstr "مسار أساس التوريد السالب: {0}؛ الترحيل المطبق {1}؛ الترحيل المعلق {2}"
+
+msgid "Negative supply carries are retained for audit and cannot be deleted."
+msgstr "يتم الاحتفاظ بترحيلات التوريد السالب للتدقيق ولا يمكن حذفها."
+
+msgid "Negative supply carries can only be transitioned by the governed service."
+msgstr "لا يمكن تغيير حالة ترحيلات التوريد السالب إلا عبر الخدمة المحكومة."
+
+msgid "Negative supply carries must be created by the governed service."
+msgstr "يجب إنشاء ترحيلات التوريد السالب عبر الخدمة المحكومة."
+
+msgid "Not permitted to record a Finance VAT review."
+msgstr "غير مسموح بتسجيل مراجعة مالية لضريبة القيمة المضافة."
+
+msgid "Owner cumulative override"
+msgstr "تجاوز التراكم للمالك"
+
+msgid "Policy Enforced exceptions must be recorded on the profile with both attestations."
+msgstr "يجب تسجيل استثناءات السياسة الملزمة على الملف مع كلا الإقرارين."
+
+msgid "Policy Enforced exceptions must be recorded on the profile with distinct Commercial and Finance attestations; the Workbench cannot supply them."
+msgstr "يجب تسجيل استثناءات السياسة الملزمة على الملف بإقرارين منفصلين من التجاري والمالية؛ لا يمكن لمساحة العمل توفيرهما."
+
+msgid "Prior Cum"
+msgstr "التراكم السابق"
+
+msgid "Rule"
+msgstr "القاعدة"
+
+msgid "Profile deduction exceptions are not valid JSON."
+msgstr "استثناءات خصم الملف ليست JSON صالحة."
+
+msgid "Profile deduction exceptions do not match their recorded hash."
+msgstr "استثناءات خصم الملف لا تطابق التجزئة المسجلة لها."
+
+msgid "Profile VAT segments are not valid JSON."
+msgstr "شرائح ضريبة القيمة المضافة للملف ليست JSON صالحة."
+
+msgid "Profile VAT segments do not match their recorded Finance-approved hash."
+msgstr "شرائح ضريبة القيمة المضافة للملف لا تطابق تجزئتها المعتمدة من المالية والمسجلة."
+
+msgid "Reason / Evidence"
+msgstr "السبب / المستند"
+
+msgid "Recompute & Save Deductions"
+msgstr "إعادة احتساب الخصومات وحفظها"
+
+msgid "Recorded deduction exceptions are invalid."
+msgstr "استثناءات الخصم المسجلة غير صالحة."
+
+msgid "Reference shadow entry {0} component_period must be an object."
+msgstr "يجب أن يكون component_period في إدخال الظل المرجعي {0} كائناً."
+
+msgid "Reference shadow entry {0} has unknown components: {1}."
+msgstr "إدخال الظل المرجعي {0} يحتوي على مكونات غير معروفة: {1}."
+
+msgid "Reference shadow entry {0} manual_inputs must be an object."
+msgstr "يجب أن يكون manual_inputs في إدخال الظل المرجعي {0} كائناً."
+
+msgid "Reference shadow entry {0} must be an object."
+msgstr "يجب أن يكون إدخال الظل المرجعي {0} كائناً."
+
+msgid "Reference shadow entry {0} requires ordered period dates."
+msgstr "يتطلب إدخال الظل المرجعي {0} تواريخ فترة مرتبة."
+
+msgid "Rule '{0}' has no frozen prior cumulative in certificate '{1}' and no verified opening."
+msgstr "القاعدة '{0}' ليس لها تراكم سابق مجمّد في الشهادة '{1}' ولا رصيد افتتاحي متحقق منه."
+
+msgid "Rule-level changes record the system, Owner and approved amounts separately. Every change requires a reason code, reason and supporting evidence."
+msgstr "تسجل التغييرات على مستوى القاعدة مبالغ النظام والمالك والمعتمد بشكل منفصل. يتطلب كل تغيير رمز سبب وسبباً ومستنداً داعماً."
+
+msgid "Schedule Hash: {0}"
+msgstr "تجزئة الجدول: {0}"
+
+msgid "Segregation of Duties violation: the cutover preparer cannot Finance verify it."
+msgstr "مخالفة فصل المهام: لا يمكن لمُعد التحول التحقق المالي منه."
+
+msgid "Segregation of Duties violation: the Finance verifier cannot also activate the schedule."
+msgstr "مخالفة فصل المهام: لا يمكن للمدقق المالي أيضاً تفعيل الجدول."
+
+msgid "Specify the Finance-verified deduction cutover; {0} candidates exist for this profile."
+msgstr "حدد تحول الخصم المتحقق منه مالياً؛ يوجد {0} مرشح لهذا الملف."
+
+msgid "Supporting evidence reference"
+msgstr "مرجع المستند الداعم"
+
+msgid "Switching to an assisted deduction mode requires the governed cutover and two-period parity activation."
+msgstr "يتطلب الانتقال إلى وضع خصم مساعد التحول المحكوم وتفعيل تطابق الفترتين."
+
+msgid "System: {0}"
+msgstr "النظام: {0}"
+
+msgid "Taxable Base (period): {0} / effective {1}"
+msgstr "الوعاء الخاضع للضريبة (الفترة): {0} / الفعلي {1}"
+
+msgid "The cutover BOQ Header does not match the commercial profile."
+msgstr "ترويسة جدول الكميات للتحول لا تطابق الملف التجاري."
+
+msgid "The cutover Currency does not match the profile."
+msgstr "عملة التحول لا تطابق الملف."
+
+msgid "The cutover Finance verification hash no longer verifies; re-verify the openings."
+msgstr "تجزئة التحقق المالي للتحول لم تعد تتحقق؛ أعد التحقق من الأرصدة الافتتاحية."
+
+msgid "The cutover Project does not match the profile."
+msgstr "مشروع التحول لا يطابق الملف."
+
+msgid "The cutover reference shadow has already been frozen."
+msgstr "تم تجميد الظل المرجعي للتحول بالفعل."
+
+msgid "The cutover verification hash does not verify against its content."
+msgstr "تجزئة التحقق للتحول لا تتحقق مقابل محتواها."
+
+msgid "The existing carry record could not be read."
+msgstr "تعذرت قراءة سجل الترحيل الموجود."
+
+msgid "The Finance VAT review does not bind the current VAT treatment; record the review again."
+msgstr "مراجعة المالية لضريبة القيمة المضافة لا تربط المعالجة الحالية للضريبة؛ سجل المراجعة مرة أخرى."
+
+msgid "The first exception attestation must be recorded by Commercial."
+msgstr "يجب أن يسجل التجاري إقرار الاستثناء الأول."
+
+msgid "The frozen reference shadow cannot be read."
+msgstr "تعذرت قراءة الظل المرجعي المجمد."
+
+msgid "The frozen reference shadow hash does not verify."
+msgstr "تجزئة الظل المرجعي المجمد لا تتحقق."
+
+msgid "The recorded VAT review hash does not verify against the current tax inputs."
+msgstr "تجزئة مراجعة ضريبة القيمة المضافة المسجلة لا تتحقق مقابل مدخلات الضريبة الحالية."
+
+msgid "The second exception attestation must be recorded by Finance."
+msgstr "يجب أن تسجل المالية إقرار الاستثناء الثاني."
+
+msgid "This certificate uses the manual verified summary; the schedule is not applied."
+msgstr "تستخدم هذه الشهادة الملخص اليدوي المتحقق منه؛ لا يتم تطبيق الجدول."
+
+msgid "This deduction exception already has both attestations."
+msgstr "استثناء الخصم هذا لديه كلا الإقرارين بالفعل."
+
+msgid "Unsupported cutover status."
+msgstr "حالة تحول غير مدعومة."
+
+msgid "Variance reason"
+msgstr "سبب الفرق"
+
+msgid "Variance reason code"
+msgstr "رمز سبب الفرق"
+
+msgid "VAT segments must be recorded and Finance approved on the profile first."
+msgstr "يجب تسجيل شرائح ضريبة القيمة المضافة واعتمادها من المالية على الملف أولاً."
+
+msgid "Verified cutover openings are immutable."
+msgstr "أرصدة التحول الافتتاحية المتحقق منها غير قابلة للتغيير."
+
+msgid "Verified or applied deduction cutovers cannot be deleted."
+msgstr "لا يمكن حذف تحولات الخصم المتحقق منها أو المطبقة."
+
+msgid "A pending carry already exists for source certificate '{0}'."
+msgstr "يوجد ترحيل معلق بالفعل لشهادة المصدر '{0}'."
+
+msgid "Cannot adjust certificate '{0}': negative supply carries {1} must be resolved (cancelled or reversed) before changing its approved taxable base."
+msgstr "لا يمكن تعديل الشهادة '{0}': يجب حل ترحيلات التوريد السالب {1} (إلغاؤها أو عكسها) قبل تغيير وعائها الضريبي المعتمد."
+
+msgid "Carry consumption field '{0}' is immutable."
+msgstr "حقل استهلاك الترحيل '{0}' غير قابل للتغيير."
+
+msgid "Carry field '{0}' is immutable."
+msgstr "حقل الترحيل '{0}' غير قابل للتغيير."
+
+msgid "Cutover attestation field '{0}' cannot be changed directly."
+msgstr "لا يمكن تغيير حقل إقرار التحول '{0}' مباشرة."
+
+msgid "Cutover field '{0}' cannot be changed after verification."
+msgstr "لا يمكن تغيير حقل التحول '{0}' بعد التحقق."
+
+msgid "Duplicate opening row for rule '{0}'."
+msgstr "صف افتتاحي مكرر للقاعدة '{0}'."
+
+msgid "Field '{0}' is governed by the deduction activation workflow."
+msgstr "الحقل '{0}' يخضع لسير عمل تفعيل الخصم."
+
+msgid "Invoice advance voucher '{0}' receivable currency does not match the invoice or company currency."
+msgstr "عملة مدين قيد الدفعة المقدمة للفاتورة '{0}' لا تطابق عملة الفاتورة أو الشركة."
+
+msgid "Negative supply carry '{0}' cannot be consumed: {1}"
+msgstr "لا يمكن استهلاك ترحيل التوريد السالب '{0}': {1}"
+
+msgid "Negative supply carry '{0}' was already consumed by '{1}'."
+msgstr "تم استهلاك ترحيل التوريد السالب '{0}' بالفعل بواسطة '{1}'."
+
+msgid "Opening rule '{0}' is not in the current schedule."
+msgstr "القاعدة الافتتاحية '{0}' ليست في الجدول الحالي."
+
+msgid "Opening rule '{0}' requires a summary bucket."
+msgstr "القاعدة الافتتاحية '{0}' تتطلب حاوية ملخص."
+
+msgid "Opening rule '{0}' summary bucket does not match the schedule."
+msgstr "حاوية ملخص القاعدة الافتتاحية '{0}' لا تطابق الجدول."
+
+msgid "Opening split for '{0}' totals {1} but the signed prior summary/booked balance is {2} (source '{3}')."
+msgstr "توزيع الرصيد الافتتاحي لـ '{0}' مجموعه {1} لكن رصيد الملخص/الدفتر السابق الموقّع هو {2} (المصدر '{3}')."
+
+msgid "Reference shadow repeats certificate '{0}'."
+msgstr "الظل المرجعي يكرر الشهادة '{0}'."
+
+msgid "Settlement receivable currency '{0}' must equal the IPC invoice/party currency '{1}' or the company currency '{2}'; record foreign bank currency through the paid_to account and native exchange rates."
+msgstr "يجب أن تساوي عملة مدين التسوية '{0}' عملة فاتورة/طرف المستخلص '{1}' أو عملة الشركة '{2}'؛ سجّل عملة البنك الأجنبية عبر حساب paid_to وأسعار الصرف الأصلية."
+
+msgid "The approved certificate did not apply carry '{0}' exactly once."
+msgstr "لم تطبق الشهادة المعتمدة الترحيل '{0}' مرة واحدة بالضبط."
+
+msgid "Unknown deduction rule '{0}'."
+msgstr "قاعدة خصم غير معروفة '{0}'."
+
+msgid "Unsupported carry status transition '{0}' -> '{1}'."
+msgstr "انتقال حالة ترحيل غير مدعوم '{0}' -> '{1}'."
+
+msgid "A profile without an approved predecessor at the cutover date requires a Manual opening."
+msgstr "الملف الذي ليس له سلف معتمد في تاريخ التحول يتطلب رصيداً افتتاحياً يدوياً."
+
+msgid "Reference shadow entry {0} certifies '{1}' without its approved hash."
+msgstr "إدخال الظل المرجعي {0} يشهد على '{1}' دون تجزئته المعتمدة."
+
+msgid "A Finance-frozen two-period reference shadow is required to activate an assisted deduction schedule."
+msgstr "يلزم ظل مرجعي مجمّد من المالية لفترتين لتفعيل جدول خصم مساعد."
+
+msgid "A Pending negative supply carry failed its integrity binding and cannot be silently skipped: {0}"
+msgstr "فشل ترحيل توريد سالب معلق في ارتباط سلامته ولا يمكن تجاوزه بصمت: {0}"
+
+msgid "A Policy Enforced attestation requires the signed exception reference."
+msgstr "يتطلب إقرار السياسة الملزمة مرجع الاستثناء الموقّع."
+
+msgid "A validated deduction schedule is required before selecting Policy Enforced."
+msgstr "يلزم جدول خصم معتمد قبل اختيار السياسة الملزمة."
+
+msgid "An assisted certificate cannot start before its cutover effective date ({0})."
+msgstr "لا يمكن أن تبدأ الشهادة المساعدة قبل تاريخ سريان تحولها ({0})."
+
+msgid "An assisted certificate cannot start before the cutover effective date ({0})."
+msgstr "لا يمكن أن تبدأ الشهادة المساعدة قبل تاريخ سريان التحول ({0})."
+
+msgid "Finance and Commercial Policy Enforced attestations must be distinct users."
+msgstr "يجب أن يكون مستخدما إقرار السياسة الملزمة من المالية والتجاري مختلفين."
+
+msgid "Finance did not freeze a reference shadow for this cutover; a caller-supplied shadow cannot be accepted after verification."
+msgstr "لم تجمّد المالية ظلاً مرجعياً لهذا التحول؛ لا يمكن قبول ظل مقدم من المستدعي بعد التحقق."
+
+msgid "Finance must freeze a two-period reference shadow (exact scope, dates, sequence, all canonical rows/net/taxable, carry-forward and signed hash) before an assisted cutover can be verified."
+msgstr "يجب أن تجمّد المالية ظلاً مرجعياً لفترتين (النطاق والتواريخ والتسلسل الدقيق، وجميع الصفوف القياسية/الصافي/الوعاء الضريبي، والترحيل للأمام والتجزئة الموقعة) قبل التحقق من تحول مساعد."
+
+msgid "Frozen reference periods cannot start before the cutover effective date."
+msgstr "لا يمكن أن تبدأ فترات الظل المرجعي المجمدة قبل تاريخ سريان التحول."
+
+msgid "Not permitted to attest a Policy Enforced deduction mode."
+msgstr "غير مسموح بإقرار وضع خصم السياسة الملزمة."
+
+msgid "Policy Enforced requires a governed mode attestation with a signed exception reference and distinct, dated Finance and Commercial approvals bound to the current schedule."
+msgstr "تتطلب السياسة الملزمة إقرار وضع محكوم مع مرجع استثناء موقّع وموافقات منفصلة ومؤرخة من المالية والتجاري مرتبطة بالجدول الحالي."
+
+msgid "Reference shadow entry {0} changes the VAT withholding regime."
+msgstr "إدخال الظل المرجعي {0} يغيّر نظام استقطاع ضريبة القيمة المضافة."
+
+msgid "Reference shadow entry {0} changes the VAT-inclusive treatment."
+msgstr "إدخال الظل المرجعي {0} يغيّر المعالجة الشاملة لضريبة القيمة المضافة."
+
+msgid "Reference shadow entry {0} changes the approved VAT rate."
+msgstr "إدخال الظل المرجعي {0} يغيّر نسبة ضريبة القيمة المضافة المعتمدة."
+
+msgid "Reference shadow entry {0} changes the contract value."
+msgstr "إدخال الظل المرجعي {0} يغيّر قيمة العقد."
+
+msgid "Reference shadow entry {0} changes the tax withholding rate."
+msgstr "إدخال الظل المرجعي {0} يغيّر نسبة استقطاع الضريبة."
+
+msgid "Reference shadow entry {0} duplicates the same period."
+msgstr "إدخال الظل المرجعي {0} يكرر الفترة نفسها."
+
+msgid "Reference shadow entry {0} is outside this profile/contract scope."
+msgstr "إدخال الظل المرجعي {0} خارج نطاق هذا الملف/العقد."
+
+msgid "Reference shadow entry {0} must include every canonical row explicitly, including zeroes; missing: {1}."
+msgstr "يجب أن يتضمن إدخال الظل المرجعي {0} كل صف قياسي صراحةً، بما في ذلك الأصفار؛ الناقص: {1}."
+
+msgid "Reference shadow entry {0} prior_rule_cum is missing: {1}."
+msgstr "prior_rule_cum مفقود في إدخال الظل المرجعي {0}: {1}."
+
+msgid "Reference shadow entry {0} requires a positive sequence number."
+msgstr "يتطلب إدخال الظل المرجعي {0} رقم تسلسل موجباً."
+
+msgid "Reference shadow entry {0} requires an explicit prices_include_vat."
+msgstr "يتطلب إدخال الظل المرجعي {0} قيمة صريحة لـ prices_include_vat."
+
+msgid "Reference shadow entry {0} requires an explicit vat_rate_pct."
+msgstr "يتطلب إدخال الظل المرجعي {0} قيمة صريحة لـ vat_rate_pct."
+
+msgid "Reference shadow entry {0} requires an explicit {1}."
+msgstr "يتطلب إدخال الظل المرجعي {0} قيمة صريحة لـ {1}."
+
+msgid "Reference shadow entry {0} requires explicit prior_rule_cum values."
+msgstr "يتطلب إدخال الظل المرجعي {0} قيماً صريحة لـ prior_rule_cum."
+
+msgid "Reference shadow entry {0} was built from a different rule schedule."
+msgstr "تم بناء إدخال الظل المرجعي {0} من جدول قواعد مختلف."
+
+msgid "Reference shadow periods cannot start before the cutover effective date."
+msgstr "لا يمكن أن تبدأ فترات الظل المرجعي قبل تاريخ سريان التحول."
+
+msgid "Reference shadow periods must be consecutive with no gap or overlap."
+msgstr "يجب أن تكون فترات الظل المرجعي متتالية دون فجوة أو تداخل."
+
+msgid "Reference shadow periods must use consecutive sequence numbers."
+msgstr "يجب أن تستخدم فترات الظل المرجعي أرقام تسلسل متتالية."
+
+msgid "The Policy Enforced mode attestation does not bind the current schedule, exception reference and actors."
+msgstr "إقرار وضع السياسة الملزمة لا يربط الجدول الحالي ومرجع الاستثناء والأطراف الفاعلة."
+
+msgid "The assisted deduction schedule is not activated for this profile."
+msgstr "جدول الخصم المساعد غير مفعّل لهذا الملف."
+
+msgid "The first Policy Enforced attestation must be recorded by Commercial."
+msgstr "يجب أن يسجل التجاري إقرار السياسة الملزمة الأول."
+
+msgid "The parity reference shadow must contain exactly two consecutive periods."
+msgstr "يجب أن يحتوي ظل التطابق المرجعي على فترتين متتاليتين بالضبط."
+
+msgid "The second Policy Enforced attestation must be recorded by Finance."
+msgstr "يجب أن تسجل المالية إقرار السياسة الملزمة الثاني."
+
+msgid "The supplied reference shadow does not match the Finance-frozen shadow."
+msgstr "الظل المرجعي المقدم لا يطابق الظل المجمد من المالية."
+
+msgid "This Policy Enforced mode already has both attestations."
+msgstr "وضع السياسة الملزمة هذا لديه كلا الإقرارين بالفعل."
+
+msgid "This draft was prepared under a different deduction schedule; re-prepare it before approval."
+msgstr "أُعدت هذه المسودة وفق جدول خصم مختلف؛ أعد إعدادها قبل الاعتماد."
+
+msgid "Cannot modify field '{0}': BOQ is in Pricing status. Only pricing-related fields can be edited."
+msgstr "لا يمكن تعديل الحقل '{0}': جدول الكميات في حالة تسعير. يمكن تعديل الحقول المتعلقة بالتسعير فقط."
+
+msgid "A default profile ({0}) already exists for {1}. Disable the existing default first."
+msgstr "يوجد ملف افتراضي ({0}) بالفعل لـ {1}. عطّل الافتراضي الموجود أولاً."
+
+msgid "You can only modify your own User Scope Context. Current user: {0}, Record owner: {1}"
+msgstr "يمكنك تعديل سياق نطاق المستخدم الخاص بك فقط. المستخدم الحالي: {0}، مالك السجل: {1}"
+
+msgid "Security Error: Report scope enforcement is unavailable. Access to protected reports is denied."
+msgstr "خطأ أمني: إنفاذ نطاق التقارير غير متاح. تم رفض الوصول إلى التقارير المحمية."
+
+msgid "A translation with this key already exists ({0}). Edit that row instead of creating a duplicate."
+msgstr "توجد ترجمة بهذا المفتاح بالفعل ({0}). حرّر ذلك الصف بدلاً من إنشاء نسخة مكررة."
+
+msgid "This audit mirrors current controller semantics: BOQ Header totals do not filter item docstatus; contract, estimated, and budget totals exclude variation items on both BOQ Header and BOQ Structure, while revised totals include all items (original and variation additions once) using unified banded valuation. BOQ Structure totals include only structures and items with docstatus below 2."
+msgstr "تعكس هذه المراجعة دلالات وحدة التحكم الحالية: لا تصفي إجماليات ترويسة جدول الكميات حسب docstatus للبند؛ تستبعد إجماليات العقد والتقدير والميزانية بنود التغيير في كل من ترويسة جدول الكميات وهيكل جدول الكميات، بينما تتضمن الإجماليات المعدلة جميع البنود (الأصلية وإضافات التغيير مرة واحدة) باستخدام تقييم موحد بالنطاقات. تتضمن إجماليات هيكل جدول الكميات الهياكل والبنود ذات docstatus أقل من 2 فقط."
+
+msgid "Rule '{0}': enter a value for {1}, including 0 for an exact zero, or untick the specify flag for no cap/limit."
+msgstr "القاعدة '{0}': أدخل قيمة لـ {1}، بما في ذلك 0 للصفر الصريح، أو أزل علامة التحديد لعدم وجود حد أقصى/حد."
+
+msgid "{0} does not freeze a schedule row for '{1}' but the live rule sets principal limit {2}."
+msgstr "{0} لا يجمّد صف جدول للقاعدة '{1}' بينما تضبط القاعدة الحية حد أصل {2}."
+
+msgid "{0} freezes principal limit {1} for '{2}' but the live rule resolves {3}."
+msgstr "{0} يجمّد حد الأصل {1} للقاعدة '{2}' بينما تحل القاعدة الحية {3}."
+
+msgid "{0} predates principal-limit freezing for '{1}'; the live principal {2} does not match the signed cap {3}."
+msgstr "{0} يسبق تجميد حد الأصل للقاعدة '{1}'؛ حد الأصل الحي {2} لا يطابق الحد الأقصى الموقّع {3}."
+
+msgid "{0} has no frozen schedule snapshot; live principal limits for {1} cannot be verified."
+msgstr "{0} ليس لديه لقطة جدول مجمّدة؛ لا يمكن التحقق من حدود الأصل الحية لـ {1}."
+
+msgid "The applied legacy deduction schedule"
+msgstr "جدول الخصم القديم المطبّق"
+
+msgid "The frozen deduction schedule snapshot cannot be read."
+msgstr "لا يمكن قراءة لقطة جدول الخصم المجمّدة."
+
+msgid "The legacy deduction cutover schedule"
+msgstr "جدول التحول القديم للخصم"
+
+msgid "This legacy deduction certificate"
+msgstr "شهادة الخصم القديمة هذه"
+
+msgid "Deduction schedule principal verification failed: {0}"
+msgstr "فشل التحقق من أصل جدول الخصم: {0}"
+
+msgid "A positive opening for rule '{0}' requires a reconciliation reference."
+msgstr "يتطلب الرصيد الافتتاحي الموجب للقاعدة '{0}' مرجع تسوية."
+
+msgid "Account '{0}' is not a Bank or Cash account."
+msgstr "الحساب '{0}' ليس حساب بنك أو نقدية."
+
+msgid "Bank/cash account '{0}' belongs to another company."
+msgstr "حساب البنك/النقدية '{0}' يخص شركة أخرى."
+
+msgid "Bank/cash account '{0}' does not exist."
+msgstr "حساب البنك/النقدية '{0}' غير موجود."
+
+msgid "Bank/cash account '{0}' is a group account."
+msgstr "حساب البنك/النقدية '{0}' حساب تجميعي."
+
+msgid "Company '{0}' has no default currency."
+msgstr "لا توجد عملة افتراضية للشركة '{0}'."
+
+msgid "Duplicate pool opening for rule '{0}'."
+msgstr "رصيد افتتاحي مكرر للمجمع للقاعدة '{0}'."
+
+msgid "Existing pool '{0}' carries a different opening balance."
+msgstr "المجمع الموجود '{0}' يحمل رصيداً افتتاحياً مختلفاً."
+
+msgid "Idempotency key '{0}' was already used for a different release."
+msgstr "مفتاح عدم التكرار '{0}' استُخدم سابقاً لإصدار مختلف."
+
+msgid "More than one releasable rule writes summary bucket '{0}'."
+msgstr "أكثر من قاعدة قابلة للإفراج تكتب بند الملخص '{0}'."
+
+msgid "No Finance-approved GL account is mapped for component '{0}'."
+msgstr "لا يوجد حساب أستاذ معتمد من المالية مربوط بالمكوّن '{0}'."
+
+msgid "Offset account '{0}' cannot be a bank, cash, receivable or payable account."
+msgstr "حساب المقاصة '{0}' لا يمكن أن يكون حساب بنك أو نقدية أو مدينين أو دائنين."
+
+msgid "Offset account '{0}' is not a valid company account."
+msgstr "حساب المقاصة '{0}' ليس حساب شركة صالحاً."
+
+msgid "Offset account '{0}' is not the Finance-approved Penalty / Other Deductions contra account."
+msgstr "حساب المقاصة '{0}' ليس حساب الجزاءات / الخصومات الأخرى المقابل المعتمد من المالية."
+
+msgid "Offset account '{0}' must use the company currency."
+msgstr "يجب أن يستخدم حساب المقاصة '{0}' عملة الشركة."
+
+msgid "Pool receivable account '{0}' belongs to another company."
+msgstr "حساب مدينيات المجمع '{0}' يخص شركة أخرى."
+
+msgid "Pool receivable account '{0}' cannot be a bank/cash account."
+msgstr "حساب مدينيات المجمع '{0}' لا يمكن أن يكون حساب بنك/نقدية."
+
+msgid "Pool receivable account '{0}' does not exist."
+msgstr "حساب مدينيات المجمع '{0}' غير موجود."
+
+msgid "Pool receivable account '{0}' is a group account."
+msgstr "حساب مدينيات المجمع '{0}' حساب تجميعي."
+
+msgid "Pool receivable account '{0}' must be an Asset account."
+msgstr "يجب أن يكون حساب مدينيات المجمع '{0}' حساب أصول."
+
+msgid "Releasable rule '{0}' has no valid Contract Deduction Type."
+msgstr "القاعدة القابلة للإفراج '{0}' ليس لها نوع خصم عقد صالح."
+
+msgid "Stage-one held-fund cash release requires a company-currency bank account; '{0}' is {1}."
+msgstr "يتطلب الإفراج النقدي للمرحلة الأولى حساب بنك بعملة الشركة؛ '{0}' هو {1}."
+
+msgid "Stage-one held-fund settlement requires a company-currency pool account; '{0}' is {1}."
+msgstr "تتطلب تسوية المرحلة الأولى حساب مجمع بعملة الشركة؛ '{0}' هو {1}."
+
+msgid "Stage-one held-fund settlement supports company-currency contracts only; '{0}' is {1}."
+msgstr "تسوية المرحلة الأولى تدعم العقود بعملة الشركة فقط؛ '{0}' هو {1}."
+
+msgid "The Journal Entry does not match the release's settled voucher."
+msgstr "قيد اليومية لا يطابق سند التسوية المسوّى للإصدار."
+
+msgid "A Finance-verified deduction cutover is required."
+msgstr "مطلوب تحول خصم موثّق من المالية."
+
+msgid "A cancellation reason is required."
+msgstr "مطلوب سبب الإلغاء."
+
+msgid "A defect offset requires an approved offset account."
+msgstr "تتطلب مقاصة العيوب حساب مقاصة معتمداً."
+
+msgid "A documented defect offset requires a Finance-approved Penalty or Other Deductions account mapping."
+msgstr "تتطلب مقاصة العيوب الموثقة ربط حساب الجزاءات أو الخصومات الأخرى المعتمد من المالية."
+
+msgid "A held-fund pool is required."
+msgstr "مطلوب مجمع أموال محتجزة."
+
+msgid "A held-fund release can only be cancelled through the governed workflow."
+msgstr "لا يمكن إلغاء إصدار الأموال المحتجزة إلا عبر سير العمل المحكوم."
+
+msgid "A held-fund release can only be removed through the governed workflow."
+msgstr "لا يمكن حذف إصدار الأموال المحتجزة إلا عبر سير العمل المحكوم."
+
+msgid "A held-fund release can only change through the governed workflow."
+msgstr "لا يمكن تغيير إصدار الأموال المحتجزة إلا عبر سير العمل المحكوم."
+
+msgid "A new held-fund pool must start in Draft Opening."
+msgstr "يجب أن يبدأ مجمع الأموال المحتجزة الجديد في حالة مسودة افتتاحية."
+
+msgid "A requested posting date is required."
+msgstr "مطلوب تاريخ ترحيل مطلوب."
+
+msgid "An Active held-fund pool cannot be deleted."
+msgstr "لا يمكن حذف مجمع أموال محتجزة نشط."
+
+msgid "An eligibility reference and date are required."
+msgstr "مطلوب مرجع وتاريخ استحقاق."
+
+msgid "An idempotency key is required."
+msgstr "مطلوب مفتاح عدم تكرار."
+
+msgid "Available"
+msgstr "المتاح"
+
+msgid "Bank / Cash Account"
+msgstr "حساب البنك / النقدية"
+
+msgid "Booked"
+msgstr "المُحمّل"
+
+msgid "Cancel Approval"
+msgstr "إلغاء الاعتماد"
+
+msgid "Cancel Held-Fund Release"
+msgstr "إلغاء إصدار الأموال المحتجزة"
+
+msgid "Cancel a submitted release instead of deleting it."
+msgstr "ألغِ الإصدار المرسل بدلاً من حذفه."
+
+msgid "Cancelling the reservation"
+msgstr "جارٍ إلغاء الحجز"
+
+msgid "Certified awaiting booking"
+msgstr "معتمد بانتظار التحميل"
+
+msgid "Commercial Approve & Reserve"
+msgstr "اعتماد تجاري وحجز"
+
+msgid "Difference"
+msgstr "الفرق"
+
+msgid "Every pool opening row requires a rule code."
+msgstr "كل صف افتتاحي للمجمع يتطلب رمز قاعدة."
+
+msgid "Finance Verify Opening"
+msgstr "تحقق المالية من الافتتاح"
+
+msgid "Finance Verify"
+msgstr "تحقق المالية"
+
+msgid "Finance verification is required before approval."
+msgstr "يلزم تحقق المالية قبل الاعتماد."
+
+msgid "GL balance"
+msgstr "رصيد الأستاذ العام"
+
+msgid "Held-Fund Pool Ledger"
+msgstr "دفتر مجمع الأموال المحتجزة"
+
+msgid "Held-Fund Pool {0} does not exist."
+msgstr "مجمع الأموال المحتجزة {0} غير موجود."
+
+msgid "Held-Fund Release {0} does not exist."
+msgstr "إصدار الأموال المحتجزة {0} غير موجود."
+
+msgid "Held-fund pools can only change through the governed treasury service."
+msgstr "لا يمكن تغيير مجمعات الأموال المحتجزة إلا عبر خدمة الخزينة المحكومة."
+
+msgid "Held-fund pools require a fully activated, parity-passed deduction schedule."
+msgstr "تتطلب مجمعات الأموال المحتجزة جدول خصم مفعّلاً بالكامل ومطابقاً."
+
+msgid "Held-fund settlement Journal Entry is not balanced."
+msgstr "قيد يومية تسوية الأموال المحتجزة غير متوازن."
+
+msgid "Held-fund settlement is missing its {0} row."
+msgstr "تسوية الأموال المحتجزة تفتقد صف {0}."
+
+msgid "Held-fund settlement row definition is empty."
+msgstr "تعريف صف تسوية الأموال المحتجزة فارغ."
+
+msgid "Held-fund settlement total does not equal the release amount."
+msgstr "إجمالي تسوية الأموال المحتجزة لا يساوي مبلغ الإصدار."
+
+msgid "Held-fund settlements must be posted through the governed release service."
+msgstr "يجب ترحيل تسويات الأموال المحتجزة عبر خدمة الإصدار المحكومة."
+
+msgid "No releasable deduction rules are available for pools."
+msgstr "لا توجد قواعد خصم قابلة للإفراج متاحة للمجمعات."
+
+msgid "Not permitted to read held-fund balances."
+msgstr "غير مسموح بقراءة أرصدة الأموال المحتجزة."
+
+msgid "Not permitted to {0}."
+msgstr "غير مسموح بـ {0}."
+
+msgid "Offset Expense Account"
+msgstr "حساب مصروف المقاصة"
+
+msgid "Only a Draft Opening pool can be verified."
+msgstr "لا يمكن التحقق إلا من مجمع مسودة افتتاحية."
+
+msgid "Only a Draft release can be Finance verified."
+msgstr "لا يمكن للمالية التحقق إلا من إصدار مسودة."
+
+msgid "Only an Active pool can be reconciled."
+msgstr "لا يمكن تسوية مجمع نشط فقط."
+
+msgid "Only an Approved release can be settled."
+msgstr "لا يمكن تسوية إصدار معتمد فقط."
+
+msgid "Only the preparer can edit a Draft release."
+msgstr "المُعدّ فقط يمكنه تعديل إصدار مسودة."
+
+msgid "Only the preparer or Finance can cancel this Draft release."
+msgstr "المُعدّ أو المالية فقط يمكنهما إلغاء إصدار المسودة هذا."
+
+msgid "Open Settlement Voucher"
+msgstr "فتح سند التسوية"
+
+msgid "Opening reconciliation evidence"
+msgstr "دليل تسوية الافتتاح"
+
+msgid "Opening {0} for rule {1} does not reconcile to GL through {2} ({3}). Post a Finance-reviewed opening entry first."
+msgstr "الافتتاح {0} للقاعدة {1} لا يتطابق مع الأستاذ العام حتى {2} ({3}). رحّل قيد افتتاح مراجعاً من المالية أولاً."
+
+msgid "Opening"
+msgstr "الافتتاح"
+
+msgid "Pool Ledger"
+msgstr "دفتر المجمع"
+
+msgid "Pool openings must use the cutover date as their opening as-of date."
+msgstr "يجب أن تستخدم افتتاحيات المجمع تاريخ التحول كتاريخ افتتاح حتى تاريخه."
+
+msgid "Post Settlement"
+msgstr "ترحيل التسوية"
+
+msgid "Posting Date"
+msgstr "تاريخ الترحيل"
+
+msgid "Posting settlement Journal Entry"
+msgstr "جارٍ ترحيل قيد يومية التسوية"
+
+msgid "Private opening evidence file URL"
+msgstr "رابط ملف دليل الافتتاح الخاص"
+
+msgid "Reconcile to GL"
+msgstr "التسوية مع الأستاذ العام"
+
+msgid "Release activity must post after the pool opening as-of date ({0})."
+msgstr "يجب ترحيل نشاط الإصدار بعد تاريخ افتتاح المجمع ({0})."
+
+msgid "Release company/project does not match its pool."
+msgstr "شركة/مشروع الإصدار لا يطابق مجمعه."
+
+msgid "Release currency does not match the company-currency pool."
+msgstr "عملة الإصدار لا تطابق مجمع عملة الشركة."
+
+msgid "Release customer/contract does not match its pool."
+msgstr "عميل/عقد الإصدار لا يطابق مجمعه."
+
+msgid "Release pool key does not match its pool."
+msgstr "مفتاح مجمع الإصدار لا يطابق مجمعه."
+
+msgid "Release status changes require the governed workflow."
+msgstr "تغييرات حالة الإصدار تتطلب سير العمل المحكوم."
+
+msgid "Release supporting evidence"
+msgstr "دليل دعم الإصدار"
+
+msgid "Reserved"
+msgstr "المحجوز"
+
+msgid "Reserving the tranche"
+msgstr "جارٍ حجز الشريحة"
+
+msgid "Reverse the posted settlement voucher before cancelling the approval."
+msgstr "اعكس سند التسوية المرحّل قبل إلغاء الاعتماد."
+
+msgid "Segregation of Duties violation: the Finance verifier cannot commercially approve the release."
+msgstr "مخالفة فصل المهام: لا يمكن لمدقق المالية الاعتماد التجاري للإصدار."
+
+msgid "Segregation of Duties violation: the pool preparer cannot verify its opening."
+msgstr "مخالفة فصل المهام: لا يمكن لمُعدّ المجمع التحقق من افتتاحه."
+
+msgid "Segregation of Duties violation: the preparer cannot Finance verify the release."
+msgstr "مخالفة فصل المهام: لا يمكن للمُعدّ أن يتحقق مالياً من الإصدار."
+
+msgid "Segregation of Duties violation: the preparer cannot cancel the approved release."
+msgstr "مخالفة فصل المهام: لا يمكن للمُعدّ إلغاء الإصدار المعتمد."
+
+msgid "Segregation of Duties violation: the preparer cannot commercially approve the release."
+msgstr "مخالفة فصل المهام: لا يمكن للمُعدّ الاعتماد التجاري للإصدار."
+
+msgid "Settle Release"
+msgstr "تسوية الإصدار"
+
+msgid "Settled"
+msgstr "مسوّى"
+
+msgid "Settlement Journal Entry company does not match the pool."
+msgstr "شركة قيد يومية التسوية لا تطابق المجمع."
+
+msgid "Settlement Journal Entry state is invalid."
+msgstr "حالة قيد يومية التسوية غير صالحة."
+
+msgid "Settlement cash debit does not equal the cash portion."
+msgstr "مدين النقدية في التسوية لا يساوي الجزء النقدي."
+
+msgid "Settlement offset debit does not equal the offset portion."
+msgstr "مدين المقاصة في التسوية لا يساوي جزء المقاصة."
+
+msgid "Settlement pool credit does not equal the release amount."
+msgstr "دائن المجمع في التسوية لا يساوي مبلغ الإصدار."
+
+msgid "Settlement posting date cannot precede the approval date."
+msgstr "تاريخ ترحيل التسوية لا يمكن أن يسبق تاريخ الاعتماد."
+
+msgid "Settlement row cost center does not match the pool."
+msgstr "مركز تكلفة صف التسوية لا يطابق المجمع."
+
+msgid "Settlement row project does not match the pool."
+msgstr "مشروع صف التسوية لا يطابق المجمع."
+
+msgid "The Finance verification hash no longer verifies; re-verify the release."
+msgstr "تجزئة تحقق المالية لم تعد صالحة؛ أعد التحقق من الإصدار."
+
+msgid "The cancelled Journal Entry does not match the settled release."
+msgstr "قيد اليومية الملغى لا يطابق الإصدار المسوّى."
+
+msgid "The cutover Finance verification hash no longer verifies."
+msgstr "تجزئة تحقق المالية للتحول لم تعد صالحة."
+
+msgid "The cutover is not the applied activation cutover for this profile."
+msgstr "التحول ليس تحول التفعيل المطبق لهذا الملف."
+
+msgid "The deduction cutover must be Finance Verified before pools can be created."
+msgstr "يجب أن يكون تحول الخصم موثقاً من المالية قبل إنشاء المجمعات."
+
+msgid "The held-fund pool must be Active before a release can use it."
+msgstr "يجب أن يكون مجمع الأموال المحتجزة نشطاً قبل أن يستخدمه إصدار."
+
+msgid "The pool opening does not reconcile to the GL; Finance must resolve the difference."
+msgstr "افتتاح المجمع لا يتطابق مع الأستاذ العام؛ يجب على المالية حل الفرق."
+
+msgid "The posting date cannot precede the eligibility date."
+msgstr "تاريخ الترحيل لا يمكن أن يسبق تاريخ الاستحقاق."
+
+msgid "The release already has a settlement voucher."
+msgstr "الإصدار لديه سند تسوية بالفعل."
+
+msgid "The release approval hash is missing."
+msgstr "تجزئة اعتماد الإصدار مفقودة."
+
+msgid "The release approval hash no longer verifies."
+msgstr "تجزئة اعتماد الإصدار لم تعد صالحة."
+
+msgid "The release has no active reservation."
+msgstr "لا يوجد حجز نشط للإصدار."
+
+msgid "The release is already settled with a different settlement identity."
+msgstr "الإصدار مسوّى بالفعل بهوية تسوية مختلفة."
+
+msgid "The release is not open for settlement."
+msgstr "الإصدار غير مفتوح للتسوية."
+
+msgid "The release pool changed concurrently. Retry the operation."
+msgstr "تغيّر مجمع الإصدار بشكل متزامن. أعد المحاولة."
+
+msgid "The release supporting evidence changed after Finance verification."
+msgstr "تغيّر دليل دعم الإصدار بعد تحقق المالية."
+
+msgid "The settlement bank account differs from the approved release account."
+msgstr "حساب بنك التسوية يختلف عن حساب الإصدار المعتمد."
+
+msgid "The settlement offset account differs from the approved release account."
+msgstr "حساب مقاصة التسوية يختلف عن حساب الإصدار المعتمد."
+
+msgid "The settlement posting date cannot precede the Commercial approval date."
+msgstr "تاريخ ترحيل التسوية لا يمكن أن يسبق تاريخ الاعتماد التجاري."
+
+msgid "Unexpected account or side in a held-fund settlement row."
+msgstr "حساب أو جانب غير متوقع في صف تسوية الأموال المحتجزة."
+
+msgid "Verify Opening Reconciliation"
+msgstr "التحقق من تسوية الافتتاح"
+
+msgid "Verifying evidence"
+msgstr "جارٍ التحقق من الدليل"
+
+msgid "A held-fund release can only be submitted through the governed workflow."
+msgstr "لا يمكن إرسال إصدار الأموال المحتجزة إلا عبر سير العمل المحكوم."
+
+msgid "A submitted held-fund release can only change through settlement or reversal."
+msgstr "لا يمكن تغيير إصدار الأموال المحتجزة المرسل إلا عبر التسوية أو العكس."
+
+msgid "Unexpected account row in a held-fund settlement Journal Entry."
+msgstr "صف حساب غير متوقع في قيد يومية تسوية الأموال المحتجزة."
+
+msgid "The offset account cannot be the pool receivable account."
+msgstr "لا يمكن أن يكون حساب المقاصة هو حساب مدينيات المجمع."
+
+msgid "Pool opening rule codes are not in the applied schedule: {0}"
+msgstr "رموز قواعد افتتاح المجمع ليست في الجدول المطبق: {0}"
+
+msgid "Two releasable pools cannot share the same GL account and cost center."
+msgstr "لا يمكن أن يتشارك مجمعان قابلان للإفراج نفس حساب الأستاذ العام ومركز التكلفة."
+
+msgid "Held-fund pool opening evidence changed after Finance verification."
+msgstr "تغيّر دليل افتتاح مجمع الأموال المحتجزة بعد تحقق المالية."
+
+msgid "The held-fund pool is not Active."
+msgstr "مجمع الأموال المحتجزة ليس نشطاً."
+
+msgid "The held-fund pool opening evidence is missing."
+msgstr "دليل افتتاح مجمع الأموال المحتجزة مفقود."
+
+msgid "The held-fund pool opening has not been Finance verified."
+msgstr "لم يتم التحقق المالي من افتتاح مجمع الأموال المحتجزة."
+
+msgid "The release reservation no longer matches the approved amount."
+msgstr "حجز الإصدار لم يعد يطابق المبلغ المعتمد."
+
+msgid "Existing pool '{0}' carries a different GL account/cost center."
+msgstr "المجمّع الحالي '{0}' يحمل حساب أستاذ/مركز تكلفة مختلفًا."
+
+msgid "Held-fund pool for rule '{0}' needs an explicit cost center on the account mapping or project; a wildcard cost center is not allowed."
+msgstr "يحتاج مجمّع الأموال المحتجزة للقاعدة '{0}' إلى مركز تكلفة صريح في ربط الحساب أو المشروع؛ لا يُسمح بمركز تكلفة شامل."
+
+msgid "Removing {0} {1} would un-book {2} from held-fund pool '{3}' whose available balance is only {4}."
+msgstr "إزالة {0} {1} ستلغي تسجيل {2} من مجمّع الأموال المحتجزة '{3}' الذي لا يتجاوز رصيده المتاح {4}."
+
+msgid "A Receivable pool account requires the contract customer on its settlement row."
+msgstr "يتطلب حساب المجمّع المدين عميل العقد في سطر التسوية الخاص به."
+
+msgid "A dedicated asset pool account must not carry a settlement party."
+msgstr "يجب ألا يحمل حساب الأصل المخصص للمجمّع طرفًا في التسوية."
+
+msgid "A held-fund pool needs a concrete cost center before its GL can be reconciled."
+msgstr "يحتاج مجمّع الأموال المحتجزة إلى مركز تكلفة محدد قبل مطابقة حساب الأستاذ."
+
+msgid "A posted held-fund settlement Journal Entry cannot be edited; reverse it and settle again."
+msgstr "لا يمكن تعديل قيد يومية تسوية الأموال المحتجزة المرحّل؛ اعكسه ثم سوِّه من جديد."
+
+msgid "GL stream {0}/{1} is already owned by another contract profile ({2}). Use a distinct mapped account or cost center."
+msgstr "تدفق الأستاذ {0}/{1} مملوك بالفعل لملف عقد آخر ({2}). استخدم حسابًا أو مركز تكلفة مختلفًا في الربط."
+
+msgid "Opening split {0} for rule(s) {1} does not reconcile to GL through {2} ({3}) on account {4}. Post a Finance-reviewed opening entry first."
+msgstr "توزيع الرصيد الافتتاحي {0} للقاعدة/القواعد {1} لا يطابق الأستاذ حتى {2} ({3}) على الحساب {4}. رحّل قيدًا افتتاحيًا مراجعًا من المالية أولًا."
+
+msgid "The release already has a different settlement voucher."
+msgstr "الإصدار لديه بالفعل مستند تسوية مختلف."
+
+msgid "The settled voucher hash no longer verifies."
+msgstr "لم يعد تجزئة مستند التسوية المسوّى تتحقق."
+
+msgid "The settled voucher identity is incomplete."
+msgstr "هوية مستند التسوية المسوّى غير مكتملة."
+
+msgid "The settled voucher is no longer submitted."
+msgstr "لم يعد مستند التسوية المسوّى مرحّلًا."
+
+msgid "The settled voucher token does not match this release."
+msgstr "رمز مستند التسوية المسوّى لا يطابق هذا الإصدار."
+
+msgid "GL stream {0}/{1} is already owned by pool '{2}' (rule '{3}'). Set gl_account_override so each pool has an unambiguous ledger stream."
+msgstr "تدفق الأستاذ {0}/{1} مملوك بالفعل للمجمّع '{2}' (القاعدة '{3}'). اضبط gl_account_override ليكون لكل مجمّع تدفق أستاذ غير ملتبس."
+
+msgid "Held-fund pool '{0}' cannot be reconciled before removing this voucher: {1}"
+msgstr "لا يمكن مطابقة مجمّع الأموال المحتجزة '{0}' قبل إزالة هذا المستند: {1}"
+
+msgid "Releasable rules '{0}' and '{1}' map to the same GL account/cost center ({2}/{3}). Set gl_account_override on one rule so each pool has an unambiguous ledger stream."
+msgstr "القاعدتان القابلتان للإفراج '{0}' و'{1}' ترتبطان بنفس حساب الأستاذ/مركز التكلفة ({2}/{3}). اضبط gl_account_override على إحداهما ليكون لكل مجمّع تدفق أستاذ غير ملتبس."
+
+msgid "Opening {0} for rule {1} does not reconcile to GL through {2} ({3}) on account {4}. Post a Finance-reviewed opening entry first."
+msgstr "الرصيد الافتتاحي {0} للقاعدة {1} لا يطابق الأستاذ حتى {2} ({3}) على الحساب {4}. رحّل قيدًا افتتاحيًا مراجعًا من المالية أولًا."
+
+msgid "Rule '{0}' overrides the GL account to '{1}', but Slice 3A books component '{2}' to '{3}'. Align the override with the Finance-approved component mapping first."
+msgstr "القاعدة '{0}' تستبدل حساب الأستاذ بـ '{1}'، لكن الشريحة 3A ترحّل المكوّن '{2}' إلى '{3}'. وحّد الاستبدال مع ربط المكوّن المعتمد من المالية أولًا."
+
+msgid "The held-fund pool stream changed concurrently. Retry the operation."
+msgstr "تغيّر تدفق مجمّع الأموال المحتجزة في أثناء العملية. أعد المحاولة."
+
+msgid "GL stream {0}/{1} already carries pools from cutover '{2}'. Resolve or retire them before creating pools for '{3}'."
+msgstr "تدفق الأستاذ {0}/{1} يحمل بالفعل مجمّعات من القطع '{2}'. سوِّها أو أخرجها من الخدمة قبل إنشاء مجمّعات للقطع '{3}'."
+
+msgid "A Draft guarantee can only receive its issuance event."
+msgstr "لا يمكن لضمان مسودة أن يستقبل سوى حدث الإصدار."
+
+msgid "A bank credit facility is required."
+msgstr "يلزم تسهيل ائتماني بنكي."
+
+msgid "A cash release against a retention LG requires the guarantee link."
+msgstr "يتطلب الإفراج النقدي مقابل خطاب ضمان محتجزات ربط خطاب الضمان."
+
+msgid "A contract guarantee must link a Providing Bank Guarantee."
+msgstr "يجب أن يرتبط ضمان العقد بخطاب ضمان بنكي من نوع تقديم."
+
+msgid "A customer bank guarantee cannot be linked to a purchase order."
+msgstr "لا يمكن ربط خطاب ضمان العميل بأمر شراء."
+
+msgid "A customer bank guarantee must not carry a supplier."
+msgstr "يجب ألا يحمل خطاب ضمان العميل مورداً."
+
+msgid "A facility requires a positive total LG limit."
+msgstr "يتطلب التسهيل حداً إجمالياً موجباً لخطابات الضمان."
+
+msgid "A facility with this company, bank, reference and currency already exists."
+msgstr "يوجد تسهيل بنفس الشركة والبنك والمرجع والعملة."
+
+msgid "A guarantee in {0} against a {1} facility requires the bank exchange rate."
+msgstr "يتطلب الضمان بعملة {0} مقابل تسهيل بعملة {1} سعر صرف البنك."
+
+msgid "A new construction guarantee must start in Draft."
+msgstr "يجب أن يبدأ ضمان الإنشاء الجديد كمسودة."
+
+msgid "A new facility must start in Draft."
+msgstr "يجب أن يبدأ التسهيل الجديد كمسودة."
+
+msgid "A new guarantee event must start in Draft."
+msgstr "يجب أن يبدأ حدث الضمان الجديد كمسودة."
+
+msgid "A posted guarantee event Journal Entry cannot be edited; reverse it and post a new event."
+msgstr "لا يمكن تعديل قيد يومية حدث ضمان مرحّل؛ اعكسه وسجّل حدثاً جديداً."
+
+msgid "A reversal reason is required."
+msgstr "يلزم سبب للعكس."
+
+msgid "A submitted native Bank Guarantee is required."
+msgstr "يلزم خطاب ضمان بنكي أصلي مرحّل."
+
+msgid "Activate Facility"
+msgstr "تفعيل التسهيل"
+
+msgid "An Advance Payment Guarantee requires the advance recovery policy."
+msgstr "يتطلب ضمان الدفعة المقدمة سياسة استرداد الدفعة المقدمة."
+
+msgid "An activated facility cannot be deleted."
+msgstr "لا يمكن حذف تسهيل مفعّل."
+
+msgid "An issued guarantee cannot be deleted."
+msgstr "لا يمكن حذف ضمان صادر."
+
+msgid "Bank Advice Reference"
+msgstr "مرجع إشعار البنك"
+
+msgid "Bank Endorsement"
+msgstr "تأييد البنك"
+
+msgid "Bank Events"
+msgstr "أحداث البنك"
+
+msgid "Bank Ref"
+msgstr "مرجع البنك"
+
+msgid "Bank credit facilities can only change through the governed treasury service."
+msgstr "لا يمكن تغيير التسهيلات الائتمانية البنكية إلا عبر خدمة الخزينة المحوكمة."
+
+msgid "Bank-Confirmed Event Ledger"
+msgstr "سجل الأحداث المؤكدة من البنك"
+
+msgid "Bank-Endorsed Amount"
+msgstr "المبلغ المؤيد من البنك"
+
+msgid "Bank-Endorsed Reduction"
+msgstr "تخفيض مؤيد من البنك"
+
+msgid "Called Amount"
+msgstr "المبلغ المستدعى"
+
+msgid "Cancel the construction guarantee events before cancelling the native instrument."
+msgstr "اعكس أحداث ضمان الإنشاء قبل إلغاء الخطاب الأصلي."
+
+msgid "Cash margin percentage must be between 0 and 100."
+msgstr "يجب أن تكون نسبة الهامش النقدي بين 0 و100."
+
+msgid "Company, issuing bank, facility reference and currency are required."
+msgstr "الشركة والبنك المصدر ومرجع التسهيل والعملة مطلوبة."
+
+msgid "Company, project, customer and commercial profile are required."
+msgstr "الشركة والمشروع والعميل والملف التجاري مطلوبة."
+
+msgid "Confirm the bank returned the original LG"
+msgstr "تأكيد إعادة البنك لخطاب الضمان الأصلي"
+
+msgid "Confirmed Commission"
+msgstr "العمولة المؤكدة"
+
+msgid "Confirmed Margin Refund"
+msgstr "رد الهامش المؤكد"
+
+msgid "Contract bank guarantees can only change through the governed treasury service."
+msgstr "لا يمكن تغيير ضمانات البنك التعاقدية إلا عبر خدمة الخزينة المحوكمة."
+
+msgid "Contract guarantee {0} does not exist."
+msgstr "ضمان العقد {0} غير موجود."
+
+msgid "Effective Date"
+msgstr "تاريخ السريان"
+
+msgid "Employer Call"
+msgstr "استدعاء صاحب العمل"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Evidence Reference"
+msgstr "مرجع المستند"
+
+msgid "Expiry Reminder (No Release)"
+msgstr "تذكير الانتهاء (دون إفراج)"
+
+msgid "Exposure Disclosure"
+msgstr "إفصاح المخاطر"
+
+msgid "Face After"
+msgstr "القيمة الاسمية بعد الحدث"
+
+msgid "Facility Capacity"
+msgstr "سعة التسهيل"
+
+msgid "Facility company currency must match the company default."
+msgstr "يجب أن تطابق عملة الشركة للتسهيل العملة الافتراضية للشركة."
+
+msgid "Finance Verify & Classify Margin"
+msgstr "تحقق المالية وتصنيف الهامش"
+
+msgid "Finance must classify the restricted margin as Current or Non-current Asset."
+msgstr "يجب أن تصنف المالية الهامش المقيد كأصل متداول أو غير متداول."
+
+msgid "Full Return"
+msgstr "إعادة كاملة"
+
+msgid "Guarantee event voucher account does not match."
+msgstr "حساب قيد حدث الضمان غير مطابق."
+
+msgid "Guarantee event voucher amount does not match."
+msgstr "مبلغ قيد حدث الضمان غير مطابق."
+
+msgid "Guarantee event voucher project does not match."
+msgstr "مشروع قيد حدث الضمان غير مطابق."
+
+msgid "Guarantee event vouchers must be posted through the governed treasury service."
+msgstr "يجب ترحيل قيود أحداث الضمان عبر خدمة الخزينة المحوكمة."
+
+msgid "Guarantee events are immutable and can only be posted or reversed through the treasury service."
+msgstr "أحداث الضمان غير قابلة للتعديل ولا يمكن ترحيلها أو عكسها إلا عبر خدمة الخزينة."
+
+msgid "Guarantee reduction requests can only change through the governed treasury service."
+msgstr "لا يمكن تغيير طلبات تخفيض الضمان إلا عبر خدمة الخزينة المحوكمة."
+
+msgid "Guarantee {0} must match the commercial profile."
+msgstr "يجب أن يطابق الضمان {0} الملف التجاري."
+
+msgid "Issuance Commission"
+msgstr "عمولة الإصدار"
+
+msgid "Margin Applied from Advice"
+msgstr "الهامش المطبق وفق الإشعار"
+
+msgid "Margin Classification"
+msgstr "تصنيف الهامش"
+
+msgid "Margin classification must be Current or Non-current Asset."
+msgstr "يجب أن يكون تصنيف الهامش أصلاً متداولاً أو غير متداول."
+
+msgid "New Expiry"
+msgstr "تاريخ الانتهاء الجديد"
+
+msgid "No bank-confirmed events yet."
+msgstr "لا توجد أحداث مؤكدة من البنك بعد."
+
+msgid "No eligible advance-guarantee reduction is available for this certificate."
+msgstr "لا يوجد تخفيض مؤهل لضمان الدفعة المقدمة لهذه الشهادة."
+
+msgid "Only a Draft facility can be activated."
+msgstr "لا يمكن تفعيل سوى تسهيل مسودة."
+
+msgid "Only a Draft guarantee can be Finance verified."
+msgstr "لا يمكن أن تتحقق المالية إلا من ضمان مسودة."
+
+msgid "Only a cash release against a retention LG can link a guarantee."
+msgstr "لا يمكن ربط ضمان إلا بالإفراج النقدي مقابل خطاب ضمان محتجزات."
+
+msgid "Only a posted event can be reversed."
+msgstr "لا يمكن عكس سوى حدث مرحّل."
+
+msgid "Only an Advance Payment Guarantee supports progressive reduction."
+msgstr "لا يدعم التخفيض التدريجي سوى ضمان الدفعة المقدمة."
+
+msgid "Only the latest guarantee event can be reversed."
+msgstr "لا يمكن عكس سوى أحدث حدث للضمان."
+
+msgid "Only the latest posted event can be reversed; reverse later events first."
+msgstr "لا يمكن عكس سوى أحدث حدث مرحّل؛ اعكس الأحداث اللاحقة أولاً."
+
+msgid "Record Bank Endorsement"
+msgstr "تسجيل تأييد البنك"
+
+msgid "Record Issuance"
+msgstr "تسجيل الإصدار"
+
+msgid "Refresh Exposure"
+msgstr "تحديث المخاطر"
+
+msgid "Renew / Extend"
+msgstr "تجديد / تمديد"
+
+msgid "Restricted Margin Account"
+msgstr "حساب الهامش المقيد"
+
+msgid "Retention LG cover is insufficient."
+msgstr "تغطية خطاب ضمان المحتجزات غير كافية."
+
+msgid "Reversal Reason"
+msgstr "سبب العكس"
+
+msgid "Reverse Event"
+msgstr "عكس الحدث"
+
+msgid "Reverse Guarantee Event"
+msgstr "عكس حدث الضمان"
+
+msgid "Segregation of Duties violation: the facility preparer cannot activate it."
+msgstr "مخالفة فصل المهام: لا يمكن لمن أعد التسهيل تفعيله."
+
+msgid "Segregation of Duties violation: the preparer cannot Finance verify the guarantee."
+msgstr "مخالفة فصل المهام: لا يمكن لمن أعد الضمان أن تتحقق منه المالية."
+
+msgid "Segregation of Duties violation: the requester cannot post the bank endorsement."
+msgstr "مخالفة فصل المهام: لا يمكن لمقدم الطلب ترحيل تأييد البنك."
+
+msgid "Submit the native Bank Guarantee before recording the issuance event."
+msgstr "رحّل خطاب الضمان البنكي الأصلي قبل تسجيل حدث الإصدار."
+
+msgid "The Journal Entry does not match a posted guarantee event."
+msgstr "قيد اليومية لا يطابق حدث ضمان مرحّلاً."
+
+msgid "The advance guarantee has no recovery policy."
+msgstr "لا يوجد لضمان الدفعة المقدمة سياسة استرداد."
+
+msgid "The advance guarantee is not live."
+msgstr "ضمان الدفعة المقدمة غير ساري."
+
+msgid "The cover release exceeds the reserved amount."
+msgstr "إفراج التغطية يتجاوز المبلغ المحجوز."
+
+msgid "The endorsed amount must be positive and cannot exceed the remaining request."
+msgstr "يجب أن يكون المبلغ المؤيد موجباً وألا يتجاوز الطلب المتبقي."
+
+msgid "The event voucher company does not match the guarantee."
+msgstr "شركة قيد الحدث لا تطابق الضمان."
+
+msgid "The event voucher is not submitted."
+msgstr "قيد الحدث غير مرحّل."
+
+msgid "The event voucher posting date does not match the event."
+msgstr "تاريخ ترحيل قيد الحدث لا يطابق الحدث."
+
+msgid "The event voucher reference does not match the event."
+msgstr "مرجع قيد الحدث لا يطابق الحدث."
+
+msgid "The expiry date does not match the native validity."
+msgstr "تاريخ الانتهاء لا يطابق مدة السريان الأصلية."
+
+msgid "The expiry date must equal the native Bank Guarantee end date."
+msgstr "يجب أن يساوي تاريخ الانتهاء تاريخ نهاية خطاب الضمان البنكي الأصلي."
+
+msgid "The guarantee Finance verification hash no longer verifies."
+msgstr "بصمة تحقق المالية للضمان لم تعد صالحة."
+
+msgid "The guarantee facility changed concurrently. Retry the operation."
+msgstr "تغير تسهيل الضمان بشكل متزامن. أعد المحاولة."
+
+msgid "The guarantee has not been Finance verified."
+msgstr "لم تتحقق المالية من الضمان."
+
+msgid "The issue date must equal the native Bank Guarantee start date."
+msgstr "يجب أن يساوي تاريخ الإصدار تاريخ بداية خطاب الضمان البنكي الأصلي."
+
+msgid "The linked bank credit facility must be Active."
+msgstr "يجب أن يكون التسهيل الائتماني البنكي المرتبط مفعّلاً."
+
+msgid "The linked certificate is not commercially approved."
+msgstr "الشهادة المرتبطة غير معتمدة تجارياً."
+
+msgid "The linked native Bank Guarantee facts are immutable after issuance."
+msgstr "بيانات خطاب الضمان البنكي الأصلي المرتبط غير قابلة للتعديل بعد الإصدار."
+
+msgid "The native Bank Guarantee belongs to another company."
+msgstr "خطاب الضمان البنكي الأصلي يخص شركة أخرى."
+
+msgid "The native Bank Guarantee beneficiary does not match the customer."
+msgstr "المستفيد في خطاب الضمان البنكي الأصلي لا يطابق العميل."
+
+msgid "The native Bank Guarantee is already linked to a construction guarantee."
+msgstr "خطاب الضمان البنكي الأصلي مرتبط بالفعل بضمان إنشاء."
+
+msgid "The native Bank Guarantee is cancelled."
+msgstr "خطاب الضمان البنكي الأصلي ملغى."
+
+msgid "The native Bank Guarantee issuing bank does not match."
+msgstr "البنك المصدر لخطاب الضمان البنكي الأصلي غير مطابق."
+
+msgid "The original face value must be positive."
+msgstr "يجب أن تكون القيمة الاسمية الأصلية موجبة."
+
+msgid "The original face value must equal the native Bank Guarantee amount."
+msgstr "يجب أن تساوي القيمة الاسمية الأصلية مبلغ خطاب الضمان البنكي الأصلي."
+
+msgid "The reduction request is not open."
+msgstr "طلب التخفيض غير مفتوح."
+
+msgid "The reserved LG cover does not equal the release amount."
+msgstr "تغطية خطاب الضمان المحجوزة لا تساوي مبلغ الإفراج."
+
+msgid "The retention guarantee belongs to another company."
+msgstr "خطاب ضمان المحتجزات يخص شركة أخرى."
+
+msgid "The retention guarantee belongs to another contract."
+msgstr "خطاب ضمان المحتجزات يخص عقداً آخر."
+
+msgid "The retention guarantee belongs to another project."
+msgstr "خطاب ضمان المحتجزات يخص مشروعاً آخر."
+
+msgid "The retention guarantee beneficiary is not the contract customer."
+msgstr "مستفيد خطاب ضمان المحتجزات ليس عميل العقد."
+
+msgid "The retention guarantee currency does not match the pool."
+msgstr "عملة خطاب ضمان المحتجزات لا تطابق المجمع."
+
+msgid "The retention guarantee is not live and cannot cover a cash release."
+msgstr "خطاب ضمان المحتجزات غير ساري ولا يمكنه تغطية إفراج نقدي."
+
+msgid "The retention guarantee reservation is inconsistent."
+msgstr "حجز خطاب ضمان المحتجزات غير متسق."
+
+msgid "Total LG Facility Limit"
+msgstr "الحد الإجمالي لتسهيل خطابات الضمان"
+
+msgid "Unexpected account row in a guarantee event Journal Entry."
+msgstr "سطر حساب غير متوقع في قيد حدث الضمان."
+
+msgid "Utilized {0} {1}; available {2} {1}."
+msgstr "المستخدم {0} {1}؛ المتاح {2}."
+
+msgid "Voucher"
+msgstr "القيد"
+
+msgid "Bank '{0}' does not exist."
+msgstr "البنك '{0}' غير موجود."
+
+msgid "Bank reference '{0}' belongs to a reversed event; use the new bank advice reference."
+msgstr "مرجع البنك '{0}' يخص حدثاً معكوساً؛ استخدم مرجع إشعار البنك الجديد."
+
+msgid "Bank reference '{0}' was already posted for a different event."
+msgstr "مرجع البنك '{0}' رُحّل بالفعل لحدث مختلف."
+
+msgid "Company '{0}' does not exist."
+msgstr "الشركة '{0}' غير موجودة."
+
+msgid "Finance must map treasury role '{0}' on the IPC Financial Account Profile."
+msgstr "يجب أن تخصص المالية دور الخزينة '{0}' في ملف حسابات IPC المالي."
+
+msgid "Guarantee event '{0}' does not exist."
+msgstr "حدث الضمان '{0}' غير موجود."
+
+msgid "Restricted margin account '{0}' must equal the Finance-approved mapping '{1}' for '{2}'."
+msgstr "يجب أن يساوي حساب الهامش المقيد '{0}' التخصيص المعتمد من المالية '{1}' للدور '{2}'."
+
+msgid "Retention guarantee '{0}' does not exist."
+msgstr "خطاب ضمان المحتجزات '{0}' غير موجود."
+
+msgid "{0} '{1}' belongs to another company."
+msgstr "{0} '{1}' يخص شركة أخرى."
+
+msgid "{0} '{1}' cannot be a bank/cash account."
+msgstr "{0} '{1}' لا يمكن أن يكون حساب بنك أو نقدية."
+
+msgid "{0} '{1}' is a group account."
+msgstr "{0} '{1}' حساب مجموعة."
+
+msgid "{0} '{1}' must be a {2} account."
+msgstr "يجب أن يكون {0} '{1}' حساب {2}."
+
+msgid "{0} '{1}' must use the company currency."
+msgstr "يجب أن يستخدم {0} '{1}' عملة الشركة."
+
+msgid "Bank guarantee expiry reminder"
+msgstr "تذكير بانتهاء خطاب ضمان بنكي"
+
+msgid "Bank guarantee {0} ({1}, {2}) expires on {3}; {4} day(s) remain. Record the bank-confirmed renewal or return; expiry alone does not release cover."
+msgstr "ينتهي خطاب الضمان البنكي {0} ({1}، {2}) في {3}؛ المتبقي {4} يوم. سجّل التجديد أو الإعادة المؤكدة من البنك؛ الانتهاء وحده لا يفرج عن التغطية."
+
+msgid "Guarantee face does not reconcile to its posted event ledger."
+msgstr "القيمة الاسمية للضمان لا تتطابق مع سجل أحداثه المرحّلة."
+
+msgid "Guarantee margin does not reconcile to its posted event ledger."
+msgstr "هامش الضمان لا يتطابق مع سجل أحداثه المرحّلة."
+
+msgid "Bank advice evidence"
+msgstr "مستند إشعار البنك"
+
+msgid "LG scan"
+msgstr "نسخة خطاب الضمان الممسوحة"
+
+msgid "An Advance Payment Guarantee must use the contract currency."
+msgstr "يجب أن يستخدم ضمان الدفعة المقدمة عملة العقد."
+
+msgid "A bank reduction linked to a reduction request must be posted through endorse_reduction_request so the request state and amount stay synchronized."
+msgstr "يجب ترحيل تخفيض البنك المرتبط بطلب تخفيض من خلال endorse_reduction_request كي تبقى حالة الطلب ومبلغه متزامنين."
+
+msgid "A bank reduction linked to a reduction request must be posted through endorse_reduction_request."
+msgstr "يجب ترحيل تخفيض البنك المرتبط بطلب تخفيض من خلال endorse_reduction_request."
+
+msgid "Bank reference '{0}' belongs to an event that is not posted; complete or reverse it before retrying."
+msgstr "مرجع البنك '{0}' يخص حدثاً غير مرحّل؛ أكمل ترحيله أو اعكسه قبل إعادة المحاولة."
+
+msgid "Bank reference '{0}' was already posted with a different amount, request, evidence or event identity. Use the original payload or a new bank advice reference."
+msgstr "مرجع البنك '{0}' رُحّل بالفعل بمبلغ أو طلب أو مستند أو هوية حدث مختلفة. استخدم البيانات الأصلية أو مرجع إشعار بنك جديد."
+
+msgid "Cannot reverse the issuance while {0} of reserved retention-LG cover remains. Cancel or reassign the linked release first."
+msgstr "لا يمكن عكس الإصدار ما دام مبلغ {0} من تغطية خطاب ضمان المحتجزات المحجوزة قائماً. ألغِ أو أعد تخصيص الإفراج المرتبط أولاً."
+
+msgid "Reduction request {0} does not exist."
+msgstr "طلب التخفيض {0} غير موجود."
+
+msgid "The guarantee event changed concurrently. Retry the operation."
+msgstr "تغيّر حدث الضمان بشكل متزامن. أعد المحاولة."
+
+msgid "The guarantee still has {0} of reserved retention-LG cover. A voluntary reduction or return that leaves only {1} of face would strand that cover; cancel or reassign the linked release first."
+msgstr "لا يزال الضمان يحمل مبلغ {0} من تغطية خطاب ضمان المحتجزات المحجوزة. التخفيض أو الإعادة الطوعية التي تترك {1} فقط من القيمة الاسمية ستترك تلك التغطية معلقة؛ ألغِ أو أعد تخصيص الإفراج المرتبط أولاً."
+
+msgid "The linked reduction request changed concurrently. Retry the operation."
+msgstr "تغيّر طلب التخفيض المرتبط بشكل متزامن. أعد المحاولة."
+
+msgid "The reduction request changed concurrently. Retry the operation."
+msgstr "تغيّر طلب التخفيض بشكل متزامن. أعد المحاولة."

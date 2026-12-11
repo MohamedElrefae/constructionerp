@@ -1,0 +1,249 @@
+{
+  "actions": [],
+  "creation": "2026-12-10 00:00:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 0,
+  "engine": "InnoDB",
+  "field_order": [
+    "rule_code",
+    "sequence",
+    "deduction_type",
+    "summary_bucket",
+    "calculation_method",
+    "trigger_cadence",
+    "formula_mode",
+    "base_reference",
+    "rate_pct",
+    "fixed_amount",
+    "slabs_json",
+    "cap_amount_specified",
+    "cap_amount",
+    "cap_pct_of_contract_specified",
+    "cap_pct_of_contract",
+    "effective_from",
+    "effective_to",
+    "interval_ipcs",
+    "interval_months",
+    "threshold_start_pct",
+    "threshold_stop_pct",
+    "threshold_apply_mode",
+    "affects_taxable_base",
+    "depends_on_rule_code",
+    "referenced_rule_code",
+    "override_policy",
+    "gl_account_override",
+    "release_rule_summary",
+    "opening_cum_amount",
+    "principal_limit_specified",
+    "principal_limit",
+    "currency"
+  ],
+  "fields": [
+    {
+      "fieldname": "rule_code",
+      "fieldtype": "Data",
+      "label": "Rule Code",
+      "reqd": 1,
+      "in_list_view": 1,
+      "length": 40
+    },
+    {
+      "fieldname": "sequence",
+      "fieldtype": "Int",
+      "label": "Sequence",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "deduction_type",
+      "fieldtype": "Link",
+      "label": "Deduction Type",
+      "options": "Contract Deduction Type"
+    },
+    {
+      "fieldname": "summary_bucket",
+      "fieldtype": "Select",
+      "label": "Summary Bucket",
+      "options": "Stockpiled Materials (Net)\nMaterials Price Differences\nVAT Added\nVAT Withheld\nAdvance Recovery\nInitial Retention\nFinal Retention\nInsurance / Social Insurance\nTax Withholding\nPenalty / Liquidated Damages\nCommercial Adjustment\nOther Deductions / Additions\nTax Adjustment / Reference",
+      "reqd": 1
+    },
+    {
+      "fieldname": "calculation_method",
+      "fieldtype": "Select",
+      "label": "Calculation Method",
+      "options": "Cumulative-to-Date Delta\nPeriod Movement",
+      "default": "Cumulative-to-Date Delta",
+      "reqd": 1
+    },
+    {
+      "fieldname": "trigger_cadence",
+      "fieldtype": "Select",
+      "label": "Trigger Cadence",
+      "options": "Every IPC (Automated)\nPeriodic / Scheduled\nThreshold / Progress Window\nManual / Event-Driven",
+      "default": "Every IPC (Automated)",
+      "reqd": 1
+    },
+    {
+      "fieldname": "formula_mode",
+      "fieldtype": "Select",
+      "label": "Formula Mode",
+      "options": "Percentage of Base\nTiered / Slab %\nFixed Amount Per Trigger\nManual Verified",
+      "default": "Manual Verified",
+      "reqd": 1
+    },
+    {
+      "fieldname": "base_reference",
+      "fieldtype": "Select",
+      "label": "Base Reference",
+      "options": "Cumulative Certified Work (Total)\nCumulative Taxable Gross Base\nCumulative Post-Advance Work\nPeriod Certified Work (Total)\nPeriod Taxable Gross Base\nPeriod VAT Added\nReferenced Rule Output"
+    },
+    {
+      "fieldname": "rate_pct",
+      "fieldtype": "Percent",
+      "label": "Rate %"
+    },
+    {
+      "fieldname": "fixed_amount",
+      "fieldtype": "Currency",
+      "label": "Fixed Amount"
+    },
+    {
+      "fieldname": "slabs_json",
+      "fieldtype": "Long Text",
+      "label": "Slab Bands JSON"
+    },
+    {
+      "fieldname": "cap_amount_specified",
+      "default": "0",
+      "description": "Tick to apply an amount cap, including an exact zero cap. Leave unticked when the rule has no amount cap.",
+      "fieldtype": "Check",
+      "label": "Specify Cap Amount"
+    },
+    {
+      "fieldname": "cap_amount",
+      "fieldtype": "Currency",
+      "label": "Cap Amount",
+      "depends_on": "eval:doc.cap_amount_specified==1"
+    },
+    {
+      "fieldname": "cap_pct_of_contract_specified",
+      "default": "0",
+      "description": "Tick to apply a cap as a percentage of the contract, including an exact zero cap. Leave unticked when the rule has no percentage cap.",
+      "fieldtype": "Check",
+      "label": "Specify Cap % of Contract"
+    },
+    {
+      "fieldname": "cap_pct_of_contract",
+      "fieldtype": "Percent",
+      "label": "Cap % of Contract",
+      "depends_on": "eval:doc.cap_pct_of_contract_specified==1"
+    },
+    {
+      "fieldname": "effective_from",
+      "fieldtype": "Date",
+      "label": "Effective From"
+    },
+    {
+      "fieldname": "effective_to",
+      "fieldtype": "Date",
+      "label": "Effective To"
+    },
+    {
+      "fieldname": "interval_ipcs",
+      "fieldtype": "Int",
+      "label": "Interval IPCs"
+    },
+    {
+      "fieldname": "interval_months",
+      "fieldtype": "Data",
+      "label": "Interval Months"
+    },
+    {
+      "fieldname": "threshold_start_pct",
+      "fieldtype": "Percent",
+      "label": "Threshold Start %"
+    },
+    {
+      "fieldname": "threshold_stop_pct",
+      "fieldtype": "Percent",
+      "label": "Threshold Stop %"
+    },
+    {
+      "fieldname": "threshold_apply_mode",
+      "fieldtype": "Select",
+      "label": "Threshold Apply Mode",
+      "options": "Excess Above Threshold\nWhole Eligible Base",
+      "default": "Excess Above Threshold"
+    },
+    {
+      "fieldname": "affects_taxable_base",
+      "fieldtype": "Check",
+      "label": "Affects Taxable Base"
+    },
+    {
+      "fieldname": "depends_on_rule_code",
+      "fieldtype": "Data",
+      "label": "Depends On Rule Code"
+    },
+    {
+      "fieldname": "referenced_rule_code",
+      "fieldtype": "Data",
+      "label": "Referenced Rule Code"
+    },
+    {
+      "fieldname": "override_policy",
+      "fieldtype": "Select",
+      "label": "Override Policy",
+      "options": "Policy Assisted\nPolicy Enforced",
+      "default": "Policy Assisted",
+      "reqd": 1
+    },
+    {
+      "fieldname": "gl_account_override",
+      "fieldtype": "Link",
+      "label": "GL Account Override",
+      "options": "Account"
+    },
+    {
+      "fieldname": "release_rule_summary",
+      "fieldtype": "Small Text",
+      "label": "Release Rule Summary"
+    },
+    {
+      "fieldname": "opening_cum_amount",
+      "fieldtype": "Currency",
+      "label": "Opening Cumulative Amount"
+    },
+    {
+      "fieldname": "principal_limit_specified",
+      "default": "0",
+      "description": "Tick to apply a principal recovery limit, including an exact zero limit. Leave unticked when the rule has no principal limit.",
+      "fieldtype": "Check",
+      "label": "Specify Principal Recovery Limit"
+    },
+    {
+      "fieldname": "principal_limit",
+      "fieldtype": "Currency",
+      "label": "Principal Recovery Limit",
+      "depends_on": "eval:doc.principal_limit_specified==1"
+    },
+    {
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Currency",
+      "options": "Currency"
+    }
+  ],
+  "index_web_pages_for_search": 0,
+  "istable": 1,
+  "links": [],
+  "modified": "2026-12-10 00:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "construction",
+  "name": "Contract Deduction Template Rule",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

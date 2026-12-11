@@ -1,0 +1,12 @@
+SKIP construction/print_format/bilingual_ipc_calculation/bilingual_ipc_calculation.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_ipc_contract_certificate/bilingual_ipc_contract_certificate.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_material_request/bilingual_material_request.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_purchase_order/bilingual_purchase_order.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_sales_invoice/bilingual_sales_invoice.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_stock_entry/bilingual_stock_entry.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/boq_print_format/boq_print_format.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/workspace/construction/construction.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+FAIL freshness-stale: construction/data/localization/freshness_evidence.json inputs.construction_po_sha does not match current files — re-collect on the authorized site
+FAIL manifest-stale: construction_po_sha recorded 8bfd0eead09654292ad20349d9501a71bbdd58f33158a152b062dd172bc642bf != current 14105358a9917a9810b302a78b999d5de88a7f07f5e81b5c066cd0fbc6ba5b3e — re-record (reviewed)
+FAIL vendor-delta: frappe HEAD 2871914b69b6e14a4b023d9b7cc52dc3e269cc1b != pinned af44091716ed4e9be32720483a27d3f1937ad7fd — run scripts/vendor_upgrade_delta.py, triage, re-record (reviewed)
+checked={"construction/locale/ar.po": 2414, "csv_rows": 4337, "extract": {"files": 445, "json_labels": 89, "missing": 0, "wrapped": 2165}, "raw_text": {"files": 7, "missing": 0, "texts": 2}} errors=3

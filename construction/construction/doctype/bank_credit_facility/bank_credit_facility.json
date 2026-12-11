@@ -1,0 +1,272 @@
+{
+ "doctype": "DocType",
+ "name": "Bank Credit Facility",
+ "module": "construction",
+ "custom": 0,
+ "autoname": "naming_series:",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 0,
+ "allow_rename": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "naming_series",
+  "facility_key",
+  "status",
+  "company",
+  "company_currency",
+  "issuing_bank",
+  "bank_account",
+  "facility_reference",
+  "currency",
+  "section_limits",
+  "total_lg_facility_limit",
+  "utilized_lg_exposure",
+  "available_lg_capacity",
+  "default_cash_margin_pct",
+  "default_quarterly_commission_pct",
+  "section_control",
+  "prepared_by",
+  "prepared_on",
+  "approved_by",
+  "approved_on",
+  "facility_hash",
+  "last_recomputed_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "BCF-.#####",
+   "default": "BCF-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "facility_key",
+   "fieldtype": "Data",
+   "label": "Facility Key",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nActive\nClosed",
+   "default": "Draft",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 0
+  },
+  {
+   "fieldname": "company_currency",
+   "fieldtype": "Link",
+   "label": "Company Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issuing_bank",
+   "fieldtype": "Link",
+   "label": "Issuing Bank",
+   "options": "Bank",
+   "reqd": 1
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Funding Bank Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "fieldname": "facility_reference",
+   "fieldtype": "Data",
+   "label": "Facility Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Facility Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_limits",
+   "fieldtype": "Section Break",
+   "label": "Facility Limits"
+  },
+  {
+   "fieldname": "total_lg_facility_limit",
+   "fieldtype": "Currency",
+   "label": "Total LG Facility Limit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "utilized_lg_exposure",
+   "fieldtype": "Currency",
+   "label": "Utilized LG Exposure",
+   "read_only": 1
+  },
+  {
+   "fieldname": "available_lg_capacity",
+   "fieldtype": "Currency",
+   "label": "Available LG Capacity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "default_cash_margin_pct",
+   "fieldtype": "Percent",
+   "label": "Default Cash Margin %"
+  },
+  {
+   "fieldname": "default_quarterly_commission_pct",
+   "fieldtype": "Percent",
+   "label": "Default Quarterly Commission %"
+  },
+  {
+   "fieldname": "section_control",
+   "fieldtype": "Section Break",
+   "label": "Finance Control"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_on",
+   "fieldtype": "Datetime",
+   "label": "Prepared On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "facility_hash",
+   "fieldtype": "Data",
+   "label": "Facility Approval Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_recomputed_on",
+   "fieldtype": "Datetime",
+   "label": "Last Recomputed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "QS Engineer",
+   "share": 1
+  }
+ ],
+ "modified": "2026-12-10 00:00:00.000000"
+}

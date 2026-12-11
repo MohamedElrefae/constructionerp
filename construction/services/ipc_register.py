@@ -28,6 +28,7 @@ from construction.services.ipc_engine import (
     ZERO,
     compute_ipc_invoice_bridge_totals,
     dec_str,
+    invoice_base_tax_adjustment_amount,
     round_currency,
     to_decimal,
     validate_sales_invoice_ipc_tieout,
@@ -1019,6 +1020,7 @@ def _build_register_row(
             summary_rows,
             precision=precision,
             rounding_mode=rounding_mode,
+            d03_invoice_base_amount=invoice_base_tax_adjustment_amount(doc),
         )
         period_app_gross = (
             bridge_totals["gross_certified_work"]

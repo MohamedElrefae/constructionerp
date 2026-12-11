@@ -33,6 +33,8 @@
 		"option",
 		"textarea",
 		"form",
+		"fieldset",
+		"legend",
 		"br",
 	];
 	const ALLOWED_SANITIZER_ATTRIBUTES = [
@@ -69,6 +71,8 @@
 		"data-role-type",
 		"data-source-type",
 		"data-cert-name",
+		"data-rule-code",
+		"data-field",
 	];
 
 	const __ =
@@ -866,6 +870,284 @@
 		return dialog;
 	}
 
+	function renderDeductionScheduleHtml(data) {
+		const lines = Array.isArray(data && data.deduction_lines) ? data.deduction_lines : [];
+		const rules = Array.isArray(data && data.deduction_rules) ? data.deduction_rules : [];
+		const neg = (data && data.negative_supply) || {};
+		const h = (data && data.header) || {};
+		const cur = (data && data.kpis && data.kpis.currency) || h.currency || "EGP";
+		const prec = Number((data && data.kpis && data.kpis.rounding_precision) || 2);
+		if (!rules.length) {
+			return "";
+		}
+		const governed = lines.length > 0;
+		return (
+			'<section class="ct-ipc-panel ct-ipc-deduction-panel">' +
+			"<h3>" +
+			escapeHtml(__("Contract Deduction Schedule (3B)")) +
+			"</h3>" +
+			'<p class="text-muted">' +
+			escapeHtml(__("Mode: {0}", [data.deduction_mode || "Manual Verified Summary"])) +
+			" · " +
+			escapeHtml(
+				__("Schedule Hash: {0}", [(data.deduction_schedule_hash || "").slice(0, 16)])
+			) +
+			" · " +
+			escapeHtml(
+				__("Taxable Base (period): {0} / effective {1}", [
+					formatAmount(data.taxable_base_period_snapshot || "0", cur, prec),
+					formatAmount(data.taxable_base_period_effective_snapshot || "0", cur, prec),
+				])
+			) +
+			"</p>" +
+			(governed
+				? '<div class="ct-ipc-table-wrapper" tabindex="0" role="region" aria-label="' +
+				  escapeHtml(__("Contract Deduction Schedule")) +
+				  '"><table class="ct-ipc-table"><thead><tr>' +
+				  "<th>" +
+				  escapeHtml(__("Rule")) +
+				  "</th><th>" +
+				  escapeHtml(__("Bucket")) +
+				  "</th><th>" +
+				  escapeHtml(__("Basis")) +
+				  '</th><th class="is-num">' +
+				  escapeHtml(__("Prior Cum")) +
+				  '</th><th class="is-num">' +
+				  escapeHtml(__("System")) +
+				  '</th><th class="is-num">' +
+				  escapeHtml(__("Owner")) +
+				  '</th><th class="is-num">' +
+				  escapeHtml(__("Approved")) +
+				  '</th><th class="is-num">' +
+				  escapeHtml(__("Variance")) +
+				  "</th><th>" +
+				  escapeHtml(__("Reason / Evidence")) +
+				  "</th></tr></thead><tbody>" +
+				  lines
+						.map(function (l) {
+							const reason = [
+								l.variance_reason_code,
+								l.variance_reason,
+								l.supporting_evidence,
+							]
+								.filter(Boolean)
+								.join(" — ");
+							return (
+								'<tr><th scope="row">' +
+								escapeHtml(l.rule_code) +
+								"</th><td>" +
+								escapeHtml(l.summary_bucket) +
+								"</td><td>" +
+								escapeHtml(
+									[l.basis_amount_used, l.applied_rate_or_fixed]
+										.filter(Boolean)
+										.join(" @ ")
+								) +
+								'</td><td class="is-num">' +
+								formatAmount(l.prior_approved_cum_amount, cur, prec) +
+								'</td><td class="is-num">' +
+								formatAmount(l.system_cum_amount, cur, prec) +
+								'</td><td class="is-num">' +
+								formatAmount(l.owner_cum_amount, cur, prec) +
+								'</td><td class="is-num"><strong>' +
+								formatAmount(l.approved_cum_amount, cur, prec) +
+								'</strong></td><td class="is-num">' +
+								formatAmount(l.variance_amount, cur, prec) +
+								"</td><td>" +
+								escapeHtml(reason || "—") +
+								"</td></tr>"
+							);
+						})
+						.join("") +
+				  "</tbody></table></div>"
+				: '<p class="text-muted">' +
+				  escapeHtml(
+						__(
+							"This certificate uses the manual verified summary; the schedule is not applied."
+						)
+				  ) +
+				  "</p>") +
+			(neg && neg.route && neg.route !== "None"
+				? '<p class="text-warning">' +
+				  escapeHtml(
+						__(
+							"Negative supply base route: {0}; applied carry {1}; pending carry {2}",
+							[neg.route, neg.applied_amount, neg.pending_amount]
+						)
+				  ) +
+				  "</p>"
+				: "") +
+			(h.can_edit_deductions
+				? '<button type="button" class="btn btn-default btn-sm" data-action="edit-deductions">' +
+				  escapeHtml(__("Edit Deduction Inputs / Overrides")) +
+				  "</button>"
+				: "") +
+			"</section>"
+		);
+	}
+
+	function openDeductionModal(frm, doctype, data, onSaved) {
+		const rules = Array.isArray(data && data.deduction_rules) ? data.deduction_rules : [];
+		const lines = {};
+		(data && data.deduction_lines ? data.deduction_lines : []).forEach(function (l) {
+			lines[l.rule_code] = l;
+		});
+		const cur = (data && data.kpis && data.kpis.currency) || "EGP";
+		const prec = Number((data && data.kpis && data.kpis.rounding_precision) || 2);
+		const rows = rules
+			.map(function (rule) {
+				const line = lines[rule.rule_code] || {};
+				const isManual = rule.formula_mode === "Manual Verified";
+				const manualValue = isManual
+					? line.period_approved_amount &&
+					  rule.calculation_method !== "Cumulative-to-Date Delta"
+						? line.period_approved_amount
+						: line.approved_cum_amount || ""
+					: "";
+				const hasVariance =
+					Number(line.variance_amount || 0) !== 0 ||
+					(line.owner_cum_amount &&
+						line.system_cum_amount &&
+						line.owner_cum_amount !== line.system_cum_amount);
+				return (
+					'<fieldset class="ct-ipc-deduction-rule" data-rule-code="' +
+					escapeHtml(rule.rule_code) +
+					'">' +
+					"<legend>" +
+					escapeHtml(rule.rule_code + " · " + rule.summary_bucket) +
+					"</legend>" +
+					'<p class="text-muted">' +
+					escapeHtml(
+						[
+							rule.calculation_method,
+							rule.formula_mode,
+							rule.override_policy,
+							__("System: {0}", [
+								formatAmount(line.system_cum_amount || "0", cur, prec),
+							]),
+						].join(" · ")
+					) +
+					"</p>" +
+					(isManual
+						? '<div class="form-group"><label>' +
+						  escapeHtml(
+								rule.calculation_method === "Cumulative-to-Date Delta"
+									? __("Manual cumulative amount")
+									: __("Manual period amount")
+						  ) +
+						  '</label><input type="number" step="any" class="form-control" data-field="manual_amount" value="' +
+						  escapeHtml(manualValue) +
+						  '"></div>'
+						: "") +
+					'<div class="form-group"><label>' +
+					escapeHtml(__("Owner cumulative override")) +
+					'</label><input type="number" step="any" class="form-control" data-field="owner_cum_amount" value="' +
+					escapeHtml(hasVariance ? line.owner_cum_amount || "" : "") +
+					'"></div>' +
+					'<div class="form-group"><label>' +
+					escapeHtml(__("Approved cumulative override")) +
+					'</label><input type="number" step="any" class="form-control" data-field="approved_cum_amount" value="' +
+					escapeHtml(hasVariance ? line.approved_cum_amount || "" : "") +
+					'"></div>' +
+					'<div class="form-group"><label>' +
+					escapeHtml(__("Variance reason code")) +
+					'</label><input type="text" class="form-control" data-field="variance_reason_code" value="' +
+					escapeHtml(line.variance_reason_code || "") +
+					'"></div>' +
+					'<div class="form-group"><label>' +
+					escapeHtml(__("Variance reason")) +
+					'</label><input type="text" class="form-control" data-field="variance_reason" value="' +
+					escapeHtml(line.variance_reason || "") +
+					'"></div>' +
+					'<div class="form-group"><label>' +
+					escapeHtml(__("Supporting evidence reference")) +
+					'</label><input type="text" class="form-control" data-field="supporting_evidence" value="' +
+					escapeHtml(line.supporting_evidence || "") +
+					'"></div>' +
+					"</fieldset>"
+				);
+			})
+			.join("");
+		const bodyHtml =
+			'<form class="ct-ipc-deduction-form">' +
+			'<p class="text-muted">' +
+			escapeHtml(
+				__(
+					"Rule-level changes record the system, Owner and approved amounts separately. Every change requires a reason code, reason and supporting evidence."
+				)
+			) +
+			"</p>" +
+			rows +
+			'<button type="submit" class="btn btn-primary btn-sm">' +
+			escapeHtml(__("Recompute & Save Deductions")) +
+			"</button></form>";
+		openNativeDialog({
+			id: "ct-ipc-deduction-dialog",
+			title: __("Edit Deduction Inputs / Overrides"),
+			bodyHtml,
+			allowBackdropClose: false,
+			onBuildDom: function (bodyEl, dialogEl) {
+				const form = bodyEl.querySelector(".ct-ipc-deduction-form");
+				if (!form) return;
+				form.addEventListener("submit", function (e) {
+					e.preventDefault();
+					const inputs = {};
+					const overrides = {};
+					form.querySelectorAll(".ct-ipc-deduction-rule").forEach(function (fs) {
+						const code = fs.getAttribute("data-rule-code");
+						const val = function (name) {
+							const el = fs.querySelector('[data-field="' + name + '"]');
+							return el ? String(el.value || "").trim() : "";
+						};
+						const manual = val("manual_amount");
+						if (manual !== "") {
+							const rule = rules.find(function (r) {
+								return r.rule_code === code;
+							});
+							inputs[code] =
+								rule && rule.calculation_method === "Cumulative-to-Date Delta"
+									? { cum_amount: manual }
+									: { period_amount: manual };
+						}
+						const override = {
+							owner_cum_amount: val("owner_cum_amount"),
+							approved_cum_amount: val("approved_cum_amount"),
+							variance_reason_code: val("variance_reason_code"),
+							variance_reason: val("variance_reason"),
+							supporting_evidence: val("supporting_evidence"),
+						};
+						if (
+							override.owner_cum_amount ||
+							override.approved_cum_amount ||
+							override.variance_reason_code ||
+							override.supporting_evidence
+						) {
+							overrides[code] = override;
+						}
+					});
+					frappe.call({
+						method: "construction.api.ipc_api.save_ipc_workbench_overrides",
+						args: {
+							doctype,
+							docname: frm.doc.name,
+							deduction_inputs: JSON.stringify(inputs),
+							deduction_overrides: JSON.stringify(overrides),
+						},
+						callback: function (r) {
+							if (typeof dialogEl.close === "function") dialogEl.close("saved");
+							if (r && r.message && typeof onSaved === "function") {
+								onSaved(r.message);
+							}
+							if (typeof frm.reload_doc === "function") {
+								frm.reload_doc();
+							}
+						},
+					});
+				});
+			},
+		});
+	}
+
 	function renderWorkbenchShellHtml(data, activeFilters) {
 		const counts = computeWorkbenchBadgeSummary(data);
 		const filtered = filterWorkbenchItems(data.items, activeFilters);
@@ -929,7 +1211,8 @@
 			'<div class="ct-ipc-panels-grid">' +
 			renderFinancialSummaryHtml(data.financial_summary, cur, prec) +
 			renderD12StatusPanelHtml(data) +
-			"</div>"
+			"</div>" +
+			renderDeductionScheduleHtml(data)
 		);
 	}
 
@@ -1158,6 +1441,11 @@
 							redraw();
 						});
 					}
+				} else if (action === "edit-deductions") {
+					openDeductionModal(frm, doctype, state.data, function (freshData) {
+						state.data = freshData;
+						redraw();
+					});
 				} else if (action === "d12-stamp") {
 					const roleType = btn.getAttribute("data-role-type");
 					const method =
@@ -1253,33 +1541,47 @@
 					fieldname: "owner_ipc_reference",
 					fieldtype: "Data",
 					label: __("Reference"),
-					reqd: 1,
 					default: frm.doc.owner_ipc_reference || "",
 				},
 				{
 					fieldname: "consultant_certified_date",
 					fieldtype: "Date",
 					label: __("Date"),
-					reqd: 1,
 					default: frm.doc.consultant_certified_date || "",
 				},
 				{
 					fieldname: "owner_ipc_document",
 					fieldtype: "Attach",
 					label: __("Owner Signed IPC Document"),
-					reqd: 1,
 					default: frm.doc.owner_ipc_document || "",
 				},
 			],
 			function (values) {
 				callLifecycleAction(frm, method, {
+					certification_basis: frm.doc.certification_basis || "",
 					owner_ipc_reference: values.owner_ipc_reference,
 					consultant_certified_date: values.consultant_certified_date,
 					owner_ipc_document: values.owner_ipc_document,
+					external_certifier_name: frm.doc.external_certifier_name || "",
+					external_certifier_role: frm.doc.external_certifier_role || "",
+					external_certification_channel: frm.doc.external_certification_channel || "",
 				});
 			},
 			__("Owner Signed IPC Document"),
 			__("Save")
+		);
+	}
+
+	function addVerifyFinanceButton(frm, groupLabel) {
+		frm.add_custom_button(
+			__("Verify Finance"),
+			function () {
+				callLifecycleAction(frm, "construction.api.ipc_api.verify_ipc_finance", {
+					doctype: frm.doctype,
+					docname: frm.doc.name,
+				});
+			},
+			groupLabel
 		);
 	}
 
@@ -1359,6 +1661,9 @@
 				groupLabel
 			);
 		} else if (status === "Submitted for Certification") {
+			if (!frm.doc.finance_verification_hash) {
+				addVerifyFinanceButton(frm, groupLabel);
+			}
 			frm.add_custom_button(
 				__("Owner Signed IPC Document"),
 				function () {
@@ -1374,6 +1679,9 @@
 				groupLabel
 			);
 		} else if (status === "Consultant Signed — Pending Commercial Approval") {
+			if (!frm.doc.finance_verification_hash) {
+				addVerifyFinanceButton(frm, groupLabel);
+			}
 			frm.add_custom_button(
 				__("Owner Signed IPC Document"),
 				function () {
@@ -1402,6 +1710,9 @@
 				groupLabel
 			);
 		} else if (status === "Pending Reconciliation") {
+			if (!frm.doc.finance_verification_hash) {
+				addVerifyFinanceButton(frm, groupLabel);
+			}
 			frm.add_custom_button(
 				__("Commercial Approved"),
 				function () {
@@ -1531,6 +1842,8 @@
 		renderItemsTableHtml,
 		renderFinancialSummaryHtml,
 		renderD12StatusPanelHtml,
+		renderDeductionScheduleHtml,
+		openDeductionModal,
 		renderEvidenceDrawerContent,
 		renderRateBandsContent,
 		renderWorkbenchShellHtml,

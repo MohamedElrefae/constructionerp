@@ -129,6 +129,17 @@ class _InMemorySlice2CEnv:
             "IPC Contract Certificate": {},
             "IPC Adjustment": {},
             "Sales Invoice": {},
+            "Account": {},
+            "IPC Financial Account Profile": {},
+            "Payment Entry": {},
+            "Journal Entry": {},
+            "Payment Ledger Entry": {},
+            "Advance Payment Ledger Entry": {},
+            "IPC Advance Settlement Evidence": {},
+            "Contract Deduction Type": {},
+            "Contract Deduction Template": {},
+            "Contract Deduction Cutover": {},
+            "IPC Negative Supply Carry": {},
             "File": {},
         }
         self._seq: dict[str, int] = {}
@@ -142,6 +153,8 @@ class _InMemorySlice2CEnv:
         self.allowed_nodes_by_user: dict[str, set[str] | None] = {}
         self.visible_headers_by_user: dict[str, list[str]] = {}
         self.db_query_match_by_user: dict[str, str] = {}
+        self.rollbacks = 0
+        self.before_commit_callbacks: list = []
 
     def next_name(self, doctype: str, data: dict) -> str:
         if doctype == "IPC Calculation" and data.get("ipc_number"):
@@ -563,6 +576,7 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
     frappe_utils.get_system_timezone = lambda: "UTC"
     frappe_utils.now_datetime = env.now_datetime_val
     frappe_utils.nowdate = lambda: env.now_datetime_val().date().isoformat()
+    frappe_utils.now = env.now_datetime_val
 
     MemDocument = _build_mem_document_class(env, frappe_mod)
     frappe_model_doc.Document = MemDocument
@@ -606,7 +620,7 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             return obj
         return MemDocument(copy.deepcopy(data))
 
-    def get_doc(arg1, name=None):
+    def get_doc(arg1, name=None, *, for_update=False, **kwargs):
         if isinstance(arg1, dict):
             return _wrap_ctrl_doc(arg1.get("doctype"), arg1)
         row = env.tables.get(arg1, {}).get(name)
@@ -674,7 +688,7 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             return any(_match_filters(r, filters) for r in env.tables.get(doctype, {}).values())
         return filters in env.tables.get(doctype, {})
 
-    def db_get_value(doctype, filters, fieldname="name", as_dict=False):
+    def db_get_value(doctype, filters, fieldname="name", as_dict=False, for_update=False, **kwargs):
         matches = [r for r in env.tables.get(doctype, {}).values() if _match_filters(r, filters)]
         if not matches:
             return None
@@ -697,6 +711,69 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
         params = values if isinstance(values, list | tuple) else (values,)
         q = " ".join(query.split())
         env.sql_log.append(q)
+
+        child_parent = {
+            "Sales Invoice IPC Summary": ("Sales Invoice", "ipc_summary"),
+            "Sales Invoice Advance": ("Sales Invoice", "advances"),
+            "Payment Entry Reference": ("Payment Entry", "references"),
+            "Payment Entry Deduction": ("Payment Entry", "deductions"),
+            "Journal Entry Account": ("Journal Entry", "accounts"),
+        }
+        for child_doctype, (parent_doctype, table_field) in child_parent.items():
+            if f"FROM `tab{child_doctype}`" in q:
+                parent = env.tables.get(parent_doctype, {}).get(params[0])
+                rows = [copy.deepcopy(r) for r in (parent.get(table_field) or ())] if parent else []
+                return [_DictObj(r) for r in rows] if as_dict else rows
+
+        if "FROM `tabPayment Ledger Entry` ple" in q:
+            company = params[0]
+            by_voucher = "ple.voucher_type = %s" in q and "ple.voucher_no = %s" in q
+            voucher_type = params[1] if by_voucher else None
+            voucher_no = params[2] if by_voucher else None
+            invoice_name = None if by_voucher else params[1]
+            rows = []
+            for row in env.tables.get("Payment Ledger Entry", {}).values():
+                if row.get("company") != company:
+                    continue
+                if (row.get("against_voucher_type") or "") != "Sales Invoice":
+                    continue
+                if invoice_name and (row.get("against_voucher_no") or "") != invoice_name:
+                    continue
+                if "ple.delinked = 0" in q and _cint(row.get("delinked")) != 0:
+                    continue
+                if (row.get("voucher_type") or "") not in ("Payment Entry", "Journal Entry"):
+                    continue
+                if voucher_type and row.get("voucher_type") != voucher_type:
+                    continue
+                if voucher_no and row.get("voucher_no") != voucher_no:
+                    continue
+                rows.append(_DictObj(copy.deepcopy(row)))
+            rows.sort(key=lambda r: (str(r.get("voucher_type")), str(r.get("voucher_no"))))
+            return rows if as_dict else [tuple(r.values()) for r in rows]
+
+        if "FROM `tabAdvance Payment Ledger Entry` aple" in q:
+            company = params[0]
+            by_voucher = "aple.voucher_type = %s" in q and "aple.voucher_no = %s" in q
+            voucher_type = params[1] if by_voucher else None
+            voucher_no = params[2] if by_voucher else None
+            invoice_name = params[1] if not by_voucher else None
+            rows = []
+            for row in env.tables.get("Advance Payment Ledger Entry", {}).values():
+                if row.get("company") != company:
+                    continue
+                if "aple.delinked = 0" in q and _cint(row.get("delinked")) != 0:
+                    continue
+                if by_voucher:
+                    if row.get("voucher_type") != voucher_type or row.get("voucher_no") != voucher_no:
+                        continue
+                elif (row.get("against_voucher_no") or "") != invoice_name:
+                    continue
+                if not by_voucher and (row.get("against_voucher_type") or "") != "Sales Invoice":
+                    continue
+                rows.append(_DictObj(copy.deepcopy(row)))
+            rows.sort(key=lambda r: (str(r.get("voucher_type")), str(r.get("voucher_no"))))
+            return rows if as_dict else [tuple(r.values()) for r in rows]
+
         if "FROM `tabBOQ Header`" in q:
             h = env.tables["BOQ Header"].get(params[0])
             rows = [_DictObj({"name": h["name"], "status": h.get("status")})] if h else []
@@ -768,6 +845,32 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             return rows
         if "FROM `tabStage Plan Revision Line`" in q:
             return []
+        if "FROM `tabPayment Entry` pe" in q and "`tabPayment Entry Reference` ref" in q:
+            invoice_name = params[0]
+            rows = []
+            for pe in env.tables.get("Payment Entry", {}).values():
+                if _cint(pe.get("docstatus")) != 1:
+                    continue
+                for ref in pe.get("references") or ():
+                    if (ref.get("reference_doctype") or "") == "Sales Invoice" and (
+                        ref.get("reference_name") or ""
+                    ) == invoice_name:
+                        rows.append(_DictObj({"name": pe["name"]}))
+                        break
+            return rows
+        if "FROM `tabJournal Entry` je" in q and "`tabJournal Entry Account` acc" in q:
+            invoice_name = params[0]
+            rows = []
+            for je in env.tables.get("Journal Entry", {}).values():
+                if _cint(je.get("docstatus")) != 1:
+                    continue
+                for account in je.get("accounts") or ():
+                    if (account.get("reference_type") or "") == "Sales Invoice" and (
+                        account.get("reference_name") or ""
+                    ) == invoice_name:
+                        rows.append(_DictObj({"name": je["name"]}))
+                        break
+            return rows
         if "FROM `tabProgress Measurement Line` line" in q:
             hdr = params[0]
             rows = []
@@ -811,6 +914,20 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
                 )
             )
             return rows
+        if "FOR UPDATE NOWAIT" in q and q.startswith("SELECT name FROM `tabPayment Entry`"):
+            r = env.tables["Payment Entry"].get(params[0])
+            row = _DictObj({"name": r["name"]}) if r else None
+            return ([row] if as_dict else [(row["name"],)]) if row else []
+        if "FOR UPDATE NOWAIT" in q and q.startswith("SELECT name FROM `tabJournal Entry`"):
+            r = env.tables["Journal Entry"].get(params[0])
+            row = _DictObj({"name": r["name"]}) if r else None
+            return ([row] if as_dict else [(row["name"],)]) if row else []
+        if "FOR UPDATE NOWAIT" in q and "FROM `tabSales Invoice`" in q:
+            r = env.tables["Sales Invoice"].get(params[0])
+            if not r:
+                return []
+            row = _DictObj({"name": r["name"]})
+            return [row] if as_dict else [(row["name"],)]
         if "FOR UPDATE NOWAIT" in q and "FROM `tabIPC Contract Certificate`" in q:
             r = env.tables["IPC Contract Certificate"].get(params[0])
             if not r:
@@ -859,6 +976,53 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             else:
                 rows.sort(key=lambda r: (_cint(r.get("sequence_no")), r.get("name")))
             return rows
+        if q.startswith("SELECT `name` FROM `tab") and "FOR UPDATE NOWAIT" in q:
+            doctype = q.split("FROM `tab", 1)[1].split("`", 1)[0]
+            r = env.tables.get(doctype, {}).get(params[0])
+            if not r:
+                return []
+            row = _DictObj({"name": r["name"]})
+            return [row] if as_dict else [(row["name"],)]
+        if (
+            q.startswith("SELECT `name` FROM `tabContract Bank Guarantee`")
+            and "`bank_credit_facility` = %s" in q
+        ):
+            rows = sorted(
+                [
+                    _DictObj({"name": r["name"]})
+                    for r in env.tables.get("Contract Bank Guarantee", {}).values()
+                    if r.get("bank_credit_facility") == params[0]
+                ],
+                key=lambda r: r.get("name") or "",
+            )
+            return rows if as_dict else [(r["name"],) for r in rows]
+        if q.startswith("SELECT") and "FROM `tabContract LG Amendment`" in q:
+            rows = sorted(
+                [copy.deepcopy(r) for r in env.tables.get("Contract LG Amendment", {}).values()],
+                key=lambda r: (str(r.get("creation") or ""), r.get("name") or ""),
+            )
+            if "WHERE `guarantee` = %s" in q:
+                rows = [r for r in rows if r.get("guarantee") == params[0]]
+            return (
+                [_DictObj(r) for r in rows]
+                if as_dict
+                else [tuple(r.values()) for r in rows]
+            )
+        if q.startswith("SELECT") and "FROM `tabContract LG Reduction Request`" in q:
+            rows = sorted(
+                [
+                    copy.deepcopy(r)
+                    for r in env.tables.get("Contract LG Reduction Request", {}).values()
+                ],
+                key=lambda r: (str(r.get("creation") or ""), r.get("name") or ""),
+            )
+            if "WHERE `guarantee` = %s" in q:
+                rows = [r for r in rows if r.get("guarantee") == params[0]]
+            return (
+                [_DictObj(r) for r in rows]
+                if as_dict
+                else [tuple(r.values()) for r in rows]
+            )
         raise AssertionError(f"Unexpected SQL in Slice 2C offline test: {q}")
 
     frappe_mod.get_doc = get_doc
@@ -866,11 +1030,17 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
     frappe_mod.get_list = get_list
     frappe_mod.get_roles = get_roles
     frappe_mod.has_permission = has_permission
+
+    def db_rollback():
+        env.rollbacks += 1
+
     frappe_mod.db = types.SimpleNamespace(
         exists=db_exists,
         get_value=db_get_value,
         set_value=db_set_value,
         sql=db_sql,
+        rollback=db_rollback,
+        before_commit=types.SimpleNamespace(add=env.before_commit_callbacks.append),
         escape=lambda v: "'" + str(v).replace("'", "''") + "'",
         table_exists=lambda dt: dt in env.tables,
         has_column=lambda dt, col: dt in ("Progress Measurement Line", "Contract Commercial Profile"),
@@ -1023,6 +1193,12 @@ def _slice2c_runtime():
         sys.modules["construction.services.ipc_engine"] = eng_mod
         services_pkg.ipc_engine = eng_mod
 
+        ded_mod = _load_pure_module(
+            "construction.services.ipc_deductions", "construction/services/ipc_deductions.py"
+        )
+        sys.modules["construction.services.ipc_deductions"] = ded_mod
+        services_pkg.ipc_deductions = ded_mod
+
         hoff_mod = _load_pure_module(
             "construction.services.ipc_handoff", "construction/services/ipc_handoff.py"
         )
@@ -1111,6 +1287,24 @@ def _slice2c_runtime():
         )
         env.controllers["Advance Recovery Policy"] = adv_ctrl.AdvanceRecoveryPolicy
 
+        cut_ctrl = _load_pure_module(
+            "construction.construction.doctype.contract_deduction_cutover.contract_deduction_cutover",
+            "construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.py",
+        )
+        sys.modules[
+            "construction.construction.doctype.contract_deduction_cutover.contract_deduction_cutover"
+        ] = cut_ctrl
+        env.controllers["Contract Deduction Cutover"] = cut_ctrl.ContractDeductionCutover
+
+        carry_ctrl = _load_pure_module(
+            "construction.construction.doctype.ipc_negative_supply_carry.ipc_negative_supply_carry",
+            "construction/construction/doctype/ipc_negative_supply_carry/ipc_negative_supply_carry.py",
+        )
+        sys.modules[
+            "construction.construction.doctype.ipc_negative_supply_carry.ipc_negative_supply_carry"
+        ] = carry_ctrl
+        env.controllers["IPC Negative Supply Carry"] = carry_ctrl.IPCNegativeSupplyCarry
+
         env.si_hooks = {
             "validate": bridge_mod.validate_sales_invoice,
             "on_update": bridge_mod.on_update_sales_invoice,
@@ -1124,6 +1318,7 @@ def _slice2c_runtime():
             env=env,
             frappe=frappe_mod,
             ipc_engine=eng_mod,
+            ipc_deductions=ded_mod,
             ipc_service=svc_mod,
             ipc_adjustment_service=adj_svc_mod,
             ipc_workbench=wb_mod,
@@ -1138,6 +1333,15 @@ def _slice2c_runtime():
             sys.modules.pop(mod_name, None)
 
 
+def _verify_finance(rt, doctype: str, name: str):
+    previous = rt.frappe.session.user
+    rt.frappe.session.user = "finance@test.local"
+    try:
+        return rt.ipc_service.verify_ipc_finance(doctype, name)
+    finally:
+        rt.frappe.session.user = previous
+
+
 def _seed_roles_and_master(env: _InMemorySlice2CEnv):
     env.add_user("qs@test.local", ["QS Engineer"], full_name="Omar QS")
     env.add_user("pm@test.local", ["Project Manager"], full_name="Youssef PM")
@@ -1146,7 +1350,16 @@ def _seed_roles_and_master(env: _InMemorySlice2CEnv):
     env.add_user("comm@test.local", ["Contracts Manager"], full_name="Karim Contracts")
     env.add_user("owner@test.local", ["Construction Owner"], full_name="Tarek Owner")
 
-    env.insert_raw("Company", {"name": "NM Contracting", "company_name_ar": "شركة المقاولات"})
+    env.insert_raw(
+        "Company",
+        {
+            "name": "NM Contracting",
+            "company_name_ar": "شركة المقاولات",
+            "default_currency": "EGP",
+            "reconciliation_takes_effect_on": "Oldest Of Invoice Or Advance",
+            "book_advance_payments_in_separate_party_account": 0,
+        },
+    )
     env.insert_raw(
         "Customer",
         {
@@ -1270,6 +1483,10 @@ def _seed_standalone_boq_and_ipc1(rt, *, negative_ipc_invoicing_enabled: int = 0
         "2026-01-01",
         items_payload=[{"boq_item": "ITEM-ST-1", "current_certified_cum_qty": 10}],
     )
+    assert Decimal(str(ipc0.items[0].system_calculated_qty)) == Decimal("10")
+    assert Decimal(str(ipc0.items[0].owner_certified_qty)) == Decimal("10")
+    assert Decimal(str(ipc0.items[0].approved_qty)) == Decimal("10")
+    assert Decimal(str(ipc0.items[0].variance_owner_system_qty)) == Decimal("0")
     env.add_private_pdf("IPC Calculation", ipc0.name, "open.pdf", b"%PDF-1.4\nopen")
     rt.frappe.session.user = "finance@test.local"
     svc.verify_opening_baseline_finance(ipc0.name)
@@ -1324,7 +1541,9 @@ def _seed_standalone_boq_and_ipc1(rt, *, negative_ipc_invoicing_enabled: int = 0
     ipc1 = svc.prepare_ipc_calculation("BOQ-ST", "2026-01-02", "2026-02-28", cutoff_date="2026-02-28")
     env.add_private_pdf("IPC Calculation", ipc1.name, "ipc1.pdf", b"%PDF-1.4\nipc1")
     svc.submit_ipc_for_certification(ipc1.name)
+    _verify_finance(rt, "IPC Calculation", ipc1.name)
     rt.frappe.session.user = "pm@test.local"
+    _verify_finance(rt, "IPC Calculation", ipc1.name)
     svc.record_consultant_certification(
         ipc1.name,
         owner_ipc_reference="OWN-ST-1",
@@ -1361,6 +1580,7 @@ def _seed_standalone_boq_and_ipc1(rt, *, negative_ipc_invoicing_enabled: int = 0
         net_override_reason="Apply Regime B VAT, WHT, advance recovery & retention",
     )
     rt.frappe.session.user = "comm@test.local"
+    _verify_finance(rt, "IPC Calculation", ipc1.name)
     ipc1 = svc.approve_ipc_commercial(ipc1.name)
     return {"ipc0": ipc0, "ipc1": ipc1}
 
@@ -1554,7 +1774,9 @@ def _seed_contract_boq_and_ipcc1(rt) -> dict:
     )
     env.add_private_pdf("IPC Contract Certificate", ipcc1.name, "ct1.pdf", b"%PDF-1.4\nct1")
     svc.submit_contract_certificate(ipcc1.name)
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     rt.frappe.session.user = "pm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     svc.record_contract_consultant_certification(
         ipcc1.name,
         owner_ipc_reference="OWN-CT-1",
@@ -1585,7 +1807,9 @@ def _seed_contract_boq_and_ipcc1(rt) -> dict:
         net_override_reason_code="CONTRACT_DEDUCTIONS",
         net_override_reason="Apply Regime A VAT, advance recovery & retention",
     )
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     rt.frappe.session.user = "comm@test.local"
+    _verify_finance(rt, "IPC Contract Certificate", ipcc1.name)
     ipcc1 = svc.approve_contract_certificate_commercial(ipcc1.name)
     return {"ipcc0": ipcc0, "ipcc1": ipcc1}
 
@@ -2072,6 +2296,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env_file = rt.env.add_private_pdf("IPC Calculation", ipc2.name, "ipc2.pdf", b"%PDF-1.4\nipc2")
             svc.submit_ipc_for_certification(ipc2.name)
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc2.name)
             ipc2 = svc.record_consultant_certification(
                 ipc2.name,
                 owner_ipc_reference="OWN-ST-2",
@@ -2113,6 +2338,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             rt.frappe.session.user = "comm@test.local"
             svc.record_negative_reconciliation_stamp(ipc2.name, "Commercial")
             rt.frappe.session.user = "owner@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc2.name)
             ipc2 = svc.approve_ipc_commercial(ipc2.name)
 
             rt.frappe.session.user = "finance@test.local"
@@ -2560,6 +2786,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "f12_1.pdf", b"%PDF-1.4\nf12_1")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-F12-1",
@@ -2576,6 +2803,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 net_override_reason="Standard 1% initial retention held",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
             self.assertEqual(Decimal(str(ipc1.items[0].current_certified_cum_qty)), Decimal("100"))
 
@@ -2841,6 +3069,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "f3_1.pdf", b"%PDF-1.4\nf3_1")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-F3-1",
@@ -2862,6 +3091,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 net_override_reason="Period 1 deductions",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
             ipc1_hash = ipc1.approved_snapshot_sha256
 
@@ -2912,6 +3142,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc2.name, "f3_2.pdf", b"%PDF-1.4\nf3_2")
             svc.submit_ipc_for_certification(ipc2.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc2.name)
             svc.record_consultant_certification(
                 ipc2.name,
                 owner_ipc_reference="OWN-F3-2",
@@ -2933,6 +3164,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 net_override_reason="Period 2 deductions",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc2.name)
             ipc2 = svc.approve_ipc_commercial(ipc2.name)
             ipc2_hash = ipc2.approved_snapshot_sha256
 
@@ -3047,6 +3279,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             rt.frappe.session.user = "qs@test.local"
             svc.submit_ipc_for_certification(ipc3.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc3.name)
             svc.record_consultant_certification(
                 ipc3.name,
                 owner_ipc_reference="OWN-F3-3",
@@ -3068,6 +3301,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 net_override_reason="Period 3 deductions",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc3.name)
             ipc3 = svc.approve_ipc_commercial(ipc3.name)
 
             env.insert_raw(
@@ -3133,6 +3367,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Contract Certificate", ipcc2.name, "ct2.pdf", b"%PDF-1.4\nct2")
             svc.submit_contract_certificate(ipcc2.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Contract Certificate", ipcc2.name)
             svc.record_contract_consultant_certification(
                 ipcc2.name,
                 owner_ipc_reference="OWN-CT-2",
@@ -3164,6 +3399,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 net_override_reason="Period 2 deductions",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Contract Certificate", ipcc2.name)
             ipcc2 = svc.approve_contract_certificate_commercial(ipcc2.name)
             # Cum after IPCC-002: BOQ-SA = 40 (40,000), BOQ-TA = 15 (7,500), total = 47,500;
             # Advance recovered = 3750 + 1500 = 5250 -> remaining = 14750; Initial Ret = 1250 + 500 = 1750
@@ -3330,6 +3566,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "stk1.pdf", b"%PDF-1.4\nstk1")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-STK-1",
@@ -3337,6 +3574,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 consultant_certified_date="2026-03-01",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
             ipc1_hash = ipc1.approved_snapshot_sha256
             self.assertEqual(Decimal(str(ipc1.cumulative_net_certified_work)), Decimal("1000"))
@@ -3529,6 +3767,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "stk2.pdf", b"%PDF-1.4\nstk2")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-STK-2",
@@ -3536,6 +3775,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 consultant_certified_date="2026-03-01",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
 
             # Draft THREE concurrent adjustments against baseline 100 BEFORE any is approved
@@ -3881,6 +4121,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "cash1.pdf", b"%PDF-1.4\ncash1")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-CASH-1",
@@ -3888,6 +4129,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 consultant_certified_date="2026-03-01",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
             self.assertEqual(Decimal(str(ipc1.approved_net_payable)), Decimal("1000"))
 
@@ -4228,6 +4470,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
             env.add_private_pdf("IPC Calculation", ipc1.name, "cash2.pdf", b"%PDF-1.4\ncash2")
             svc.submit_ipc_for_certification(ipc1.name)
             rt.frappe.session.user = "pm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             svc.record_consultant_certification(
                 ipc1.name,
                 owner_ipc_reference="OWN-CASH-2",
@@ -4235,6 +4478,7 @@ class TestSlice2CIpcAdjustmentAndSupersessionOffline(unittest.TestCase):
                 consultant_certified_date="2026-03-01",
             )
             rt.frappe.session.user = "comm@test.local"
+            _verify_finance(rt, "IPC Calculation", ipc1.name)
             ipc1 = svc.approve_ipc_commercial(ipc1.name)
 
             rt.frappe.session.user = "qs@test.local"

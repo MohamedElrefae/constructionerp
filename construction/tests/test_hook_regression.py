@@ -43,9 +43,27 @@ class TestBOQHookRegression(FrappeTestCase):
         )
         for event_name, handler in (
             ("on_update", "construction.services.ipc_invoice_bridge.on_update_sales_invoice"),
-            ("before_submit", "construction.services.ipc_invoice_bridge.before_submit_sales_invoice"),
-            ("on_submit", "construction.services.ipc_invoice_bridge.on_submit_sales_invoice"),
-            ("on_cancel", "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice"),
+            (
+                "before_submit",
+                [
+                    "construction.services.ipc_invoice_bridge.before_submit_sales_invoice",
+                    "construction.services.ipc_settlement.before_submit_sales_invoice_settlement",
+                ],
+            ),
+            (
+                "on_submit",
+                [
+                    "construction.services.ipc_invoice_bridge.on_submit_sales_invoice",
+                    "construction.services.ipc_settlement.on_submit_sales_invoice_settlement",
+                ],
+            ),
+            (
+                "on_cancel",
+                [
+                    "construction.services.ipc_invoice_bridge.on_cancel_sales_invoice",
+                    "construction.services.ipc_settlement.on_cancel_sales_invoice_settlement",
+                ],
+            ),
             ("on_trash", "construction.services.ipc_invoice_bridge.on_trash_sales_invoice"),
         ):
             self.assertEqual(si_hooks[event_name], handler)

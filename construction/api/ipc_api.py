@@ -56,6 +56,18 @@ def verify_opening_baseline_finance(ipc_name: str):
 
 
 @frappe.whitelist(methods=["POST"])
+def verify_ipc_finance(doctype: str, docname: str):
+    return ipc_service.verify_ipc_finance(doctype=doctype, docname=docname).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def attest_legacy_ipc_finance(doctype: str, docname: str, reference: str):
+    return ipc_service.attest_legacy_ipc_finance(
+        doctype=doctype, docname=docname, reference=reference
+    ).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
 def lock_opening_baseline_ipc(ipc_name: str):
     return ipc_service.lock_opening_baseline_ipc(ipc_name=ipc_name).as_dict()
 
@@ -68,6 +80,10 @@ def prepare_ipc_calculation(
     cutoff_date: str | None = None,
     committee_caps: str | dict | None = None,
     cap_at_contract_qty: int = 0,
+    deduction_inputs: str | list | dict | None = None,
+    deduction_overrides: str | list | dict | None = None,
+    enforced_exceptions: str | list | None = None,
+    vat_segments: str | list | None = None,
 ):
     return ipc_service.prepare_ipc_calculation(
         boq_header=boq_header,
@@ -76,6 +92,10 @@ def prepare_ipc_calculation(
         cutoff_date=cutoff_date,
         committee_caps=_parse_json_arg(committee_caps),
         cap_at_contract_qty=bool(int(cap_at_contract_qty or 0)),
+        deduction_inputs=_parse_json_arg(deduction_inputs),
+        deduction_overrides=_parse_json_arg(deduction_overrides),
+        enforced_exceptions=_parse_json_arg(enforced_exceptions),
+        vat_segments=_parse_json_arg(vat_segments),
     ).as_dict()
 
 
@@ -84,11 +104,17 @@ def refresh_draft_ipc(
     ipc_name: str,
     committee_caps: str | dict | None = None,
     cap_at_contract_qty: int = 0,
+    deduction_inputs: str | list | dict | None = None,
+    deduction_overrides: str | list | dict | None = None,
+    enforced_exceptions: str | list | None = None,
 ):
     return ipc_service.refresh_draft_ipc(
         ipc_name=ipc_name,
         committee_caps=_parse_json_arg(committee_caps),
         cap_at_contract_qty=bool(int(cap_at_contract_qty or 0)),
+        deduction_inputs=_parse_json_arg(deduction_inputs),
+        deduction_overrides=_parse_json_arg(deduction_overrides),
+        enforced_exceptions=_parse_json_arg(enforced_exceptions),
     ).as_dict()
 
 
@@ -105,9 +131,13 @@ def return_ipc_to_draft(ipc_name: str, reason: str):
 @frappe.whitelist(methods=["POST"])
 def record_consultant_certification(
     ipc_name: str,
-    owner_ipc_reference: str,
-    owner_ipc_document: str,
-    consultant_certified_date: str,
+    certification_basis: str | None = None,
+    owner_ipc_reference: str | None = None,
+    owner_ipc_document: str | None = None,
+    consultant_certified_date: str | None = None,
+    external_certifier_name: str | None = None,
+    external_certifier_role: str | None = None,
+    external_certification_channel: str | None = None,
     item_overrides: str | list | None = None,
     summary_overrides: str | list | None = None,
     net_override_reason_code: str | None = None,
@@ -115,9 +145,13 @@ def record_consultant_certification(
 ):
     return ipc_service.record_consultant_certification(
         ipc_name=ipc_name,
+        certification_basis=certification_basis,
         owner_ipc_reference=owner_ipc_reference,
         owner_ipc_document=owner_ipc_document,
         consultant_certified_date=consultant_certified_date,
+        external_certifier_name=external_certifier_name,
+        external_certifier_role=external_certifier_role,
+        external_certification_channel=external_certification_channel,
         item_overrides=_parse_json_arg(item_overrides),
         summary_overrides=_parse_json_arg(summary_overrides),
         net_override_reason_code=net_override_reason_code,
@@ -187,6 +221,10 @@ def prepare_contract_certificate(
     cap_at_contract_qty: int = 0,
     lead_boq_header: str | None = None,
     contract_reference: str | None = None,
+    deduction_inputs: str | list | dict | None = None,
+    deduction_overrides: str | list | dict | None = None,
+    enforced_exceptions: str | list | None = None,
+    vat_segments: str | list | None = None,
 ):
     return ipc_service.prepare_contract_certificate(
         boq_headers=_parse_json_arg(boq_headers) or [],
@@ -197,6 +235,10 @@ def prepare_contract_certificate(
         cap_at_contract_qty=bool(int(cap_at_contract_qty or 0)),
         lead_boq_header=lead_boq_header,
         contract_reference=contract_reference,
+        deduction_inputs=_parse_json_arg(deduction_inputs),
+        deduction_overrides=_parse_json_arg(deduction_overrides),
+        enforced_exceptions=_parse_json_arg(enforced_exceptions),
+        vat_segments=_parse_json_arg(vat_segments),
     ).as_dict()
 
 
@@ -213,9 +255,13 @@ def return_contract_certificate_to_draft(cert_name: str, reason: str):
 @frappe.whitelist(methods=["POST"])
 def record_contract_consultant_certification(
     cert_name: str,
-    owner_ipc_reference: str,
-    owner_ipc_document: str,
-    consultant_certified_date: str,
+    certification_basis: str | None = None,
+    owner_ipc_reference: str | None = None,
+    owner_ipc_document: str | None = None,
+    consultant_certified_date: str | None = None,
+    external_certifier_name: str | None = None,
+    external_certifier_role: str | None = None,
+    external_certification_channel: str | None = None,
     item_overrides_by_header: str | dict | None = None,
     summary_overrides: str | list | None = None,
     net_override_reason_code: str | None = None,
@@ -223,9 +269,13 @@ def record_contract_consultant_certification(
 ):
     return ipc_service.record_contract_consultant_certification(
         cert_name=cert_name,
+        certification_basis=certification_basis,
         owner_ipc_reference=owner_ipc_reference,
         owner_ipc_document=owner_ipc_document,
         consultant_certified_date=consultant_certified_date,
+        external_certifier_name=external_certifier_name,
+        external_certifier_role=external_certifier_role,
+        external_certification_channel=external_certification_channel,
         item_overrides_by_header=_parse_json_arg(item_overrides_by_header),
         summary_overrides=_parse_json_arg(summary_overrides),
         net_override_reason_code=net_override_reason_code,
@@ -286,6 +336,9 @@ def save_ipc_workbench_overrides(
     summary_overrides: str | list | None = None,
     net_override_reason_code: str | None = None,
     net_override_reason: str | None = None,
+    deduction_inputs: str | list | dict | None = None,
+    deduction_overrides: str | list | dict | None = None,
+    enforced_exceptions: str | list | None = None,
 ):
     from construction.services import ipc_workbench
 
@@ -296,6 +349,9 @@ def save_ipc_workbench_overrides(
         summary_overrides=_parse_json_arg(summary_overrides),
         net_override_reason_code=net_override_reason_code,
         net_override_reason=net_override_reason,
+        deduction_inputs=_parse_json_arg(deduction_inputs),
+        deduction_overrides=_parse_json_arg(deduction_overrides),
+        enforced_exceptions=_parse_json_arg(enforced_exceptions),
     )
 
 
@@ -358,3 +414,106 @@ def get_ipc_register_report(filters: str | dict | None = None):
     from construction.services import ipc_register
 
     return ipc_register.get_ipc_register_report_payload(filters=_parse_json_arg(filters) or {})
+
+
+@frappe.whitelist(methods=["POST"])
+def record_deduction_cutover(
+    profile_name: str,
+    cutover_reference: str,
+    cutover_date: str,
+    source_mode: str = "Legacy Summary",
+    openings: str | list | None = None,
+    legacy_total=None,
+):
+    return ipc_service.record_deduction_cutover(
+        profile_name=profile_name,
+        cutover_reference=cutover_reference,
+        cutover_date=cutover_date,
+        source_mode=source_mode,
+        openings=_parse_json_arg(openings),
+        legacy_total=legacy_total,
+    ).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def verify_deduction_cutover(cutover_name: str, reference_shadow: str | list | None = None):
+    return ipc_service.verify_deduction_cutover(
+        cutover_name=cutover_name, reference_shadow=_parse_json_arg(reference_shadow)
+    ).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def attempt_assisted_deduction_activation(
+    profile_name: str,
+    cutover_name: str | None = None,
+    reference_shadow: str | list | None = None,
+):
+    return ipc_service.attempt_assisted_deduction_activation(
+        profile_name=profile_name,
+        cutover_name=cutover_name,
+        reference_shadow=_parse_json_arg(reference_shadow),
+    )
+
+
+@frappe.whitelist(methods=["POST"])
+def record_finance_vat_review(
+    profile_name: str,
+    vat_segments: str | list | None = None,
+    reference: str = "",
+    vat_regime: str | None = None,
+    vat_rate_pct=None,
+    prices_include_vat=None,
+    vat_withholding_applies=None,
+    vat_withholding_regime: str | None = None,
+    tax_withholding_pct=None,
+    effective_from: str | None = None,
+    effective_to: str | None = None,
+):
+    return ipc_service.record_finance_vat_review(
+        profile_name=profile_name,
+        vat_segments=_parse_json_arg(vat_segments),
+        reference=reference,
+        vat_regime=vat_regime,
+        vat_rate_pct=vat_rate_pct,
+        prices_include_vat=prices_include_vat,
+        vat_withholding_applies=vat_withholding_applies,
+        vat_withholding_regime=vat_withholding_regime,
+        tax_withholding_pct=tax_withholding_pct,
+        effective_from=effective_from,
+        effective_to=effective_to,
+    ).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def record_deduction_exception(
+    profile_name: str,
+    rule_code: str,
+    period_start: str,
+    period_end: str,
+    system_cum_amount,
+    approved_cum_amount,
+    reference: str,
+    supporting_evidence: str,
+):
+    return ipc_service.record_deduction_exception(
+        profile_name=profile_name,
+        rule_code=rule_code,
+        period_start=period_start,
+        period_end=period_end,
+        system_cum_amount=system_cum_amount,
+        approved_cum_amount=approved_cum_amount,
+        reference=reference,
+        supporting_evidence=supporting_evidence,
+    ).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def recover_to_manual_mode(profile_name: str, reason: str):
+    return ipc_service.recover_to_manual_mode(profile_name=profile_name, reason=reason).as_dict()
+
+
+@frappe.whitelist(methods=["POST"])
+def clone_deduction_template(profile_name: str, template_name: str):
+    return ipc_service.clone_deduction_template(
+        profile_name=profile_name, template_name=template_name
+    ).as_dict()

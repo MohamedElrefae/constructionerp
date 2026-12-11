@@ -1,0 +1,277 @@
+{
+ "doctype": "DocType",
+ "name": "Contract LG Reduction Request",
+ "module": "construction",
+ "custom": 0,
+ "autoname": "naming_series:",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 0,
+ "allow_rename": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "naming_series",
+  "guarantee",
+  "company",
+  "project",
+  "currency",
+  "status",
+  "certificate_type",
+  "certificate",
+  "section_terms",
+  "remaining_principal",
+  "required_cover",
+  "eligible_recoveries",
+  "outstanding_requests",
+  "requested_amount",
+  "endorsed_amount",
+  "section_evidence",
+  "bank_request_reference",
+  "evidence_reference",
+  "effective_date",
+  "last_event",
+  "bank_reference",
+  "section_audit",
+  "prepared_by",
+  "prepared_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "CLGR-.#####",
+   "default": "CLGR-.#####",
+   "reqd": 1
+  },
+  {
+   "fieldname": "guarantee",
+   "fieldtype": "Link",
+   "label": "Contract Bank Guarantee",
+   "options": "Contract Bank Guarantee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Requested\nBank Endorsed\nPartially Endorsed\nRejected\nCancelled",
+   "default": "Requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "certificate_type",
+   "fieldtype": "Link",
+   "label": "Certificate Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "certificate",
+   "fieldtype": "Dynamic Link",
+   "label": "Certificate",
+   "options": "certificate_type"
+  },
+  {
+   "fieldname": "section_terms",
+   "fieldtype": "Section Break",
+   "label": "Written Reduction Terms"
+  },
+  {
+   "fieldname": "remaining_principal",
+   "fieldtype": "Currency",
+   "label": "Remaining Advance Principal",
+   "read_only": 1
+  },
+  {
+   "fieldname": "required_cover",
+   "fieldtype": "Currency",
+   "label": "Required Cover on Remaining Principal",
+   "read_only": 1
+  },
+  {
+   "fieldname": "eligible_recoveries",
+   "fieldtype": "Currency",
+   "label": "Eligible Unapplied Recoveries",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outstanding_requests",
+   "fieldtype": "Currency",
+   "label": "Outstanding Requests",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_amount",
+   "fieldtype": "Currency",
+   "label": "Requested Reduction",
+   "read_only": 1
+  },
+  {
+   "fieldname": "endorsed_amount",
+   "fieldtype": "Currency",
+   "label": "Bank Endorsed Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_evidence",
+   "fieldtype": "Section Break",
+   "label": "Evidence"
+  },
+  {
+   "fieldname": "bank_request_reference",
+   "fieldtype": "Data",
+   "label": "Bank Request Reference"
+  },
+  {
+   "fieldname": "evidence_reference",
+   "fieldtype": "Data",
+   "label": "Evidence Reference"
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective Date"
+  },
+  {
+   "fieldname": "last_event",
+   "fieldtype": "Link",
+   "label": "Last Endorsement Event",
+   "options": "Contract LG Amendment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bank_reference",
+   "fieldtype": "Data",
+   "label": "Last Bank Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_audit",
+   "fieldtype": "Section Break",
+   "label": "Audit"
+  },
+  {
+   "fieldname": "prepared_by",
+   "fieldtype": "Link",
+   "label": "Prepared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prepared_on",
+   "fieldtype": "Datetime",
+   "label": "Prepared On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant",
+   "share": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "QS Engineer",
+   "share": 1
+  }
+ ],
+ "modified": "2026-12-10 00:00:00.000000"
+}

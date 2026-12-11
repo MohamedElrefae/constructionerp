@@ -34,6 +34,12 @@
       "review_gate": {
         "combined_qualification_id": "foundation-local-phased-2026-10-18",
         "combined_qualification_sha256": "5acf5ee374628851cd45a968e18470e5f10518ed5d7dd3aad2063cb8f0d32441",
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_settlement_lifecycle": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement lifecycle dispatch, posted-ledger/FX handling, cumulative advance and current-read locking changes in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3b": {
+          "scope": "Mechanical digest refresh after the Slice 3B deduction schedule UI cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
         "parent_review_id": "root-five-docperm-final-source-review-2026-10-18",
@@ -75,7 +81,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
         }
       ],
       "permission_record": {
@@ -86,6 +92,24 @@
       "review_gate": {
         "combined_qualification_id": "foundation-local-phased-2026-10-18",
         "combined_qualification_sha256": "5acf5ee374628851cd45a968e18470e5f10518ed5d7dd3aad2063cb8f0d32441",
+        "mechanical_reseal_2026_12_09_ipc_slice_3a": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement guard additions in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_final_review": {
+          "scope": "Mechanical digest refresh after final Slice 3A APLE-linkage, evidence and locking corrections in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_settlement_lifecycle": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement lifecycle dispatch, posted-ledger/FX handling, cumulative advance and current-read locking changes in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3b": {
+          "scope": "Mechanical digest refresh after the Slice 3B deduction schedule UI cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-one held-fund Journal Entry guard and treasury DocType JS registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
         "parent_review_id": "root-five-docperm-final-source-review-2026-10-18",
@@ -262,7 +286,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "17ae20559209d33120aa3bfeaa3d6d2186746ee699bb22d83a3087b23c49c9c3"
+        "reviewed_source_manifest_sha256": "07c6108d9bbc5ceff03a21dba3396fd701b68bf575cd71f31ca2a19d7c837320"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -311,6 +335,12 @@
       "review_gate": {
         "combined_qualification_id": "foundation-local-phased-2026-10-18",
         "combined_qualification_sha256": "5acf5ee374628851cd45a968e18470e5f10518ed5d7dd3aad2063cb8f0d32441",
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_settlement_lifecycle": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement lifecycle dispatch, posted-ledger/FX handling, cumulative advance and current-read locking changes in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3b": {
+          "scope": "Mechanical digest refresh after the Slice 3B deduction schedule UI cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
         "parent_review_id": "root-five-docperm-final-source-review-2026-10-18",
@@ -348,7 +378,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
         }
       ],
       "permission_record": {
@@ -359,6 +389,24 @@
       "review_gate": {
         "combined_qualification_id": "foundation-local-phased-2026-10-18",
         "combined_qualification_sha256": "5acf5ee374628851cd45a968e18470e5f10518ed5d7dd3aad2063cb8f0d32441",
+        "mechanical_reseal_2026_12_09_ipc_slice_3a": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement guard additions in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_final_review": {
+          "scope": "Mechanical digest refresh after final Slice 3A APLE-linkage, evidence and locking corrections in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_settlement_lifecycle": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement lifecycle dispatch, posted-ledger/FX handling, cumulative advance and current-read locking changes in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3b": {
+          "scope": "Mechanical digest refresh after the Slice 3B deduction schedule UI cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-one held-fund Journal Entry guard and treasury DocType JS registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
         "parent_review_id": "root-five-docperm-final-source-review-2026-10-18",
@@ -535,7 +583,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "2b0263e9467740be2ca6b89798efc3510a1d6582c8dfca23ac290c02ab57b7ad"
+        "reviewed_source_manifest_sha256": "688b951aba0addb061c5f163de6854c478332bb3718e756d4d8fee743a5c44dd"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -573,7 +621,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "bb63f32729d286a4ca07e060d60c46d0e28db5067ddf83db78338d73238545eb"
+          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -592,6 +640,24 @@
       "review_gate": {
         "combined_qualification_id": "foundation-local-phased-2026-10-18",
         "combined_qualification_sha256": "5acf5ee374628851cd45a968e18470e5f10518ed5d7dd3aad2063cb8f0d32441",
+        "mechanical_reseal_2026_12_09_ipc_slice_3a": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement guard additions in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_final_review": {
+          "scope": "Mechanical digest refresh after final Slice 3A APLE-linkage, evidence and locking corrections in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_09_ipc_slice_3a_settlement_lifecycle": {
+          "scope": "Mechanical digest refresh after Slice 3A settlement lifecycle dispatch, posted-ledger/FX handling, cumulative advance and current-read locking changes in construction/hooks.py and construction/services/ipc_settlement.py; not an independent security review and no finding/decision change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3b": {
+          "scope": "Mechanical digest refresh after the Slice 3B deduction schedule UI cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-one held-fund Journal Entry guard and treasury DocType JS registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
+          "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
         "parent_review_id": "root-five-docperm-final-source-review-2026-10-18",
@@ -782,7 +848,7 @@
           },
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "d857c78fcfe7b16ec3556e8dcbc04e5a86f3dbe0ba2f35e78aedae4811b55901"
+        "reviewed_source_manifest_sha256": "fdaa1873ea20fd96bafdbaa75af8e8d68aae409de564c03c7e25d5f41559c9cd"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

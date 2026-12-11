@@ -37,12 +37,32 @@ SERVER_CONTROLLED_FIELDS = (
     "commercial_approval_time",
     "finance_verified_by",
     "finance_verified_on",
+    "finance_verification_hash",
+    "finance_attested_by",
+    "finance_attested_on",
+    "finance_attested_snapshot_sha256",
+    "finance_attestation_reference",
+    "certification_basis",
+    "external_certifier_name",
+    "external_certifier_role",
+    "external_certification_channel",
     "closing_advance_balance_snapshot",
     "closing_initial_retention_balance_snapshot",
     "closing_final_retention_balance_snapshot",
     "closing_balances_snapshotted",
     "applied_adjustment_names_json",
     "approved_snapshot_sha256",
+    "deduction_engine_version",
+    "deduction_calculation_mode_snapshot",
+    "deduction_schedule_hash",
+    "deduction_schedule_snapshot",
+    "deduction_parity_status",
+    "taxable_base_period_snapshot",
+    "taxable_base_cum_snapshot",
+    "tax_withholding_pct_snapshot",
+    "negative_supply_route",
+    "negative_supply_carry",
+    "deduction_lines",
 )
 
 
@@ -62,6 +82,7 @@ class IPCContractCertificate(Document):
 
         self._enforce_terminal_immutability(guard_active, invoicing_guard_active=invoicing_guard_active)
         self._enforce_server_controlled_fields(guard_active)
+        self._enforce_protected_children(guard_active)
         self._validate_context_and_members()
         self._validate_opening_baseline_invariants()
 
@@ -91,7 +112,7 @@ class IPCContractCertificate(Document):
                 enforce_invoicing_only_update(
                     self,
                     prev,
-                    child_tables=("members", "financial_summary"),
+                    child_tables=("members", "financial_summary", "deduction_lines"),
                 )
                 return
             if (
@@ -105,7 +126,7 @@ class IPCContractCertificate(Document):
                 enforce_supersession_only_update(
                     self,
                     prev,
-                    child_tables=("members", "financial_summary", "invoice_link_audit"),
+                    child_tables=("members", "financial_summary", "deduction_lines", "invoice_link_audit"),
                     superseded_by_field="superseded_by_certificate",
                 )
                 return
@@ -120,6 +141,7 @@ class IPCContractCertificate(Document):
         if guard_active:
             return
         from construction.services.ipc_engine import ZERO, to_decimal
+        from construction.services.ipc_service import assert_derived_totals_unchanged
 
         currency_snapshot_fields = (
             "closing_advance_balance_snapshot",
@@ -147,6 +169,15 @@ class IPCContractCertificate(Document):
                 "commercial_approval_time",
                 "finance_verified_by",
                 "finance_verified_on",
+                "finance_verification_hash",
+                "finance_attested_by",
+                "finance_attested_on",
+                "finance_attested_snapshot_sha256",
+                "finance_attestation_reference",
+                "certification_basis",
+                "external_certifier_name",
+                "external_certifier_role",
+                "external_certification_channel",
                 "applied_adjustment_names_json",
                 "approved_snapshot_sha256",
                 "supersedes_certificate",
@@ -173,6 +204,7 @@ class IPCContractCertificate(Document):
                     ),
                     frappe.ValidationError,
                 )
+            assert_derived_totals_unchanged(self, None)
             return
 
         prev = self.get_doc_before_save()
@@ -197,6 +229,29 @@ class IPCContractCertificate(Document):
                 _("Is Opening Baseline cannot be changed after creation."),
                 frappe.ValidationError,
             )
+        assert_derived_totals_unchanged(self, prev)
+
+    def _enforce_protected_children(self, guard_active: bool):
+        if guard_active or self.is_new():
+            return
+        prev = self.get_doc_before_save()
+        if not prev:
+            return
+        from construction.services.ipc_service import enforce_protected_child_fields
+
+        enforce_protected_child_fields(
+            self,
+            prev,
+            item_field="members",
+            summary_field="financial_summary",
+            item_key="boq_header",
+            item_fields=(
+                "ipc_calculation",
+                "cumulative_net_certified_work",
+                "period_net_certified_work",
+            ),
+            snapshot_field=None,
+        )
 
     def _validate_context_and_members(self):
         from construction.services.ipc_service import validate_contract_financial_policies
