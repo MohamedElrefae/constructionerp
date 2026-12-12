@@ -99,5 +99,18 @@ class TestBOQHookRegression(FrappeTestCase):
             [
                 "construction.services.boq_transaction_validation.validate_document",
                 "construction.services.boq_journal_project.validate_document",
+                "construction.services.ipc_settlement.validate_journal_entry",
+                "construction.services.ipc_held_fund_service.validate_held_fund_journal_entry",
+                "construction.services.ipc_bank_guarantee_service.validate_event_journal_entry",
             ],
         )
+
+    def test_journal_entry_update_after_submit_dispatch(self):
+        """Frappe must load each submitted-voucher guard as a separate handler."""
+        handlers = [
+            "construction.services.ipc_settlement.before_update_after_submit_journal_entry",
+            "construction.services.ipc_held_fund_service.before_update_after_submit_held_fund_journal_entry",
+            "construction.services.ipc_bank_guarantee_service.before_update_after_submit_event_journal_entry",
+        ]
+        events = frappe.get_hooks("doc_events", app_name="construction")
+        self.assertEqual(events["Journal Entry"]["before_update_after_submit"], handlers)

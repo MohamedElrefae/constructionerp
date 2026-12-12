@@ -45,7 +45,7 @@ PINNED_HOOK_HASHES = {
     # 2026-12-10 Slice 3C stage-two candidate: bank facility/guarantee hooks, native
     # Bank Guarantee immutability and guarantee-event Journal Entry guards. Mechanical
     # re-pin of the candidate hook source, not an independent security review.
-    "construction": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61",
+    "construction": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f",
 }
 
 # The reader's reconnect behavior was reviewed against the installed mysqlclient

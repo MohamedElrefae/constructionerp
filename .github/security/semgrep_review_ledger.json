@@ -81,7 +81,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
+          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
         }
       ],
       "permission_record": {
@@ -109,6 +109,9 @@
         },
         "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
           "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_12_journal_hook_list": {
+          "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -286,7 +289,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "07c6108d9bbc5ceff03a21dba3396fd701b68bf575cd71f31ca2a19d7c837320"
+        "reviewed_source_manifest_sha256": "0c4f043c08d0e1f94f6bef8bad7e6f73aa7a1e9b8db2b2cf2d70f5258a45950f"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -378,7 +381,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
+          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
         }
       ],
       "permission_record": {
@@ -406,6 +409,9 @@
         },
         "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
           "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_12_journal_hook_list": {
+          "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -583,7 +589,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "688b951aba0addb061c5f163de6854c478332bb3718e756d4d8fee743a5c44dd"
+        "reviewed_source_manifest_sha256": "3a4b63b74831c40f2cb330bd32289448ae79b49634bb4520a45eb06c044b9090"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -621,7 +627,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "7db84427b45c26e7b2e6015c9b692e1db8ae87c0b379ab0601339c8d3ea79f61"
+          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -657,6 +663,9 @@
         },
         "mechanical_reseal_2026_12_10_slice_3c_stage_two": {
           "scope": "Mechanical digest refresh after the Slice 3C stage-two bank facility/guarantee hooks, native Bank Guarantee immutability and guarantee-event Journal Entry guards in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_12_journal_hook_list": {
+          "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -848,7 +857,7 @@
           },
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "fdaa1873ea20fd96bafdbaa75af8e8d68aae409de564c03c7e25d5f41559c9cd"
+        "reviewed_source_manifest_sha256": "712bd7b1c98b23f26ab845921fef4d88944343c5952fdeadd4363549a359e751"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

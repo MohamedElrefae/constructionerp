@@ -366,11 +366,11 @@ doc_events = {
         ],
         # Native reconciliation updates a submitted Journal Entry through this hook;
         # ``validate`` is not executed for update-after-submit.
-        "before_update_after_submit": (
+        "before_update_after_submit": [
             "construction.services.ipc_settlement.before_update_after_submit_journal_entry",
             "construction.services.ipc_held_fund_service.before_update_after_submit_held_fund_journal_entry",
             "construction.services.ipc_bank_guarantee_service.before_update_after_submit_event_journal_entry",
-        ),
+        ],
         "before_cancel": [
             "construction.services.ipc_settlement.validate_settlement_cancellation",
             "construction.services.ipc_held_fund_service.before_cancel_held_fund_booking",
