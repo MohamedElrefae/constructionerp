@@ -434,6 +434,18 @@ class AuditRemediation20261207Tests(unittest.TestCase):
                 [("PROJ-1", "Project 1")],
             )
             self.assertEqual(len(get_list_calls), 1)
+            # Project select permission permits the scoped get_list query, and the
+            # System Manager role path stays authorized without that permission.
+            frappe_mod.has_permission = lambda dt, ptype="read", **kw: dt != "Project"
+            frappe_mod.get_roles = lambda u=None: ["System Manager"]
+            self.assertEqual(
+                blq.get_scope_projects("Project", "", "name", 0, 10, {"project": "PROJ-2"}),
+                [("PROJ-1", "Project 1")],
+            )
+            self.assertEqual(len(get_list_calls), 2)
+            frappe_mod.get_roles = lambda u=None: []
+            self.assertEqual(blq.get_scope_projects("Project", "", "name", 0, 10, {"project": "PROJ-2"}), [])
+            self.assertEqual(len(get_list_calls), 2)
 
     def test_sec_04_and_sec_10_has_scope_permission_hooks_and_department_validate(self):
         with _isolated_modules():

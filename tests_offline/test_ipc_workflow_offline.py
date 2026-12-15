@@ -52,6 +52,8 @@ _STUB_MODULE_NAMES = (
     "construction.services.feature_flags",
     "construction.services.quantity_revisions",
     "construction.services.ipc_service",
+    "construction.services.location_measurement_rules",
+    "construction.services.location_ipc_evidence",
     "construction.construction",
     "construction.construction.doctype",
     "construction.construction.doctype.ipc_calculation",
@@ -317,6 +319,13 @@ def _build_mem_document_class(env: _InMemoryFrappeEnv, frappe_mod):
                     else:
                         line["reference_rate"] = Decimal(str(raw_rate)).quantize(Decimal("0.000000000"))
                     line.setdefault("reference_rate_is_explicit", 0)
+                    # Frappe Percent columns are MariaDB NOT NULL DEFAULT 0.000000000 too.
+                    raw_ret = line.get("percent_retention")
+                    if raw_ret is None or raw_ret == "":
+                        line["percent_retention"] = Decimal("0.000000000")
+                    else:
+                        line["percent_retention"] = Decimal(str(raw_ret)).quantize(Decimal("0.000000000"))
+                    line.setdefault("retention_is_explicit", 0)
             elif dt == "IPC Calculation":
                 for row in stored.get("items") or ():
                     raw_cap = row.get("committee_cap_qty")
@@ -429,7 +438,7 @@ def _make_frappe_runtime(env: _InMemoryFrappeEnv):
             return obj
         return MemDocument(copy.deepcopy(data))
 
-    def get_doc(arg1, name=None):
+    def get_doc(arg1, name=None, *, for_update=False, **kwargs):
         if isinstance(arg1, dict):
             dt = arg1.get("doctype")
             return _wrap_ctrl_doc(dt, arg1)
@@ -492,7 +501,20 @@ def _make_frappe_runtime(env: _InMemoryFrappeEnv):
         q = " ".join(query.split())
         if "FROM `tabBOQ Header`" in q:
             h = env.tables["BOQ Header"].get(params[0])
-            rows = [_DictObj({"name": h["name"], "status": h["status"]})] if h else []
+            rows = (
+                [
+                    _DictObj(
+                        {
+                            "name": h["name"],
+                            "project": h.get("project"),
+                            "status": h.get("status"),
+                            "contract_mode": h.get("contract_mode"),
+                        }
+                    )
+                ]
+                if h
+                else []
+            )
             return rows if as_dict else [(r["name"], r["status"]) for r in rows]
         if "FROM `tabIPC Contract Certificate`" in q:
             project = params[0]
@@ -619,6 +641,7 @@ def _make_frappe_runtime(env: _InMemoryFrappeEnv):
                                 "pricing_revision_snapshot": line.get("pricing_revision_snapshot"),
                                 "location_ref": line.get("location_ref") or "",
                                 "percent_retention": line.get("percent_retention"),
+                                "retention_is_explicit": line.get("retention_is_explicit", 0),
                                 "retention_note_ref": line.get("retention_note_ref"),
                                 "reference_rate": line.get("reference_rate"),
                                 "reference_rate_is_explicit": line.get("reference_rate_is_explicit", 0),
@@ -653,6 +676,7 @@ def _make_frappe_runtime(env: _InMemoryFrappeEnv):
                 and col
                 in (
                     "percent_retention",
+                    "retention_is_explicit",
                     "retention_note_ref",
                     "reference_rate",
                     "reference_rate_is_explicit",
@@ -727,6 +751,66 @@ def _workflow_runtime():
     )
     pm_stub.resolve_reference_line = lambda doc, line, idx: None
     pm_stub.validate_supporting_evidence = lambda doc: None
+    pm_stub._has_pm_location_column = lambda: False
+    pm_stub._get_visible_accepted_target_decimal = (
+        lambda user, item, stage=None, project_location=None, pm_perm_cache=None: (Decimal("0"), False)
+    )
+    pm_stub._assert_line_baseline_current = lambda line, idx, ctx, live_prev_dec, **kwargs: None
+
+    def _resolve_line_context(doc, line, idx, *, user, allowed_nodes, locking=False):
+        item = env.tables.get("BOQ Item", {}).get(line.boq_item)
+        if not item:
+            frappe_mod.throw(f"BOQ Item {line.boq_item} missing", frappe_mod.DoesNotExistError)
+        stage_id = (line.boq_item_stage or "").strip() or None
+        stage_row = env.tables.get("BOQ Item Stage", {}).get(stage_id) if stage_id else None
+        stage_planned = float(stage_row.get("planned_qty") or 0) if stage_row else 0.0
+        basis = Decimal(str(stage_planned)) if line.entry_mode == "Percent of Stage Planned" else Decimal("0")
+        return {
+            "item": dict(item),
+            "stage_id": stage_id,
+            "stage_row": dict(stage_row) if stage_row else None,
+            "stage_planned": stage_planned,
+            "exec_node": (stage_row or item).get("execution_node") or item.get("planned_execution_node"),
+            "policy": None,
+            "policy_mode": None,
+            "project_location": None,
+            "unit": None,
+            "unit_code": "",
+            "basis": basis,
+        }
+
+    def _compute_line_values(
+        entry_mode,
+        entered_value,
+        previous_accepted_qty,
+        stage_planned_qty,
+        has_stage,
+        idx,
+        **kwargs,
+    ):
+        prev = Decimal(str(previous_accepted_qty or 0))
+        entered = Decimal(str(entered_value or 0))
+        if entry_mode == "Incremental":
+            delta = entered
+        elif entry_mode == "Cumulative":
+            delta = entered - prev
+        else:
+            delta = (entered / Decimal("100")) * Decimal(str(stage_planned_qty or 0)) - prev
+        resulting = prev + delta
+        return {
+            "raw": None,
+            "raw_decimal": None,
+            "previous_accepted_qty": prev,
+            "target_cumulative": resulting,
+            "delta": delta,
+            "resulting_cumulative_qty": resulting,
+            "is_explicit_zero": entered == 0,
+            "contributes_financially": True,
+            "legacy_path": True,
+        }
+
+    pm_stub._resolve_line_context = _resolve_line_context
+    pm_stub.compute_line_values = _compute_line_values
 
     def db_get_value_hdr(hdr):
         row = env.tables["BOQ Header"][hdr]
@@ -775,6 +859,10 @@ def _workflow_runtime():
         file_doc.get("raw_bytes") or b""
     ).hexdigest()
 
+    lm_rules_mod = _load_pure_module(
+        "construction.services.location_measurement_rules",
+        "construction/services/location_measurement_rules.py",
+    )
     sys.modules.update(
         {
             "frappe": frappe_mod,
@@ -785,6 +873,7 @@ def _workflow_runtime():
             "construction.services": services_pkg,
             "construction.services.boq_operational": boq_op_stub,
             "construction.services.progress_measurement": pm_stub,
+            "construction.services.location_measurement_rules": lm_rules_mod,
             "construction.services.boq_transactions": tx_stub,
             "construction.services.feature_flags": ff_stub,
             "construction.services.quantity_revisions": qr_stub,
@@ -2565,6 +2654,100 @@ class TestIPCWorkflowOffline(unittest.TestCase):
             m_ca3.reload()
             self.assertEqual(m_ca3.items[0].override_approver, "comm@test")
             self.assertIsNotNone(m_ca3.items[0].override_approval_time)
+
+
+def test_percent_retention_durable_presence_controls_and_db_zero_coercion():
+    """Blank vs explicit 0% survives Frappe Percent NOT NULL numeric-zero persistence."""
+    with _workflow_runtime() as rt:
+        env, frappe = rt.env, rt.frappe
+        env.insert_raw("Project", {"name": "PROJ-RET", "company": "COMP-1"})
+        env.insert_raw("BOQ Header", {"name": "BOQ-RET", "project": "PROJ-RET", "status": "Locked"})
+        for idx in (1, 2):
+            env.insert_raw(
+                "BOQ Structure",
+                {"name": f"STR-RET-{idx}", "boq_header": "BOQ-RET", "title": f"Ret {idx}"},
+            )
+            env.insert_raw(
+                "BOQ Item",
+                {
+                    "name": f"ITEM-RET-{idx}",
+                    "boq_header": "BOQ-RET",
+                    "structure": f"STR-RET-{idx}",
+                    "unit": "m3",
+                    "quantity": "100",
+                    "original_qty": "100",
+                    "contract_unit_price": "1000",
+                    "factor": "1",
+                },
+            )
+        frappe.session.user = "qs@test"
+        pm = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": "PROJ-RET",
+                "boq_header": "BOQ-RET",
+                "measurement_type": "Period Measurement",
+                "measurement_date": "2026-01-31",
+                "period_cutoff_date": "2026-01-31",
+                "lines": [
+                    {
+                        "boq_item": "ITEM-RET-1",
+                        "entry_mode": "Incremental",
+                        "entered_value": 10,
+                        "location_ref": "Loc-A",
+                        "percent_retention": "10",
+                    },
+                    {
+                        "boq_item": "ITEM-RET-2",
+                        "entry_mode": "Incremental",
+                        "entered_value": 10,
+                        "location_ref": "Loc-B",
+                    },
+                ],
+            }
+        )
+        pm.insert()
+        pm.reload()
+        # Blank line was coerced to numeric zero by the DB, but durable presence stays 0.
+        assert pm.lines[0].retention_is_explicit == 1
+        assert Decimal(str(pm.lines[0].percent_retention)) == Decimal("10")
+        assert pm.lines[1].retention_is_explicit == 0
+        assert Decimal(str(pm.lines[1].percent_retention)) == Decimal("0")
+
+        # Clearing the valid note removes explicit presence; explicit zero sets it.
+        pm.lines[0].percent_retention = None
+        pm.lines[1].percent_retention = "0"
+        pm.lines[1].retention_is_explicit = 1
+        pm.save()
+        pm.reload()
+        assert pm.lines[0].retention_is_explicit == 0
+        assert Decimal(str(pm.lines[0].percent_retention)) == Decimal("0")
+        assert pm.lines[1].retention_is_explicit == 1
+        assert Decimal(str(pm.lines[1].percent_retention)) == Decimal("0")
+
+        explicit_zero = frappe.get_doc(
+            {
+                "doctype": "Progress Measurement",
+                "project": "PROJ-RET",
+                "boq_header": "BOQ-RET",
+                "measurement_type": "Period Measurement",
+                "measurement_date": "2026-02-28",
+                "period_cutoff_date": "2026-02-28",
+                "lines": [
+                    {
+                        "boq_item": "ITEM-RET-1",
+                        "entry_mode": "Incremental",
+                        "entered_value": 5,
+                        "location_ref": "Loc-C",
+                        "percent_retention": "0",
+                    }
+                ],
+            }
+        )
+        explicit_zero.insert()
+        explicit_zero.reload()
+        assert explicit_zero.lines[0].retention_is_explicit == 1
+        assert Decimal(str(explicit_zero.lines[0].percent_retention)) == Decimal("0")
 
 
 if __name__ == "__main__":

@@ -1240,7 +1240,7 @@ class TestRound4Gates(unittest.TestCase):
         root = Path(tmp) / "bench" / "apps" / "construction"
         import shutil
 
-        for rel in tuple(g.ARTIFACT_PATHS.values()):
+        for rel in sorted(set(g.ARTIFACT_PATHS.values()) | set(g.CURRENT_SOURCE_PINS)):
             dstf = root / rel
             if rel.startswith("../"):
                 dstf.parent.mkdir(parents=True, exist_ok=True)

@@ -23,6 +23,10 @@ BOQ_CHILD_DOCTYPES = (
     "IPC Calculation",
     "IPC Contract Certificate",
     "IPC Adjustment",
+    "Project Location",
+    "Location Plan Standard",
+    "Location Unit Exception",
+    "Location Measurement Policy",
 )
 WRITE_TYPES = {"write", "create", "delete", "submit", "cancel", "amend"}
 
@@ -67,6 +71,33 @@ def _headers(doc):
                     ignore_permissions=True,
                 )
             )
+        if doc.get("original_ipc_calculation"):
+            orig_ipc_hdr = frappe.db.get_value("IPC Calculation", doc.original_ipc_calculation, "boq_header")
+            if orig_ipc_hdr:
+                headers.add(orig_ipc_hdr)
+        if doc.get("replacement_ipc_calculation"):
+            repl_ipc_hdr = frappe.db.get_value(
+                "IPC Calculation", doc.replacement_ipc_calculation, "boq_header"
+            )
+            if repl_ipc_hdr:
+                headers.add(repl_ipc_hdr)
+        if doc.get("replacement_contract_certificate"):
+            repl_lead = frappe.db.get_value(
+                "IPC Contract Certificate", doc.replacement_contract_certificate, "lead_boq_header"
+            )
+            if repl_lead:
+                headers.add(repl_lead)
+            headers.update(
+                frappe.get_all(
+                    "IPC Contract Certificate Member",
+                    filters={
+                        "parent": doc.replacement_contract_certificate,
+                        "parenttype": "IPC Contract Certificate",
+                    },
+                    pluck="boq_header",
+                    ignore_permissions=True,
+                )
+            )
     if doc.doctype != "BOQ Item" and doc.get("boq_item"):
         headers.add(frappe.db.get_value("BOQ Item", doc.boq_item, "boq_header"))
     structure = doc.get("structure") or doc.get("boq_structure")
@@ -85,7 +116,14 @@ def has_boq_parent_permission(doc, ptype, user=None, **kwargs):
     # A caller cannot move a forbidden existing child into an allowed parent
     # to make the first permission check pass.
     if not doc.is_new():
-        stored = frappe.get_doc(doc.doctype, doc.name)
+        # When a service already loaded the document with a current locking
+        # read, keep the stored-row guard on that same current view so a stale
+        # REPEATABLE READ snapshot cannot report a newly committed row missing.
+        stored = frappe.get_doc(
+            doc.doctype,
+            doc.name,
+            for_update=bool(getattr(getattr(doc, "flags", None), "for_update", False)),
+        )
         headers.update(_headers(stored))
     if not headers:
         return doc.doctype == "BOQ Cost Analysis" and bool(doc.get("is_template"))
@@ -130,6 +168,21 @@ def has_boq_parent_permission(doc, ptype, user=None, **kwargs):
         # transitions, P1-Q1 QS authority, Segregation of Duties, evidence
         # checks, and terminal immutability run in the controller/service.
         # Deletion remains header-write guarded (and terminal sheets are undeletable).
+        parent_type = "read"
+    if doc.doctype in (
+        "Location Plan Standard",
+        "Location Unit Exception",
+        "Location Measurement Policy",
+    ) and ptype in (
+        "write",
+        "create",
+    ):
+        # FD-21 F2/F3: documented Commercial/Contracts approval authority plus
+        # the FD-21 role matrix, F1 operating state and governed lifecycle are
+        # enforced by the plan/policy services. Parent READ suffices here so a
+        # Contracts Manager can record and approve without holding BOQ Header
+        # write; deletion stays header-write guarded and approved history is
+        # immutable.
         parent_type = "read"
     if doc.doctype in (
         "IPC Calculation",
@@ -181,20 +234,12 @@ def _header_has_unrestricted_wbs_visibility(boq_header, allowed_nodes):
     return True
 
 
-def _has_whole_ipc_wbs_visibility(doc, headers, user):
-    """Fail-closed whole-IPC visibility: deny entire IPC to partially WBS-scoped users."""
-    from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
-
-    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
-    if allowed_nodes is None:
-        return True
-    for header in headers:
-        if not _header_has_unrestricted_wbs_visibility(header, allowed_nodes):
-            return False
+def _ipc_member_calculations(doc) -> set[str]:
+    member_ipcs = set()
     if doc.doctype == "IPC Contract Certificate":
-        member_ipcs = {
+        member_ipcs.update(
             row.get("ipc_calculation") for row in (doc.get("members") or ()) if row.get("ipc_calculation")
-        }
+        )
         if not doc.is_new() and doc.name:
             member_ipcs.update(
                 frappe.get_all(
@@ -204,21 +249,9 @@ def _has_whole_ipc_wbs_visibility(doc, headers, user):
                     ignore_permissions=True,
                 )
             )
-        member_ipcs = {m for m in member_ipcs if m}
-        snapshot_nodes = (
-            frappe.get_all(
-                "IPC Measurement Snapshot",
-                filters={"parent": ["in", sorted(member_ipcs)], "parenttype": "IPC Calculation"},
-                pluck="execution_breakdown_node_id",
-                ignore_permissions=True,
-            )
-            if member_ipcs
-            else []
-        )
     elif doc.doctype == "IPC Adjustment":
-        snapshot_nodes = []
         if doc.get("original_contract_certificate"):
-            member_ipcs = set(
+            member_ipcs.update(
                 frappe.get_all(
                     "IPC Contract Certificate Member",
                     filters={
@@ -229,38 +262,217 @@ def _has_whole_ipc_wbs_visibility(doc, headers, user):
                     ignore_permissions=True,
                 )
             )
+        if doc.get("original_ipc_calculation"):
+            member_ipcs.add(doc.get("original_ipc_calculation"))
+    elif doc.doctype == "IPC Calculation":
+        if doc.get("name"):
+            member_ipcs.add(doc.get("name"))
+    return {m for m in member_ipcs if m}
+
+
+def _ipc_child_rows(doc, fieldname: str, child_doctype: str, parent_doctype: str):
+    rows = list(doc.get(fieldname) or ())
+    if not rows and not doc.is_new() and doc.name:
+        rows = frappe.get_all(
+            child_doctype,
+            filters={"parent": doc.name, "parenttype": parent_doctype},
+            limit_page_length=0,
+            ignore_permissions=True,
+        )
+    return rows
+
+
+def _header_is_governed(header: str) -> bool:
+    try:
+        from construction.services import location_ipc_evidence as evidence
+    except (ImportError, AssertionError):
+        try:
+            return any(
+                frappe.db.table_exists(doctype)
+                for doctype in (
+                    "Location Measurement Policy",
+                    "Location Plan Standard",
+                    "Location Unit Exception",
+                )
+            )
+        except Exception:
+            return True
+    try:
+        return bool(evidence.governance_state(header).get("governed"))
+    except Exception:
+        # Metadata/governance read failures fail closed.
+        return True
+
+
+def _header_has_full_location_scope(header: str, user: str) -> bool:
+    try:
+        from construction.services.project_location_access import resolve_location_access
+    except (ImportError, AssertionError):
+        return False
+    try:
+        project = frappe.db.get_value("BOQ Header", header, "project")
+    except Exception:
+        return False
+    if not project:
+        return False
+    try:
+        decision = resolve_location_access(project, header, "read", user)
+    except Exception:
+        return False
+    return bool(decision.get("allowed") and decision.get("full_header"))
+
+
+def _ipc_doc_touches_location_snapshots(doc) -> bool:
+    if doc.doctype == "IPC Calculation":
+        rows = _ipc_child_rows(doc, "measurement_snapshots", "IPC Measurement Snapshot", "IPC Calculation")
+        for row in rows:
+            if str(
+                (row.get("project_location") if hasattr(row, "get") else getattr(row, "project_location", ""))
+                or ""
+            ).strip():
+                return True
+        if not rows and not doc.is_new() and doc.name:
+            rows = frappe.get_all(
+                "IPC Measurement Snapshot",
+                filters={
+                    "parent": doc.name,
+                    "parenttype": "IPC Calculation",
+                    "project_location": ["!=", ""],
+                },
+                pluck="name",
+                limit_page_length=1,
+                ignore_permissions=True,
+            )
+            if rows:
+                return True
+        return False
+    if doc.doctype == "IPC Contract Certificate":
+        member_ipcs = _ipc_member_calculations(doc)
+        if not member_ipcs:
+            return False
+        rows = frappe.get_all(
+            "IPC Measurement Snapshot",
+            filters={
+                "parent": ["in", sorted(member_ipcs)],
+                "parenttype": "IPC Calculation",
+                "project_location": ["!=", ""],
+            },
+            pluck="name",
+            limit_page_length=1,
+            ignore_permissions=True,
+        )
+        return bool(rows)
+    if doc.doctype == "IPC Adjustment":
+        member_ipcs = _ipc_member_calculations(doc)
+        if not member_ipcs:
+            return False
+        rows = frappe.get_all(
+            "IPC Measurement Snapshot",
+            filters={
+                "parent": ["in", sorted(member_ipcs)],
+                "parenttype": "IPC Calculation",
+                "project_location": ["!=", ""],
+            },
+            pluck="name",
+            limit_page_length=1,
+            ignore_permissions=True,
+        )
+        return bool(rows)
+    return False
+
+
+def _has_whole_ipc_location_visibility(doc, headers, user) -> bool:
+    """Full-villa scope is required for every header of a governed IPC document."""
+    if user == "Administrator":
+        return True
+    if not (_ipc_doc_touches_location_snapshots(doc) or any(_header_is_governed(h) for h in headers)):
+        # Preserve truly legacy aggregate IPC access.
+        return True
+    for header in headers:
+        if not _header_has_full_location_scope(header, user):
+            return False
+    return True
+
+
+def _has_whole_ipc_wbs_visibility(doc, headers, user):
+    """Fail-closed whole-IPC visibility: deny entire IPC to partially WBS/villa-scoped users."""
+    from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
+
+    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
+    if allowed_nodes is not None:
+        for header in headers:
+            if not _header_has_unrestricted_wbs_visibility(header, allowed_nodes):
+                return False
+        if doc.doctype == "IPC Contract Certificate":
+            member_ipcs = {
+                row.get("ipc_calculation") for row in (doc.get("members") or ()) if row.get("ipc_calculation")
+            }
+            if not doc.is_new() and doc.name:
+                member_ipcs.update(
+                    frappe.get_all(
+                        "IPC Contract Certificate Member",
+                        filters={"parent": doc.name, "parenttype": "IPC Contract Certificate"},
+                        pluck="ipc_calculation",
+                        ignore_permissions=True,
+                    )
+                )
             member_ipcs = {m for m in member_ipcs if m}
-            if member_ipcs:
-                snapshot_nodes = frappe.get_all(
+            snapshot_nodes = (
+                frappe.get_all(
                     "IPC Measurement Snapshot",
                     filters={"parent": ["in", sorted(member_ipcs)], "parenttype": "IPC Calculation"},
                     pluck="execution_breakdown_node_id",
                     ignore_permissions=True,
                 )
-        elif doc.get("original_ipc_calculation"):
-            snapshot_nodes = frappe.get_all(
-                "IPC Measurement Snapshot",
-                filters={"parent": doc.original_ipc_calculation, "parenttype": "IPC Calculation"},
-                pluck="execution_breakdown_node_id",
-                ignore_permissions=True,
+                if member_ipcs
+                else []
             )
-    else:
-        snapshot_nodes = [
-            row.get("execution_breakdown_node_id")
-            for row in (doc.get("measurement_snapshots") or ())
-            if row.get("execution_breakdown_node_id")
-        ]
-        if not snapshot_nodes and not doc.is_new() and doc.name:
-            snapshot_nodes = frappe.get_all(
-                "IPC Measurement Snapshot",
-                filters={"parent": doc.name, "parenttype": "IPC Calculation"},
-                pluck="execution_breakdown_node_id",
-                ignore_permissions=True,
-            )
-    for node_id in snapshot_nodes:
-        if node_id and node_id not in allowed_nodes:
-            return False
-    return True
+        elif doc.doctype == "IPC Adjustment":
+            snapshot_nodes = []
+            if doc.get("original_contract_certificate"):
+                member_ipcs = set(
+                    frappe.get_all(
+                        "IPC Contract Certificate Member",
+                        filters={
+                            "parent": doc.original_contract_certificate,
+                            "parenttype": "IPC Contract Certificate",
+                        },
+                        pluck="ipc_calculation",
+                        ignore_permissions=True,
+                    )
+                )
+                member_ipcs = {m for m in member_ipcs if m}
+                if member_ipcs:
+                    snapshot_nodes = frappe.get_all(
+                        "IPC Measurement Snapshot",
+                        filters={"parent": ["in", sorted(member_ipcs)], "parenttype": "IPC Calculation"},
+                        pluck="execution_breakdown_node_id",
+                        ignore_permissions=True,
+                    )
+            elif doc.get("original_ipc_calculation"):
+                snapshot_nodes = frappe.get_all(
+                    "IPC Measurement Snapshot",
+                    filters={"parent": doc.original_ipc_calculation, "parenttype": "IPC Calculation"},
+                    pluck="execution_breakdown_node_id",
+                    ignore_permissions=True,
+                )
+        else:
+            snapshot_nodes = [
+                row.get("execution_breakdown_node_id")
+                for row in (doc.get("measurement_snapshots") or ())
+                if row.get("execution_breakdown_node_id")
+            ]
+            if not snapshot_nodes and not doc.is_new() and doc.name:
+                snapshot_nodes = frappe.get_all(
+                    "IPC Measurement Snapshot",
+                    filters={"parent": doc.name, "parenttype": "IPC Calculation"},
+                    pluck="execution_breakdown_node_id",
+                    ignore_permissions=True,
+                )
+        for node_id in snapshot_nodes:
+            if node_id and node_id not in allowed_nodes:
+                return False
+    return _has_whole_ipc_location_visibility(doc, headers, user)
 
 
 def _scope_allows(headers, user):
@@ -346,6 +558,12 @@ def has_boq_header_permission(doc, ptype, user=None, **kwargs):
 
 
 def _scope_allows_header(project, user):
+    return scope_allows_project(project, user)
+
+
+def scope_allows_project(project, user=None):
+    """Shared selected-scope boundary for a project (used by FD-21 locations)."""
+    user = user or frappe.session.user
     if user == "Administrator":
         return True
     try:
@@ -382,13 +600,55 @@ def _ipc_adjustment_header_predicate(parent_col: str, allowed_headers_sql: str) 
         "AND ai.parenttype = 'IPC Adjustment' "
         f"AND COALESCE(ai.boq_header, '') != '' AND ai.boq_header NOT IN ({allowed_headers_sql})"
         ") "
+        "AND (COALESCE(`tabIPC Adjustment`.`original_contract_certificate`, '') = '' OR ("
+        "SELECT c.lead_boq_header FROM `tabIPC Contract Certificate` c "
+        "WHERE c.name = `tabIPC Adjustment`.`original_contract_certificate` "
+        f"AND c.lead_boq_header IN ({allowed_headers_sql})"
+        ") IS NOT NULL) "
         "AND (COALESCE(`tabIPC Adjustment`.`original_contract_certificate`, '') = '' OR NOT EXISTS ("
         "SELECT 1 FROM `tabIPC Contract Certificate Member` m "
         "WHERE m.parent = `tabIPC Adjustment`.`original_contract_certificate` "
         "AND m.parenttype = 'IPC Contract Certificate' "
         f"AND m.boq_header NOT IN ({allowed_headers_sql})"
-        ")))"
+        ")) "
+        "AND (COALESCE(`tabIPC Adjustment`.`original_ipc_calculation`, '') = '' OR EXISTS ("
+        "SELECT 1 FROM `tabIPC Calculation` c "
+        "WHERE c.name = `tabIPC Adjustment`.`original_ipc_calculation` "
+        f"AND c.boq_header IN ({allowed_headers_sql})"
+        ")) "
+        "AND (COALESCE(`tabIPC Adjustment`.`replacement_ipc_calculation`, '') = '' OR EXISTS ("
+        "SELECT 1 FROM `tabIPC Calculation` c "
+        "WHERE c.name = `tabIPC Adjustment`.`replacement_ipc_calculation` "
+        f"AND c.boq_header IN ({allowed_headers_sql})"
+        ")) "
+        "AND (COALESCE(`tabIPC Adjustment`.`replacement_contract_certificate`, '') = '' OR ("
+        "EXISTS ("
+        "SELECT 1 FROM `tabIPC Contract Certificate` c "
+        "WHERE c.name = `tabIPC Adjustment`.`replacement_contract_certificate` "
+        f"AND c.lead_boq_header IN ({allowed_headers_sql})"
+        ") AND NOT EXISTS ("
+        "SELECT 1 FROM `tabIPC Contract Certificate Member` m "
+        "WHERE m.parent = `tabIPC Adjustment`.`replacement_contract_certificate` "
+        "AND m.parenttype = 'IPC Contract Certificate' "
+        f"AND m.boq_header NOT IN ({allowed_headers_sql})"
+        "))))"
     )
+
+
+def _full_ipc_headers_for_user(user: str) -> list[str]:
+    """Visible headers with complete WBS and governed-villa IPC scope."""
+    from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
+
+    visible_headers = frappe.get_list("BOQ Header", pluck="name", user=user)
+    allowed_nodes = _get_allowed_execution_nodes_for_user(user)
+    full_headers = []
+    for header in visible_headers or ():
+        if allowed_nodes is not None and not _header_has_unrestricted_wbs_visibility(header, allowed_nodes):
+            continue
+        if _header_is_governed(header) and not _header_has_full_location_scope(header, user):
+            continue
+        full_headers.append(header)
+    return full_headers
 
 
 def boq_parent_query_conditions(user, doctype=None):
@@ -416,26 +676,19 @@ def boq_parent_query_conditions(user, doctype=None):
             "))"
         )
         if user != "Administrator":
-            from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
-
-            allowed_nodes = _get_allowed_execution_nodes_for_user(user)
-            if allowed_nodes is not None:
-                visible_headers = frappe.get_list("BOQ Header", pluck="name", user=user)
-                full_headers = [
-                    h for h in visible_headers if _header_has_unrestricted_wbs_visibility(h, allowed_nodes)
-                ]
-                if not full_headers:
-                    return "1=0"
-                escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
-                condition = (
-                    f"({condition}) AND {lead} IN ({escaped_headers}) "
-                    "AND NOT EXISTS ("
-                    "SELECT 1 FROM `tabIPC Contract Certificate Member` m "
-                    "WHERE m.parent = `tabIPC Contract Certificate`.`name` "
-                    "AND m.parenttype = 'IPC Contract Certificate' "
-                    f"AND m.boq_header NOT IN ({escaped_headers})"
-                    ")"
-                )
+            full_headers = _full_ipc_headers_for_user(user)
+            if not full_headers:
+                return "1=0"
+            escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
+            condition = (
+                f"({condition}) AND {lead} IN ({escaped_headers}) "
+                "AND NOT EXISTS ("
+                "SELECT 1 FROM `tabIPC Contract Certificate Member` m "
+                "WHERE m.parent = `tabIPC Contract Certificate`.`name` "
+                "AND m.parenttype = 'IPC Contract Certificate' "
+                f"AND m.boq_header NOT IN ({escaped_headers})"
+                ")"
+            )
         return condition
     if doctype == "IPC Adjustment":
         parent = "`tabIPC Adjustment`.`boq_header`"
@@ -444,18 +697,11 @@ def boq_parent_query_conditions(user, doctype=None):
             header_subquery += " WHERE " + match
         condition = _ipc_adjustment_header_predicate(parent, header_subquery)
         if user != "Administrator":
-            from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
-
-            allowed_nodes = _get_allowed_execution_nodes_for_user(user)
-            if allowed_nodes is not None:
-                visible_headers = frappe.get_list("BOQ Header", pluck="name", user=user)
-                full_headers = [
-                    h for h in visible_headers if _header_has_unrestricted_wbs_visibility(h, allowed_nodes)
-                ]
-                if not full_headers:
-                    return "1=0"
-                escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
-                condition = f"({condition}) AND {_ipc_adjustment_header_predicate(parent, escaped_headers)}"
+            full_headers = _full_ipc_headers_for_user(user)
+            if not full_headers:
+                return "1=0"
+            escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
+            condition = f"({condition}) AND {_ipc_adjustment_header_predicate(parent, escaped_headers)}"
         return condition
     # The table identifier comes exclusively from the fixed DocType allowlist;
     # match is the framework's escaped role/User Permission/shared predicate.
@@ -467,18 +713,11 @@ def boq_parent_query_conditions(user, doctype=None):
     if doctype == "BOQ Cost Analysis":
         condition = f"(({condition}) OR ({parent} IS NULL OR {parent} = '') AND `tabBOQ Cost Analysis`.`is_template` = 1)"
     if doctype == "IPC Calculation" and user != "Administrator":
-        from construction.services.progress_measurement import _get_allowed_execution_nodes_for_user
-
-        allowed_nodes = _get_allowed_execution_nodes_for_user(user)
-        if allowed_nodes is not None:
-            visible_headers = frappe.get_list("BOQ Header", pluck="name", user=user)
-            full_headers = [
-                h for h in visible_headers if _header_has_unrestricted_wbs_visibility(h, allowed_nodes)
-            ]
-            if not full_headers:
-                return "1=0"
-            escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
-            condition = f"({condition}) AND {parent} IN ({escaped_headers})"
+        full_headers = _full_ipc_headers_for_user(user)
+        if not full_headers:
+            return "1=0"
+        escaped_headers = ", ".join(frappe.db.escape(h) for h in full_headers)
+        condition = f"({condition}) AND {parent} IN ({escaped_headers})"
     return condition
 
 

@@ -75,7 +75,14 @@ frappe.ui.form.on("Contract Held-Fund Release", {
 			});
 			frm.add_custom_button(__("Cancel Approval"), () => {
 				frappe.prompt(
-					[{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 }],
+					[
+						{
+							fieldname: "reason",
+							fieldtype: "Small Text",
+							label: __("Reason"),
+							reqd: 1,
+						},
+					],
 					(values) =>
 						call(
 							"construction.api.held_fund_api.cancel_held_fund_release",
@@ -88,7 +95,11 @@ frappe.ui.form.on("Contract Held-Fund Release", {
 		}
 		if (frm.doc.settlement_voucher_no) {
 			frm.add_custom_button(__("Open Settlement Voucher"), () => {
-				frappe.set_route("Form", frm.doc.settlement_voucher_type, frm.doc.settlement_voucher_no);
+				frappe.set_route(
+					"Form",
+					frm.doc.settlement_voucher_type,
+					frm.doc.settlement_voucher_no
+				);
 			});
 		}
 	},

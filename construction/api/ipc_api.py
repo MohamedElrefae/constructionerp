@@ -315,6 +315,11 @@ def get_ipc_invoice_summary_payload(source_certificate_type: str, certificate_na
 
 
 @frappe.whitelist(methods=["GET"])
+def get_ipc_evidence_trace(doctype: str, docname: str):
+    return ipc_service.trace_ipc_evidence(doctype, docname)
+
+
+@frappe.whitelist(methods=["GET"])
 def get_ipc_certificate_print_context(doctype: str, docname: str, include_audit_appendix: int = 0):
     return ipc_print.get_api_ipc_print_context(
         doctype=doctype, docname=docname, include_audit_appendix=int(include_audit_appendix or 0)

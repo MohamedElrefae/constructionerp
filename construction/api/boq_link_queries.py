@@ -309,10 +309,9 @@ def get_scope_projects(
         return []
 
     user = frappe.session.user
+    can_select_project = frappe.has_permission("Project", "select", user=user)
     can_select_project = (
-        user == "Administrator"
-        or "System Manager" in frappe.get_roles(user)
-        or bool(frappe.has_permission("Project", "select", user=user))
+        user == "Administrator" or "System Manager" in frappe.get_roles(user) or can_select_project
     )
     if can_select_project:
         projects = frappe.get_list(

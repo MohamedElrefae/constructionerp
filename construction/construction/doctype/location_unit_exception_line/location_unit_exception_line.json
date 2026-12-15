@@ -1,0 +1,70 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "project_location",
+  "prior_effective_qty",
+  "delta_qty",
+  "revised_effective_qty",
+  "accepted_qty_snapshot",
+  "certified_qty_snapshot"
+ ],
+ "fields": [
+  {
+   "fieldname": "project_location",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 0,
+   "label": "Project Location",
+   "options": "Project Location",
+   "reqd": 1
+  },
+  {
+   "fieldname": "prior_effective_qty",
+   "fieldtype": "Float",
+   "label": "Prior Effective Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "delta_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Delta Qty",
+   "reqd": 1
+  },
+  {
+   "fieldname": "revised_effective_qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Revised Effective Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accepted_qty_snapshot",
+   "fieldtype": "Float",
+   "label": "Accepted Qty Snapshot",
+   "read_only": 1
+  },
+  {
+   "fieldname": "certified_qty_snapshot",
+   "fieldtype": "Float",
+   "label": "Certified Qty Snapshot",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-14 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "construction",
+ "name": "Location Unit Exception Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

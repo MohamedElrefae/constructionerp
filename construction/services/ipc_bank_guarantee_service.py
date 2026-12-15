@@ -722,9 +722,7 @@ def _current_request_rows(guarantee_name: str, *, lock: bool = True) -> list:
 
 def _previous_event_hash(guarantee, event_name: str | None = None) -> str:
     rows = [
-        row
-        for row in _current_event_rows(guarantee.name, lock=True)
-        if (row.get("status") or "") == "Posted"
+        row for row in _current_event_rows(guarantee.name, lock=True) if (row.get("status") or "") == "Posted"
     ]
     if not rows:
         return ""
@@ -867,9 +865,7 @@ def recompute_guarantee_balances(
     it fails closed before any further capacity or margin check.
     """
     rows = [
-        row
-        for row in _current_event_rows(guarantee_name, lock=lock)
-        if (row.get("status") or "") == "Posted"
+        row for row in _current_event_rows(guarantee_name, lock=lock) if (row.get("status") or "") == "Posted"
     ]
     face = to_decimal(rows[-1].get("face_after")) if rows else ZERO
     margin = to_decimal(rows[-1].get("margin_after")) if rows else ZERO
@@ -981,9 +977,7 @@ def _assert_retry_matches(
     ):
         if not _same_amount(existing.get(field), expected):
             conflict()
-    if event_type == bg.EVENT_RENEWAL and _date_text(existing.get("expiry_after")) != _date_text(
-        new_expiry
-    ):
+    if event_type == bg.EVENT_RENEWAL and _date_text(existing.get("expiry_after")) != _date_text(new_expiry):
         conflict()
     if (existing.get("reduction_request") or "") != (reduction_request or ""):
         conflict()
@@ -993,9 +987,7 @@ def _assert_retry_matches(
         conflict()
     if _date_text(existing.get("effective_date")) != _date_text(effective_date or nowdate()):
         conflict()
-    if _date_text(existing.get("posting_date")) != _date_text(
-        posting_date or effective_date or nowdate()
-    ):
+    if _date_text(existing.get("posting_date")) != _date_text(posting_date or effective_date or nowdate()):
         conflict()
 
 
@@ -1587,8 +1579,7 @@ def _sync_reduction_request_locked(request, guarantee) -> None:
     rows = [
         row
         for row in _current_event_rows(guarantee.name, lock=True)
-        if (row.get("status") or "") == "Posted"
-        and (row.get("reduction_request") or "") == request.name
+        if (row.get("status") or "") == "Posted" and (row.get("reduction_request") or "") == request.name
     ]
     endorsed = ZERO
     for row in rows:

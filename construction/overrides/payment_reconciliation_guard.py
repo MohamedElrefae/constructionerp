@@ -12,6 +12,4 @@ class PaymentReconciliationGuard:
         from construction.services.ipc_settlement import validate_payment_reconciliation
 
         validate_payment_reconciliation(self)
-        return super().reconcile_allocations(
-            skip_ref_details_update_for_pe=skip_ref_details_update_for_pe
-        )
+        return super().reconcile_allocations(skip_ref_details_update_for_pe=skip_ref_details_update_for_pe)

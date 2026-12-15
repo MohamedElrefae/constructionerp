@@ -276,8 +276,8 @@
       "id": "sql-suppression-12",
       "path": "construction/services/progress_measurement.py",
       "function": "get_accepted_progress_as_of",
-      "statement_sha256": "87853382dde91468be9d154f10221698ed6ec700011cc3a209dbacf60bff495f",
-      "statement_preview": "frappe.db.sql(f'\\n SELECT it.name, it.structure, it.unit, it.quantity, it.origin",
+      "statement_sha256": "a00941e3eab70f7f709315a1d3b33f131376cc424a519941930252228627a11c",
+      "statement_preview": "_reader_sql(f'\\n SELECT it.name, it.structure, it.unit, it.quantity, it.original",
       "fragment_source": "extra_item_cols",
       "bound_values": [
         "header.name",
@@ -293,15 +293,15 @@
         "approved_by": "Owner",
         "approved_on": "2026-12-02"
       },
-      "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
+      "function_sha256": "3b6396020b8ef0a98943c40e80b1a5642defbe3d9debaa77d3da762c3e4f97b6",
       "dependencies": []
     },
     {
       "id": "sql-suppression-13",
       "path": "construction/services/progress_measurement.py",
       "function": "get_accepted_progress_as_of",
-      "statement_sha256": "046772a1d2b3799a79386273a30b6d6f8766302c9844815301f74c5e53016149",
-      "statement_preview": "frappe.db.sql(f'\\n SELECT name, boq_item, stage_code, stage_name, planned_qty, e",
+      "statement_sha256": "b52added7f6bad18ab53f06ffb1ac2909e411e1f81d71fa272d88791bbba90a5",
+      "statement_preview": "_reader_sql(f'\\n SELECT name, boq_item, stage_code, stage_name, planned_qty, exe",
       "fragment_source": "plan_status_col",
       "bound_values": [
         "header.name",
@@ -317,15 +317,15 @@
         "approved_by": "Owner",
         "approved_on": "2026-12-02"
       },
-      "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
+      "function_sha256": "3b6396020b8ef0a98943c40e80b1a5642defbe3d9debaa77d3da762c3e4f97b6",
       "dependencies": []
     },
     {
       "id": "sql-suppression-14",
       "path": "construction/services/progress_measurement.py",
       "function": "get_accepted_progress_as_of",
-      "statement_sha256": "7c195ded1eb3d62bdd1e7a2b96ecd1f4fe106419fcfd614bd5fdbc73ffc42bb9",
-      "statement_preview": "frappe.db.sql(f\"\\n SELECT {', '.join(rev_cols)}\\n FROM `tabBOQ Quantity Revision",
+      "statement_sha256": "54fa3f065844ac81a600e24021872302abfb3948abe8852a552eba4b4233061e",
+      "statement_preview": "_reader_sql(f\"\\n SELECT {', '.join(rev_cols)}\\n FROM `tabBOQ Quantity Revision`\\",
       "fragment_source": "', '.join(rev_cols)",
       "bound_values": [
         "header.name",
@@ -341,7 +341,7 @@
         "approved_by": "Owner",
         "approved_on": "2026-12-02"
       },
-      "function_sha256": "6a4317c631fad191ef34c967984bb9d0349898e64b2efd724048142eb2c24d03",
+      "function_sha256": "3b6396020b8ef0a98943c40e80b1a5642defbe3d9debaa77d3da762c3e4f97b6",
       "dependencies": []
     },
     {

@@ -43,6 +43,7 @@ _STUB_MODULE_NAMES = (
     "construction.services.feature_flags",
     "construction.services.quantity_revisions",
     "construction.services.ipc_service",
+    "construction.services.location_ipc_evidence",
     "construction.services.ipc_adjustment_service",
     "construction.services.ipc_workbench",
     "construction.services.ipc_invoice_bridge",
@@ -121,6 +122,14 @@ class _InMemorySlice2CEnv:
             "BOQ Quantity Revision": {},
             "Stage Plan Revision": {},
             "Progress Measurement": {},
+            "Progress Measurement Line": {},
+            "Project Location": {},
+            "Project Location Audit": {},
+            "Location Measurement Policy": {},
+            "Location Plan Standard": {},
+            "Location Plan Standard Unit": {},
+            "Location Unit Exception": {},
+            "Location Unit Exception Line": {},
             "Contract Commercial Profile": {},
             "Contract Quantity Tolerance Policy": {},
             "Advance Recovery Policy": {},
@@ -774,9 +783,48 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             rows.sort(key=lambda r: (str(r.get("voucher_type")), str(r.get("voucher_no"))))
             return rows if as_dict else [tuple(r.values()) for r in rows]
 
+        if "FROM `tabLocation Measurement Policy`" in q:
+            rows = [
+                copy.deepcopy(r)
+                for r in env.tables.get("Location Measurement Policy", {}).values()
+                if (str(r.get("boq_header") or "") == str(params[0]))
+            ]
+            rows.sort(key=lambda r: str(r.get("name") or ""))
+            if "`name` = %s" in q and len(params) > 1:
+                rows = [r for r in rows if r.get("name") == params[1]]
+            return [_DictObj(r) for r in rows] if as_dict else rows
+        if "FROM `tabLocation Plan Standard`" in q:
+            rows = [
+                copy.deepcopy(r)
+                for r in env.tables.get("Location Plan Standard", {}).values()
+                if str(r.get("boq_header") or "") == str(params[0])
+            ]
+            rows.sort(key=lambda r: str(r.get("name") or ""))
+            return [_DictObj(r) for r in rows] if as_dict else rows
+        if "FROM `tabLocation Unit Exception`" in q:
+            rows = [
+                copy.deepcopy(r)
+                for r in env.tables.get("Location Unit Exception", {}).values()
+                if str(r.get("boq_header") or "") == str(params[0])
+            ]
+            rows.sort(key=lambda r: str(r.get("name") or ""))
+            return [_DictObj(r) for r in rows] if as_dict else rows
         if "FROM `tabBOQ Header`" in q:
             h = env.tables["BOQ Header"].get(params[0])
-            rows = [_DictObj({"name": h["name"], "status": h.get("status")})] if h else []
+            rows = (
+                [
+                    _DictObj(
+                        {
+                            "name": h["name"],
+                            "project": h.get("project"),
+                            "status": h.get("status"),
+                            "contract_mode": h.get("contract_mode"),
+                        }
+                    )
+                ]
+                if h
+                else []
+            )
             return rows if as_dict else [(r["name"], r["status"]) for r in rows]
         if "FROM `tabBOQ Item` it" in q:
             hdr = params[0]
@@ -812,9 +860,12 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
                 [copy.deepcopy(it) for it in env.tables["BOQ Item"].values() if it.get("boq_header") == hdr],
                 key=lambda x: x["name"],
             )
+            if "SELECT name FROM" in q or "SELECT `name` FROM" in q:
+                rows = [_DictObj({"name": it["name"]}) for it in rows]
             return [_DictObj(r) for r in rows] if as_dict else rows
         if "FROM `tabBOQ Item Stage`" in q:
-            hdr, item_ids = params[0], set(params[1])
+            hdr = params[0]
+            item_ids = set(params[1]) if len(params) > 1 and isinstance(params[1], list | tuple) else None
             rows = [
                 _DictObj(
                     {
@@ -828,12 +879,15 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
                     }
                 )
                 for st in env.tables["BOQ Item Stage"].values()
-                if st.get("boq_header") == hdr and st.get("boq_item") in item_ids
+                if st.get("boq_header") == hdr and (item_ids is None or st.get("boq_item") in item_ids)
             ]
-            rows.sort(key=lambda r: (r["boq_item"], r.get("stage_code") or "", r["name"]))
+            if "SELECT name, boq_item FROM" in q or "SELECT `name`, `boq_item` FROM" in q:
+                rows = [_DictObj({"name": r["name"], "boq_item": r["boq_item"]}) for r in rows]
+            rows.sort(key=lambda r: (r.get("boq_item") or "", r.get("stage_code") or "", r["name"]))
             return rows
         if "FROM `tabBOQ Quantity Revision`" in q:
-            hdr, item_ids = params[0], set(params[1])
+            hdr = params[0]
+            item_ids = set(params[1]) if len(params) > 1 and isinstance(params[1], list | tuple) else None
             rows = [
                 copy.deepcopy(r)
                 for r in env.tables["BOQ Quantity Revision"].values()
@@ -874,14 +928,21 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
         if "FROM `tabProgress Measurement Line` line" in q:
             hdr = params[0]
             rows = []
+            only_unit_history = "line.`project_location` IS NOT NULL" in q
             for pm in env.tables["Progress Measurement"].values():
                 if pm.get("boq_header") != hdr or pm.get("status") != "Accepted":
                     continue
                 for idx, line in enumerate(pm.get("lines") or (), start=1):
+                    project_location = str(line.get("project_location") or "").strip()
+                    if only_unit_history and not project_location:
+                        continue
                     rows.append(
                         _DictObj(
                             {
+                                "name": line.get("name") or f"{pm['name']}-L{idx}",
                                 "line_name": line.get("name") or f"{pm['name']}-L{idx}",
+                                "parent": pm["name"],
+                                "parenttype": "Progress Measurement",
                                 "pm_name": pm["name"],
                                 "measurement_type": pm.get("measurement_type") or "Period Measurement",
                                 "measurement_date": pm.get("measurement_date"),
@@ -898,12 +959,21 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
                                 "pricing_revision_snapshot": line.get("pricing_revision_snapshot"),
                                 "location_ref": line.get("location_ref") or "",
                                 "percent_retention": line.get("percent_retention"),
+                                "retention_is_explicit": line.get("retention_is_explicit", 0),
                                 "retention_note_ref": line.get("retention_note_ref"),
                                 "reference_rate": line.get("reference_rate"),
                                 "reference_rate_is_explicit": line.get("reference_rate_is_explicit", 0),
+                                "project_location": project_location or None,
+                                "measurement_policy_version": line.get("measurement_policy_version") or 0,
+                                "basis_qty_snapshot": line.get("basis_qty_snapshot"),
+                                "entry_mode": line.get("entry_mode") or "Incremental",
+                                "is_explicit_zero": line.get("is_explicit_zero", 0),
+                                "entered_value_raw": line.get("entered_value_raw"),
                             }
                         )
                     )
+            if only_unit_history:
+                return rows[:1]
             rows.sort(
                 key=lambda r: (
                     str(r.get("period_cutoff_date") or ""),
@@ -1003,26 +1073,15 @@ def _make_frappe_runtime(env: _InMemorySlice2CEnv):
             )
             if "WHERE `guarantee` = %s" in q:
                 rows = [r for r in rows if r.get("guarantee") == params[0]]
-            return (
-                [_DictObj(r) for r in rows]
-                if as_dict
-                else [tuple(r.values()) for r in rows]
-            )
+            return [_DictObj(r) for r in rows] if as_dict else [tuple(r.values()) for r in rows]
         if q.startswith("SELECT") and "FROM `tabContract LG Reduction Request`" in q:
             rows = sorted(
-                [
-                    copy.deepcopy(r)
-                    for r in env.tables.get("Contract LG Reduction Request", {}).values()
-                ],
+                [copy.deepcopy(r) for r in env.tables.get("Contract LG Reduction Request", {}).values()],
                 key=lambda r: (str(r.get("creation") or ""), r.get("name") or ""),
             )
             if "WHERE `guarantee` = %s" in q:
                 rows = [r for r in rows if r.get("guarantee") == params[0]]
-            return (
-                [_DictObj(r) for r in rows]
-                if as_dict
-                else [tuple(r.values()) for r in rows]
-            )
+            return [_DictObj(r) for r in rows] if as_dict else [tuple(r.values()) for r in rows]
         raise AssertionError(f"Unexpected SQL in Slice 2C offline test: {q}")
 
     frappe_mod.get_doc = get_doc

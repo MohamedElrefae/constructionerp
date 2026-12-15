@@ -1285,3 +1285,82 @@ def process_approved_vo_lines(vo):
         raise
 
     return {"success": True}
+
+
+def apply_contract_scope_quantity_change(
+    *,
+    boq_item: str,
+    delta_qty,
+    effective_date,
+    reason,
+    exception_name: str,
+):
+    """Create and approve one signed contractual scope revision for FD-21 F2.
+
+    Only the FD-21 atomic exception service calls this after it has resolved the
+    FD-21 approval role, the F1 operating state and the signed unit deltas under
+    the canonical lock order. The normal revision lifecycle, approver permission
+    and BOQ Item/Header integrity checks still run unchanged.
+    """
+    from construction.services import location_plan_rules as plan_rules
+
+    if not is_enabled("enable_stage_plan_revisions"):
+        frappe.throw(
+            _("Contractual scope changes require Stage Plan Revisions to be enabled."),
+            frappe.ValidationError,
+        )
+    delta = plan_rules.decimal_2dp(delta_qty, "Contractual scope delta")
+    if delta == plan_rules.ZERO:
+        frappe.throw(_("A contractual scope revision requires a non-zero delta."), frappe.ValidationError)
+    header = lock_boq_item_header(boq_item)
+    header_rows = current_boq_sql(
+        "SELECT `status` FROM `tabBOQ Header` WHERE `name` = %s FOR UPDATE WAIT 5",
+        (header,),
+        as_dict=True,
+    )
+    header_status = header_rows[0].get("status") if header_rows else None
+    if header_status != "Locked":
+        frappe.throw(_("Contractual scope changes require a Locked BOQ Header."), frappe.ValidationError)
+    rows = current_boq_sql(
+        "SELECT name, current_revised_qty, quantity, current_revised_unit_price, contract_unit_price "
+        "FROM `tabBOQ Item` WHERE name = %s FOR UPDATE WAIT 5",
+        (boq_item,),
+        as_dict=True,
+    )
+    if not rows:
+        frappe.throw(_("BOQ Item {0} does not exist.").format(boq_item), frappe.DoesNotExistError)
+    item = rows[0]
+    previous = plan_rules.database_2dp(
+        item.current_revised_qty if item.current_revised_qty is not None else item.quantity,
+        "Current BOQ Item quantity",
+    )
+    revised = (previous + delta).quantize(plan_rules.TWO_PLACES)
+    if revised < plan_rules.ZERO:
+        frappe.throw(
+            _("The contractual scope revision would make the BOQ Item quantity negative."),
+            frappe.ValidationError,
+        )
+    unit_price = (
+        item.current_revised_unit_price
+        if item.current_revised_unit_price is not None
+        else item.contract_unit_price
+    )
+    revision = create_quantity_revision(
+        boq_item=boq_item,
+        previous_qty=float(previous),
+        revised_qty=float(revised),
+        contract_unit_price=flt(unit_price),
+        revised_unit_price=flt(unit_price),
+        reason=reason or _("FD-21 location unit exception"),
+        status="Draft",
+        revision_source_type="Standalone Correction",
+        effective_date=str(effective_date)[:10],
+    )
+    approve_quantity_revision(revision.name)
+    return {
+        "revision": revision.name,
+        "previous_qty": float(previous),
+        "revised_qty": float(revised),
+        "delta_qty": float(delta),
+        "exception_name": exception_name,
+    }

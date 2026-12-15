@@ -42,6 +42,51 @@ def is_construction_export(doc):
     return any(name.startswith("F19_") and name.endswith(".json") for name in names)
 
 
+def is_location_export(doc):
+    """Recognize FD-21 F5 location report/matrix/audit exports by safe prefix."""
+    if not doc:
+        return False
+    names = [
+        doc.get("file_name") or "",
+        PurePosixPath(unquote(urlsplit(doc.get("file_url") or "").path)).name,
+    ]
+    return any(name.startswith("FD21_LOCATION_") and name.endswith((".xlsx", ".json")) for name in names)
+
+
+def _location_export_readable(doc, user):
+    if user == "Guest" or doc.get("owner") != user or not doc.get("is_private"):
+        return False
+    try:
+        from construction.overrides.boq_permissions import scope_allows_project
+        from construction.services import location_matrix as matrix
+
+        name = doc.get("file_name") or PurePosixPath(unquote(urlsplit(doc.get("file_url") or "").path)).name
+        parsed = matrix.parse_location_export_file_name(name)
+        if not parsed:
+            return False
+        attached_dt = doc.get("attached_to_doctype")
+        attached_dn = doc.get("attached_to_name")
+        if not attached_dn or not frappe.db.exists(attached_dt, attached_dn):
+            return False
+        if attached_dt == "BOQ Header":
+            project = frappe.db.get_value("BOQ Header", attached_dn, "project")
+            if not project:
+                return False
+            expected = matrix.export_scope_fingerprint(project, attached_dn, user)
+        elif attached_dt == "Project" and parsed["kind"] == "REPORT":
+            project = attached_dn
+            expected = matrix.export_scope_fingerprint(project, None, user)
+        else:
+            return False
+        if not project or not scope_allows_project(project, user):
+            return False
+        if not frappe.has_permission("Project", "read", doc=project, user=user):
+            return False
+        return expected == parsed["scope_fp"]
+    except Exception:
+        return False
+
+
 def _standalone_export_readable(doc, user):
     if user == "Guest" or doc.get("owner") != user or not doc.get("is_private"):
         return False
@@ -84,7 +129,13 @@ def has_file_parent_permission(doc, ptype, user=None, **kwargs):
         candidates.append(stored)
         if is_construction_export(stored) and (not is_construction_export(doc) or not doc.get("is_private")):
             return False
+        if is_location_export(stored) and (not is_location_export(doc) or not doc.get("is_private")):
+            return False
     for candidate in candidates:
+        if is_location_export(candidate):
+            if not _location_export_readable(candidate, user):
+                return False
+            continue
         if is_construction_export(candidate) and not is_boq_attached(candidate):
             if not _standalone_export_readable(candidate, user):
                 return False

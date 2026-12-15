@@ -112,6 +112,12 @@ doctype_js = {
     "Scope Report Access Log": "construction/construction/doctype/scope_report_access_log/scope_report_access_log.js",
     "User Desk Theme": "construction/construction/doctype/user_desk_theme/user_desk_theme.js",
     "Variation Order": "construction/construction/doctype/variation_order/variation_order.js",
+    "Project Location": "public/js/project_location.js",
+    # FD-21 F2 governed plan/exception actions (approve, revise, apply).
+    "Location Plan Standard": "public/js/location_plan_standard.js",
+    "Location Unit Exception": "public/js/location_unit_exception.js",
+    # FD-21 F3 governed Location Measurement Policy actions.
+    "Location Measurement Policy": "public/js/location_measurement_policy.js",
     # Stage 3 bilingual pilot — path is resolved from the app module folder
     # (frappe.get_app_path), so it must NOT repeat the leading "construction/".
     "Account": "public/js/bilingual/account_form.js",
@@ -142,6 +148,7 @@ doctype_list_js = {
     "BOQ Item": "construction/construction/doctype/boq_item/boq_item_list.js",
     "BOQ Structure": "construction/construction/doctype/boq_structure/boq_structure_list.js",
     "Variation Order": "construction/construction/doctype/variation_order/variation_order_list.js",
+    "Project Location": "public/js/project_location_list.js",
 }
 
 doctype_tree_js = {
@@ -165,6 +172,8 @@ app_include_css = [
     "/assets/construction/css/vfc_sections.css?v=1.6",
     # Phase 2 Slice 2C Commercial Reconciliation Workbench & Finance Tie-Out Banner styles
     "/assets/construction/css/ipc_workbench.css?v=1",
+    # FD-21 F3 Site x Stage x Villa matrix
+    "/assets/construction/css/location_progress_matrix.css?v=2",
 ]
 
 # Global JS includes (raw asset path — loaded directly, not bundled)
@@ -237,6 +246,10 @@ app_include_js = [
     # Phase 2: Generic Layout Engine — re-parents field wrappers per Form Layout Profile.
     # Must load AFTER vite_layout_controls.js (engine fires at 250ms, controls at 150ms).
     "/assets/construction/js/vfc_layout_engine.js?v=1.50.1",
+    # FD-21 F3 bilingual scoped Site x Stage x Villa progress matrix
+    "/assets/construction/js/location_progress_matrix.js?v=3",
+    # FD-21 F5 scoped bilingual location report, audit and legacy cutover dry run
+    "/assets/construction/js/location_progress_report.js?v=2",
 ]
 
 
@@ -494,6 +507,18 @@ doc_events = {
         ]
     },
     "BOQ Header": {"validate": "construction.services.bilingual_service.enforce_bilingual_arabic_policy"},
+    "Project Location": {
+        "validate": [
+            "construction.services.bilingual_service.enforce_bilingual_arabic_policy",
+            "construction.services.narrative_sanitizer.validate_narrative_fields",
+        ]
+    },
+    # FD-21 F2: exception reasons are governed narrative evidence.
+    "Location Unit Exception": {
+        "validate": [
+            "construction.services.narrative_sanitizer.validate_narrative_fields",
+        ]
+    },
     "Task": {
         "validate": [
             "construction.services.bilingual_service.enforce_bilingual_arabic_policy",
@@ -559,6 +584,8 @@ permission_query_conditions = {
             "IPC Calculation",
             "IPC Contract Certificate",
             "IPC Adjustment",
+            "Location Plan Standard",
+            "Location Unit Exception",
         )
     },
 }
@@ -570,6 +597,33 @@ permission_query_conditions["Execution Breakdown Node"] = (
 )
 permission_query_conditions["Execution Code Counter"] = (
     "construction.services.execution_tree_access.protected_query_conditions"
+)
+# FD-21: Project Location and its audit history additionally enforce villa-level
+# User Permission scope on top of the parent BOQ Header gate.
+permission_query_conditions["Project Location"] = (
+    "construction.services.project_location_access.query_conditions"
+)
+permission_query_conditions["Project Location Audit"] = (
+    "construction.services.project_location_access.query_conditions"
+)
+# FD-21 F2: standards and exceptions list units, so parent and child rows are
+# visible only to callers with full-header access (F1-R02).
+permission_query_conditions["Location Plan Standard"] = (
+    "construction.services.project_location_access.plan_document_query_conditions"
+)
+permission_query_conditions["Location Plan Standard Unit"] = (
+    "construction.services.project_location_access.plan_document_query_conditions"
+)
+permission_query_conditions["Location Unit Exception"] = (
+    "construction.services.project_location_access.plan_document_query_conditions"
+)
+permission_query_conditions["Location Unit Exception Line"] = (
+    "construction.services.project_location_access.plan_document_query_conditions"
+)
+# FD-21 F3: Location Measurement Policy rows carry governed scope configuration
+# and require full-header read scope through the same resolver.
+permission_query_conditions["Location Measurement Policy"] = (
+    "construction.services.project_location_access.policy_document_query_conditions"
 )
 
 has_permission = {
@@ -590,6 +644,8 @@ has_permission = {
         "IPC Calculation",
         "IPC Contract Certificate",
         "IPC Adjustment",
+        "Location Plan Standard",
+        "Location Unit Exception",
     )
 }
 has_permission |= {
@@ -647,6 +703,26 @@ has_permission["Execution Breakdown Node"] = (
 )
 has_permission["Execution Code Counter"] = (
     "construction.services.execution_tree_access.has_protected_permission"
+)
+# FD-21: shared villa resolver; delegates the parent BOQ Header/scope gate to
+# has_boq_parent_permission and adds the FD-21 role + Project Location User
+# Permission boundary. The audit history inherits the unit's visibility.
+has_permission["Project Location"] = "construction.services.project_location_access.has_permission"
+has_permission["Project Location Audit"] = "construction.services.project_location_access.has_permission"
+has_permission["Location Plan Standard"] = (
+    "construction.services.project_location_access.plan_document_has_permission"
+)
+has_permission["Location Plan Standard Unit"] = (
+    "construction.services.project_location_access.plan_document_has_permission"
+)
+has_permission["Location Unit Exception"] = (
+    "construction.services.project_location_access.plan_document_has_permission"
+)
+has_permission["Location Unit Exception Line"] = (
+    "construction.services.project_location_access.plan_document_has_permission"
+)
+has_permission["Location Measurement Policy"] = (
+    "construction.services.project_location_access.policy_document_has_permission"
 )
 
 before_install = [
@@ -753,4 +829,5 @@ translated_doctypes = {
     "IPC Invoice Link Audit": ["ar"],
     "IPC Adjustment": ["ar"],
     "IPC Adjustment Item": ["ar"],
+    "Location Measurement Policy": ["ar"],
 }

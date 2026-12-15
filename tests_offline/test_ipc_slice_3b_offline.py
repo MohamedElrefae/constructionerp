@@ -218,12 +218,14 @@ def _shadow_entry(
         manual_inputs=manual_inputs,
         precision=2,
     )
-    component_period = {
-        comp: str(amount) for comp, amount in result["component_period_approved"].items()
-    }
+    component_period = {comp: str(amount) for comp, amount in result["component_period_approved"].items()}
     for comp, _direction in rt.ipc_engine.FINANCIAL_COMPONENT_SPECS:
-        if comp in ("Gross Certified Work (Original)", "Gross Certified Work (Variations)",
-                    "Gross Certified Value (Total)", "Approved Net Payable"):
+        if comp in (
+            "Gross Certified Work (Original)",
+            "Gross Certified Work (Variations)",
+            "Gross Certified Value (Total)",
+            "Approved Net Payable",
+        ):
             continue
         component_period.setdefault(comp, "0")
     schedule_hash = rt.ipc_service.compute_rule_schedule_sha256_v2(rules)
@@ -260,9 +262,7 @@ def _entry_rule_cum(rt, entry):
         (r.as_dict() if callable(getattr(r, "as_dict", None)) else dict(r))
         for r in (profile.deduction_rules or ())
     ]
-    openings = {
-        str(code): str(amount) for code, amount in (entry.get("prior_rule_cum") or {}).items()
-    }
+    openings = {str(code): str(amount) for code, amount in (entry.get("prior_rule_cum") or {}).items()}
     result = rt.ipc_deductions.evaluate_deduction_schedule(
         rules=rules,
         period_start=entry["period_start"],
@@ -307,9 +307,7 @@ def _default_shadow(rt, openings=None):
         openings=opening_map,
     )
     first_rule_cum = _entry_rule_cum(rt, first)
-    first_taxable_cum = str(
-        _dec(first["prior_taxable_base"]) + _dec(first["taxable_base_period"])
-    )
+    first_taxable_cum = str(_dec(first["prior_taxable_base"]) + _dec(first["taxable_base_period"]))
     return [
         first,
         _shadow_entry(
@@ -350,9 +348,7 @@ def _activate_assisted(rt, *, shadow=None, openings=None, mode="Policy Assisted"
         openings=opening_rows,
     )
     if shadow is None:
-        shadow = _default_shadow(
-            rt, {row["rule_code"]: row["opening_cum_amount"] for row in opening_rows}
-        )
+        shadow = _default_shadow(rt, {row["rule_code"]: row["opening_cum_amount"] for row in opening_rows})
     rt.frappe.session.user = "finance@test.local"
     cut = rt.ipc_service.verify_deduction_cutover(cut.name, reference_shadow=shadow)
     rt.frappe.session.user = "comm@test.local"
@@ -554,13 +550,9 @@ def _seed_assisted_standalone(
     if mode != "Manual Verified Summary":
         if mode == "Policy Enforced":
             rt.frappe.session.user = "comm@test.local"
-            rt.ipc_service.record_policy_enforced_attestation(
-                "PROF-ST", exception_reference="EXC-ST-01"
-            )
+            rt.ipc_service.record_policy_enforced_attestation("PROF-ST", exception_reference="EXC-ST-01")
             rt.frappe.session.user = "finance@test.local"
-            rt.ipc_service.record_policy_enforced_attestation(
-                "PROF-ST", exception_reference="EXC-ST-01"
-            )
+            rt.ipc_service.record_policy_enforced_attestation("PROF-ST", exception_reference="EXC-ST-01")
         _activate_assisted(
             rt,
             mode=mode,
@@ -910,6 +902,10 @@ class TestSlice3BWalkthrough(unittest.TestCase):
             profile = rt.frappe.get_doc("Contract Commercial Profile", "PROF-ST")
             self.assertEqual(profile.deduction_calculation_mode, "Manual Verified Summary")
             self.assertEqual(profile.deduction_parity_status, "Failed")
+            self.assertIn("Advance Recovery", profile.deduction_parity_detail)
+            self.assertIn("exp ", profile.deduction_parity_detail)
+            self.assertIn("got ", profile.deduction_parity_detail)
+            self.assertIn("diff ", profile.deduction_parity_detail)
             # Approved historical record and its hash are untouched.
             ipc1_after = rt.frappe.get_doc("IPC Calculation", ipc1.name)
             self.assertEqual(ipc1_after.status, "Commercial Approved")
@@ -1624,21 +1620,11 @@ class TestSlice3BEngineRules(unittest.TestCase):
             blank = self._run(rt, [{**base, "cap_amount": 0.0}])
             unflagged = self._run(rt, [{**base, "cap_amount": 0.0, "cap_amount_specified": 0}])
             zero = self._run(rt, [{**base, "cap_amount": 0.0, "cap_amount_specified": 1}])
-            positive = self._run(
-                rt, [{**base, "cap_amount": 6000.0, "cap_amount_specified": 1}]
-            )
-            self.assertEqual(
-                _dec(blank["component_period"]["Commercial Adjustment"]), Decimal("10000")
-            )
-            self.assertEqual(
-                _dec(unflagged["component_period"]["Commercial Adjustment"]), Decimal("10000")
-            )
-            self.assertEqual(
-                _dec(zero["component_period"]["Commercial Adjustment"]), Decimal("0")
-            )
-            self.assertEqual(
-                _dec(positive["component_period"]["Commercial Adjustment"]), Decimal("6000")
-            )
+            positive = self._run(rt, [{**base, "cap_amount": 6000.0, "cap_amount_specified": 1}])
+            self.assertEqual(_dec(blank["component_period"]["Commercial Adjustment"]), Decimal("10000"))
+            self.assertEqual(_dec(unflagged["component_period"]["Commercial Adjustment"]), Decimal("10000"))
+            self.assertEqual(_dec(zero["component_period"]["Commercial Adjustment"]), Decimal("0"))
+            self.assertEqual(_dec(positive["component_period"]["Commercial Adjustment"]), Decimal("6000"))
 
             pct_zero = self._run(
                 rt,
@@ -1651,12 +1637,8 @@ class TestSlice3BEngineRules(unittest.TestCase):
                 ],
             )
             pct_blank = self._run(rt, [{**base, "cap_pct_of_contract": 0.0}])
-            self.assertEqual(
-                _dec(pct_zero["component_period"]["Commercial Adjustment"]), Decimal("0")
-            )
-            self.assertEqual(
-                _dec(pct_blank["component_period"]["Commercial Adjustment"]), Decimal("10000")
-            )
+            self.assertEqual(_dec(pct_zero["component_period"]["Commercial Adjustment"]), Decimal("0"))
+            self.assertEqual(_dec(pct_blank["component_period"]["Commercial Adjustment"]), Decimal("10000"))
 
             limit_zero = self._run(
                 rt,
@@ -1669,12 +1651,8 @@ class TestSlice3BEngineRules(unittest.TestCase):
                 ],
             )
             limit_blank = self._run(rt, [{**base, "principal_limit": 0.0}])
-            self.assertEqual(
-                _dec(limit_zero["component_period"]["Commercial Adjustment"]), Decimal("0")
-            )
-            self.assertEqual(
-                _dec(limit_blank["component_period"]["Commercial Adjustment"]), Decimal("10000")
-            )
+            self.assertEqual(_dec(limit_zero["component_period"]["Commercial Adjustment"]), Decimal("0"))
+            self.assertEqual(_dec(limit_blank["component_period"]["Commercial Adjustment"]), Decimal("10000"))
 
     def test_schedule_hash_distinguishes_explicit_zero_but_preserves_legacy_values(self):
         with _runtime() as rt:
@@ -1688,21 +1666,13 @@ class TestSlice3BEngineRules(unittest.TestCase):
                 "base_reference": "Period Certified Work (Total)",
                 "rate_pct": "10",
             }
-            blank_string = rt.ipc_service.compute_rule_schedule_sha256(
-                [{**base, "cap_amount": ""}]
-            )
-            legacy_zero = rt.ipc_service.compute_rule_schedule_sha256(
-                [{**base, "cap_amount": 0.0}]
-            )
+            blank_string = rt.ipc_service.compute_rule_schedule_sha256([{**base, "cap_amount": ""}])
+            legacy_zero = rt.ipc_service.compute_rule_schedule_sha256([{**base, "cap_amount": 0.0}])
             explicit_zero = rt.ipc_service.compute_rule_schedule_sha256(
                 [{**base, "cap_amount": 0.0, "cap_amount_specified": 1}]
             )
-            legacy_positive = rt.ipc_service.compute_rule_schedule_sha256(
-                [{**base, "cap_amount": 200000.0}]
-            )
-            positive_text = rt.ipc_service.compute_rule_schedule_sha256(
-                [{**base, "cap_amount": "200000"}]
-            )
+            legacy_positive = rt.ipc_service.compute_rule_schedule_sha256([{**base, "cap_amount": 200000.0}])
+            positive_text = rt.ipc_service.compute_rule_schedule_sha256([{**base, "cap_amount": "200000"}])
             self.assertEqual(blank_string, legacy_zero)
             self.assertNotEqual(blank_string, explicit_zero)
             self.assertEqual(legacy_positive, positive_text)
@@ -1745,9 +1715,7 @@ class TestSlice3BEngineRules(unittest.TestCase):
                     "principal_limit_specified": 0,
                 }
             ]
-            normalized = rt.ipc_deductions.validate_deduction_schedule(
-                rows, contract_value="1000000"
-            )
+            normalized = rt.ipc_deductions.validate_deduction_schedule(rows, contract_value="1000000")
             self.assertIsNone(normalized[0]["cap_amount"])
             self.assertIsNone(normalized[0]["cap_pct_of_contract"])
             self.assertIsNone(normalized[0]["principal_limit"])
@@ -1758,9 +1726,7 @@ class TestSlice3BEngineRules(unittest.TestCase):
                     "principal_limit_specified": 1,
                 }
             )
-            normalized = rt.ipc_deductions.validate_deduction_schedule(
-                rows, contract_value="1000000"
-            )
+            normalized = rt.ipc_deductions.validate_deduction_schedule(rows, contract_value="1000000")
             self.assertEqual(normalized[0]["cap_amount"], Decimal("0"))
             self.assertEqual(normalized[0]["cap_pct_of_contract"], Decimal("0"))
             self.assertEqual(normalized[0]["principal_limit"], Decimal("0"))
@@ -1776,23 +1742,17 @@ class TestSlice3BEngineRules(unittest.TestCase):
                 "deduction_engine_version": rt.ipc_service.DEDUCTION_RULE_VERSION,
                 "taxable_base_cum_snapshot": 0,
             }
-            self.assertEqual(
-                rt.ipc_service._prior_taxable_base(versioned_zero, summary), Decimal("0")
-            )
+            self.assertEqual(rt.ipc_service._prior_taxable_base(versioned_zero, summary), Decimal("0"))
             legacy_zero = {
                 "deduction_engine_version": None,
                 "taxable_base_cum_snapshot": 0,
             }
-            self.assertEqual(
-                rt.ipc_service._prior_taxable_base(legacy_zero, summary), Decimal("1300")
-            )
+            self.assertEqual(rt.ipc_service._prior_taxable_base(legacy_zero, summary), Decimal("1300"))
             legacy_nonzero = {
                 "deduction_engine_version": "",
                 "taxable_base_cum_snapshot": "123.45",
             }
-            self.assertEqual(
-                rt.ipc_service._prior_taxable_base(legacy_nonzero, summary), Decimal("123.45")
-            )
+            self.assertEqual(rt.ipc_service._prior_taxable_base(legacy_nonzero, summary), Decimal("123.45"))
 
     def test_skipped_and_repeated_periodic_events(self):
         with _runtime() as rt:

@@ -711,10 +711,13 @@ class _ProjectMetaReader:
         return []
 
 
-def _stock_field_dicts(doctype="Project"):
-    pinned = (
-        rules.PINNED_STOCK_PROJECT_FIELDS if doctype == "Project" else rules.PINNED_STOCK_PROJECT_USER_FIELDS
-    )
+def _stock_field_dicts(doctype="Project", schema=rules.STOCK_SCHEMA_ERP_NEXT_16_50):
+    if doctype == "Project User":
+        pinned = rules.PINNED_STOCK_PROJECT_USER_FIELDS
+    elif schema == rules.STOCK_SCHEMA_ERP_NEXT_16_63:
+        pinned = rules.PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63
+    else:
+        pinned = rules.PINNED_STOCK_PROJECT_FIELDS
     return [dict(zip(rules.STOCK_FIELD_PROJECTION_ATTRIBUTES, row, strict=True)) for row in pinned]
 
 
@@ -965,6 +968,254 @@ def test_project_user_stock_projection_is_pinned():
         )
 
 
+def test_project_stock_schema_16_63_accepts_new_projection_and_rejects_unknown_profile():
+    new_fields = _stock_field_dicts("Project", schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63)
+    old_fields = _stock_field_dicts("Project", schema=rules.STOCK_SCHEMA_ERP_NEXT_16_50)
+    access._validate_stock_metadata(
+        _ProjectMetaReader(),
+        "Project",
+        new_fields,
+        stock_schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63,
+    )
+    with pytest.raises(access.UnsupportedProfile):
+        access._validate_stock_metadata(
+            _ProjectMetaReader(),
+            "Project",
+            old_fields,
+            stock_schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63,
+        )
+    with pytest.raises(access.UnsupportedProfile):
+        access._validate_stock_metadata(
+            _ProjectMetaReader(),
+            "Project",
+            new_fields,
+            stock_schema=rules.STOCK_SCHEMA_ERP_NEXT_16_50,
+        )
+    with pytest.raises(access.UnsupportedProfile):
+        access._validate_stock_metadata(
+            _ProjectMetaReader(),
+            "Project",
+            new_fields,
+            stock_schema="unreviewed-vendor-schema",
+        )
+
+    class _ChildMetaReader(_ProjectMetaReader):
+        def one(self, sql, params=None):
+            if "tabDocType" in sql:
+                return {
+                    "name": "Project User",
+                    "module": "Projects",
+                    "istable": 1,
+                    "issingle": 0,
+                    "is_tree": 0,
+                    "is_virtual": 0,
+                }
+            return super().one(sql, params)
+
+    access._validate_stock_metadata(
+        _ChildMetaReader(),
+        "Project User",
+        _stock_field_dicts("Project User", schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63),
+        stock_schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63,
+    )
+
+
+def test_supported_vendor_profiles_deny_unknown_and_mixed_combinations():
+    legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+    current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+    vendor_roots = {
+        "frappe": ROOT.parent / "frappe" / "frappe",
+        "erpnext": ROOT.parent / "erpnext" / "erpnext",
+    }
+    assert (
+        access._resolve_vendor_profile(
+            {
+                "frappe": {"sha256": legacy["frappe"]["hook_sha256"]},
+                "erpnext": {"sha256": legacy["erpnext"]["hook_sha256"]},
+            }
+        )["id"]
+        == legacy["id"]
+    )
+    assert (
+        access._resolve_vendor_profile(
+            {
+                "frappe": {"sha256": current["frappe"]["hook_sha256"]},
+                "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+            },
+            roots=vendor_roots,
+        )["id"]
+        == current["id"]
+    )
+    for mixed in (
+        {
+            "frappe": {"sha256": legacy["frappe"]["hook_sha256"]},
+            "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+        },
+        {
+            "frappe": {"sha256": current["frappe"]["hook_sha256"]},
+            "erpnext": {"sha256": legacy["erpnext"]["hook_sha256"]},
+        },
+        {
+            "frappe": {"sha256": "0" * 64},
+            "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+        },
+    ):
+        with pytest.raises(access.UnsupportedProfile):
+            access._resolve_vendor_profile(mixed, roots=vendor_roots)
+    assert current["frappe"]["hook_sha256"] != legacy["frappe"]["hook_sha256"]
+    assert (
+        current["erpnext"]["controllers"]["erpnext.projects.doctype.project.project"][1]
+        != legacy["erpnext"]["controllers"]["erpnext.projects.doctype.project.project"][1]
+    )
+
+
+def test_company_restriction_handler_source_is_bound_and_drift_denied(tmp_path):
+    current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+    legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+    module = "erpnext.stock.doctype.company_restriction.company_restriction"
+    assert not legacy["erpnext"].get("handler_sources")
+    relative, expected_hash = current["erpnext"]["handler_sources"][module]
+    vendor_source = ROOT.parent / "erpnext" / "erpnext" / relative
+    assert vendor_source.is_file()
+    assert hashlib.sha256(vendor_source.read_bytes()).hexdigest() == expected_hash
+
+    root = tmp_path / "erpnext"
+    target = root / relative
+    target.parent.mkdir(parents=True)
+    target.write_bytes(vendor_source.read_bytes())
+    roots = {"frappe": tmp_path / "frappe", "erpnext": root}
+    sources = {
+        "frappe": {"sha256": current["frappe"]["hook_sha256"]},
+        "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+    }
+    assert access._resolve_vendor_profile(sources, roots=roots)["id"] == current["id"]
+
+    # Any byte drift in the reviewed handler implementation is denied.
+    target.write_bytes(target.read_bytes() + b"\n# unreviewed handler drift\n")
+    with pytest.raises(access.UnsupportedProfile, match="handler"):
+        access._resolve_vendor_profile(sources, roots=roots)
+
+    # A missing handler root is denied rather than treated as a legacy profile.
+    target.write_bytes(vendor_source.read_bytes())
+    with pytest.raises(access.UnsupportedProfile, match="handler"):
+        access._resolve_vendor_profile(sources, roots={"frappe": tmp_path / "frappe"})
+
+    # Malformed or misidentified handler declarations fail closed.
+    malformed = json.loads(json.dumps(current))
+    malformed["erpnext"]["handler_sources"][module] = (
+        "stock/doctype/other/other.py",
+        expected_hash,
+    )
+    with pytest.raises(access.UnsupportedProfile):
+        access._profile_handler_sources(malformed)
+    malformed = json.loads(json.dumps(current))
+    malformed["erpnext"]["handler_sources"][module] = (relative, "not-a-sha256")
+    with pytest.raises(access.UnsupportedProfile):
+        access._profile_handler_sources(malformed)
+
+
+def test_loaded_vendor_doc_events_expand_tuple_keys_for_relevant_authority_doctypes(monkeypatch):
+    projections = {
+        "erpnext": {
+            "has_permission": {
+                "*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission"
+            },
+            "permission_query_conditions": {
+                "*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions"
+            },
+            "override_doctype_class": {},
+            "extend_doctype_class": {"Address": "erpnext.address"},
+            "get_child_provider": {},
+        }
+    }
+    dispatch = {"erpnext": {"Sales Order": {"validate": ["erpnext.setup.terms.validate"]}}}
+    loaded = {
+        "has_permission": {
+            "*": ["erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission"]
+        },
+        "permission_query_conditions": {
+            "*": [
+                "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions"
+            ]
+        },
+        "override_doctype_class": [],
+        "extend_doctype_class": {"Address": ["erpnext.address"]},
+        "get_child_provider": [],
+        "doc_events": {("Sales Order", "Quotation"): {"validate": "erpnext.setup.terms.validate"}},
+    }
+    monkeypatch.setattr(
+        access.frappe, "get_hooks", lambda hook, app_name=None: loaded.get(hook, []), raising=False
+    )
+    access._assert_loaded_hooks_match(["erpnext"], projections, dispatch)
+    dispatch_missing = {"erpnext": {}}
+    with pytest.raises(access.UnsupportedProfile):
+        access._assert_loaded_hooks_match(["erpnext"], projections, dispatch_missing)
+
+
+def test_company_restriction_mirror_matches_reviewed_erpnext_hook_semantics():
+    legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+    current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+    fields = [
+        {"fieldname": "company", "fieldtype": "Link", "options": "Company"},
+        {"fieldname": "customer", "fieldtype": "Link", "options": "Customer"},
+    ]
+    doc_values = {"company": "COMP-A", "customer": "CUST-1"}
+    user_permissions = {"Company": [{"doc": "COMP-A", "applicable_for": None}]}
+
+    class _RestrictionReader(FakeReader):
+        def __init__(self, *, restricted, allowed):
+            super().__init__(
+                query=lambda sql, params=None: (
+                    [{"name": restricted}] if "tabCustomer" in sql else [{"parent": allowed}]
+                )
+                if sql.startswith("SELECT") and "tabCompany Restriction" in sql and allowed
+                else ([{"name": restricted}] if "tabCustomer" in sql else [])
+            )
+
+    denied_reader = _RestrictionReader(restricted="CUST-1", allowed=None)
+    assert (
+        access._company_restriction_controller_denied(
+            denied_reader, current, fields, doc_values, user_permissions
+        )
+        is True
+    )
+    allowed_reader = _RestrictionReader(restricted="CUST-1", allowed="CUST-1")
+    assert (
+        access._company_restriction_controller_denied(
+            allowed_reader, current, fields, doc_values, user_permissions
+        )
+        is False
+    )
+    # Legacy reviewed profile has no inherited company-restriction hook.
+    untouched = FakeReader()
+    assert (
+        access._company_restriction_controller_denied(untouched, legacy, fields, doc_values, user_permissions)
+        is False
+    )
+    assert untouched.calls == []
+    # A Company permission applicable only to Project does not apply to Customer.
+    assert (
+        access._company_restriction_controller_denied(
+            denied_reader,
+            current,
+            fields,
+            doc_values,
+            {"Company": [{"doc": "COMP-A", "applicable_for": "Project"}]},
+        )
+        is False
+    )
+
+    # Unreadable new restriction metadata fails closed.
+    class _BrokenReader(FakeReader):
+        def query(self, sql, params=None):
+            raise RuntimeError("missing company restriction table")
+
+    with pytest.raises(access.UnsupportedProfile):
+        access._company_restriction_controller_denied(
+            _BrokenReader(), current, fields, doc_values, user_permissions
+        )
+
+
 # ---------------------------------------------------------------------------
 # SCP-003: semantic / DocType-level / missing-target Property Setters
 # ---------------------------------------------------------------------------
@@ -1160,12 +1411,14 @@ class _EvalReader:
 
 
 def _patch_profile(monkeypatch, profile=None):
+    legacy_profile = {
+        "installed": ("frappe", "erpnext", "construction"),
+        "profile": access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"],
+    }
     monkeypatch.setattr(
         access,
         "_assert_supported_profile",
-        lambda reader: profile
-        if profile is not None
-        else {"installed": ("frappe", "erpnext", "construction")},
+        lambda reader: profile if profile is not None else legacy_profile,
     )
     monkeypatch.setattr(access, "_assert_no_protected_shares", lambda reader: None)
     monkeypatch.setattr(access, "_recheck_profile", lambda profile: True)
@@ -1415,34 +1668,42 @@ def test_loaded_construction_doc_events_must_match_projection(monkeypatch):
 
 
 def test_pinned_anchors_match_the_reviewed_source_packet():
+    # F10: bind each generation to its explicit marker, never to header
+    # position (first/last occurrence). The packet carries the historical
+    # 16.50.0 packet, then the WP01 16.63.0 addendum under an explicit
+    # heading, then the reconciled dual-profile addendum. A future append
+    # cannot silently become authoritative for either generation.
     import re
 
     packet = (ROOT / "docs" / "ai" / "work-items" / "WBS" / "12_P1_PINNED_FRAMEWORK_SOURCE.md").read_text(
         encoding="utf-8"
     )
-    controller_anchor = re.search(
-        r"## erpnext/projects/doctype/project/project\.py\n\nFull blob SHA-256 `([0-9a-f]{64})`", packet
-    )
-    assert controller_anchor
-    assert access.PINNED_CONTROLLER_SOURCES["erpnext.projects.doctype.project.project"][
-        1
-    ] == controller_anchor.group(1)
+    target_marker = "## WP01 target-release addendum (2026-12-14, supersedes the pins above for runtime)"
+    reconciled_marker = "<!-- WP01-RECONCILED-PACKET:BEGIN -->"
+    assert packet.count(target_marker) == 1
+    assert packet.count(reconciled_marker) == 1
+    historical_packet = packet[: packet.index(target_marker)]
+    target_packet = packet[packet.index(target_marker) : packet.index(reconciled_marker)]
 
-    def json_block(header):
-        index = packet.index(header)
-        match = re.search(r"```json\n(.*?)\n```", packet[index:], re.S)
+    def controller_hash(section):
+        match = re.search(
+            r"## erpnext/projects/doctype/project/project\.py\n\nFull blob SHA-256 `([0-9a-f]{64})`",
+            section,
+        )
+        assert match, "pinned Project controller anchor missing in packet section"
+        return match.group(1)
+
+    def json_block(section, header):
+        assert section.count(header) == 1, header
+        index = section.index(header)
+        match = re.search(r"```json\n(.*?)\n```", section[index:], re.S)
+        assert match, header
         return json.loads(match.group(1))
 
-    for header, pinned in (
-        ("## erpnext/projects/doctype/project/project.json", rules.PINNED_STOCK_PROJECT_FIELDS),
-        (
-            "## erpnext/projects/doctype/project_user/project_user.json",
-            rules.PINNED_STOCK_PROJECT_USER_FIELDS,
-        ),
-    ):
-        definition = json_block(header)
+    def projected_fields(section, header):
+        definition = json_block(section, header)
         fields = {field["fieldname"]: field for field in definition["fields"]}
-        expected = tuple(
+        return tuple(
             (
                 name,
                 fields[name]["fieldtype"],
@@ -1456,7 +1717,29 @@ def test_pinned_anchors_match_the_reviewed_source_packet():
             )
             for name in definition["field_order"]
         )
-        assert pinned == expected
+
+    profiles = access.SUPPORTED_VENDOR_PROFILES
+    legacy = profiles["frappe-af44091716_erpnext-7474d9e7"]["erpnext"]["controllers"]
+    current = profiles["frappe-314dec450f_erpnext-316a03a7"]["erpnext"]["controllers"]
+    project_controller = "erpnext.projects.doctype.project.project"
+    # Historical generation still anchors the legacy profile constants.
+    assert controller_hash(historical_packet) == legacy[project_controller][1]
+    assert controller_hash(historical_packet) == access.PINNED_CONTROLLER_SOURCES[project_controller][1]
+    assert (
+        projected_fields(historical_packet, "## erpnext/projects/doctype/project/project.json")
+        == rules.PINNED_STOCK_PROJECT_FIELDS
+    )
+    # Target-release (16.63.0) generation anchors the current profile.
+    assert controller_hash(target_packet) == current[project_controller][1]
+    assert (
+        projected_fields(target_packet, "## erpnext/projects/doctype/project/project.json")
+        == rules.PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63
+    )
+    for section in (historical_packet, target_packet):
+        assert (
+            projected_fields(section, "## erpnext/projects/doctype/project_user/project_user.json")
+            == rules.PINNED_STOCK_PROJECT_USER_FIELDS
+        )
 
 
 # ---------------------------------------------------------------------------

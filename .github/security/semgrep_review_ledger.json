@@ -81,7 +81,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
+          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
         }
       ],
       "permission_record": {
@@ -112,6 +112,27 @@
         },
         "mechanical_reseal_2026_12_12_journal_hook_list": {
           "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f1": {
+          "scope": "Mechanical digest refresh after FD-21 F1 Project Location roster hooks (permission_query_conditions/has_permission, doc_events, Desk assets) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2": {
+          "scope": "Mechanical digest refresh after FD-21 F2 Location Plan Standard / Location Unit Exception permission hooks, narrative validation and Desk actions in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F2 review follow-up added full-header parent/child visibility hooks for Location Plan Standard / Location Unit Exception in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3": {
+          "scope": "Mechanical digest refresh after FD-21 F3 added Location Measurement Policy permission hooks/translations and the Site matrix Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F3 follow-up updated the Site matrix JS/CSS cache-buster registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_live_pilot": {
+          "scope": "Mechanical digest refresh after the FD-21 F3 matrix save error-release retry guard cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_15_fd21_f5": {
+          "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -289,7 +310,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "0c4f043c08d0e1f94f6bef8bad7e6f73aa7a1e9b8db2b2cf2d70f5258a45950f"
+        "reviewed_source_manifest_sha256": "7c59b6e82b383b3e1059abb8c268a187488b77497583b385bc991afe4b17c907"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -381,7 +402,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
+          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
         }
       ],
       "permission_record": {
@@ -412,6 +433,27 @@
         },
         "mechanical_reseal_2026_12_12_journal_hook_list": {
           "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f1": {
+          "scope": "Mechanical digest refresh after FD-21 F1 Project Location roster hooks (permission_query_conditions/has_permission, doc_events, Desk assets) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2": {
+          "scope": "Mechanical digest refresh after FD-21 F2 Location Plan Standard / Location Unit Exception permission hooks, narrative validation and Desk actions in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F2 review follow-up added full-header parent/child visibility hooks for Location Plan Standard / Location Unit Exception in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3": {
+          "scope": "Mechanical digest refresh after FD-21 F3 added Location Measurement Policy permission hooks/translations and the Site matrix Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F3 follow-up updated the Site matrix JS/CSS cache-buster registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_live_pilot": {
+          "scope": "Mechanical digest refresh after the FD-21 F3 matrix save error-release retry guard cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_15_fd21_f5": {
+          "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -589,7 +631,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "3a4b63b74831c40f2cb330bd32289448ae79b49634bb4520a45eb06c044b9090"
+        "reviewed_source_manifest_sha256": "04cf16e4857fcbb38c3a8b6afb576da543782a5dfd3baaf7caa094b605bf4d71"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -627,7 +669,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f"
+          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -666,6 +708,27 @@
         },
         "mechanical_reseal_2026_12_12_journal_hook_list": {
           "scope": "Refresh the hooks digest after expressing the existing Journal Entry update-after-submit handlers as a list for Frappe dispatch. Handler paths, order and review decisions remain the same."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f1": {
+          "scope": "Mechanical digest refresh after FD-21 F1 Project Location roster hooks (permission_query_conditions/has_permission, doc_events, Desk assets) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2": {
+          "scope": "Mechanical digest refresh after FD-21 F2 Location Plan Standard / Location Unit Exception permission hooks, narrative validation and Desk actions in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f2_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F2 review follow-up added full-header parent/child visibility hooks for Location Plan Standard / Location Unit Exception in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3": {
+          "scope": "Mechanical digest refresh after FD-21 F3 added Location Measurement Policy permission hooks/translations and the Site matrix Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_followup": {
+          "scope": "Mechanical digest refresh after FD-21 F3 follow-up updated the Site matrix JS/CSS cache-buster registrations in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_14_fd21_f3_live_pilot": {
+          "scope": "Mechanical digest refresh after the FD-21 F3 matrix save error-release retry guard cache-buster in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_15_fd21_f5": {
+          "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -857,7 +920,7 @@
           },
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "712bd7b1c98b23f26ab845921fef4d88944343c5952fdeadd4363549a359e751"
+        "reviewed_source_manifest_sha256": "404805a2d1b68433384c808aae502866f10c1897cc4050878e3e1b2058aa7892"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

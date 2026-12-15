@@ -39,13 +39,19 @@ IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]*$")
 # The Frappe and ERPNext hook sources are pinned by the reviewed source packet.
 # The Construction hook hash is bound to the repaired candidate and is checked
 # together with the source-to-serving seal.
+# Reconciled (F1/F4): ``SUPPORTED_VENDOR_PROFILES`` below is the operative
+# dual-pair pin inventory for Frappe/ERPNext. The frappe/erpnext entries in
+# ``PINNED_HOOK_HASHES`` / ``PINNED_CONTROLLER_SOURCES`` remain only as the
+# historical single-pair (16.51.1/16.50.0) anchors referenced by the pinned
+# packet test; profile resolution never trusts them alone.
 PINNED_HOOK_HASHES = {
     "frappe": "31eaac57b360a2f33d97bdaa2d30134d74d50fd532cab932d5b565d45b35d4fe",
     "erpnext": "28c286e338e7e28cdc8d23cc2168d52251da49c012c21de64d839d484be5c310",
-    # 2026-12-10 Slice 3C stage-two candidate: bank facility/guarantee hooks, native
-    # Bank Guarantee immutability and guarantee-event Journal Entry guards. Mechanical
-    # re-pin of the candidate hook source, not an independent security review.
-    "construction": "08b55ccfb26cbcce471b01d022a2e09e47b5e90c24a39c774117fe789409b10f",
+    # 2026-12-15 FD-21 F5 candidate: scoped location reporting/audit/export
+    # Desk asset registration (location_progress_report.js) plus live-pilot
+    # GET/POST cache-buster refresh (v=2). Mechanical re-pin of the candidate
+    # hook source, not an independent security review.
+    "construction": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280",
 }
 
 # The reader's reconnect behavior was reviewed against the installed mysqlclient
@@ -83,6 +89,83 @@ PINNED_CONTROLLER_SOURCES = {
         "projects/doctype/project_user/project_user.py",
         "c8343961c20c4e98bbaed1171edc890f8ace8ed92ec35b62665987370850698c",
     ),
+}
+
+# Reviewed Frappe/ERPNext combinations supported by the execution-tree
+# authority profile. Every hook and stock controller is pinned by full-blob
+# SHA-256; an unknown, edited or mixed pair is denied before any decision.
+# 2026-12-14 installed profile review:
+#   * Frappe 314dec450f578db4f4cd1987b152563648b32010 (v16.65.0) adds Flow /
+#     Studio hook entries, DocShare.on_trash and workspace/comment permission
+#     hooks; no Project permission hook or controller is added. The reviewed
+#     hook projection and dispatch inventory are updated for those exact bytes.
+#   * ERPNext 316a03a7b660b672b40f23c75c920128a924669e (v16.63.0) adds the
+#     exact wildcard company-restriction has_permission / query hooks and
+#     Project controller changes (task/budget/Vue fields, percent-complete
+#     rounding, copy_tasks and permission-guarded helper endpoints). The
+#     Project schema projection is updated and the inherited company-restriction
+#     permission check is mirrored from the fresh snapshot reader.
+SUPPORTED_VENDOR_PROFILES = {
+    "frappe-af44091716_erpnext-7474d9e7": {
+        "id": "frappe-af44091716_erpnext-7474d9e7",
+        "frappe": {
+            "commit": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+            "hook_sha256": "31eaac57b360a2f33d97bdaa2d30134d74d50fd532cab932d5b565d45b35d4fe",
+        },
+        "erpnext": {
+            "commit": "7474d9e786277383de1242ab882f16856d17a9c9",
+            "hook_sha256": "28c286e338e7e28cdc8d23cc2168d52251da49c012c21de64d839d484be5c310",
+            "controllers": {
+                "erpnext.projects.doctype.project.project": (
+                    "projects/doctype/project/project.py",
+                    "639fda6b7a25ab4b18b067bac65cf6d87705606fad2c0977ab296dd251022918",
+                ),
+                "erpnext.projects.doctype.project_user.project_user": (
+                    "projects/doctype/project_user/project_user.py",
+                    "c8343961c20c4e98bbaed1171edc890f8ace8ed92ec35b62665987370850698c",
+                ),
+            },
+            "stock_schema": "erpnext-16.50.0",
+            "company_restriction_hooks": False,
+        },
+        "description": "CI-reviewed Frappe 16.51.1 private Pillow13 divergence plus ERPNext 16.50.0.",
+    },
+    "frappe-314dec450f_erpnext-316a03a7": {
+        "id": "frappe-314dec450f_erpnext-316a03a7",
+        "frappe": {
+            "commit": "314dec450f578db4f4cd1987b152563648b32010",
+            "hook_sha256": "3381c7174c78b6c7a463ac4e9c8873a72ac656e20f520ab19fdeeaf4ac612176",
+        },
+        "erpnext": {
+            "commit": "316a03a7b660b672b40f23c75c920128a924669e",
+            "hook_sha256": "22f2d936f7737e4281acf2cf9a2e98525862cfc78f04d47fcbde6b71c485efd9",
+            "controllers": {
+                "erpnext.projects.doctype.project.project": (
+                    "projects/doctype/project/project.py",
+                    "688021f4542a9869b7f092a5087d23e464ae898627ab5f8036cdc4bfabed852e",
+                ),
+                "erpnext.projects.doctype.project_user.project_user": (
+                    "projects/doctype/project_user/project_user.py",
+                    "c8343961c20c4e98bbaed1171edc890f8ace8ed92ec35b62665987370850698c",
+                ),
+            },
+            "stock_schema": "erpnext-16.63.0",
+            "company_restriction_hooks": True,
+            "handler_sources": {
+                "erpnext.stock.doctype.company_restriction.company_restriction": (
+                    "stock/doctype/company_restriction/company_restriction.py",
+                    "57769235477ed24958f17f64eb07cc856362b890c7352a8ecdb704f6bdd52f53",
+                ),
+            },
+        },
+        "description": "Installed reviewed Frappe 16.65.0 plus ERPNext 16.63.0 (2026-12-14).",
+    },
+}
+
+_COMPANY_RESTRICTION_MASTER_SQL = {
+    "Item": "SELECT name FROM `tabItem` WHERE name IN (__NAMES__) AND restrict_to_companies=1",
+    "Customer": "SELECT name FROM `tabCustomer` WHERE name IN (__NAMES__) AND restrict_to_companies=1",
+    "Supplier": "SELECT name FROM `tabSupplier` WHERE name IN (__NAMES__) AND restrict_to_companies=1",
 }
 
 # Finite transactional engine allowlist for every authority table queried by
@@ -288,11 +371,20 @@ def _project_profile_source(installed):
     sources = {}
     projections = {}
     dispatch_events = {}
+    vendor_hook_hashes = {
+        app: {profile[app]["hook_sha256"] for profile in SUPPORTED_VENDOR_PROFILES.values()}
+        for app in ("frappe", "erpnext")
+    }
     for app in installed:
         text, digest, resolved = _read_regular_source(roots[app] / "hooks.py", roots[app])
-        expected = PINNED_HOOK_HASHES.get(app)
-        if expected and digest != expected:
-            raise UnsupportedProfile(f"The {app} hook source does not match the reviewed generation.")
+        if app == "construction":
+            if digest != PINNED_HOOK_HASHES.get("construction"):
+                raise UnsupportedProfile(f"The {app} hook source does not match the reviewed generation.")
+        elif app in vendor_hook_hashes:
+            if digest not in vendor_hook_hashes[app]:
+                raise UnsupportedProfile(f"The {app} hook source does not match the reviewed generation.")
+        else:
+            raise UnsupportedProfile(f"The {app} hook source is outside the reviewed profiles.")
         try:
             mode = "construction" if app == "construction" else "vendor"
             projection = rules.extract_hook_projection(text, filename=str(resolved), mode=mode)
@@ -305,11 +397,186 @@ def _project_profile_source(installed):
     return roots, sources, projections, dispatch_events
 
 
+def _profile_handler_sources(profile):
+    """Return reviewed vendor handler source bindings for a profile."""
+
+    entries = []
+    for app in ("frappe", "erpnext"):
+        app_profile = profile.get(app) or {}
+        if not isinstance(app_profile, dict):
+            raise UnsupportedProfile("The reviewed vendor profile app declaration is malformed.")
+        handlers = app_profile.get("handler_sources") or {}
+        if not isinstance(handlers, dict):
+            raise UnsupportedProfile("The reviewed vendor handler source declaration is malformed.")
+        for module_name, spec in sorted(handlers.items()):
+            if not isinstance(spec, tuple | list) or len(spec) != 2:
+                raise UnsupportedProfile("A reviewed vendor handler source pin is malformed.")
+            relative, expected_hash = spec
+            if (
+                not isinstance(module_name, str)
+                or not module_name.startswith(f"{app}.")
+                or not isinstance(relative, str)
+                or not relative
+                or relative.startswith("/")
+                or ".." in Path(relative).parts
+                or not isinstance(expected_hash, str)
+                or re.fullmatch(r"[0-9a-f]{64}", expected_hash) is None
+            ):
+                raise UnsupportedProfile("A reviewed vendor handler source pin is malformed.")
+            expected_relative = module_name.split(".", 1)[1].replace(".", "/") + ".py"
+            if relative != expected_relative:
+                raise UnsupportedProfile("A reviewed vendor handler module path does not match its identity.")
+            entries.append((app, module_name, relative, expected_hash))
+    return entries
+
+
+def _assert_profile_handler_sources(roots, profile):
+    """Read and hash every reviewed vendor handler implementation for a profile.
+
+    The profile hook digests alone only bind the hook declarations. The
+    installed ERPNext profile also relies on the wildcard inherited
+    company-restriction handler implementation, so its canonical module source
+    is pinned and re-read at profile resolution and recheck time.
+    """
+
+    entries = _profile_handler_sources(profile)
+    for app, module_name, relative, expected_hash in entries:
+        root = roots.get(app) if isinstance(roots, dict) else None
+        if root is None:
+            raise UnsupportedProfile(f"The reviewed vendor handler root for {app} is unavailable.")
+        root = Path(root)
+        _text, digest, _resolved = _read_regular_source(root / relative, root)
+        if digest != expected_hash:
+            raise UnsupportedProfile(
+                f"Reviewed vendor handler {module_name} source does not match the pinned generation."
+            )
+    return entries
+
+
+def _resolve_vendor_profile(sources, roots=None):
+    if "frappe" not in sources or "erpnext" not in sources:
+        raise UnsupportedProfile("A complete Frappe and ERPNext vendor profile is required.")
+    frappe_hash = sources["frappe"]["sha256"]
+    erpnext_hash = sources["erpnext"]["sha256"]
+    matched = None
+    for profile in SUPPORTED_VENDOR_PROFILES.values():
+        if (
+            profile["frappe"]["hook_sha256"] == frappe_hash
+            and profile["erpnext"]["hook_sha256"] == erpnext_hash
+        ):
+            matched = profile
+            break
+    if matched is None:
+        raise UnsupportedProfile(
+            "The installed Frappe/ERPNext hook combination is outside the reviewed vendor profiles."
+        )
+    if roots is None:
+        derived = {}
+        for app in ("frappe", "erpnext"):
+            source = sources.get(app) or {}
+            path = source.get("path") if isinstance(source, dict) else None
+            if path:
+                derived[app] = Path(path).resolve().parent
+        roots = derived
+    _assert_profile_handler_sources(roots, matched)
+    return matched
+
+
+def _in_placeholders(count):
+    return ",".join(["%s"] * count)
+
+
+def _company_restriction_controller_denied(reader, profile, fields, doc_values, user_permissions):
+    """Mirror ERPNext 16.63.0 inherited company-restriction has_permission.
+
+    The reviewed vendor wildcard hook restricts a Project document whose link
+    to a restrictable master (Customer/Supplier/Item) points to a master with
+    ``restrict_to_companies=1`` for which the actor's applicable Company User
+    Permission does not include an allowed company. The old reviewed profile
+    does not install this hook and returns False. Missing/unreadable new
+    metadata fails closed as an unsupported profile rather than silently
+    widening access.
+    """
+    erpnext_profile = profile.get("erpnext") or {}
+    if not erpnext_profile.get("company_restriction_hooks"):
+        return False
+    company_rows = list((user_permissions or {}).get("Company") or [])
+    if not company_rows:
+        return False
+    links = [
+        field
+        for field in fields
+        if field.get("fieldtype") == "Link" and field.get("options") in rules.RESTRICTABLE_MASTER_DOCTYPES
+    ]
+    if not links:
+        return False
+    for master_doctype in sorted({field["options"] for field in links}):
+        allowed = sorted(
+            {
+                str(row.get("doc"))
+                for row in company_rows
+                if row.get("doc")
+                and (not row.get("applicable_for") or row.get("applicable_for") == master_doctype)
+            }
+        )
+        if not allowed:
+            continue
+        names = sorted(
+            {
+                str(doc_values.get(field["fieldname"]))
+                for field in links
+                if field["options"] == master_doctype and doc_values.get(field["fieldname"])
+            }
+        )
+        if not names:
+            continue
+        template = _COMPANY_RESTRICTION_MASTER_SQL.get(master_doctype)
+        if template is None:
+            raise UnsupportedProfile("A restrictable master DocType is outside the reviewed profile.")
+        try:
+            restricted_rows = reader.query(
+                template.replace("__NAMES__", _in_placeholders(len(names))),
+                tuple(names),
+            )
+            restricted = sorted({str(row.get("name")) for row in restricted_rows if row.get("name")})
+            if not restricted:
+                continue
+            allowed_rows = reader.query(
+                "SELECT parent FROM `tabCompany Restriction` WHERE parenttype=%s "
+                "AND parentfield='allowed_companies' AND parent IN ("
+                + _in_placeholders(len(restricted))
+                + ") AND company IN ("
+                + _in_placeholders(len(allowed))
+                + ")",
+                (master_doctype, *restricted, *allowed),
+            )
+        except Exception as exc:
+            if isinstance(exc, UnsupportedProfile):
+                raise
+            raise UnsupportedProfile(
+                "ERPNext company-restriction metadata is unavailable for the reviewed profile."
+            ) from exc
+        allowed_parents = {str(row.get("parent")) for row in allowed_rows if row.get("parent")}
+        if set(restricted) - allowed_parents:
+            return True
+    return False
+
+
 def _table_present(reader, table):
+    # Callers pass bare DocType names ("Server Script", "Workflow", ...);
+    # an already-prefixed physical name ("tabWorkflow") is accepted by
+    # stripping exactly one leading "tab" only when the next character is
+    # uppercase. A bare name merely starting with lowercase "tab" (F7,
+    # e.g. a hypothetical "tablet...") is therefore never mistaken for a
+    # prefixed name. The physical table queried is always "tab<DocType>".
+    bare = table
+    if bare.startswith("tab") and len(bare) > 3 and bare[3].isupper():
+        bare = bare[3:]
+    table_name = f"tab{bare}"
     row = reader.one(
         "SELECT COUNT(*) AS total FROM information_schema.TABLES "
         "WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s",
-        (table,),
+        (table_name,),
     )
     return bool(row and int(row.get("total") or 0))
 
@@ -318,7 +585,9 @@ def _assert_no_enabled_server_scripts(reader):
     if not _table_present(reader, "Server Script"):
         return
     try:
-        rows = reader.query("SELECT name FROM `Server Script` WHERE enabled=1 LIMIT 1")
+        # Server Script stores enablement in ``disabled`` (0 = enabled);
+        # there is no ``enabled`` column in the pinned Frappe schema.
+        rows = reader.query("SELECT name FROM `tabServer Script` WHERE disabled=0 LIMIT 1")
     except Exception as exc:
         raise UnsupportedProfile("Enabled Server Script state is unreadable.") from exc
     if rows:
@@ -349,7 +618,7 @@ def _assert_no_active_workflows(reader):
     placeholders = ",".join(["%s"] * len(protected))
     try:
         rows = reader.query(
-            f"SELECT name FROM `Workflow` WHERE is_active=1 AND document_type IN ({placeholders}) LIMIT 1",
+            f"SELECT name FROM `tabWorkflow` WHERE is_active=1 AND document_type IN ({placeholders}) LIMIT 1",
             protected,
         )
     except Exception as exc:
@@ -494,7 +763,11 @@ def _seal_class(expected_body, cls, prefix="", expected_defaults=None):
     for const in expected_body.co_consts:
         if not isinstance(const, types.CodeType):
             continue
-        if const.co_name == "<lambda>":
+        # Python 3.14 PEP 649 emits sibling annotation-evaluation code objects
+        # named __annotate__ for class and method annotations. They are
+        # interpreter-generated metadata, not callable controller behavior,
+        # and class-level getattr cannot distinguish them.
+        if const.co_name in ("<lambda>", "__annotate__"):
             continue
         attribute = getattr(cls, const.co_name, None)
         if attribute is None:
@@ -532,7 +805,7 @@ def _seal_module(module_name, source, filename, root, *, required):
     for const in compiled.co_consts:
         if not isinstance(const, types.CodeType):
             continue
-        if const.co_name == "<lambda>":
+        if const.co_name in ("<lambda>", "__annotate__"):
             continue
         attribute = getattr(module, const.co_name, None)
         if attribute is None:
@@ -557,7 +830,7 @@ def _assert_serving_seal(roots):
         _seal_module(module_name, text, resolved, construction_root, required=True)
 
 
-def _assert_controller_identity(roots):
+def _assert_controller_identity(roots, profile):
     for module_name, class_name in (PROJECT_CONTROLLER, PROJECT_USER_CONTROLLER):
         try:
             module = importlib.import_module(module_name)
@@ -579,7 +852,10 @@ def _assert_controller_identity(roots):
 
         if not issubclass(controller, Document):
             raise UnsupportedProfile(f"Stock controller {class_name} is not a Document controller.")
-        relative, expected_hash = PINNED_CONTROLLER_SOURCES[module_name]
+        controllers = (profile.get("erpnext") or {}).get("controllers") or {}
+        if module_name not in controllers:
+            raise UnsupportedProfile(f"Stock controller {class_name} is outside the reviewed vendor profile.")
+        relative, expected_hash = controllers[module_name]
         text, digest, resolved = _read_regular_source(roots["erpnext"] / relative, roots["erpnext"])
         if digest != expected_hash:
             raise UnsupportedProfile(
@@ -590,6 +866,38 @@ def _assert_controller_identity(roots):
         # Seal the loaded controller code (including lifecycle methods such as
         # before_rename/validate/on_trash) against the hash-verified source.
         _seal_module(module_name, text, resolved, roots["erpnext"], required=True)
+
+
+def _assert_handler_identity(roots, profile):
+    """Bind the loaded reviewed handler module to its pinned source bytes."""
+
+    for app, module_name, relative, expected_hash in _profile_handler_sources(profile):
+        try:
+            module = importlib.import_module(module_name)
+        except Exception as exc:
+            raise UnsupportedProfile(
+                f"Reviewed vendor handler module {module_name} cannot be loaded."
+            ) from exc
+        module_file = getattr(module, "__file__", None)
+        if not module_file:
+            raise UnsupportedProfile(f"Reviewed vendor handler module {module_name} has no file identity.")
+        root = Path(roots[app])
+        try:
+            Path(module_file).resolve().relative_to(root)
+        except ValueError as exc:
+            raise UnsupportedProfile(
+                f"Reviewed vendor handler module {module_name} is outside its app root."
+            ) from exc
+        text, digest, resolved = _read_regular_source(root / relative, root)
+        if digest != expected_hash:
+            raise UnsupportedProfile(
+                f"Reviewed vendor handler {module_name} source does not match the pinned generation."
+            )
+        if Path(module_file).resolve() != resolved:
+            raise UnsupportedProfile(
+                f"Reviewed vendor handler module {module_name} is loaded from a different source file."
+            )
+        _seal_module(module_name, text, resolved, root, required=True)
 
 
 def _normalize_hook_value(value):
@@ -616,6 +924,43 @@ def _normalize_hook_scalar(item):
     if isinstance(item, list | tuple):
         return [_normalize_hook_scalar(value) for value in item]
     return item
+
+
+def _expand_loaded_doc_events(loaded_events, *, relevant_only=False):
+    """Expand the tuple keys that ``frappe.get_hooks`` preserves raw.
+
+    ``frappe.get_doc_hooks`` expands tuple keys when materializing its dispatch
+    map; the raw per-app hook dictionary returned by ``get_hooks`` does not.
+    ERPNext 16.63.0 registers a tuple key containing ``Sales Order`` (an
+    authority DocType), so compare the same expanded shape the framework uses.
+    """
+    if not loaded_events:
+        return {}
+    if not isinstance(loaded_events, dict):
+        raise UnsupportedProfile("Loaded doc_events registrations are uninspectable.")
+    expanded = {}
+    for key, value in loaded_events.items():
+        if isinstance(key, tuple | list | frozenset | set):
+            names = list(key)
+        elif isinstance(key, str):
+            names = [key]
+        else:
+            raise UnsupportedProfile("Loaded doc_events registration key is uninspectable.")
+        if not isinstance(value, dict):
+            raise UnsupportedProfile("Loaded doc_events registration value is uninspectable.")
+        for name in names:
+            if not isinstance(name, str):
+                raise UnsupportedProfile("Loaded doc_events registration key is uninspectable.")
+            if relevant_only and name not in rules.RELEVANT_DISPATCH_DOCTYPES:
+                continue
+            bucket = expanded.setdefault(name, {})
+            for method, handlers in value.items():
+                if not isinstance(method, str):
+                    raise UnsupportedProfile("Loaded doc_events method is uninspectable.")
+                bucket.setdefault(method, [])
+                items = handlers if isinstance(handlers, list | tuple) else [handlers]
+                bucket[method].extend(items)
+    return expanded
 
 
 def _assert_loaded_hooks_match(installed, projections, dispatch_events):
@@ -655,11 +1000,7 @@ def _assert_loaded_hooks_match(installed, projections, dispatch_events):
                     "Loaded doc_events registrations for construction do not match the bound source."
                 )
         else:
-            loaded_subset = {
-                doctype: loaded_events.get(doctype)
-                for doctype in rules.RELEVANT_DISPATCH_DOCTYPES
-                if doctype in (loaded_events or {})
-            }
+            loaded_subset = _expand_loaded_doc_events(loaded_events, relevant_only=True)
             if _normalize_hook_value(loaded_subset) != _normalize_hook_value(dispatch_events.get(app) or {}):
                 raise UnsupportedProfile(
                     f"Loaded relevant doc_events registrations for {app} do not match the bound source."
@@ -691,12 +1032,14 @@ def _assert_dispatch_map_match(installed, dispatch_events):
 def _assert_supported_profile(reader):
     installed = _read_installed_apps(reader)
     roots, sources, projections, dispatch_events = _project_profile_source(installed)
+    profile = _resolve_vendor_profile(sources, roots=roots)
     _assert_loaded_hooks_match(installed, projections, dispatch_events)
     _assert_dispatch_map_match(installed, dispatch_events)
     _assert_no_enabled_server_scripts(reader)
     _assert_no_active_workflows(reader)
     _assert_no_protected_metadata(reader)
-    _assert_controller_identity(roots)
+    _assert_controller_identity(roots, profile)
+    _assert_handler_identity(roots, profile)
     _assert_serving_seal(roots)
     return {
         "installed": installed,
@@ -704,6 +1047,7 @@ def _assert_supported_profile(reader):
         "roots": roots,
         "projections": projections,
         "dispatch_events": dispatch_events,
+        "profile": profile,
     }
 
 
@@ -714,9 +1058,13 @@ def _recheck_profile(profile):
         raise UnsupportedProfile("The deployment generation changed during authorization.")
     if projections != profile["projections"] or dispatch_events != profile["dispatch_events"]:
         raise UnsupportedProfile("A relevant hook registration changed during authorization.")
+    current_profile = _resolve_vendor_profile(sources, roots=roots)
+    if current_profile["id"] != profile["profile"]["id"]:
+        raise UnsupportedProfile("The deployment vendor profile changed during authorization.")
     _assert_loaded_hooks_match(installed, projections, dispatch_events)
     _assert_dispatch_map_match(installed, dispatch_events)
-    _assert_controller_identity(roots)
+    _assert_controller_identity(roots, current_profile)
+    _assert_handler_identity(roots, current_profile)
     _assert_serving_seal(roots)
     return True
 
@@ -781,7 +1129,9 @@ def _read_project(reader, project):
     return row
 
 
-def _read_fields(reader, doctype):
+def _read_fields(reader, doctype, stock_schema=None):
+    if stock_schema is None:
+        stock_schema = rules.STOCK_SCHEMA_ERP_NEXT_16_50
     stock_rows = reader.query(
         "SELECT fieldname, fieldtype, options, ignore_user_permissions, permlevel, idx, hidden, reqd, read_only, is_virtual "
         "FROM `tabDocField` WHERE parent=%s ORDER BY idx",
@@ -805,7 +1155,7 @@ def _read_fields(reader, doctype):
         fields.append(field)
     index = {field["fieldname"]: field for field in fields}
     if doctype in ("Project", "Project User"):
-        _validate_stock_metadata(reader, doctype, fields)
+        _validate_stock_metadata(reader, doctype, fields, stock_schema=stock_schema)
     custom_names = set()
     for row in custom_rows:
         field = _normalize_field(row)
@@ -895,10 +1245,12 @@ def _normalize_field(row):
     }
 
 
-def _validate_stock_metadata(reader, doctype, fields):
+def _validate_stock_metadata(reader, doctype, fields, stock_schema=None):
+    if stock_schema is None:
+        stock_schema = rules.STOCK_SCHEMA_ERP_NEXT_16_50
     _assert_doctype_stock_identity(reader, doctype, istable=1 if doctype == "Project User" else 0)
     try:
-        rules.validate_stock_field_projection(doctype, fields)
+        rules.validate_stock_field_projection(doctype, fields, schema=stock_schema)
     except rules.RuleViolation as exc:
         raise UnsupportedProfile(str(exc.message)) from exc
     index = {field["fieldname"]: field for field in fields}
@@ -1047,13 +1399,15 @@ def _link_fields(fields):
     ]
 
 
-def _read_child_rows(reader, project, child_doctype):
+def _read_child_rows(reader, project, child_doctype, stock_schema=None):
+    if stock_schema is None:
+        stock_schema = rules.STOCK_SCHEMA_ERP_NEXT_16_50
     if not IDENTIFIER_RE.match(child_doctype or ""):
         raise UnsupportedProfile("Unsupported child DocType name.")
     meta = _tree_meta(reader, child_doctype)
     if not meta or not int(meta.get("istable") or 0):
         raise UnsupportedProfile("Project child metadata is unavailable.")
-    fields = _read_fields(reader, child_doctype)
+    fields = _read_fields(reader, child_doctype, stock_schema=stock_schema)
     inconsistent = reader.one(
         f"SELECT COUNT(*) AS total FROM `tab{child_doctype}` "
         "WHERE parent=%s AND (parenttype IS NULL OR parentfield IS NULL "
@@ -1168,6 +1522,7 @@ def _evaluate(reader, project, operation):
     # actor, including the literal Administrator. The native role/permission
     # bypass granted to Administrator does not bypass these invariants.
     profile = _assert_supported_profile(reader)
+    stock_schema = profile["profile"]["erpnext"]["stock_schema"]
     _assert_no_protected_shares(reader)
 
     if actor == "Administrator":
@@ -1190,9 +1545,9 @@ def _evaluate(reader, project, operation):
     roles = _read_roles(reader, actor, user_row.get("user_type"))
     project_row = _read_project(reader, project)
     _project_company_consistent(reader, project_row)
-    _read_fields(reader, "Project User")
+    _read_fields(reader, "Project User", stock_schema=stock_schema)
 
-    fields = _read_fields(reader, "Project")
+    fields = _read_fields(reader, "Project", stock_schema=stock_schema)
     permissions, custom = _read_permissions(reader, "Project")
     user_permissions = _read_user_permissions(reader, actor)
     settings = _settings(
@@ -1209,7 +1564,7 @@ def _evaluate(reader, project, operation):
         )
     except rules.RuleViolation as exc:
         raise UnsupportedProfile(str(exc.message)) from exc
-    child_rows, _child_links = _read_child_rows(reader, project, "Project User")
+    child_rows, _child_links = _read_child_rows(reader, project, "Project User", stock_schema=stock_schema)
     doc_values = _project_link_values(project_row, fields)
     is_owner = (project_row.get("owner") or "").lower() == actor.lower()
     user_allowed = rules.user_permission_allows(
@@ -1222,6 +1577,9 @@ def _evaluate(reader, project, operation):
         child_rows=child_rows,
     )
 
+    controller_denied = _company_restriction_controller_denied(
+        reader, profile["profile"], fields, doc_values, user_permissions
+    )
     native = {}
     for ptype in ("read", "write"):
         native[ptype] = rules.evaluate_native_document_permission(
@@ -1231,7 +1589,7 @@ def _evaluate(reader, project, operation):
             ptype=ptype,
             user_permission_allowed=user_allowed,
             share_allowed=_share_allowed(reader, project_row.get("name"), actor, ptype),
-            controller_denied=False,
+            controller_denied=controller_denied,
         )
 
     organizational, scope = _organizational_allowed(reader, actor, project_row, user_permissions)

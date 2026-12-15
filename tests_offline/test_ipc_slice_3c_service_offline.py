@@ -323,9 +323,7 @@ def _patch_creation(rt, service, rules, *, gl_net="30000"):
     service._assert_pool_stream_scope = lambda *a, **k: None
     service._gl_rows = lambda probe, as_of=None, **kwargs: []
     service._gl_net = lambda rows, cutoff=None: Decimal(gl_net)
-    rt.ipc_service._compute_cutover_verification_hash = (
-        lambda cut: cut.get("finance_verification_hash")
-    )
+    rt.ipc_service._compute_cutover_verification_hash = lambda cut: cut.get("finance_verification_hash")
 
 
 def test_create_pools_from_mixed_section_4_2_schedule():

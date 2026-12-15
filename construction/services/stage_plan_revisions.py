@@ -707,3 +707,114 @@ def reject_stage_plan_revision(name: str, reason: str | None = None) -> dict:
     with _stage_plan_status_context(doc.name):
         doc.save(ignore_permissions=True)
     return {"success": True, "already_rejected": False, "stage_plan_revision": doc.name}
+
+
+def apply_contract_scope_stage_adjustment(
+    *,
+    boq_item: str,
+    boq_item_stage: str,
+    delta_qty,
+    effective_date,
+    reason,
+    exception_name: str,
+    stage_rows=None,
+    item_target_qty=None,
+    stage_planned_qty=None,
+):
+    """Adjust one stage inside an FD-21 F2 contractual scope-change transaction.
+
+    Called only by ``construction.services.location_plans`` after the signed
+    unit deltas and FD-21 approval role are resolved. The helper reuses the
+    canonical Stage Plan Revision lifecycle so every existing validation,
+    authority check, lock and audit row still runs; it never writes a stage
+    quantity directly.
+    """
+    from construction.services import location_plan_rules as plan_rules
+
+    delta = plan_rules.decimal_2dp(delta_qty, "Contractual scope delta")
+    if delta == plan_rules.ZERO:
+        frappe.throw(_("A stage adjustment requires a non-zero delta."), frappe.ValidationError)
+    if not is_enabled("enable_stage_plan_revisions"):
+        frappe.throw(
+            _("Stage Plan Revisions are disabled in Construction Settings."),
+            frappe.ValidationError,
+        )
+    item_rows = current_boq_sql(
+        "SELECT `name`, `boq_header`, `structure`, `current_revised_qty`, `quantity` "
+        "FROM `tabBOQ Item` WHERE `name` = %s FOR UPDATE WAIT 5",
+        (boq_item,),
+        as_dict=True,
+    )
+    if not item_rows:
+        frappe.throw(_("BOQ Item {0} does not exist.").format(boq_item), frappe.DoesNotExistError)
+    item = dict(item_rows[0])
+    if stage_rows is None:
+        stage_fields = ["name", "stage_code", "stage_name", "planned_qty", "execution_node"]
+        if frappe.db.has_column("BOQ Item Stage", "stage_plan_status"):
+            stage_fields.append("stage_plan_status")
+        stage_rows = frappe.get_all(
+            "BOQ Item Stage",
+            filters={"boq_item": boq_item},
+            fields=stage_fields,
+            order_by="name asc",
+            limit_page_length=0,
+        )
+        for row in stage_rows:
+            row.setdefault("stage_plan_status", "Active")
+    active = [row for row in stage_rows if (row.get("stage_plan_status") or "Active") != "Omitted / Closed"]
+    if not active:
+        frappe.throw(_("This BOQ Item has no active stages to adjust."), frappe.ValidationError)
+    target = next((row for row in active if row.get("name") == boq_item_stage), None)
+    if target is None:
+        frappe.throw(
+            _("BOQ Item Stage {0} is not an active stage of this item.").format(boq_item_stage),
+            frappe.ValidationError,
+        )
+    if stage_planned_qty is not None:
+        # The caller passes the locked stage quantity; the pure builder must see
+        # the same basis it was validated against.
+        active = [
+            dict(row, planned_qty=stage_planned_qty) if row.get("name") == boq_item_stage else row
+            for row in active
+        ]
+    try:
+        built = plan_rules.build_stage_adjustment_lines(active, boq_item_stage, delta)
+    except plan_rules.PlanRuleError as exc:
+        frappe.throw(_(exc.message), frappe.ValidationError)
+    target_total = plan_rules.database_2dp(
+        item_target_qty
+        if item_target_qty is not None
+        else (
+            item.get("current_revised_qty")
+            if item.get("current_revised_qty") is not None
+            else item.get("quantity")
+        ),
+        "Current BOQ Item quantity",
+    )
+    lines = built["lines"]
+    header_rows = current_boq_sql(
+        "SELECT `project` FROM `tabBOQ Header` WHERE `name` = %s FOR UPDATE WAIT 5",
+        (item["boq_header"],),
+        as_dict=True,
+    )
+    project = header_rows[0].get("project") if header_rows else None
+    doc = frappe.get_doc(
+        {
+            "doctype": "Stage Plan Revision",
+            "project": project,
+            "boq_header": item["boq_header"],
+            "boq_item": boq_item,
+            "plan_effective_date": str(effective_date)[:10],
+            "target_total_qty": float(target_total),
+            "reason": reason or _("FD-21 contractual scope exception {0}").format(exception_name),
+            "status": "Draft",
+            "lines": lines,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    result = apply_stage_plan_revision(doc.name)
+    return {
+        "stage_plan_revision": doc.name,
+        "proposed_allocated_qty": result.get("proposed_allocated_qty"),
+        "exception_name": exception_name,
+    }

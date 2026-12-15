@@ -13,13 +13,17 @@ Rules:
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 
 import frappe
 from frappe import _
 from frappe.utils import cint, get_datetime, get_system_timezone, getdate, now_datetime
 
+from construction.services.boq_transactions import current_boq_sql
 from construction.services.boq_valuation import (
     RATE_BASIS_UNCHANGED,
     RULE_VERSION_V1,
@@ -42,25 +46,59 @@ from construction.services.progress_measurement import (
     _resolve_target_location_at_cutoff,
 )
 
-IPC_HANDOFF_READ_ROLES = BROWSE_ROLES | frozenset(
+IPC_HANDOFF_READ_ROLES = frozenset(
     {
+        "QS Engineer",
+        "Project Manager",
+        "Construction Owner",
         "Contracts Manager",
         "Accountant",
         "Accounts Manager",
+        "System Manager",
     }
 )
 DECIMAL_TOLERANCE = Decimal("0.000001")
 
 
-def _enforce_ipc_handoff_authority(boq_header: str):
+def _load_location_ipc_evidence():
+    """Load the FD-21 F4 cutoff evidence helper safely in both Frappe and offline tests."""
+    try:
+        from construction.services import location_ipc_evidence as mod
+
+        return mod
+    except (ImportError, AssertionError):
+        cached = sys.modules.get("construction.services.location_ipc_evidence")
+        if cached is not None:
+            return cached
+        path = Path(__file__).resolve().with_name("location_ipc_evidence.py")
+        spec = importlib.util.spec_from_file_location("construction.services.location_ipc_evidence", path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["construction.services.location_ipc_evidence"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
+
+_location_evidence = _load_location_ipc_evidence()
+
+
+def _enforce_ipc_handoff_authority(boq_header: str, *, locking: bool = False):
     """Authorize complete BOQ handoff read strictly under ``frappe.session.user``."""
     user = frappe.session.user
     if not user or user == "Guest":
         frappe.throw(_("Authentication is required."), frappe.PermissionError)
 
-    header = frappe.db.get_value(
-        "BOQ Header", boq_header, ["name", "project", "status", "contract_mode"], as_dict=True
-    )
+    if locking:
+        rows = current_boq_sql(
+            "SELECT `name`, `project`, `status`, `contract_mode` FROM `tabBOQ Header` "
+            "WHERE `name` = %s FOR UPDATE WAIT 5",
+            (boq_header,),
+            as_dict=True,
+        )
+        header = rows[0] if rows else None
+    else:
+        header = frappe.db.get_value(
+            "BOQ Header", boq_header, ["name", "project", "status", "contract_mode"], as_dict=True
+        )
     if not header:
         frappe.throw(_("BOQ Header {0} does not exist.").format(boq_header), frappe.DoesNotExistError)
 
@@ -251,24 +289,52 @@ def _load_commercial_context(header_doc) -> dict:
     }
 
 
-def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
+def _assert_location_handoff_supported(boq_header: str, *, locking: bool = False) -> bool:
+    """Return True when governed FD-21 location history is supported by F4.
+
+    Legacy aggregate headers (including a Draft-only policy with no governed
+    location history) remain on the original aggregate path.  Governed history
+    now flows through unit-effective cutoff snapshots and independent SQL
+    reconciliation; unsafe/incomplete governed state still fails closed.
+    """
+    state = _location_evidence.governance_state(boq_header, locking=locking)
+    if not state.get("governed"):
+        return False
+    _location_evidence.assert_governed_schema_ready(boq_header)
+    return True
+
+
+def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str, *, locking: bool = False) -> dict:
     """Return a fail-closed, exact-Decimal cutoff handoff payload with full evidence manifest.
 
     Executes strictly under ``frappe.session.user`` (never escalates privileges).
+    Under ``locking=True`` header, governance, scope, policy/measurement rows and
+    all frontier reads are current locking reads, not a stale REPEATABLE READ
+    snapshot.
     """
     if not boq_header or not str(boq_header).strip():
         frappe.throw(_("BOQ Header is required."), frappe.ValidationError)
     if not period_cutoff_date or not str(period_cutoff_date).strip():
         frappe.throw(_("Period Cutoff Date is required."), frappe.ValidationError)
 
-    header = _enforce_ipc_handoff_authority(str(boq_header).strip())
+    header = _enforce_ipc_handoff_authority(str(boq_header).strip(), locking=locking)
+    governed = _assert_location_handoff_supported(header.name, locking=locking)
+    user = frappe.session.user
+    if governed:
+        _location_evidence.assert_full_header_scope(header.project, header.name, user, locking=locking)
+
+    def _run_sql(sql: str, values, *, as_dict: bool = True):
+        query = sql
+        if locking and "FOR UPDATE" not in query:
+            query = query.rstrip() + " FOR UPDATE"
+        return frappe.db.sql(query, values, as_dict=as_dict)
+
     cutoff_date = getdate(period_cutoff_date)
     cutoff_date_str = cutoff_date.isoformat()
     cutoff_end_dt = datetime(cutoff_date.year, cutoff_date.month, cutoff_date.day, 23, 59, 59, 999999)
     cutoff_end_str = cutoff_end_dt.strftime("%Y-%m-%d %H:%M:%S.%f")
     site_tz = get_system_timezone()
     observed_at_str = str(now_datetime())
-    user = frappe.session.user
     allowed_nodes = _get_allowed_execution_nodes_for_user(user)
     contract_context = _load_commercial_context(header)
 
@@ -281,7 +347,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
         )
 
     # 1. Load BOQ Items using static SQL (zero f-string interpolation)
-    raw_items = frappe.db.sql(
+    raw_items = _run_sql(
         """
         SELECT it.name, it.structure, it.cost_item, it.unit, it.quantity, it.original_qty,
                it.contract_unit_price, it.factor, it.planned_execution_node,
@@ -299,7 +365,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
 
     # 2. Load BOQ Item Stages
     if all_item_ids:
-        raw_stages = frappe.db.sql(
+        raw_stages = _run_sql(
             """
             SELECT name, boq_item, stage_code, stage_name, planned_qty, execution_node,
                    COALESCE(stage_plan_status, 'Active') AS stage_plan_status
@@ -318,7 +384,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
     revs_by_item: dict[str, list] = {}
     rev_rate_by_id: dict[str, Decimal] = {}
     if all_item_ids and frappe.db.table_exists("BOQ Quantity Revision"):
-        rev_rows = frappe.db.sql(
+        rev_rows = _run_sql(
             """
             SELECT name, boq_item, revision_type, revision_date, status, revised_qty,
                    contract_unit_price, revised_unit_price, approved_on, creation, modified,
@@ -351,11 +417,51 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
     )
 
     # 5. Load Accepted Progress Measurement lines (static SQL)
-    has_ret_cols = frappe.db.has_column("Progress Measurement Line", "percent_retention")
-    has_ref_rate_col = frappe.db.has_column("Progress Measurement Line", "reference_rate")
-    has_ref_rate_flag_col = frappe.db.has_column("Progress Measurement Line", "reference_rate_is_explicit")
-    if has_ret_cols and has_ref_rate_col and has_ref_rate_flag_col:
-        pm_rows = frappe.db.sql(
+    has_ret_cols = _location_evidence._has_column("Progress Measurement Line", "percent_retention")
+    has_ret_explicit_col = _location_evidence._has_column(
+        "Progress Measurement Line", "retention_is_explicit"
+    )
+    has_ref_rate_col = _location_evidence._has_column("Progress Measurement Line", "reference_rate")
+    has_ref_rate_flag_col = _location_evidence._has_column(
+        "Progress Measurement Line", "reference_rate_is_explicit"
+    )
+    has_loc_cols = all(
+        _location_evidence._has_column("Progress Measurement Line", column)
+        for column in (
+            "project_location",
+            "measurement_policy_version",
+            "basis_qty_snapshot",
+            "entry_mode",
+            "is_explicit_zero",
+            "entered_value_raw",
+        )
+    )
+    if has_ret_cols and has_ref_rate_col and has_ref_rate_flag_col and has_loc_cols:
+        pm_rows = _run_sql(
+            """
+            SELECT line.name AS line_name, pm.name AS pm_name, pm.measurement_type,
+                   pm.measurement_date, pm.period_cutoff_date, pm.qs_accepted_on,
+                   pm.imported_on, pm.is_system_opening, pm.creation AS pm_creation,
+                   line.boq_item, line.boq_item_stage, line.execution_node,
+                   line.period_qty_delta, line.idx, line.pricing_revision_snapshot,
+                   line.location_ref, line.percent_retention, line.retention_note_ref,
+                   line.reference_rate, line.reference_rate_is_explicit,
+                   line.project_location, line.measurement_policy_version,
+                   line.basis_qty_snapshot, line.entry_mode, line.is_explicit_zero,
+                   line.entered_value_raw
+            FROM `tabProgress Measurement Line` line
+            INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+            WHERE pm.boq_header = %s
+              AND pm.status = 'Accepted'
+            ORDER BY pm.period_cutoff_date ASC, pm.measurement_date ASC,
+                     COALESCE(pm.qs_accepted_on, pm.imported_on, pm.creation) ASC,
+                     pm.name ASC, line.idx ASC
+            """,
+            (header.name,),
+            as_dict=True,
+        )
+    elif has_ret_cols and has_ref_rate_col and has_ref_rate_flag_col:
+        pm_rows = _run_sql(
             """
             SELECT line.name AS line_name, pm.name AS pm_name, pm.measurement_type,
                    pm.measurement_date, pm.period_cutoff_date, pm.qs_accepted_on,
@@ -376,7 +482,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             as_dict=True,
         )
     elif has_ret_cols and has_ref_rate_col:
-        pm_rows = frappe.db.sql(
+        pm_rows = _run_sql(
             """
             SELECT line.name AS line_name, pm.name AS pm_name, pm.measurement_type,
                    pm.measurement_date, pm.period_cutoff_date, pm.qs_accepted_on,
@@ -397,7 +503,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             as_dict=True,
         )
     elif has_ret_cols:
-        pm_rows = frappe.db.sql(
+        pm_rows = _run_sql(
             """
             SELECT line.name AS line_name, pm.name AS pm_name, pm.measurement_type,
                    pm.measurement_date, pm.period_cutoff_date, pm.qs_accepted_on,
@@ -417,7 +523,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             as_dict=True,
         )
     else:
-        pm_rows = frappe.db.sql(
+        pm_rows = _run_sql(
             """
             SELECT line.name AS line_name, pm.name AS pm_name, pm.measurement_type,
                    pm.measurement_date, pm.period_cutoff_date, pm.qs_accepted_on,
@@ -434,6 +540,36 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             """,
             (header.name,),
             as_dict=True,
+        )
+
+    if has_ret_explicit_col and pm_rows:
+        ret_flag_rows = _run_sql(
+            """
+            SELECT line.name AS line_name, line.retention_is_explicit
+            FROM `tabProgress Measurement Line` line
+            INNER JOIN `tabProgress Measurement` pm ON pm.name = line.parent
+            WHERE pm.boq_header = %s
+              AND pm.status = 'Accepted'
+            """,
+            (header.name,),
+            as_dict=True,
+        )
+        ret_flags = {
+            str(row.get("line_name") or row.get("name") or ""): cint(row.get("retention_is_explicit"))
+            for row in (ret_flag_rows or ())
+        }
+        for row in pm_rows:
+            row["retention_is_explicit"] = ret_flags.get(str(row.line_name), 0)
+
+    resolver = None
+    if governed:
+        resolver = _location_evidence.CutoffLocationResolver(
+            header.name,
+            header.project,
+            cutoff_date_str,
+            cutoff_end_dt,
+            pm_rows=pm_rows,
+            locking=locking,
         )
 
     cum_by_target: dict[tuple[str, str | None, str], Decimal] = {}
@@ -495,10 +631,19 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
         if m_date > p_date:
             continue
 
-        loc_ref = (row.get("location_ref") or "").strip()
+        raw_loc_ref = (row.get("location_ref") or "").strip()
+        if governed:
+            line_meta = resolver.classify_line(row)
+            identity_key = line_meta["identity_key"]
+            loc_ref = line_meta.get("location_ref") or raw_loc_ref
+            delta = line_meta["contribution"]
+        else:
+            line_meta = None
+            identity_key = ("REF", raw_loc_ref)
+            loc_ref = raw_loc_ref
+            delta = to_decimal(row.period_qty_delta, label="Period qty delta")
         pair_key = (row.boq_item, st_id)
-        tkey = (row.boq_item, st_id, loc_ref)
-        delta = to_decimal(row.period_qty_delta, label="Period qty delta")
+        tkey = (row.boq_item, st_id, identity_key)
 
         is_genuine_system_opening = (
             row.measurement_type == "Opening Measurement"
@@ -512,7 +657,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
                 if prev_open is None or p_iso < prev_open:
                     opening_date_by_pair[pair_key] = p_iso
                 cutoff_existence_pms_by_pair.setdefault(pair_key, set()).add(row.pm_name)
-                locations_by_pair.setdefault(pair_key, set()).add(loc_ref)
+                locations_by_pair.setdefault(pair_key, set()).add(identity_key)
                 cum_by_target[tkey] = cum_by_target.get(tkey, ZERO) + delta
                 opening_by_target[tkey] = opening_by_target.get(tkey, ZERO) + delta
                 pm_ids_by_target.setdefault(tkey, set()).add(row.pm_name)
@@ -521,7 +666,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
                 if row.execution_node:
                     evidence_node_by_pair[pair_key] = row.execution_node
                 raw_ret = row.get("percent_retention")
-                if raw_ret is not None and raw_ret != "":
+                if _location_evidence.retention_is_explicit(row, has_flag_col=has_ret_explicit_col):
                     latest_ret_by_target[tkey] = (
                         to_decimal(raw_ret, label="Percent retention"),
                         row.line_name,
@@ -543,7 +688,7 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
         cutoff_existence_pms_by_pair.setdefault(pair_key, set()).add(row.pm_name)
         acc_dt = get_datetime(row.qs_accepted_on) if row.qs_accepted_on else None
         if acc_dt is not None and acc_dt <= cutoff_end_dt:
-            locations_by_pair.setdefault(pair_key, set()).add(loc_ref)
+            locations_by_pair.setdefault(pair_key, set()).add(identity_key)
             cum_by_target[tkey] = cum_by_target.get(tkey, ZERO) + delta
             if row.measurement_type == "Opening Measurement":
                 opening_by_target[tkey] = opening_by_target.get(tkey, ZERO) + delta
@@ -554,29 +699,42 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             if row.execution_node:
                 evidence_node_by_pair[pair_key] = row.execution_node
             raw_ret = row.get("percent_retention")
-            if raw_ret is not None and raw_ret != "":
+            if _location_evidence.retention_is_explicit(row, has_flag_col=has_ret_explicit_col):
                 latest_ret_by_target[tkey] = (to_decimal(raw_ret, label="Percent retention"), row.line_name)
             _record_line_rate(tkey, row)
         else:
             late_by_target[tkey] = late_by_target.get(tkey, ZERO) + delta
-            late_activity_entries.append(
-                (
-                    pair_key,
+            if governed:
+                locations_by_pair.setdefault(pair_key, set()).add(identity_key)
+            late_entry = {
+                "progress_measurement": row.pm_name,
+                "measurement_line": row.line_name,
+                "measurement_type": row.measurement_type,
+                "measurement_date": m_date.isoformat(),
+                "period_cutoff_date": p_date.isoformat(),
+                "qs_accepted_on": str(row.qs_accepted_on) if row.qs_accepted_on else None,
+                "observed_at": observed_at_str,
+                "boq_item": row.boq_item,
+                "boq_item_stage": st_id,
+                "location_ref": loc_ref,
+                "period_qty_delta": dec_str(delta),
+            }
+            if governed and line_meta:
+                late_entry.update(
                     {
-                        "progress_measurement": row.pm_name,
-                        "measurement_line": row.line_name,
-                        "measurement_type": row.measurement_type,
-                        "measurement_date": m_date.isoformat(),
-                        "period_cutoff_date": p_date.isoformat(),
-                        "qs_accepted_on": str(row.qs_accepted_on) if row.qs_accepted_on else None,
-                        "observed_at": observed_at_str,
-                        "boq_item": row.boq_item,
-                        "boq_item_stage": st_id,
-                        "location_ref": loc_ref,
-                        "period_qty_delta": dec_str(delta),
-                    },
+                        "project_location": line_meta.get("project_location") or "",
+                        "location_code_snapshot": (line_meta.get("labels") or {}).get(
+                            "location_code_snapshot", ""
+                        ),
+                        "location_title_snapshot": (line_meta.get("labels") or {}).get(
+                            "location_title_snapshot", ""
+                        ),
+                        "location_villa_no_snapshot": (line_meta.get("labels") or {}).get(
+                            "location_villa_no_snapshot", ""
+                        ),
+                    }
                 )
-            )
+            late_activity_entries.append((pair_key, late_entry))
 
     def _rev_effective_date(rev):
         return getdate(rev.get("effective_date") or rev.get("revision_date"))
@@ -673,7 +831,16 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
                     continue
                 for pm_name in pm_names:
                     if pm_name not in permitted_pms:
-                        if not frappe.has_permission("Progress Measurement", "read", doc=pm_name):
+                        # Under locking reads the manifest may include a sheet
+                        # committed after a stale REPEATABLE READ snapshot opened;
+                        # load the current row so permission checking does not
+                        # mistake it for a missing document.
+                        pm_doc = (
+                            frappe.get_doc("Progress Measurement", pm_name, for_update=True)
+                            if locking
+                            else pm_name
+                        )
+                        if not frappe.has_permission("Progress Measurement", "read", doc=pm_doc):
                             _deny_unpermitted_handoff()
                         permitted_pms.add(pm_name)
 
@@ -884,9 +1051,15 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
 
         direct_locs = sorted(locations_by_pair.get(direct_pair, set()))
         if not has_stages and not direct_locs:
-            direct_locs = [""]
-        for loc_ref in direct_locs:
-            tkey = (item.name, None, loc_ref)
+            direct_locs = [("REF", "")]
+        for identity_key in direct_locs:
+            loc_meta = resolver.metadata_for_identity(item.name, None, identity_key) if governed else None
+            loc_ref = (
+                loc_meta["location_code_snapshot"]
+                if loc_meta and loc_meta.get("project_location")
+                else identity_key[1]
+            )
+            tkey = (item.name, None, identity_key)
             d_cum = cum_by_target.get(tkey, ZERO)
             d_open = opening_by_target.get(tkey, ZERO)
             d_late = late_by_target.get(tkey, ZERO)
@@ -903,34 +1076,40 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             item_opening += d_open
             item_late += d_late
 
+            planned_qty = (
+                loc_meta["unit_effective_planned_qty"]
+                if loc_meta and loc_meta.get("project_location")
+                else dec_str(sp["effective_approved_qty"])
+            )
             item_nodes_payload.append(
-                {
-                    "node_type": "BOQ Item",
-                    "boq_item_stage": None,
-                    "stage_code": "",
-                    "stage_name": "",
-                    "stage_plan_status": "Active",
-                    "planned_qty": dec_str(sp["effective_approved_qty"]),
-                    "execution_node": direct_node_id,
-                    "execution_node_title": direct_node_title,
-                    "execution_node_ebs_code": direct_node_code,
-                    "execution_node_path": direct_node_path,
-                    "location_ref": loc_ref,
-                    "cum_accepted_measured_qty": dec_str(d_cum),
-                    "opening_balance_qty": dec_str(d_open),
-                    "late_accepted_qty": dec_str(d_late),
-                    "percent_retention": dec_str(ret_entry[0]) if ret_entry is not None else None,
-                    "retention_is_explicit": ret_entry is not None,
-                    "effective_retention_line_id": ret_entry[1] if ret_entry is not None else None,
-                    "reference_rate": dec_str(rate_entry[0]) if rate_entry is not None else None,
-                    "reference_rate_is_explicit": rate_entry is not None,
-                    "reference_rate_source": rate_entry[1] if rate_entry is not None else "",
-                    "effective_rate_source_ref": rate_entry[2] if rate_entry is not None else None,
-                    "progress_measurement_ids": pm_ids,
-                    "measurement_line_ids": line_ids,
-                    "measurement_dates": m_dates,
-                    "qs_acceptance_dates": acc_dates,
-                }
+                _location_evidence.build_evidence_node(
+                    node_type="BOQ Item",
+                    boq_item_stage=None,
+                    stage_code="",
+                    stage_name="",
+                    stage_plan_status="Active",
+                    planned_qty=planned_qty,
+                    execution_node=direct_node_id,
+                    execution_node_title=direct_node_title,
+                    execution_node_ebs_code=direct_node_code,
+                    execution_node_path=direct_node_path,
+                    location_ref=loc_ref,
+                    cum_accepted_measured_qty=dec_str(d_cum),
+                    opening_balance_qty=dec_str(d_open),
+                    late_accepted_qty=dec_str(d_late),
+                    percent_retention=dec_str(ret_entry[0]) if ret_entry is not None else None,
+                    retention_is_explicit=ret_entry is not None,
+                    effective_retention_line_id=ret_entry[1] if ret_entry is not None else None,
+                    reference_rate=dec_str(rate_entry[0]) if rate_entry is not None else None,
+                    reference_rate_is_explicit=rate_entry is not None,
+                    reference_rate_source=rate_entry[1] if rate_entry is not None else "",
+                    effective_rate_source_ref=rate_entry[2] if rate_entry is not None else None,
+                    progress_measurement_ids=pm_ids,
+                    measurement_line_ids=line_ids,
+                    measurement_dates=m_dates,
+                    qs_acceptance_dates=acc_dates,
+                    location_meta=loc_meta,
+                )
             )
 
         item_stage_rows: list[dict] = []
@@ -955,13 +1134,21 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
             }
             st_planned_qty = st_plan_state["planned_qty"]
 
-            st_locs = sorted(locations_by_pair.get(st_pair, set())) or [""]
+            st_locs = sorted(locations_by_pair.get(st_pair, set())) or [("REF", "")]
             st_total_cum = ZERO
             st_total_open = ZERO
             st_total_late = ZERO
 
-            for loc_ref in st_locs:
-                tkey = (item.name, st.name, loc_ref)
+            for identity_key in st_locs:
+                loc_meta = (
+                    resolver.metadata_for_identity(item.name, st.name, identity_key) if governed else None
+                )
+                loc_ref = (
+                    loc_meta["location_code_snapshot"]
+                    if loc_meta and loc_meta.get("project_location")
+                    else identity_key[1]
+                )
+                tkey = (item.name, st.name, identity_key)
                 l_cum = cum_by_target.get(tkey, ZERO)
                 l_open = opening_by_target.get(tkey, ZERO)
                 l_late = late_by_target.get(tkey, ZERO)
@@ -978,34 +1165,40 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
                 st_total_open += l_open
                 st_total_late += l_late
 
+                planned_qty = (
+                    loc_meta["unit_effective_planned_qty"]
+                    if loc_meta and loc_meta.get("project_location")
+                    else dec_str(st_planned_qty)
+                )
                 item_nodes_payload.append(
-                    {
-                        "node_type": "Stage",
-                        "boq_item_stage": st.name,
-                        "stage_code": st.stage_code or "",
-                        "stage_name": st.stage_name or "",
-                        "stage_plan_status": st_plan_state["stage_plan_status"],
-                        "planned_qty": dec_str(st_planned_qty),
-                        "execution_node": st_node_id,
-                        "execution_node_title": st_node_title,
-                        "execution_node_ebs_code": st_node_code,
-                        "execution_node_path": st_node_path,
-                        "location_ref": loc_ref,
-                        "cum_accepted_measured_qty": dec_str(l_cum),
-                        "opening_balance_qty": dec_str(l_open),
-                        "late_accepted_qty": dec_str(l_late),
-                        "percent_retention": dec_str(ret_entry[0]) if ret_entry is not None else None,
-                        "retention_is_explicit": ret_entry is not None,
-                        "effective_retention_line_id": ret_entry[1] if ret_entry is not None else None,
-                        "reference_rate": dec_str(rate_entry[0]) if rate_entry is not None else None,
-                        "reference_rate_is_explicit": rate_entry is not None,
-                        "reference_rate_source": rate_entry[1] if rate_entry is not None else "",
-                        "effective_rate_source_ref": rate_entry[2] if rate_entry is not None else None,
-                        "progress_measurement_ids": pm_ids,
-                        "measurement_line_ids": line_ids,
-                        "measurement_dates": m_dates,
-                        "qs_acceptance_dates": acc_dates,
-                    }
+                    _location_evidence.build_evidence_node(
+                        node_type="Stage",
+                        boq_item_stage=st.name,
+                        stage_code=st.stage_code or "",
+                        stage_name=st.stage_name or "",
+                        stage_plan_status=st_plan_state["stage_plan_status"],
+                        planned_qty=planned_qty,
+                        execution_node=st_node_id,
+                        execution_node_title=st_node_title,
+                        execution_node_ebs_code=st_node_code,
+                        execution_node_path=st_node_path,
+                        location_ref=loc_ref,
+                        cum_accepted_measured_qty=dec_str(l_cum),
+                        opening_balance_qty=dec_str(l_open),
+                        late_accepted_qty=dec_str(l_late),
+                        percent_retention=dec_str(ret_entry[0]) if ret_entry is not None else None,
+                        retention_is_explicit=ret_entry is not None,
+                        effective_retention_line_id=ret_entry[1] if ret_entry is not None else None,
+                        reference_rate=dec_str(rate_entry[0]) if rate_entry is not None else None,
+                        reference_rate_is_explicit=rate_entry is not None,
+                        reference_rate_source=rate_entry[1] if rate_entry is not None else "",
+                        effective_rate_source_ref=rate_entry[2] if rate_entry is not None else None,
+                        progress_measurement_ids=pm_ids,
+                        measurement_line_ids=line_ids,
+                        measurement_dates=m_dates,
+                        qs_acceptance_dates=acc_dates,
+                        location_meta=loc_meta,
+                    )
                 )
 
             item_cum += st_total_cum
@@ -1114,5 +1307,16 @@ def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str) -> dict:
         "evidence_manifest_hash": evidence_manifest_hash,
         "items": result_items,
     }
+    if governed:
+        payload["location_governed"] = True
+        payload["ledger_state_hash"] = _location_evidence.canonical_handoff_state_hash(payload)
     payload["source_response_hash"] = compute_canonical_sha256(payload)
     return payload
+
+
+def reconcile_location_ledger_to_item_totals(
+    boq_header: str, period_cutoff_date, handoff_payload: dict, *, locking: bool = False
+) -> dict:
+    return _location_evidence.reconcile_location_ledger_to_item_totals(
+        boq_header, period_cutoff_date, handoff_payload, locking=locking
+    )

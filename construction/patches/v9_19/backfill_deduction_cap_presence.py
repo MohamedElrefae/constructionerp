@@ -16,20 +16,53 @@ OPTIONAL_FIELDS = (
 )
 
 
+BACKFILL_SQL = {
+    ("Contract Deduction Rule", "cap_amount"): """
+        UPDATE `tabContract Deduction Rule`
+        SET `cap_amount_specified` = 1
+        WHERE COALESCE(`cap_amount`, 0) <> 0
+          AND COALESCE(`cap_amount_specified`, 0) = 0
+    """,
+    ("Contract Deduction Rule", "cap_pct_of_contract"): """
+        UPDATE `tabContract Deduction Rule`
+        SET `cap_pct_of_contract_specified` = 1
+        WHERE COALESCE(`cap_pct_of_contract`, 0) <> 0
+          AND COALESCE(`cap_pct_of_contract_specified`, 0) = 0
+    """,
+    ("Contract Deduction Rule", "principal_limit"): """
+        UPDATE `tabContract Deduction Rule`
+        SET `principal_limit_specified` = 1
+        WHERE COALESCE(`principal_limit`, 0) <> 0
+          AND COALESCE(`principal_limit_specified`, 0) = 0
+    """,
+    ("Contract Deduction Template Rule", "cap_amount"): """
+        UPDATE `tabContract Deduction Template Rule`
+        SET `cap_amount_specified` = 1
+        WHERE COALESCE(`cap_amount`, 0) <> 0
+          AND COALESCE(`cap_amount_specified`, 0) = 0
+    """,
+    ("Contract Deduction Template Rule", "cap_pct_of_contract"): """
+        UPDATE `tabContract Deduction Template Rule`
+        SET `cap_pct_of_contract_specified` = 1
+        WHERE COALESCE(`cap_pct_of_contract`, 0) <> 0
+          AND COALESCE(`cap_pct_of_contract_specified`, 0) = 0
+    """,
+    ("Contract Deduction Template Rule", "principal_limit"): """
+        UPDATE `tabContract Deduction Template Rule`
+        SET `principal_limit_specified` = 1
+        WHERE COALESCE(`principal_limit`, 0) <> 0
+          AND COALESCE(`principal_limit_specified`, 0) = 0
+    """,
+}
+
+
 def _backfill(doctype: str) -> None:
     if not frappe.db.table_exists(doctype):
         return
     for field, flag_field in OPTIONAL_FIELDS:
         if not frappe.db.has_column(doctype, field) or not frappe.db.has_column(doctype, flag_field):
             continue
-        frappe.db.sql(
-            f"""
-            UPDATE `tab{doctype}`
-            SET `{flag_field}` = 1
-            WHERE COALESCE(`{field}`, 0) <> 0
-              AND COALESCE(`{flag_field}`, 0) = 0
-            """
-        )
+        frappe.db.sql(BACKFILL_SQL[(doctype, field)])
 
 
 def execute():

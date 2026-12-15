@@ -345,7 +345,7 @@ jobs:
           test "$(git -C /home/runner/frappe-bench/apps/frappe rev-parse HEAD^{tree})" = 231f1d8b87171dfc6fcedb1ae320195953539c34
           test "$(git -C /home/runner/frappe-bench/apps/erpnext rev-parse HEAD)" = 7474d9e786277383de1242ab882f16856d17a9c9
           npm ci --no-audit --no-fund
-          node --test --test-isolation=none test_print_settings_properties.js test_cur_frm_owner_context.js test_timesheet_designation_client.js test_boq_native_query_client.js test_progress_measurement_ui.js test_boq_item_planning_ui.js test_execution_coverage_ui.js
+          node --test --test-isolation=none test_print_settings_properties.js test_cur_frm_owner_context.js test_timesheet_designation_client.js test_boq_native_query_client.js test_progress_measurement_ui.js test_boq_item_planning_ui.js test_execution_coverage_ui.js test_location_matrix_ui.js test_fd21_f5_ui.js
 
   stage2-evidence-protocol:
     name: Stage-2 evidence protocol (round trip + CLI matrix)

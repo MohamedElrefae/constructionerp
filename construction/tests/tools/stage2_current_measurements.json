@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-10T23:45:00Z",
-    "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
+    "latest_review_utc": "2026-12-15T14:51:46Z",
+    "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -187,9 +187,87 @@
           "json_labels": 89
         },
         "note": "Builder re-measurement for IPC 3A-3C localization closure (M1O). No owner/tester review claimed; review status PENDING. The prior 2026-12-07-phase2 frozen block is preserved under previous_frozen_contract_kept_as_history."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-14-fd21f2",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 2994,
+          "files": 493,
+          "wrapped": 2679,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Builder re-measurement for FD-21 F1/F2 and the installed reviewed vendor profile (measurement M1U/M1V). ar.po and localization_manifest.json remeasured from the genuine 2026-12-14 site collection; vendor_covered.txt and additive installed vendor profile/inventories/reviewed deltas pinned. No owner/tester review claimed; review status PENDING. The prior 2026-12-11-ipc3c frozen block is preserved verbatim under previous_frozen_contract_kept_as_history."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-fd21f4",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3191,
+          "files": 502,
+          "wrapped": 2843,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Builder re-measurement for FD-21 F4 location IPC evidence and trace messages (measurement M1W). ar.po and localization_manifest.json construction_po_sha remeasured from live working-tree bytes; freshness_evidence.json untouched (expected freshness-stale). No owner/tester review claimed; review status PENDING. The prior 2026-12-14-fd21f2 frozen block is preserved verbatim under previous_frozen_contract_kept_as_history."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-fd21f4-followup",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3224,
+          "files": 502,
+          "wrapped": 2873,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Builder follow-up re-measurement for FD-21 F4 governance/locking, whole-IPC villa-scope permission and durable retention presence messages (measurement M1X). ar.po and localization_manifest.json construction_po_sha remeasured from live working-tree bytes; freshness_evidence.json untouched (expected freshness-stale). No owner/tester review claimed; review status PENDING. The prior 2026-12-15-fd21f4 frozen block is preserved verbatim under previous_frozen_contract_kept_as_history."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-fd21f5",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3436,
+          "files": 504,
+          "wrapped": 3085,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Builder re-measurement for FD-21 F5 scoped reporting, exports, quantity audit and read-only legacy cutover tooling messages/UI labels (measurement M1Y). ar.po and localization_manifest.json construction_po_sha remeasured from live working-tree bytes; freshness_evidence.json untouched (expected freshness-stale). No owner/tester review claimed; review status PENDING. The prior 2026-12-15-fd21f4-followup frozen block is preserved verbatim under previous_frozen_contract_kept_as_history."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-fd21f5-followup",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3500,
+          "files": 504,
+          "wrapped": 3133,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "FD-21 F5 review follow-up added 64 Arabic catalog entries for stored-evidence cutover validation and streaming export messages (measurement M1Z). Builder re-measurement only; owner/tester review has NOT occurred."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3500,
+          "files": 504,
+          "wrapped": 3133,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Evidence refresh only (measurement M2A): read-only v16.localhost freshness collection updated freshness_evidence.json and manifest freshness bindings; manifest source pin re-recorded. No source/gate/vendor pin change; prior frozen block preserved as history. No owner/tester review claimed; review status PENDING."
       }
     ],
-    "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L) and 2026-12-10 (M1M); no owner/tester review has occurred yet."
+    "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L, M1M), 2026-12-11 (M1O-M1T), 2026-12-14 (M1U/M1V) and 2026-12-15 (M1W, M1X, M1Y); no owner/tester review has occurred yet. Additional builder re-measurement M1Z recorded 2026-12-15; owner/tester review remains PENDING."
   },
   "environment": {
     "working_directory": "/tmp/opencode/f44-bench/apps/construction",
@@ -918,16 +996,343 @@
           "The shared checkout vendor now matches the reviewed frappe pin af440917 (Pillow 13 alignment), so this run has no vendor-delta."
         ]
       }
+    },
+    {
+      "id": "M1U",
+      "what": "checker source-scan counts and vendor coverage audit RE-MEASURED for FD-21 F1/F2 on the shared candidate with the reviewed installed vendor profile",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 0,
+      "result": {
+        "catalog": 2994,
+        "files": 493,
+        "wrapped": 2679,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 0
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2994, \"csv_rows\": 4337, \"extract\": {\"files\": 493, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2679}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=0",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-14-fd21f2/source_scan_installed.txt",
+          "sha256": "c6db49953119a4f719581b18fd987a1d98da740e3f1bece71cf25c52d6659607"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-14-fd21f2/vendor_audit_installed.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "uncommitted FD-21 F1/F2 and vendor-compat changes on top of HEAD 947e8010; measurement binds the live working-tree bytes at that HEAD, not a new commit",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-14T17:34:13Z",
+        "notes": [
+          "Vendor coverage audit `python3 scripts/check_localization_gates.py --audit-vendor-coverage` returned errors=0; the installed vendor catalogs do not contain a bare 'Company' msgid, so the stale vendor_covered entry was removed and construction ar.po covers it.",
+          "The additive installed profile inventories and reviewed delta artifacts were verified by the gate; the primary vendor_catalog_baseline.json, approved CSV and stage2_inventory_manifest.json are unchanged from the older generation.",
+          "The historical 2026-09-29 and 2026-12-11 evidence sets were not rewritten. Full evidence-envelope regeneration remains unsupported while the candidate is uncommitted (CANDIDATE_HEAD binds git HEAD) and the site catalog has not been synchronised for the new F2 strings; no weakening or fabricated 0/0 sync was used."
+        ]
+      }
+    },
+    {
+      "id": "M1V",
+      "what": "legacy primary-vendor profile source-scan counts and vendor coverage audit re-measured in an isolated temporary legacy vendor reference",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only --root=/tmp/opencode/fd21f2-followup-legacy-bench/apps/construction",
+      "exit_code": 0,
+      "result": {
+        "catalog": 2994,
+        "files": 493,
+        "wrapped": 2679,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 0
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 2994, \"csv_rows\": 4337, \"extract\": {\"files\": 493, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2679}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=0",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-14-fd21f2/source_scan_legacy.txt",
+          "sha256": "c6db49953119a4f719581b18fd987a1d98da740e3f1bece71cf25c52d6659607"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-14-fd21f2/vendor_audit_legacy.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/tmp/opencode/fd21f2-followup-legacy-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "construction path symlinked to the shared live working tree; only the vendor siblings and root path differ from M1U",
+        "vendor_head": {
+          "frappe": "af44091716ed4e9be32720483a27d3f1937ad7fd",
+          "erpnext": "7474d9e786277383de1242ab882f16856d17a9c9"
+        },
+        "measured_utc": "2026-12-14T17:34:13Z",
+        "notes": [
+          "The legacy vendor pair was reconstructed in the temporary root from the real local vendor git objects without modifying either shared vendor worktree.",
+          "Both the legacy source gate and legacy vendor-coverage audit return errors=0, preserving legacy CI compatibility while the primary baseline and pins remain unchanged for the older generation."
+        ]
+      }
+    },
+    {
+      "id": "M1W",
+      "what": "checker source-scan counts and vendor coverage audit RE-MEASURED for FD-21 F4 on the shared candidate",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 1,
+      "result": {
+        "catalog": 3191,
+        "files": 502,
+        "wrapped": 2843,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 1
+      },
+      "raw_stdout_tail": "FAIL freshness-stale: construction/data/localization/freshness_evidence.json inputs.construction_po_sha does not match current files — re-collect on the authorized site\nchecked={\"construction/locale/ar.po\": 3191, \"csv_rows\": 4337, \"extract\": {\"files\": 502, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2843}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f4/source_scan.txt",
+          "sha256": "01e93983982090015baca2512d64c6b7fe5ae09e8958007032725acf2c027b4a"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f4/vendor_audit.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "uncommitted FD-21 F4 changes on top of HEAD 947e8010 plus prior F1-F3/vendor-compat working-tree changes; measurement binds the live working-tree bytes at that HEAD, not a new commit",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-14T23:16:39Z",
+        "notes": [
+          "The source scan is complete (missing=0); the only gate error is the expected freshness-stale because the authorized-site freshness collection was not re-run and freshness_evidence.json was deliberately left untouched.",
+          "Vendor coverage audit `python3 scripts/check_localization_gates.py --audit-vendor-coverage` returned errors=0.",
+          "Source pins were re-recorded only for ar.po and localization_manifest.json; the approved CSV, primary vendor baseline, inventory manifest, vendor_covered.txt and additive installed profile/inventory/reviewed-delta pins are unchanged."
+        ]
+      }
+    },
+    {
+      "id": "M1X",
+      "what": "checker source-scan counts and vendor coverage audit RE-MEASURED for FD-21 F4 follow-up on the shared candidate",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 1,
+      "result": {
+        "catalog": 3224,
+        "files": 502,
+        "wrapped": 2873,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 1
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 3224, \"csv_rows\": 4337, \"extract\": {\"files\": 502, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 2873}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f4-followup/source_scan.txt",
+          "sha256": "da350c965e531710c1d4db32f26f85807a13fee49ef7632b7bd51cc940be597a"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f4-followup/vendor_audit.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "uncommitted FD-21 F4 follow-up changes on top of HEAD 947e8010 plus prior F1-F3/vendor-compat working-tree changes; measurement binds the live working-tree bytes at that HEAD, not a new commit",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-15T02:20:00Z",
+        "notes": [
+          "The source scan is complete (missing=0); the only gate error is the expected freshness-stale because the authorized-site freshness collection was not re-run and freshness_evidence.json was deliberately left untouched.",
+          "Vendor coverage audit `python3 scripts/check_localization_gates.py --audit-vendor-coverage` returned errors=0.",
+          "Source pins were re-recorded only for ar.po and localization_manifest.json; all other reviewed pins are unchanged."
+        ]
+      }
+    },
+    {
+      "id": "M1Y",
+      "what": "checker source-scan counts and vendor coverage audit RE-MEASURED for FD-21 F5 scoped reporting/exports/audit/cutover on the shared candidate",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 1,
+      "result": {
+        "catalog": 3436,
+        "files": 504,
+        "wrapped": 3085,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 1
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 3436, \"csv_rows\": 4337, \"extract\": {\"files\": 504, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 3085}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f5/source_scan.txt",
+          "sha256": "1cf3c939a7827cee3582e56f04693cfdfd9dd39fcd5f4172120da610be0d3202"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f5/vendor_audit.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "uncommitted FD-21 F5 changes on top of HEAD 947e8010 plus prior F1-F4/vendor-compat working-tree changes; measurement binds the live working-tree bytes at that HEAD, not a new commit",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-15T11:04:24Z",
+        "notes": [
+          "The source scan is complete (missing=0); the only gate error is the expected freshness-stale because the authorized-site freshness collection was not re-run and freshness_evidence.json was deliberately left untouched.",
+          "Vendor coverage audit `python3 scripts/check_localization_gates.py --audit-vendor-coverage` returned errors=0.",
+          "Source pins were re-recorded only for ar.po and localization_manifest.json; all other reviewed pins are unchanged."
+        ]
+      }
+    },
+    {
+      "id": "M1Z",
+      "what": "checker source-scan counts and vendor coverage audit RE-MEASURED for FD-21 F5 review follow-up (stored-evidence cutover validation and streaming exports)",
+      "command": "cd /home/mohamed/frappe-bench/apps/construction && GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only",
+      "exit_code": 1,
+      "result": {
+        "catalog": 3500,
+        "files": 504,
+        "wrapped": 3133,
+        "json_labels": 89,
+        "missing": 0,
+        "csv_rows": 4337,
+        "raw_text": {
+          "files": 7,
+          "missing": 0,
+          "texts": 2
+        },
+        "errors": 1
+      },
+      "raw_stdout_tail": "checked={\"construction/locale/ar.po\": 3500, \"csv_rows\": 4337, \"extract\": {\"files\": 504, \"json_labels\": 89, \"missing\": 0, \"wrapped\": 3133}, \"raw_text\": {\"files\": 7, \"missing\": 0, \"texts\": 2}} errors=1",
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f5-followup/source_scan.txt",
+          "sha256": "41f42b3b92ff059c464ef5c370e88bba79fb698677a43c17658312a4262c502e"
+        },
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-fd21f5-followup/vendor_audit.txt",
+          "sha256": "a9c51c39edaa891a993806f77f4b6dec7037fde7a0acee04960654cacd29c5ee"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "uncommitted FD-21 F5 review follow-up changes on top of HEAD 947e8010 plus prior F1-F4/vendor-compat working-tree changes; measurement binds the live working-tree bytes at that HEAD, not a new commit",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-15T16:30:00Z",
+        "notes": [
+          "The source scan is complete (missing=0); the only gate error is the expected freshness-stale because the authorized-site freshness collection was not re-run and freshness_evidence.json was deliberately left untouched.",
+          "Vendor coverage audit `python3 scripts/check_localization_gates.py --audit-vendor-coverage` returned errors=0.",
+          "Source pins were re-recorded only for ar.po and localization_manifest.json; all other reviewed pins are unchanged."
+        ]
+      }
+    },
+    {
+      "id": "M2A",
+      "what": "genuine read-only v16.localhost freshness evidence refresh for FD-21 release readiness",
+      "command": "cd /home/mohamed/frappe-bench && env/bin/python (frappe.init v16.localhost; construction.localization_freshness.collect())",
+      "exit_code": 0,
+      "result": {
+        "collected_utc": "2026-12-15T14:49:52Z",
+        "site": "v16.localhost",
+        "construction_po_sha": "62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99",
+        "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "packaged_rows": 4337,
+        "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
+        "critical_pass": true,
+        "health": {
+          "constraint_name": "ct_translation_key_digest",
+          "constraint_present": true,
+          "drift_details": [],
+          "has_drift": false,
+          "has_duplicates": false,
+          "has_null_digests": false,
+          "has_orphan_site_overrides": false,
+          "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+          "last_drift_checked_at": "2026-12-15 20:19:52.787880",
+          "last_release_import_at": "2026-12-15 05:53:58.621888",
+          "loader_installed": true,
+          "using_safe_fallback": false
+        }
+      },
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-release-readiness/localization-freshness-collect.json",
+          "sha256": "d0b8d7200f0e1f8e0f695edb341c3d0e130cde6fb6e94882d44bf37f371a4fe6"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "site": "v16.localhost",
+        "app_head": "947e8010447b91f2f9b5efaafcbce232eea445e5",
+        "working_tree": "shared dirty FD-21 F1-F5 candidate plus release-readiness fixes on top of HEAD 947e8010",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-15T14:49:52Z",
+        "notes": [
+          "Read-only site collection: only SELECT queries and in-process health checks; no sync, deployment, import, migration or business-data write was run.",
+          "Temporary bench Redis 13000/11000 was started for Frappe runtime and shut down nosave afterwards; MariaDB and shared Redis 6379 were unchanged.",
+          "freshness_evidence.json and manifest freshness bindings were refreshed; --update-baselines was not used and vendor pins were unchanged.",
+          "Historical evidence sets, prior frozen contracts and measurements were preserved."
+        ]
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
+    "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
     "gate": {
-      "catalog": 2738,
-      "files": 470,
-      "wrapped": 2482,
-      "missing": 0,
-      "json_labels": 89
+      "catalog": 3500,
+      "files": 504,
+      "wrapped": 3133,
+      "json_labels": 89,
+      "missing": 0
     },
     "modules": {
       "construction.searchable_dropdown.tests.test_search_api": 13,
@@ -951,15 +1356,21 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3",
+      "construction/locale/ar.po": "62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-      "construction/data/localization/localization_manifest.json": "96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca",
+      "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+      "construction/data/localization/localization_manifest.json": "23c26d5ea0ed4eddfb359deb664f28716282c6a1015595b45459e75f9051f630",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
-      "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
+      "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+      "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+      "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+      "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+      "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+      "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
     },
-    "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
-    "reconciled_utc": "2026-12-10T23:45:00Z",
-    "reconciliation_note": "Re-measured for the IPC 3A-3C localization closure. catalog 2414 -> 2738, files 445 -> 470, wrapped 2165 -> 2482, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. The local shared frappe HEAD remains 2871914b, so the local source scan records the expected vendor-delta; the isolated reference reconstructs af440917 and exits 0. Review status PENDING. The authorized site catalog sync (3581 created / 6590 updated on first committed run, 0/0 afterwards) was deployed before the final freshness/manifest re-record; packaged rows and runtime digest are unchanged."
+    "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+    "reconciled_utc": "2026-12-15T14:51:46Z",
+    "reconciliation_note": "Release-readiness evidence refresh (measurement M2A): genuine read-only freshness collection on v16.localhost refreshed freshness_evidence.json and only the manifest freshness bindings; manifest source pin re-recorded. ar.po, gate counts, module counts, dry-run, approved CSV, vendor baseline/profile pins and inventory manifest are unchanged. Prior stage2-current-contract/2026-12-15-fd21f5-followup frozen block preserved verbatim under previous_frozen_contract_kept_as_history. Review status PENDING; no owner/tester review claimed."
   },
   "previous_frozen_contract_kept_as_history": [
     {
@@ -1465,6 +1876,282 @@
       "source_pin_follow_up": "2026-10-21 P13-CI-003: the vendor_catalog_baseline.json content digest was re-recorded after the reviewed scoped one-field apps.frappe.commit re-record (2871914b -> af4409) in that same file. No measured count changed; the vendor catalog bytes are identical (only the recorded commit identity moved). Coordinator technical review of an owner-approved private isolated candidate, not human approval.",
       "reconciled_utc": "2026-12-07T17:28:05Z",
       "reconciliation_note": "Re-measured after Phase 2 IPC (develop a9ff3fa, 0a9a299, 2b31fed, b6ee161). catalog moved 1516 -> 2071, files 370 -> 419, wrapped 1298 -> 1826, json_labels 80 -> 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only; the only gate error was the expected local vendor-delta (frappe HEAD 2871914b != pinned af440917)."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-11-ipc3c",
+      "gate": {
+        "catalog": 2738,
+        "files": 470,
+        "wrapped": 2482,
+        "missing": 0,
+        "json_labels": 89
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/localization/localization_manifest.json": "96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale.",
+      "reconciled_utc": "2026-12-10T23:45:00Z",
+      "reconciliation_note": "Re-measured for the IPC 3A-3C localization closure. catalog 2414 -> 2738, files 445 -> 470, wrapped 2165 -> 2482, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, vendor_catalog_baseline.json and stage2_inventory_manifest.json unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. The local shared frappe HEAD remains 2871914b, so the local source scan records the expected vendor-delta; the isolated reference reconstructs af440917 and exits 0. Review status PENDING. The authorized site catalog sync (3581 created / 6590 updated on first committed run, 0/0 afterwards) was deployed before the final freshness/manifest re-record; packaged rows and runtime digest are unchanged."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-14-fd21f2",
+      "gate": {
+        "catalog": 2994,
+        "files": 493,
+        "wrapped": 2679,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "0ec70a6b5ae2601bf5ac543ef07dd9cfd780df694dc17e36fc3e62cfea2c6d43",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "ebee9b0773aacf4bd6223975d8b9473abcce1c2f3e4db35518d0e922e1a8fdc5",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale. F3 follow-up source-pin refresh 2026-12-14 for ar.po and localization_manifest.json only; no site freshness rewrite and no historical evidence rewritten.",
+      "reconciled_utc": "2026-12-14T17:34:13Z",
+      "reconciliation_note": "Re-measured for the FD-21 F1/F2 uncommitted candidate plus the reviewed installed vendor profile. catalog 2738 -> 2994, files 470 -> 493, wrapped 2482 -> 2679, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json; vendor_covered.txt and the additive installed profile, its inventories and reviewed delta artifacts are pinned in the current contract. The approved CSV, primary vendor_catalog_baseline.json and stage2_inventory_manifest.json remain byte-identical to the older generation. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) are unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only (installed and simulated legacy vendor profiles both errors=0) and --audit-vendor-coverage (errors=0). Review status PENDING; no owner/tester review claimed."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-fd21f4",
+      "gate": {
+        "catalog": 3191,
+        "files": 502,
+        "wrapped": 2843,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "ba3b3a15c60b147ea9142b70c9456737a6bbee6741cba98634d90e60ee7e2afe",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "201b77d1ad9e25231d73b9df358e9984a326a2d1c15ffa8d10f49fa06e942fa1",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale. F4 source-pin refresh 2026-12-15 for ar.po and localization_manifest.json only; no site freshness rewrite and no historical evidence rewritten.",
+      "reconciled_utc": "2026-12-14T23:16:39Z",
+      "reconciliation_note": "Re-measured for FD-21 F4 location IPC evidence, cutoff reconciliation and trace messages on the shared candidate. catalog 2994 -> 3191, files 493 -> 502, wrapped 2679 -> 2843, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, primary vendor baseline, inventory manifest, vendor_covered.txt and additive installed vendor profile/inventories/reviewed deltas unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only (missing=0; only expected freshness-stale because no site collection authorized) and --audit-vendor-coverage (errors=0). Review status PENDING; no owner/tester review claimed."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-fd21f4-followup",
+      "gate": {
+        "catalog": 3224,
+        "files": 502,
+        "wrapped": 2873,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "7860abcc002eb8c309a573627a8025ac06da25d7f24d9b711cd93a546c6ee585",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "c261fe0c701ceaf870d5188c0c9f9198d62c0b37c74fb4316fe9db4b6b115d65",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "The pins are the content digests of the source artifacts the counts were measured from. A drifted pin is refused by the checker (evidence-contract-source-drift), so the frozen counts can never be silently stale. F4 source-pin refresh 2026-12-15 for ar.po and localization_manifest.json only; no site freshness rewrite and no historical evidence rewritten.",
+      "reconciled_utc": "2026-12-14T23:16:39Z",
+      "reconciliation_note": "Re-measured for FD-21 F4 location IPC evidence, cutoff reconciliation and trace messages on the shared candidate. catalog 2994 -> 3191, files 493 -> 502, wrapped 2679 -> 2843, json_labels stays 89, missing stays 0. Source pins re-recorded for ar.po and localization_manifest.json only; approved CSV, primary vendor baseline, inventory manifest, vendor_covered.txt and additive installed vendor profile/inventories/reviewed deltas unchanged. Module set, module counts, aggregate (283) and dry-run (4337/0/0/4337/0) unchanged. Measured with GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only (missing=0; only expected freshness-stale because no site collection authorized) and --audit-vendor-coverage (errors=0). Review status PENDING; no owner/tester review claimed."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-fd21f5",
+      "gate": {
+        "catalog": 3436,
+        "files": 504,
+        "wrapped": 3085,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "ace3ab27a2e34863595e54bd099f1acb66e192c838234b43cb24a07fe0b07569",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "2fe7b2630453c6f1460c3396a9897d02403e0de56e61fc6ec454cd75ffda1e86",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "FD-21 F5 re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+      "reconciled_utc": "2026-12-15T11:04:24Z",
+      "reconciliation_note": "Builder re-measurement for FD-21 F5 scoped reporting/exports/audit/cutover messages (measurement M1Y). No owner/tester review claimed; review status PENDING. Superseded 2026-12-15-fd21f4-followup frozen block preserved under previous_frozen_contract_kept_as_history."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-fd21f5-followup",
+      "gate": {
+        "catalog": 3500,
+        "files": 504,
+        "wrapped": 3133,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "95ba1eca0eaa3739ee0bec7b5c9b9c95155bca2f20b727b5c18d905040581f3b",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+      "reconciled_utc": "2026-12-15T16:30:00Z",
+      "reconciliation_note": "Builder re-measurement for FD-21 F5 review follow-up stored-evidence and streaming export messages (measurement M1Z). No owner/tester review claimed; review status PENDING. Superseded 2026-12-15-fd21f5 frozen block preserved under previous_frozen_contract_kept_as_history."
     }
   ],
   "historical_expectation_kept_separate": {

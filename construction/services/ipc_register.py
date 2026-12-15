@@ -1605,9 +1605,8 @@ def execute_ipc_register_report(filters=None):
         if not is_member_row:
             lock_keys.append(f"{source_type}::{doc.name}")
 
-    can_read_sales_invoices = user == "Administrator" or bool(
-        frappe.has_permission("Sales Invoice", "read", user=user)
-    )
+    can_read_sales_invoices = frappe.has_permission("Sales Invoice", "read", user=user)
+    can_read_sales_invoices = user == "Administrator" or can_read_sales_invoices
     orphan_locks_by_key: dict[str, list[str]] = {}
     if lock_keys and can_read_sales_invoices:
         active_lock_rows = frappe.get_all(

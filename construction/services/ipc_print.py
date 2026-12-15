@@ -335,7 +335,8 @@ def _load_member_ipc_docs_for_print(doc, user: str) -> list:
     members = []
     for row in doc.get("members") or ():
         m_doc = frappe.get_doc("IPC Calculation", row.ipc_calculation)
-        frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user, throw=True)
+        if not frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user):
+            frappe.throw(_("Not permitted to print IPC certificates."), frappe.PermissionError)
         members.append(m_doc)
     return members
 
@@ -466,7 +467,8 @@ def build_ipc_print_context(doc, *, include_audit_appendix: bool = False) -> dic
     if not user or user == "Guest":
         frappe.throw(_("Authentication is required to print IPC certificates."), frappe.PermissionError)
 
-    frappe.has_permission(doc.doctype, "read", doc=doc, user=user, throw=True)
+    if not frappe.has_permission(doc.doctype, "read", doc=doc, user=user):
+        frappe.throw(_("Not permitted to print IPC certificates."), frappe.PermissionError)
     member_docs = _load_member_ipc_docs_for_print(doc, user)
 
     is_contract_cert = doc.doctype == "IPC Contract Certificate"
@@ -665,8 +667,17 @@ def build_ipc_print_context(doc, *, include_audit_appendix: bool = False) -> dic
                     "node_type": snap.get("node_type") or "",
                     "boq_item_stage": snap.get("boq_item_stage") or "",
                     "location_ref": snap.get("location_ref") or "",
+                    "project_location": snap.get("project_location") or "",
+                    "location_code_snapshot": snap.get("location_code_snapshot") or "",
+                    "location_title_snapshot": snap.get("location_title_snapshot") or "",
+                    "location_title_ar_snapshot": snap.get("location_title_ar_snapshot") or "",
+                    "location_villa_no_snapshot": snap.get("location_villa_no_snapshot") or "",
+                    "policy_version_snapshot": cint(snap.get("policy_version_snapshot")),
+                    "measurement_mode_snapshot": snap.get("measurement_mode_snapshot") or "",
+                    "unit_effective_planned_qty": dec_str(to_decimal(snap.get("unit_effective_planned_qty"))),
                     "wbs_path_snapshot": snap.get("wbs_path_snapshot") or "",
                     "cum_accepted_qty": dec_str(to_decimal(snap.get("cum_accepted_qty"))),
+                    "percent_complete": dec_str(to_decimal(snap.get("percent_complete"))),
                     "percent_retention": dec_str(to_decimal(snap.get("percent_retention"))),
                     "pm_ids": ", ".join(str(x) for x in pm_ids) or "—",
                     "pm_line_count": len(pm_line_ids),

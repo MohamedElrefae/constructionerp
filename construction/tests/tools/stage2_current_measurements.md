@@ -617,3 +617,192 @@ owner/tester review).
 The `stage2-current-contract/2026-12-07-phase2` frozen block is preserved
 verbatim under `previous_frozen_contract_kept_as_history`. **Review status:
 PENDING** (builder measurement only; no owner/tester review).
+
+---
+
+## 2026-12-14 — re-measurement after FD-21 F1/F2 and the installed vendor profile (M1U/M1V)
+
+The uncommitted FD-21 F1/F2 working tree added 256 Arabic catalog entries
+(`ar.po`), 23 scanned source files and 197 wrapped strings, and added the
+additive reviewed installed-vendor profile with its inventories and reviewed
+deltas. `localization_manifest.json` and `freshness_evidence.json` were
+re-recorded from the genuine `v16.localhost` collection on 2026-12-14;
+`vendor_covered.txt` dropped the stale `Company` entry because the installed
+vendor catalogs do not contain a bare `Company` msgid (construction `ar.po`
+now covers it). The approved CSV, primary `vendor_catalog_baseline.json` and
+`stage2_inventory_manifest.json` are byte-identical to the older generation
+and were not repinned away from their historical values.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-14-fd21f2` |
+| gate | `catalog=2994 files=493 wrapped=2679 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins added for current fail-closed inputs | `construction/data/translations/vendor_covered.txt`, `vendor_catalog_additional_profiles.json`, installed inventory and reviewed delta artifacts |
+| source pins unchanged | approved CSV, primary vendor catalog baseline, inventory manifest |
+| raw artifacts | `construction/tests/tools/measurements/2026-12-14-fd21f2/{source_scan_installed,source_scan_legacy,vendor_audit_installed,vendor_audit_legacy}.txt` |
+| environment | shared checkout `develop` HEAD `947e8010` with the uncommitted FD-21 F1/F2 + vendor-compat working tree; installed vendor frappe `314dec45`, erpnext `316a03a7`; simulated legacy vendor frappe `af440917`, erpnext `7474d9e7` |
+
+Both the installed-profile source gate (`GITHUB_ACTIONS=true python3
+scripts/check_localization_gates.py --ci-source-only`) and the simulated
+legacy-profile source gate (`--root=/tmp/opencode/fd21f2-followup-legacy-bench/apps/construction`)
+returned `errors=0`; both vendor coverage audits returned `errors=0`.
+Standalone `test_localization_gates.py` passed **101/101**, contract-source
+agreement **8/8**, and the CLI matrix **10/10** (the CLI matrix fixture clones
+the committed HEAD `947e8010`, so it validates the prior committed contract,
+not uncommitted working-tree bytes; recorded as a HEAD-only limitation).
+Full evidence-envelope regeneration was not supported on this uncommitted
+candidate: the index must bind `CANDIDATE_HEAD` to git HEAD, and a real
+`sync_translation_catalog(dry_run=False)` capture cannot truthfully record
+`created=0 updated=0` because the site catalog has not been synchronised for
+the new F2 strings. Historical evidence sets were preserved; no fabricated
+evidence or weakening occurred. **Review status: PENDING** (builder
+measurement only; no owner/tester review).
+
+
+---
+
+## 2026-12-15 — re-measurement after FD-21 F4 location IPC evidence (M1W)
+
+The uncommitted FD-21 F4 working tree added 72 Arabic catalog entries for
+location-evidence IPC messages and IPC Measurement Snapshot field labels.
+`ar.po` and the manifest `construction_po_sha` were re-recorded from live
+working-tree bytes; `freshness_evidence.json` was deliberately left untouched
+because no authorized-site freshness collection was performed. The approved
+CSV, primary vendor baseline, inventory manifest, `vendor_covered.txt` and the
+additive installed vendor profile/inventories/reviewed deltas are unchanged.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-fd21f4` |
+| gate | `catalog=3191 files=502 wrapped=2843 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, primary vendor catalog baseline, inventory manifest, `vendor_covered.txt`, additive installed vendor profile/inventories/reviewed deltas |
+| raw artifacts | `construction/tests/tools/measurements/2026-12-15-fd21f4/{source_scan,vendor_audit}.txt` |
+| environment | shared checkout `develop` HEAD `947e8010` with the uncommitted FD-21 F4 + prior F1–F3/vendor-compat working tree; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The source gate (`GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py
+--ci-source-only`) is complete (`missing=0`) and exits 1 only for the expected
+pre-existing/site `freshness-stale`; the vendor coverage audit returned
+`errors=0`. The superseded `stage2-current-contract/2026-12-14-fd21f2` frozen
+block is preserved verbatim under `previous_frozen_contract_kept_as_history`.
+Historical evidence sets were preserved; no fabricated evidence or site
+freshness rewrite occurred. **Review status: PENDING** (builder measurement
+only; no owner/tester review).
+
+---
+
+## 2026-12-15 — follow-up re-measurement for FD-21 F4 governance/locking and durable retention presence (M1X)
+
+The uncommitted follow-up added 33 Arabic catalog entries for guarded
+locking/error messages, whole-IPC permission surfaces and the durable
+Progress Measurement Line retention presence field. `ar.po` and the manifest
+`construction_po_sha` were re-recorded from live working-tree bytes;
+`freshness_evidence.json` was left untouched (expected `freshness-stale`).
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-fd21f4-followup` |
+| gate | `catalog=3224 files=502 wrapped=2873 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, primary vendor catalog baseline, inventory manifest, `vendor_covered.txt`, additive installed vendor profile/inventories/reviewed deltas |
+| raw artifacts | `construction/tests/tools/measurements/2026-12-15-fd21f4-followup/{source_scan,vendor_audit}.txt` |
+| environment | shared checkout `develop` HEAD `947e8010` with the uncommitted FD-21 F4 follow-up + prior F1–F3/vendor-compat working tree; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The source gate is complete (`missing=0`) and exits 1 only for the expected
+`freshness-stale`; the vendor coverage audit returned `errors=0`. The
+superseded `stage2-current-contract/2026-12-15-fd21f4` frozen block is preserved
+verbatim under `previous_frozen_contract_kept_as_history`. Historical evidence
+sets and artifacts were preserved; no fabricated evidence or site freshness
+rewrite occurred. **Review status: PENDING** (builder measurement only; no
+owner/tester review).
+
+
+---
+
+## 2026-12-15 — re-measurement for FD-21 F5 scoped reporting, exports, quantity audit and legacy cutover (M1Y)
+
+The uncommitted F5 working tree added 212 Arabic catalog entries for the
+scoped location reporting/export/audit and read-only cutover tooling messages
+and Desk UI labels, plus one production JS asset and one new cutover service
+module. `ar.po` and the manifest `construction_po_sha` were re-recorded from
+live working-tree bytes; `freshness_evidence.json` was left untouched (expected
+`freshness-stale`).
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-fd21f5` |
+| gate | `catalog=3436 files=504 wrapped=3085 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, primary vendor catalog baseline, inventory manifest, `vendor_covered.txt`, additive installed vendor profile/inventories/reviewed deltas |
+| raw artifacts | `construction/tests/tools/measurements/2026-12-15-fd21f5/{source_scan,vendor_audit}.txt` |
+| environment | shared checkout `develop` HEAD `947e8010` with the uncommitted FD-21 F5 changes + prior F1–F4/vendor-compat working tree; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The source gate is complete (`missing=0`) and exits 1 only for the expected
+`freshness-stale`; the vendor coverage audit returned `errors=0`. The
+superseded `stage2-current-contract/2026-12-15-fd21f4-followup` frozen block is
+preserved verbatim under `previous_frozen_contract_kept_as_history`. Historical
+evidence sets and artifacts were preserved; no fabricated evidence or site
+freshness rewrite occurred. **Review status: PENDING** (builder measurement
+only; no owner/tester review).
+
+---
+
+## 2026-12-15 — follow-up re-measurement for FD-21 F5 review closure (M1Z)
+
+The F5 review follow-up added 64 Arabic catalog entries for stored-evidence
+cutover validation and streaming authenticated export messages. `ar.po` and
+the manifest `construction_po_sha` were re-recorded from live working-tree
+bytes; `freshness_evidence.json` was left untouched (expected `freshness-stale`).
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-fd21f5-followup` |
+| gate | `catalog=3500 files=504 wrapped=3133 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| source pins re-recorded | `construction/locale/ar.po`, `construction/data/localization/localization_manifest.json` |
+| source pins unchanged | approved CSV, primary vendor catalog baseline, inventory manifest, `vendor_covered.txt`, additive installed vendor profile/inventories/reviewed deltas |
+| raw artifacts | `construction/tests/tools/measurements/2026-12-15-fd21f5-followup/{source_scan,vendor_audit}.txt` |
+| environment | shared checkout `develop` HEAD `947e8010` with the uncommitted FD-21 F5 follow-up changes + prior F1–F4/vendor-compat working tree; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The source gate is complete (`missing=0`) and exits 1 only for the expected
+`freshness-stale`; the vendor coverage audit returned `errors=0`. The
+superseded `stage2-current-contract/2026-12-15-fd21f5` frozen block is
+preserved verbatim under `previous_frozen_contract_kept_as_history`. Historical
+evidence sets and artifacts were preserved; no fabricated evidence or site
+freshness rewrite occurred. **Review status: PENDING** (builder measurement
+only; no owner/tester review).
+
+---
+
+## 2026-12-15 — release-readiness evidence refresh: genuine read-only `v16.localhost` freshness collection (M2A)
+
+A genuine read-only `construction.localization_freshness.collect()` run on
+`v16.localhost` refreshed `construction/data/localization/freshness_evidence.json`
+and only the freshness bindings in `localization_manifest.json`
+(`freshness_sha`, `freshness_utc`, `recorded_utc`, `runtime_digest`,
+`packaged_rows`, `critical`, `site`). The manifest source pin was re-recorded;
+`ar.po`, the approved CSV, gate counts, module counts, dry-run, vendor catalog
+baseline/profile pins and inventory manifest are unchanged. `--update-baselines`
+was not used; no deployment, sync, import, migration or business-data write was
+performed. Temporary bench Redis 13000/11000 was started for the collection and
+shut down `nosave`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-release-readiness` |
+| gate | `catalog=3500 files=504 wrapped=3133 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| freshness collection | site `v16.localhost`, `collected_utc=2026-12-15T14:49:52Z`, `critical_pass=true`, `has_drift=false`, `runtime_digest=73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646`, `packaged_rows=4337` |
+| source pin re-recorded | `construction/data/localization/localization_manifest.json` only |
+| raw artifact | `construction/tests/tools/measurements/2026-12-15-release-readiness/localization-freshness-collect.json` |
+| environment | shared checkout `develop` HEAD `947e8010` with uncommitted FD-21 F1–F5 + release-readiness fixes; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The superseded `stage2-current-contract/2026-12-15-fd21f5-followup` frozen block is
+preserved verbatim under `previous_frozen_contract_kept_as_history`. Historical
+evidence sets and artifacts were preserved. **Review status: PENDING** (builder
+evidence refresh only; no owner/tester review claimed).

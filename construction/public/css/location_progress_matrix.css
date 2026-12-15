@@ -1,0 +1,113 @@
+/* FD-21 F3 scoped Site x Stage x Villa progress matrix. */
+.ct-location-matrix {
+	--ct-lm-border: var(--border-color, #d9dee4);
+	--ct-lm-muted: var(--text-muted, #6b7280);
+	--ct-lm-accent: var(--primary, #2490ef);
+	--ct-lm-surface: var(--card-bg, #ffffff);
+	--ct-lm-zero: var(--yellow-100, #fff8e1);
+	--ct-lm-evidence: var(--gray-100, #f3f4f6);
+	color: var(--text-color, #1f2937);
+	overflow-x: auto;
+}
+.ct-location-matrix .ct-lm-toolbar {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	margin-bottom: 0.5rem;
+	font-size: 0.85rem;
+}
+.ct-location-matrix .ct-lm-visible-badge {
+	border: 1px solid var(--ct-lm-border);
+	border-radius: 999px;
+	padding: 0.1rem 0.55rem;
+	color: var(--ct-lm-muted);
+}
+.ct-location-matrix .ct-lm-table {
+	border-collapse: collapse;
+	width: 100%;
+	background: var(--ct-lm-surface);
+}
+.ct-location-matrix th,
+.ct-location-matrix td {
+	border: 1px solid var(--ct-lm-border);
+	padding: 0.35rem 0.5rem;
+	text-align: start;
+	vertical-align: top;
+}
+.ct-location-matrix .ct-lm-stack,
+.ct-location-matrix .ct-lm-title-ar {
+	display: block;
+	color: var(--ct-lm-muted);
+	font-size: 0.8em;
+}
+.ct-location-matrix .ct-lm-stage-ebs,
+.ct-location-matrix .ct-lm-policy-mode,
+.ct-location-matrix .ct-lm-policy-date {
+	display: block;
+	color: var(--ct-lm-muted);
+	font-size: 0.75em;
+}
+.ct-location-matrix .ct-lm-input {
+	width: 6.5rem;
+	text-align: end;
+}
+.ct-location-matrix .ct-lm-mode {
+	display: block;
+	margin-top: 0.25rem;
+	max-width: 11rem;
+	font-size: 0.75em;
+}
+.ct-location-matrix .ct-lm-cell.is-not-editable {
+	background: var(--ct-lm-evidence);
+	color: var(--ct-lm-muted);
+}
+.ct-location-matrix .ct-lm-aggregate-label,
+.ct-location-matrix .ct-lm-no-policy-label {
+	display: block;
+	font-size: 0.78em;
+}
+.ct-location-matrix .ct-lm-cell.is-blank {
+	background: transparent;
+}
+.ct-location-matrix .ct-lm-cell.is-explicit-zero {
+	background: var(--ct-lm-zero);
+}
+.ct-location-matrix .ct-lm-cell.is-evidence-only {
+	background: var(--ct-lm-evidence);
+	color: var(--ct-lm-muted);
+}
+.ct-location-matrix .ct-lm-exception-badge {
+	display: inline-block;
+	margin-inline-start: 0.25rem;
+	padding: 0 0.35rem;
+	border-radius: 999px;
+	border: 1px solid var(--ct-lm-accent);
+	font-size: 0.72em;
+}
+.ct-location-matrix .ct-lm-subtotal-row {
+	font-weight: 600;
+	background: var(--ct-lm-surface);
+}
+.ct-location-matrix .ct-lm-plan,
+.ct-location-matrix .ct-lm-percent,
+.ct-location-matrix .ct-lm-subtotal-complete {
+	display: block;
+	color: var(--ct-lm-muted);
+	font-weight: 400;
+	font-size: 0.8em;
+}
+.ct-location-matrix .ct-lm-inspector {
+	margin-top: 0.6rem;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--ct-lm-border);
+	border-radius: 6px;
+}
+.ct-location-matrix .ct-lm-inspector-row {
+	display: flex;
+	gap: 0.5rem;
+	font-size: 0.82rem;
+}
+.ct-location-matrix .ct-lm-inspector-label {
+	min-width: 9rem;
+	color: var(--ct-lm-muted);
+}

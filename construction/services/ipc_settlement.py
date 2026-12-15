@@ -481,8 +481,6 @@ def _parse_allocation_token(raw: str | None) -> tuple[str | None, str | None]:
     return ((invoice or "").strip() or None), (_normalize_component(component) or None)
 
 
-
-
 def _load_ipc_invoice(invoice_name: str, *, current: bool = False):
     """Return ``(si, summary_row, source_type, target_name)`` for an IPC invoice, else None.
 

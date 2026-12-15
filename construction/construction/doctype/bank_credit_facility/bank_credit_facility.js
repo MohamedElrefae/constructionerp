@@ -20,20 +20,35 @@ frappe.ui.form.on("Bank Credit Facility", {
 				});
 			});
 			if (frm.doc.status === "Draft") {
-				frm.add_custom_button(__("Activate Facility"), () => {
-					frappe.prompt(
-						[{ fieldname: "total_lg_facility_limit", fieldtype: "Currency", label: __("Total LG Facility Limit"), default: frm.doc.total_lg_facility_limit, reqd: 1 }],
-						(values) => {
-							frappe.call({
-								method: "construction.api.bank_guarantee_api.activate_bank_credit_facility",
-								args: { facility_name: frm.doc.name, total_lg_facility_limit: values.total_lg_facility_limit },
-								callback: () => frm.reload_doc(),
-							});
-						},
-						__("Activate Facility"),
-						__("Confirm")
-					);
-				}, __("Actions"));
+				frm.add_custom_button(
+					__("Activate Facility"),
+					() => {
+						frappe.prompt(
+							[
+								{
+									fieldname: "total_lg_facility_limit",
+									fieldtype: "Currency",
+									label: __("Total LG Facility Limit"),
+									default: frm.doc.total_lg_facility_limit,
+									reqd: 1,
+								},
+							],
+							(values) => {
+								frappe.call({
+									method: "construction.api.bank_guarantee_api.activate_bank_credit_facility",
+									args: {
+										facility_name: frm.doc.name,
+										total_lg_facility_limit: values.total_lg_facility_limit,
+									},
+									callback: () => frm.reload_doc(),
+								});
+							},
+							__("Activate Facility"),
+							__("Confirm")
+						);
+					},
+					__("Actions")
+				);
 			}
 		}
 	},

@@ -10211,3 +10211,2293 @@ msgstr "تغيّر طلب التخفيض المرتبط بشكل متزامن. �
 
 msgid "The reduction request changed concurrently. Retry the operation."
 msgstr "تغيّر طلب التخفيض بشكل متزامن. أعد المحاولة."
+
+msgid "Project Location"
+msgstr "الموقع الفعلي"
+
+msgid "Project Location Audit"
+msgstr "سجل تغييرات الموقع الفعلي"
+
+msgid "Unit Identity"
+msgstr "هوية الوحدة"
+
+msgid "Bilingual Labels"
+msgstr "العناوين باللغتين"
+
+msgid "Identity Governance"
+msgstr "حوكمة الهوية"
+
+msgid "Location Code"
+msgstr "رمز الموقع"
+
+msgid "Normalized Location Code"
+msgstr "رمز الموقع الموحد"
+
+msgid "Actual Villa No"
+msgstr "رقم الفيلا الفعلي"
+
+msgid "Actual Villa Start"
+msgstr "بداية رقم الفيلا الفعلي"
+
+msgid "Plot No"
+msgstr "رقم القطعة"
+
+msgid "Plot Start"
+msgstr "بداية رقم القطعة"
+
+msgid "Zone"
+msgstr "المنطقة"
+
+msgid "Title En"
+msgstr "العنوان بالإنجليزية"
+
+msgid "Title Ar"
+msgstr "العنوان بالعربية"
+
+msgid "Effective From"
+msgstr "ساري من"
+
+msgid "Effective To"
+msgstr "ساري إلى"
+
+msgid "Is Referenced"
+msgstr "مستخدم في أعمال"
+
+msgid "Identity Version"
+msgstr "إصدار الهوية"
+
+msgid "Last Identity Change By"
+msgstr "آخر تغيير للهوية بواسطة"
+
+msgid "Last Identity Change On"
+msgstr "تاريخ آخر تغيير للهوية"
+
+msgid "Last Identity Change Reason"
+msgstr "سبب آخر تغيير للهوية"
+
+msgid "Last Label Change By"
+msgstr "آخر تغيير للعنوان بواسطة"
+
+msgid "Last Label Change On"
+msgstr "تاريخ آخر تغيير للعنوان"
+
+msgid "Deactivated By"
+msgstr "أوقفه بواسطة"
+
+msgid "Deactivated On"
+msgstr "تاريخ الإيقاف"
+
+msgid "Deactivation Reason"
+msgstr "سبب الإيقاف"
+
+msgid "Physical Unit Roster Enabled"
+msgstr "تفعيل سجل الوحدات الفعلية"
+
+msgid "Expected Physical Unit Count"
+msgstr "العدد المتوقع للوحدات الفعلية"
+
+msgid "Enable Project Locations"
+msgstr "تفعيل المواقع الفعلية"
+
+msgid "Old Value"
+msgstr "القيمة السابقة"
+
+msgid "New Value"
+msgstr "القيمة الجديدة"
+
+msgid "Changed On"
+msgstr "تاريخ التغيير"
+
+msgid "Project"
+msgstr "المشروع"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Generate Roster"
+msgstr "إنشاء سجل الوحدات"
+
+msgid "Import Roster"
+msgstr "استيراد سجل الوحدات"
+
+msgid "Model Prefix"
+msgstr "بادئة الطراز"
+
+msgid "Start Number"
+msgstr "رقم البداية"
+
+msgid "End Number"
+msgstr "رقم النهاية"
+
+msgid "Code Padding"
+msgstr "خانات الرمز"
+
+msgid "File Format"
+msgstr "تنسيق الملف"
+
+msgid "Preview Roster"
+msgstr "معاينة سجل الوحدات"
+
+msgid "Roster Preview"
+msgstr "معاينة سجل الوحدات"
+
+msgid "Roster created"
+msgstr "تم إنشاء سجل الوحدات"
+
+msgid "To create"
+msgstr "للإنشاء"
+
+msgid "Unchanged"
+msgstr "دون تغيير"
+
+msgid "Conflicts"
+msgstr "تعارضات"
+
+msgid "Conflicts must be resolved before confirming."
+msgstr "يجب حل التعارضات قبل التأكيد."
+
+msgid "No additions to create."
+msgstr "لا توجد إضافات للإنشاء."
+
+msgid "Select a CSV or JSON file."
+msgstr "اختر ملف CSV أو JSON."
+
+msgid "The selected file could not be read."
+msgstr "تعذر قراءة الملف المحدد."
+
+msgid "This unit is inactive; history is preserved. Create a new unit for replacement."
+msgstr "هذه الوحدة موقوفة؛ يُحفظ السجل التاريخي. أنشئ وحدة جديدة بديلة."
+
+msgid "Deactivate Unit"
+msgstr "إيقاف الوحدة"
+
+msgid "Deactivate"
+msgstr "إيقاف"
+
+msgid "Correct Identity"
+msgstr "تصحيح الهوية"
+
+msgid "Correct"
+msgstr "تصحيح"
+
+msgid "Example: SA"
+msgstr "مثال: SA"
+
+msgid "Row"
+msgstr "الصف"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "New Code"
+msgstr "الرمز الجديد"
+
+msgid "New BOQ Header"
+msgstr "مقايسة العقد الجديدة"
+
+msgid "Project Location History"
+msgstr "سجل الموقع الفعلي"
+
+msgid "A deactivated unit cannot be reactivated. Create a distinct replacement identity."
+msgstr "لا يمكن إعادة تفعيل وحدة موقوفة. أنشئ هوية بديلة مميزة."
+
+msgid "A Project Location can never move to another Project."
+msgstr "لا يمكن نقل الموقع الفعلي إلى مشروع آخر أبداً."
+
+msgid "A referenced unit cannot be deleted. Deactivate it instead to preserve history."
+msgstr "لا يمكن حذف وحدة مستخدمة. أوقفها بدلاً من ذلك للحفاظ على السجل."
+
+msgid "A referenced unit cannot change identity. Create a distinct replacement identity."
+msgstr "لا يمكن لوحدة مستخدمة تغيير هويتها. أنشئ هوية بديلة مميزة."
+
+msgid "A roster batch may touch at most {0} BOQ Headers."
+msgstr "يمكن أن تمس دفعة السجل {0} من مقايسات العقد كحد أقصى."
+
+msgid "BOQ Header is required for roster import."
+msgstr "مقايسة العقد مطلوبة لاستيراد السجل."
+
+msgid "Derived from existing work references"
+msgstr "مستنتج من مراجع الأعمال القائمة"
+
+msgid "Effective To cannot be before Effective From."
+msgstr "لا يمكن أن يكون تاريخ السريان إلى قبل تاريخ السريان من."
+
+msgid "Generated roster"
+msgstr "سجل تم إنشاؤه"
+
+msgid "Imported roster"
+msgstr "سجل تم استيراده"
+
+msgid "Limit must be a whole number."
+msgstr "يجب أن يكون الحد عدداً صحيحاً."
+
+msgid "Location Code is required."
+msgstr "رمز الموقع مطلوب."
+
+msgid "Location history could not be determined for this item; writes are blocked pending review."
+msgstr "تعذر تحديد سجل المواقع لهذا البند؛ الكتابة موقوفة بانتظار المراجعة."
+
+msgid "Location history could not be determined; new location work is blocked pending review."
+msgstr "تعذر تحديد سجل المواقع؛ الأعمال الجديدة للمواقع موقوفة بانتظار المراجعة."
+
+msgid "Location history could not be determined; writes are blocked pending review."
+msgstr "تعذر تحديد سجل المواقع؛ الكتابة موقوفة بانتظار المراجعة."
+
+msgid "Location history for BOQ Header {0} could not be determined; roster writes are blocked pending review."
+msgstr "تعذر تحديد سجل المواقع لمقايسة العقد {0}؛ كتابة السجل موقوفة بانتظار المراجعة."
+
+msgid "New units must be Active; create then deactivate to keep an audit trail."
+msgstr "يجب أن تكون الوحدات الجديدة مفعّلة؛ أنشئها ثم أوقفها للحفاظ على سجل التدقيق."
+
+msgid "Not permitted to set up units for this BOQ Header."
+msgstr "غير مسموح بإعداد الوحدات لمقايسة العقد هذه."
+
+msgid "Pagination values must be whole numbers."
+msgstr "يجب أن تكون قيم الترقيم أعداداً صحيحة."
+
+msgid "Project is required."
+msgstr "المشروع مطلوب."
+
+msgid "Project Location {0} does not exist."
+msgstr "الموقع الفعلي {0} غير موجود."
+
+msgid "Project Location Audit requires a unit and an action."
+msgstr "سجل تغييرات الموقع الفعلي يتطلب وحدة وإجراءً."
+
+msgid "Project Location Audit rows cannot be deleted."
+msgstr "لا يمكن حذف صفوف سجل تغييرات الموقع الفعلي."
+
+msgid "Project Location Audit rows cannot be modified."
+msgstr "لا يمكن تعديل صفوف سجل تغييرات الموقع الفعلي."
+
+msgid "Project Locations are disabled for BOQ Header {0}."
+msgstr "المواقع الفعلية معطّلة لمقايسة العقد {0}."
+
+msgid "Project Locations are disabled for this BOQ Header."
+msgstr "المواقع الفعلية معطّلة لمقايسة العقد هذه."
+
+msgid "Project Locations are suspended for BOQ Header {0}; history is preserved but new roster work is blocked."
+msgstr "المواقع الفعلية موقوفة لمقايسة العقد {0}؛ يُحفظ السجل لكن أعمال السجل الجديدة موقوفة."
+
+msgid "Project Locations are suspended for this BOQ Header; aggregate fallback is blocked."
+msgstr "المواقع الفعلية موقوفة لمقايسة العقد هذه؛ الرجوع إلى الإجمالي موقوف."
+
+msgid "Project Locations are suspended for this BOQ Header. Scoped history is readable, but new location work is blocked."
+msgstr "المواقع الفعلية موقوفة لمقايسة العقد هذه. السجل التاريخي ضمن النطاق قابل للقراءة، لكن أعمال المواقع الجديدة موقوفة."
+
+msgid "Roster content exceeds the {0} KiB limit."
+msgstr "محتوى السجل يتجاوز حد {0} كيلوبايت."
+
+msgid "Roster content must be text."
+msgstr "يجب أن يكون محتوى السجل نصاً."
+
+msgid "Roster settings changed after this preview. Take a fresh preview before confirming."
+msgstr "تغيّرت إعدادات السجل بعد هذه المعاينة. خذ معاينة جديدة قبل التأكيد."
+
+msgid "Roster setup"
+msgstr "إعداد السجل"
+
+msgid "Search text is too long."
+msgstr "نص البحث طويل جداً."
+
+msgid "Status must be Active or Inactive."
+msgstr "يجب أن تكون الحالة مفعّلة أو موقوفة."
+
+msgid "The active roster count does not match the BOQ Header expected count. Review the roster first."
+msgstr "عدد الوحدات المفعّلة لا يطابق العدد المتوقع في مقايسة العقد. راجع السجل أولاً."
+
+msgid "The BOQ Header does not belong to the selected Project."
+msgstr "مقايسة العقد لا تتبع المشروع المحدد."
+
+msgid "The project-wide Project Location code index is missing. Run migration before confirming a roster."
+msgstr "فهرس رمز الموقع الفعلي على مستوى المشروع مفقود. شغّل الترحيل قبل تأكيد السجل."
+
+msgid "The roster changed after this preview. Take a fresh preview before confirming."
+msgstr "تغيّر السجل بعد هذه المعاينة. خذ معاينة جديدة قبل التأكيد."
+
+msgid "The selected unit belongs to a different BOQ Header/model."
+msgstr "الوحدة المحددة تتبع مقايسة عقد أو طرازاً مختلفاً."
+
+msgid "The selected unit is inactive."
+msgstr "الوحدة المحددة موقوفة."
+
+msgid "This item has governed location history; aggregate fallback is blocked while Project Locations are suspended."
+msgstr "لهذا البند سجل مواقع محكوم؛ الرجوع إلى الإجمالي موقوف ما دامت المواقع الفعلية موقوفة."
+
+msgid "This location code is already used in the project."
+msgstr "رمز الموقع هذا مستخدم بالفعل في المشروع."
+
+msgid "This roster preview belongs to another user."
+msgstr "معاينة السجل هذه تخص مستخدماً آخر."
+
+msgid "This roster preview has expired or was not created by the server. Take a fresh preview."
+msgstr "انتهت صلاحية معاينة السجل أو لم ينشئها الخادم. خذ معاينة جديدة."
+
+msgid "Unit identity can only change through the governed correction action before first use."
+msgstr "لا يمكن تغيير هوية الوحدة إلا من خلال إجراء التصحيح المحكوم قبل الاستخدام الأول."
+
+msgid "This roster preview contains rejected rows. Take a fresh preview after resolving them."
+msgstr "تحتوي معاينة السجل هذه على صفوف مرفوضة. خذ معاينة جديدة بعد حلها."
+
+msgid "Project Location IDs are immutable. Create a distinct replacement identity instead."
+msgstr "معرّفات الموقع الفعلي غير قابلة للتغيير. أنشئ هوية بديلة مميزة بدلاً من ذلك."
+
+msgid "Project Locations are disabled for this BOQ Header. Enable the site flag and the unit roster switch before creating units."
+msgstr "المواقع الفعلية معطّلة لمقايسة العقد هذه. فعّل علم الموقع ومفتاح سجل الوحدات قبل إنشاء الوحدات."
+
+msgid "Project Locations are not enabled for this BOQ Header. Roster writes are blocked."
+msgstr "المواقع الفعلية غير مفعّلة لمقايسة العقد هذه. كتابة السجل محظورة."
+
+msgid "Project Location {0} no longer exists."
+msgstr "الموقع الفعلي {0} لم يعد موجوداً."
+
+msgid "This unit changed while you were editing it. Reload and retry the operation."
+msgstr "تغيّرت هذه الوحدة أثناء التحرير. أعد التحميل ثم أعد المحاولة."
+
+msgid "A deactivation reason is required."
+msgstr "سبب الإيقاف مطلوب."
+
+msgid "Authority to set up units changed while this confirmation was waiting. Take a fresh preview."
+msgstr "تغيّرت صلاحية إعداد الوحدات بينما كان هذا التأكيد ينتظر. خذ معاينة جديدة."
+
+msgid "Deactivate the unit through the governed deactivation action so an audit reason and history are recorded."
+msgstr "أوقف الوحدة من خلال إجراء الإيقاف المحكوم لتسجيل سبب التدقيق والسجل."
+
+msgid "Project Locations are not enabled for BOQ Header {0}. Roster writes are blocked."
+msgstr "المواقع الفعلية غير مفعّلة لمقايسة العقد {0}. كتابة السجل محظورة."
+
+msgid "Units can only be created through a confirmed roster preview. Take a preview and confirm it instead of inserting directly."
+msgstr "لا يمكن إنشاء الوحدات إلا من خلال معاينة سجل مؤكدة. خذ معاينة وأكّدها بدلاً من الإدراج المباشر."
+
+# FD-21 F2 shared plan standards, unit exceptions and governed lifecycle.
+
+msgid "Accepted/certified work could not be verified for unit {0}; reconciliation is required."
+msgstr "تعذّر التحقق من الأعمال المقبولة/المعتمدة للوحدة {0}؛ يلزم إجراء مطابقة."
+
+msgid "An Explicit Roster must include at least one unit."
+msgstr "يجب أن يتضمن السجل الصريح وحدة واحدة على الأقل."
+
+msgid "An approved Location Plan Standard is required before applying a unit exception."
+msgstr "يلزم وجود معيار خطة موقع معتمد قبل تطبيق استثناء وحدة."
+
+msgid "An approved or applied exception is immutable. Create a new exception."
+msgstr "الاستثناء المعتمد أو المطبّق غير قابل للتغيير. أنشئ استثناءً جديداً."
+
+msgid "Applied exception linkage is immutable."
+msgstr "ارتباط الاستثناء المطبّق غير قابل للتغيير."
+
+msgid "Applied on Location Unit Exception {0}"
+msgstr "طُبّق في استثناء وحدة الموقع {0}"
+
+msgid "Apply Exception"
+msgstr "تطبيق الاستثناء"
+
+msgid "Apply this exception? A contractual scope change will also create linked aggregate revisions."
+msgstr "هل تريد تطبيق هذا الاستثناء؟ سيُنشئ تغيير النطاق التعاقدي أيضاً مراجعات إجمالية مرتبطة."
+
+msgid "Approve Exception"
+msgstr "اعتماد الاستثناء"
+
+msgid "Approve Plan"
+msgstr "اعتماد الخطة"
+
+msgid "Approve the exception before applying it."
+msgstr "اعتمد الاستثناء قبل تطبيقه."
+
+msgid "Approve this shared standard? The applicable unit plans must equal the aggregate quantity exactly."
+msgstr "هل تريد اعتماد هذا المعيار المشترك؟ يجب أن تساوي خطط الوحدات المنطبقة الكمية الإجمالية تماماً."
+
+msgid "Approved Location Plan Standards are immutable. Revise to a new Draft."
+msgstr "معايير خطة الموقع المعتمدة غير قابلة للتغيير. أنشئ مراجعة مسودة جديدة."
+
+msgid "Approved on Location Plan Standard {0}"
+msgstr "اعتُمد في معيار خطة الموقع {0}"
+
+msgid "At least one unit exception line is required."
+msgstr "يلزم بند استثناء وحدة واحد على الأقل."
+
+msgid "BOQ Header and BOQ Item are required."
+msgstr "مقايسة العقد وبند المقايسة مطلوبان."
+
+msgid "BOQ Item Stage does not belong to the selected BOQ Item."
+msgstr "مرحلة بند المقايسة لا تتبع بند المقايسة المحدد."
+
+msgid "BOQ Item Stage {0} is not an active stage of this item."
+msgstr "مرحلة بند المقايسة {0} ليست مرحلة نشطة لهذا البند."
+
+msgid "Contractual scope changes require Stage Plan Revisions to be enabled."
+msgstr "تغييرات النطاق التعاقدي تتطلب تفعيل مراجعات خطة المراحل."
+
+msgid "Contractual scope changes require a Locked BOQ Header."
+msgstr "تغييرات النطاق التعاقدي تتطلب مقايسة عقد مقفلة."
+
+msgid "Create the exception as Draft and approve it through the governed action."
+msgstr "أنشئ الاستثناء كمسودة واعتمده من خلال الإجراء المحكوم."
+
+msgid "Create the exception as Draft and use the governed actions."
+msgstr "أنشئ الاستثناء كمسودة واستخدم الإجراءات المحكومة."
+
+msgid "Create the plan as Draft and approve it through the governed action."
+msgstr "أنشئ الخطة كمسودة واعتمدها من خلال الإجراء المحكوم."
+
+msgid "Deductive exception stops below accepted/certified work ({0}). Reconcile first."
+msgstr "الاستثناء الخصمي يتوقف دون الأعمال المقبولة/المعتمدة ({0}). جرِ المطابقة أولاً."
+
+msgid "Duplicate unit {0} in the exception lines."
+msgstr "الوحدة {0} مكررة في بنود الاستثناء."
+
+msgid "Each exception line must be an object."
+msgstr "يجب أن يكون كل بند استثناء كائناً."
+
+msgid "Effective Date is required."
+msgstr "تاريخ السريان مطلوب."
+
+msgid "Exception Type must be Zero-Net Redistribution or Contractual Scope Change."
+msgstr "يجب أن يكون نوع الاستثناء إعادة توزيع صفرية الصافي أو تغيير نطاق تعاقدي."
+
+msgid "Exception lines must be a list of unit deltas."
+msgstr "يجب أن تكون بنود الاستثناء قائمة بفروقات الوحدات."
+
+msgid "Exception status is managed by the governed approval and apply actions."
+msgstr "حالة الاستثناء تُدار بواسطة إجراءات الاعتماد والتطبيق المحكومة."
+
+msgid "FD-21 contractual scope exception {0}"
+msgstr "استثناء النطاق التعاقدي FD-21 {0}"
+
+msgid "FD-21 location unit exception"
+msgstr "استثناء وحدة الموقع FD-21"
+
+msgid "Invalid Location Plan Standard status."
+msgstr "حالة معيار خطة الموقع غير صالحة."
+
+msgid "Invalid Location Unit Exception status."
+msgstr "حالة استثناء وحدة الموقع غير صالحة."
+
+msgid "Invalid exception type."
+msgstr "نوع الاستثناء غير صالح."
+
+msgid "Location Plan Standard identifiers are immutable. Create a new revision instead."
+msgstr "معرّفات معيار خطة الموقع غير قابلة للتغيير. أنشئ مراجعة جديدة بدلاً من ذلك."
+
+msgid "Location Plan Standard status is managed by the governed approval service."
+msgstr "حالة معيار خطة الموقع تُدار بواسطة خدمة الاعتماد المحكومة."
+
+msgid "Location Plan Standard {0} does not exist."
+msgstr "معيار خطة الموقع {0} غير موجود."
+
+msgid "Location Unit Exception identifiers are immutable. Create a new exception instead."
+msgstr "معرّفات استثناء وحدة الموقع غير قابلة للتغيير. أنشئ استثناءً جديداً بدلاً من ذلك."
+
+msgid "Location Unit Exception {0} does not exist."
+msgstr "استثناء وحدة الموقع {0} غير موجود."
+
+msgid "Location plans and unit exceptions require a Locked BOQ Header."
+msgstr "خطط الموقع واستثناءات الوحدات تتطلب مقايسة عقد مقفلة."
+
+msgid "Net Delta Qty"
+msgstr "صافي كمية الفرق"
+
+msgid "Only Commercial/Contracts, Project Manager or Construction Owner may govern location plans."
+msgstr "لا يحق إلا للتجاري/العقود أو مدير المشروع أو مالك الإنشاء إدارة خطط الموقع."
+
+msgid "Only a Draft Location Plan Standard can be deleted; approved history is immutable."
+msgstr "لا يمكن حذف سوى مسودة معيار خطة الموقع؛ السجل المعتمد غير قابل للتغيير."
+
+msgid "Only a Draft Location Unit Exception can be deleted; approved history is immutable."
+msgstr "لا يمكن حذف سوى مسودة استثناء وحدة الموقع؛ السجل المعتمد غير قابل للتغيير."
+
+msgid "Only an approved or superseded standard can be revised."
+msgstr "لا يمكن مراجعة سوى معيار معتمد أو مستبدل."
+
+msgid "Project and BOQ Header are required."
+msgstr "المشروع ومقايسة العقد مطلوبان."
+
+msgid "Remove the explicit roster rows or select Explicit Roster."
+msgstr "أزل بنود السجل الصريح أو اختر السجل الصريح."
+
+msgid "Revise Plan"
+msgstr "مراجعة الخطة"
+
+msgid "Roster Mode must be All Active Units or Explicit Roster."
+msgstr "يجب أن يكون وضع السجل جميع الوحدات النشطة أو سجلاً صريحاً."
+
+msgid "Roster row {0}: Project Location is required."
+msgstr "بند السجل {0}: الموقع الفعلي مطلوب."
+
+msgid "Roster row {0}: duplicate unit {1}."
+msgstr "بند السجل {0}: الوحدة {1} مكررة."
+
+msgid "Roster row {0}: the unit belongs to another project or BOQ Header."
+msgstr "بند السجل {0}: الوحدة تتبع مشروعاً أو مقايسة عقد أخرى."
+
+msgid "Row {0}: Project Location is required."
+msgstr "البند {0}: الموقع الفعلي مطلوب."
+
+msgid "The applicable unit plans total {0} but the aggregate target is {1} (variance {2}). Reconcile before approving."
+msgstr "إجمالي خطط الوحدات المنطبقة {0} لكن الهدف الإجمالي {1} (الفرق {2}). جرِ المطابقة قبل الاعتماد."
+
+msgid "The contractual scope revision would make the BOQ Item quantity negative."
+msgstr "ستجعل مراجعة النطاق التعاقدي كمية بند المقايسة سالبة."
+
+msgid "The exception no longer matches its BOQ Item and Project."
+msgstr "لم يعد الاستثناء مطابقاً لبند المقايسة والمشروع."
+
+msgid "The exception payload changed after approval; create a new exception with the signed lines."
+msgstr "تغيّر محتوى الاستثناء بعد الاعتماد؛ أنشئ استثناءً جديداً بالبنود الموقعة."
+
+msgid "The payload changed after this exception was applied; create a new exception."
+msgstr "تغيّر المحتوى بعد تطبيق هذا الاستثناء؛ أنشئ استثناءً جديداً."
+
+msgid "The plan basis for unit {0} changed after approval (stored {1} -> {2}; current {3} -> {4}). Prepare a fresh exception."
+msgstr "تغيّر أساس الخطة للوحدة {0} بعد الاعتماد (المخزّن {1} -> {2}؛ الحالي {3} -> {4}). أعدّ استثناءً جديداً."
+
+msgid "The stage adjustment would make the planned quantity negative."
+msgstr "سيجعل تعديل المرحلة الكمية المخططة سالبة."
+
+msgid "The unit exception idempotency index is missing. Run migration before applying exceptions."
+msgstr "فهرس إعادة المحاولة لاستثناء الوحدة مفقود. شغّل الترحيل قبل تطبيق الاستثناءات."
+
+msgid "This BOQ Item has no active stages to adjust."
+msgstr "ليس لهذا البند مراحل نشطة لتعديلها."
+
+msgid "This BOQ Item is staged; approve the plan against a BOQ Item Stage."
+msgstr "هذا البند مقسّم إلى مراحل؛ اعتمد الخطة مقابل مرحلة بند المقايسة."
+
+msgid "This exception is applied; signed unit deltas and linked revisions are immutable."
+msgstr "هذا الاستثناء مطبّق؛ فروقات الوحدات الموقعة والمراجعات المرتبطة غير قابلة للتغيير."
+
+msgid "This idempotency key is already bound to a different payload. Create a new exception."
+msgstr "مفتاح إعادة المحاولة هذا مرتبط بمحتوى مختلف. أنشئ استثناءً جديداً."
+
+msgid "This item/stage already has certified work but per-unit certification is not available. A deductive exception requires reconciliation before it can be applied."
+msgstr "لهذا البند/المرحلة أعمال معتمدة بالفعل لكن اعتماد الوحدات غير متاح. يتطلب الاستثناء الخصمي مطابقة قبل تطبيقه."
+
+msgid "This item/stage already has measured work but per-unit acceptance is not available. A deductive exception requires reconciliation before it can be applied."
+msgstr "لهذا البند/المرحلة أعمال محصورة بالفعل لكن قبول الوحدات غير متاح. يتطلب الاستثناء الخصمي مطابقة قبل تطبيقه."
+
+msgid "This plan changed while waiting for approval. Reload and retry."
+msgstr "تغيّرت هذه الخطة أثناء انتظار الاعتماد. أعد التحميل ثم أعد المحاولة."
+
+msgid "This standard is superseded history. Revise it to create a new Draft."
+msgstr "هذا المعيار سجل مستبدل. راجعه لإنشاء مسودة جديدة."
+
+msgid "Too many unit exception lines."
+msgstr "بنود استثناء الوحدات كثيرة جداً."
+
+msgid "Unit {0} is inactive or outside its effective window."
+msgstr "الوحدة {0} غير نشطة أو خارج نافذة سريانها."
+
+msgid "Unit {0} is not in the applicable roster for this plan standard."
+msgstr "الوحدة {0} ليست في السجل المنطبق لهذا المعيار."
+
+msgid "Unit {0} would have a negative effective plan ({1}). Reduce the deduction or reconcile."
+msgstr "ستصبح الخطة الفعلية للوحدة {0} سالبة ({1}). قلّل الخصم أو جرِ المطابقة."
+
+msgid "{0} is required."
+msgstr "{0} مطلوب."
+
+msgid "{0} is too long."
+msgstr "{0} طويل جداً."
+
+msgid "A Zero-Net Redistribution must total 0.00; the current signed lines total {0}."
+msgstr "يجب أن يكون مجموع إعادة التوزيع صفرية الصافي 0.00؛ مجموع البنود الموقعة الحالية {0}."
+
+msgid "A Contractual Scope Change must change the aggregate quantity; the signed lines total 0.00."
+msgstr "يجب أن يغيّر تغيير النطاق التعاقدي الكمية الإجمالية؛ مجموع البنود الموقعة 0.00."
+
+msgid "A Zero-Net Redistribution must total 0.00."
+msgstr "يجب أن يكون مجموع إعادة التوزيع صفرية الصافي 0.00."
+
+msgid "A Contractual Scope Change must change the aggregate quantity."
+msgstr "يجب أن يغيّر تغيير النطاق التعاقدي الكمية الإجمالية."
+
+msgid "A contractual scope revision requires a non-zero delta."
+msgstr "تتطلب مراجعة النطاق التعاقدي فرقاً غير صفري."
+
+msgid "A reason is required."
+msgstr "السبب مطلوب."
+
+msgid "A stage adjustment requires a non-zero delta."
+msgstr "يتطلب تعديل المرحلة فرقاً غير صفري."
+
+msgid "A contractual scope change reuses the existing BOQ revision authority; Project Manager or Construction Owner approval is required."
+msgstr "تغيير النطاق التعاقدي يعيد استخدام صلاحية مراجعة المقايسة القائمة؛ يلزم اعتماد مدير المشروع أو مالك الإنشاء."
+
+msgid "A superseded Location Plan Standard is immutable history and cannot be approved again."
+msgstr "معيار خطة الموقع المستبدل سجل تاريخي غير قابل للتغيير ولا يمكن اعتماده مجدداً."
+
+# FD-21 F2 DocType and field labels.
+
+msgid "Location Plan Standard"
+msgstr "معيار خطة الموقع"
+
+msgid "Location Plan Standard Unit"
+msgstr "وحدة معيار خطة الموقع"
+
+msgid "Location Unit Exception"
+msgstr "استثناء وحدة الموقع"
+
+msgid "Location Unit Exception Line"
+msgstr "بند استثناء وحدة الموقع"
+
+msgid "Standard Qty Per Unit"
+msgstr "الكمية القياسية لكل وحدة"
+
+msgid "Standard Qty (Display)"
+msgstr "الكمية القياسية (للعرض)"
+
+msgid "Exception Type"
+msgstr "نوع الاستثناء"
+
+msgid "Zero-Net Redistribution"
+msgstr "إعادة توزيع صفرية الصافي"
+
+msgid "Contractual Scope Change"
+msgstr "تغيير النطاق التعاقدي"
+
+msgid "Is Explicit Zero"
+msgstr "صفر صريح"
+
+msgid "Roster Mode"
+msgstr "وضع السجل"
+
+msgid "Applicable Units"
+msgstr "الوحدات المنطبقة"
+
+msgid "Supporting Evidence"
+msgstr "المستند الداعم"
+
+msgid "Linked Quantity Revision"
+msgstr "مراجعة الكمية المرتبطة"
+
+msgid "Linked Stage Plan Revision"
+msgstr "مراجعة خطة المراحل المرتبطة"
+
+msgid "Prior Effective Qty"
+msgstr "الكمية الفعلية السابقة"
+
+msgid "Delta Qty"
+msgstr "كمية الفرق"
+
+msgid "Revised Effective Qty"
+msgstr "الكمية الفعلية المراجعة"
+
+msgid "Accepted Qty Snapshot"
+msgstr "لقطة الكمية المقبولة"
+
+msgid "Certified Qty Snapshot"
+msgstr "لقطة الكمية المعتمدة"
+
+msgid "Included"
+msgstr "مشمولة"
+
+msgid "Revision No"
+msgstr "رقم المراجعة"
+
+msgid "A contractual scope change requires a linked BOQ Quantity Revision."
+msgstr "يتطلب تغيير نطاق العقد مراجعة كمية مقايسة مرتبطة."
+
+msgid "A direct item exception cannot link a Stage Plan Revision."
+msgstr "لا يمكن ربط استثناء بند مباشر بمراجعة خطة مرحلة."
+
+msgid "A staged contractual scope change requires a linked Stage Plan Revision."
+msgstr "يتطلب تغيير نطاق العقد للمرحلة مراجعة خطة مرحلة مرتبطة."
+
+msgid "A zero-net redistribution cannot link aggregate revisions."
+msgstr "لا يمكن إعادة التوزيع الصافي الصفري أن تربط مراجعات إجمالية."
+
+msgid "Accepted work could not be verified per unit; a deductive exception requires reconciliation."
+msgstr "تعذر التحقق من الأعمال المقبولة لكل وحدة؛ يتطلب الاستثناء الخصمي تسوية."
+
+msgid "Applied staged exception is missing its linked Stage Plan Revision."
+msgstr "الاستثناء المطبق للمرحلة يفتقد مراجعة خطة المرحلة المرتبطة."
+
+msgid "BOQ Item Stage {0} no longer exists."
+msgstr "مرحلة بند المقايسة {0} لم تعد موجودة."
+
+msgid "Backdating conflict: the exception effective date {0} cannot be before the latest effective {1} ({2})."
+msgstr "تعارض التاريخ الرجعي: لا يمكن أن يكون تاريخ سريان الاستثناء {0} قبل أحدث {1} ساري ({2})."
+
+msgid "Backdating conflict: the new standard effective date {0} must be after the latest effective history ({1})."
+msgstr "تعارض التاريخ الرجعي: يجب أن يكون تاريخ سريان المعيار الجديد {0} بعد أحدث تاريخ سريان ({1})."
+
+msgid "Backdating conflict: the new standard effective date {0} must be after the latest effective {1} ({2})."
+msgstr "تعارض التاريخ الرجعي: يجب أن يكون تاريخ سريان المعيار الجديد {0} بعد أحدث {1} ساري ({2})."
+
+msgid "Per-unit accepted work totals {0} but the aggregate measured quantity is {1}. Reconcile the ledger before applying a deductive exception."
+msgstr "إجمالي الأعمال المقبولة لكل وحدة {0} لكن الكمية المقيسة الإجمالية {1}. سوِّ السجل قبل تطبيق استثناء خصمي."
+
+msgid "Roster row {0}: duplicate or missing unit."
+msgstr "صف الكشف {0}: وحدة مكررة أو مفقودة."
+
+msgid "The aggregate target changed while applying a zero-net redistribution."
+msgstr "تغير الهدف الإجمالي أثناء تطبيق إعادة توزيع صافية صفرية."
+
+msgid "The aggregate target effective on the exception date does not match the current locked target. Reconcile the revision history first."
+msgstr "الهدف الإجمالي الساري بتاريخ الاستثناء لا يطابق الهدف المقفل الحالي. سوِّ سجل المراجعات أولاً."
+
+msgid "The applied exception net quantity no longer matches its signed lines."
+msgstr "صافي كمية الاستثناء المطبق لم يعد يطابق بنوده الموقعة."
+
+msgid "The linked BOQ Quantity Revision delta does not match the signed exception net."
+msgstr "فرق مراجعة كمية المقايسة المرتبطة لا يطابق صافي الاستثناء الموقع."
+
+msgid "The linked BOQ Quantity Revision is missing, unapproved or belongs to another item."
+msgstr "مراجعة كمية المقايسة المرتبطة مفقودة أو غير معتمدة أو تخص بنداً آخر."
+
+msgid "The linked BOQ Quantity Revision quantities do not match the expected aggregate target."
+msgstr "كميات مراجعة كمية المقايسة المرتبطة لا تطابق الهدف الإجمالي المتوقع."
+
+msgid "The linked Stage Plan Revision does not carry the exception stage line."
+msgstr "مراجعة خطة المرحلة المرتبطة لا تحمل بند مرحلة الاستثناء."
+
+msgid "The linked Stage Plan Revision is missing, unapplied or belongs to another item."
+msgstr "مراجعة خطة المرحلة المرتبطة مفقودة أو غير مطبقة أو تخص بنداً آخر."
+
+msgid "The linked Stage Plan Revision line does not match the signed stage change."
+msgstr "بند مراجعة خطة المرحلة المرتبطة لا يطابق تغيير المرحلة الموقع."
+
+msgid "The native BOQ Quantity Revision returned an unexpected revised quantity."
+msgstr "أعادت مراجعة كمية المقايسة الأصلية كمية مراجعة غير متوقعة."
+
+msgid "The persisted BOQ Item Stage target quantity does not match the linked revision."
+msgstr "كمية هدف مرحلة بند المقايسة المحفوظة لا تطابق المراجعة المرتبطة."
+
+msgid "The persisted BOQ Item target quantity does not match the linked revision."
+msgstr "كمية هدف بند المقايسة المحفوظة لا تطابق المراجعة المرتبطة."
+
+msgid "The stage target changed while applying a zero-net redistribution."
+msgstr "تغير هدف المرحلة أثناء تطبيق إعادة توزيع صافية صفرية."
+
+msgid "This exception changed while waiting for locking. Reload and retry."
+msgstr "تغير هذا الاستثناء أثناء انتظار القفل. أعد التحميل والمحاولة."
+
+msgid "This item/stage already has certified work but reliable per-unit certification is not available. A deductive exception requires reconciliation before it can be applied."
+msgstr "هذا البند/المرحلة لديه أعمال معتمدة بالفعل لكن الاعتماد الموثوق لكل وحدة غير متاح. يتطلب الاستثناء الخصمي تسوية قبل تطبيقه."
+
+msgid "This item/stage already has measured work but per-unit acceptance is not reliably available. A deductive exception requires reconciliation before it can be applied."
+msgstr "هذا البند/المرحلة لديه أعمال مقيسة بالفعل لكن القبول الموثوق لكل وحدة غير متاح. يتطلب الاستثناء الخصمي تسوية قبل تطبيقه."
+
+msgid "This plan changed while waiting for revision. Reload and retry."
+msgstr "تغيرت هذه الخطة أثناء انتظار المراجعة. أعد التحميل والمحاولة."
+
+msgid "A Location Based policy requires a Project Location for every measurement row."
+msgstr "تتطلب سياسة قائمة على الموقع موقعاً فعلياً لكل صف قياس."
+
+msgid "A superseded Location Measurement Policy cannot be approved again."
+msgstr "لا يمكن اعتماد سياسة قياس موقع مستبدلة مرة أخرى."
+
+msgid "Accepted progress measurement"
+msgstr "حصر أعمال مقبول"
+
+msgid "An Active Location Measurement Policy is immutable history."
+msgstr "سياسة قياس الموقع النشطة سجل تاريخي غير قابل للتعديل."
+
+msgid "An Active or Superseded Location Measurement Policy is immutable history."
+msgstr "سياسة قياس الموقع النشطة أو المستبدلة سجل تاريخي غير قابل للتعديل."
+
+msgid "An Aggregate policy does not accept a Project Location."
+msgstr "لا تقبل السياسة الإجمالية موقعاً فعلياً."
+
+msgid "An active Location Measurement Policy is required for this measurement scope."
+msgstr "تتطلب سياسة قياس موقع نشطة لنطاق القياس هذا."
+
+msgid "Approve Policy"
+msgstr "اعتماد السياسة"
+
+msgid "At least one matrix row is required."
+msgstr "مطلوب صف مصفوفة واحد على الأقل."
+
+msgid "At least one non-blank matrix entry is required."
+msgstr "مطلوب إدخال واحد غير فارغ على الأقل في المصفوفة."
+
+msgid "BOQ Item Stage {0} is Omitted / Closed."
+msgstr "مرحلة بند المقايسة {0} محذوفة / مغلقة."
+
+msgid "Blank = unchanged"
+msgstr "فارغ = بدون تغيير"
+
+msgid "Blank — unchanged"
+msgstr "فارغ — بدون تغيير"
+
+msgid "Create the policy as Draft and approve it through the governed action."
+msgstr "أنشئ السياسة كمسودة واعتمدها عبر الإجراء المعتمد."
+
+msgid "Draft Progress Measurement {0} created."
+msgstr "تم إنشاء مسودة حصر الأعمال {0}."
+
+msgid "Effective Date must be a valid date."
+msgstr "يجب أن يكون تاريخ السريان تاريخاً صالحاً."
+
+msgid "Evidence Only — reference only"
+msgstr "دليل فقط — مرجعي فقط"
+
+msgid "Exception"
+msgstr "استثناء"
+
+msgid "Execution breakdown"
+msgstr "توزيع التنفيذ"
+
+msgid "Explicit 0.00"
+msgstr "صفر صريح 0.00"
+
+msgid "Frappe is unavailable."
+msgstr "Frappe غير متاح."
+
+msgid "Invalid Location Measurement Policy status."
+msgstr "حالة سياسة قياس الموقع غير صالحة."
+
+msgid "Location Measurement Policy identifiers are immutable. Create a new revision instead."
+msgstr "معرفات سياسة قياس الموقع غير قابلة للتغيير. أنشئ مراجعة جديدة بدلاً من ذلك."
+
+msgid "Location Measurement Policy scope changed while locking."
+msgstr "تغير نطاق سياسة قياس الموقع أثناء القفل."
+
+msgid "Location Measurement Policy status is managed by the governed approval and withdrawal actions."
+msgstr "تدار حالة سياسة قياس الموقع عبر إجراءات الاعتماد والسحب المعتمدة."
+
+msgid "Location Measurement Policy {0} does not exist."
+msgstr "سياسة قياس الموقع {0} غير موجودة."
+
+msgid "Matrix UOM is required before summing quantities."
+msgstr "وحدة القياس مطلوبة قبل جمع الكميات في المصفوفة."
+
+msgid "Matrix data is unavailable."
+msgstr "بيانات المصفوفة غير متاحة."
+
+msgid "Matrix row {0} contains unsupported fields."
+msgstr "صف المصفوفة {0} يحتوي حقولاً غير مدعومة."
+
+msgid "Matrix row {0} must be an object."
+msgstr "يجب أن يكون صف المصفوفة {0} كائناً."
+
+msgid "Matrix row {0}: Entered Value Raw must be a short decimal string."
+msgstr "صف المصفوفة {0}: القيمة المدخلة الخام يجب أن تكون نصاً عشرياً قصيراً."
+
+msgid "Matrix row {0}: Entry Mode is required."
+msgstr "صف المصفوفة {0}: وضع الإدخال مطلوب."
+
+msgid "Matrix rows cannot be summed across different UOMs."
+msgstr "لا يمكن جمع صفوف المصفوفة عبر وحدات قياس مختلفة."
+
+msgid "Measurement Date must be a valid date."
+msgstr "يجب أن يكون تاريخ القياس تاريخاً صالحاً."
+
+msgid "Measurement Date"
+msgstr "تاريخ القياس"
+
+msgid "Measurement Mode must be Location Based, Aggregate or Evidence Only."
+msgstr "يجب أن يكون وضع القياس قائماً على الموقع أو إجمالياً أو دليلاً فقط."
+
+msgid "Multiple active Location Measurement Policies exist for this scope. Reconcile before continuing."
+msgstr "توجد سياسات قياس موقع نشطة متعددة لهذا النطاق. سوِّ الوضع قبل المتابعة."
+
+msgid "Only Commercial/Contracts, Construction Owner or System Manager may govern location measurement policies."
+msgstr "فقط التجاري/العقود أو مالك الإنشاء أو مدير النظام يمكنه إدارة سياسات قياس الموقع."
+
+msgid "Only QS Engineer, Construction Owner or System Manager may propose location measurement policies."
+msgstr "فقط مهندس حصر الكميات أو مالك الإنشاء أو مدير النظام يمكنه اقتراح سياسات قياس الموقع."
+
+msgid "Only a Draft Location Measurement Policy can be approved."
+msgstr "لا يمكن اعتماد إلا مسودة سياسة قياس موقع."
+
+msgid "Only a Draft Location Measurement Policy can be deleted; approved history is immutable."
+msgstr "لا يمكن حذف إلا مسودة سياسة قياس موقع؛ السجل المعتمد غير قابل للتعديل."
+
+msgid "Only an Active Location Measurement Policy can be withdrawn."
+msgstr "لا يمكن سحب إلا سياسة قياس موقع نشطة."
+
+msgid "Open Site Matrix"
+msgstr "فتح مصفوفة الموقع"
+
+msgid "Percentage entry requires a valid planned basis quantity."
+msgstr "يتطلب الإدخال النسبي كمية أساس مخطط صالحة."
+
+msgid "Plan exception"
+msgstr "استثناء الخطة"
+
+msgid "Please select a Project and Locked BOQ Header first."
+msgstr "يرجى اختيار مشروع وترويسة مقايسة مقفلة أولاً."
+
+msgid "Policy governance fields are managed by the Location Measurement Policy service."
+msgstr "حقول حوكمة السياسة يديرها خدمة سياسة قياس الموقع."
+
+msgid "QS acceptance requires full BOQ Header read scope across all Project Locations."
+msgstr "يتطلب قبول حصر الكميات صلاحية قراءة كاملة لترويسة المقايسة عبر جميع المواقع الفعلية."
+
+msgid "Row {0}: Entered Value Raw is required for governed measurement lines."
+msgstr "الصف {0}: القيمة المدخلة الخام مطلوبة لصفوف القياس الخاضعة للحوكمة."
+
+msgid "Row {0}: Project Location does not match the referenced Accepted line."
+msgstr "الصف {0}: الموقع الفعلي لا يطابق صف الحصر المقبول المرجعي."
+
+msgid "Row {0}: Stale measurement policy version ({1} vs {2}). Reject and re-submit for fresh review."
+msgstr "الصف {0}: إصدار سياسة القياس قديم ({1} مقابل {2}). ارفض وأعد الإرسال لمراجعة جديدة."
+
+msgid "Row {0}: Stale measurement policy — the policy is no longer active. Reject and re-submit for fresh review."
+msgstr "الصف {0}: سياسة القياس قديمة — لم تعد السياسة نشطة. ارفض وأعد الإرسال لمراجعة جديدة."
+
+msgid "Row {0}: Stale percentage measurement basis — planned basis changed from {1} to {2}. Reject and re-submit for fresh review."
+msgstr "الصف {0}: أساس القياس النسبي قديم — تغير الأساس المخطط من {1} إلى {2}. ارفض وأعد الإرسال لمراجعة جديدة."
+
+msgid "Row {0}: {1}"
+msgstr "الصف {0}: {1}"
+
+msgid "Save Matrix Draft"
+msgstr "حفظ مسودة المصفوفة"
+
+msgid "Select a Project, BOQ Header and BOQ Item first."
+msgstr "اختر مشروعاً وترويسة مقايسة وبند مقايسة أولاً."
+
+msgid "Site Progress Matrix"
+msgstr "مصفوفة تقدم الموقع"
+
+msgid "Switching payable measurement mode after accepted movement exists requires a cutover reconciliation reference."
+msgstr "يتطلب تبديل وضع القياس المستحق بعد وجود حركة مقبولة مرجع تسوية انتقالية."
+
+msgid "Too many matrix rows in one entry."
+msgstr "عدد صفوف المصفوفة كبير جداً في إدخال واحد."
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Villa / unit"
+msgstr "الفيلا / الوحدة"
+
+msgid "Visible subtotal only"
+msgstr "الإجمالي الظاهر فقط"
+
+msgid "Visible subtotal"
+msgstr "الإجمالي الظاهر"
+
+msgid "Withdraw Policy"
+msgstr "سحب السياسة"
+
+msgid "Withdraw this policy? Governed location history remains readable, but new work may be suspended."
+msgstr "سحب هذه السياسة؟ يبقى سجل الموقع الخاضع للحوكمة قابلاً للقراءة، لكن قد يتم تعليق الأعمال الجديدة."
+
+msgid "Location Measurement Policy"
+msgstr "سياسة قياس الموقع"
+
+msgid "Policy Scope"
+msgstr "نطاق السياسة"
+
+msgid "Policy Version"
+msgstr "إصدار السياسة"
+
+msgid "Governance & Cutover"
+msgstr "الحوكمة والانتقال"
+
+msgid "Cutover Reconciliation Ref"
+msgstr "مرجع تسوية الانتقال"
+
+msgid "Proposed By"
+msgstr "مقترح من"
+
+msgid "Measurement Mode"
+msgstr "وضع القياس"
+
+msgid "Location Based"
+msgstr "قائم على الموقع"
+
+msgid "Aggregate"
+msgstr "إجمالي"
+
+msgid "Evidence Only"
+msgstr "دليل فقط"
+
+msgid "Measurement Policy Version"
+msgstr "إصدار سياسة القياس"
+
+msgid "Basis Qty Snapshot"
+msgstr "لقطة كمية الأساس"
+
+msgid "Entered Value Raw"
+msgstr "القيمة المدخلة الخام"
+
+msgid "Prior Accepted"
+msgstr "المقبول السابق"
+
+msgid "Entered"
+msgstr "المدخل"
+
+msgid "Delta"
+msgstr "الفرق"
+
+msgid "Effective Plan"
+msgstr "الخطة الفعلية"
+
+msgid "QS Note"
+msgstr "ملاحظة حصر الكميات"
+
+msgid "Cell State"
+msgstr "حالة الخلية"
+
+msgid "Financial Contribution"
+msgstr "المساهمة المالية"
+
+msgid "None"
+msgstr "لا يوجد"
+
+msgid "Prior Accepted Qty"
+msgstr "الكمية المقبولة السابقة"
+
+msgid "Location measurement policy state could not be verified for IPC preparation; writes are blocked pending review."
+msgstr "تعذر التحقق من حالة سياسة قياس الموقع لإعداد المستخلص؛ الكتابات محظورة بانتظار المراجعة."
+
+msgid "Location-based progress measurement cannot enter IPC preparation until FD-21 F4 unit evidence snapshots are implemented."
+msgstr "لا يمكن لحصر الأعمال القائم على الموقع الدخول في إعداد المستخلص حتى يتم تنفيذ لقطات أدلة الوحدة FD-21 F4."
+
+msgid "Select a Project and Locked BOQ Header first."
+msgstr "يرجى اختيار مشروع وترويسة مقايسة مقفلة أولاً."
+
+msgid "Accepted legacy aggregate movement exists for this scope; approving a '{0}' policy requires genuine cutover reconciliation, which is not available yet. A cutover reference alone cannot shift the ledger."
+msgstr "توجد حركة إجمالية قديمة مقبولة لهذا النطاق؛ اعتماد سياسة '{0}' يتطلب تسوية انتقال حقيقية غير متاحة بعد. لا يمكن لمرجع الانتقال النصي وحده تغيير السجل."
+
+msgid "Changing measurement mode from '{0}' to '{1}' after accepted movement exists requires genuine cutover reconciliation, which is not available yet. A cutover reference alone cannot shift the ledger."
+msgstr "تغيير وضع القياس من '{0}' إلى '{1}' بعد وجود حركة مقبولة يتطلب تسوية انتقال حقيقية غير متاحة بعد. لا يمكن لمرجع الانتقال النصي وحده تغيير السجل."
+
+msgid "A Location Measurement Policy was withdrawn for this scope after accepted movement exists. Recreating or changing it requires genuine cutover reconciliation, which is not available yet."
+msgstr "تم سحب سياسة قياس الموقع لهذا النطاق بعد وجود حركة مقبولة. إعادة إنشائها أو تغييرها يتطلب تسوية انتقال حقيقية غير متاحة بعد."
+
+msgid "Add Entry"
+msgstr "إضافة إدخال"
+
+msgid "Add Raw Measurement Entry"
+msgstr "إضافة إدخال قياس خام"
+
+msgid "Added raw measurement entry."
+msgstr "تمت إضافة إدخال القياس الخام."
+
+msgid "Aggregate — not unit entry"
+msgstr "إجمالي — ليس إدخال وحدة"
+
+msgid "Discard unsaved matrix edits?"
+msgstr "تجاهل تعديلات المصفوفة غير المحفوظة؟"
+
+msgid "Entry Mode"
+msgstr "وضع الإدخال"
+
+msgid "Exact decimal text (maximum 2 decimal places)"
+msgstr "نص عشري دقيق بحد أقصى منزلتين عشريتين"
+
+msgid "Location measurement history exists on this BOQ Header; IPC preparation requires FD-21 F4 unit evidence snapshots."
+msgstr "يوجد سجل قياس موقع على ترويسة المقايسة هذه؛ إعداد المستخلص يتطلب لقطات أدلة الوحدة FD-21 F4."
+
+msgid "Matrix filters changed; refreshed the matrix for the selected filters."
+msgstr "تغيرت عوامل تصفية المصفوفة؛ تم تحديث المصفوفة لعوامل التصفية المحددة."
+
+msgid "Matrix refreshed for the selected filters. Review entries before saving."
+msgstr "تم تحديث المصفوفة لعوامل التصفية المحددة. راجع الإدخالات قبل الحفظ."
+
+msgid "Matrix row {0} does not match the selected BOQ Item Stage filter."
+msgstr "صف المصفوفة {0} لا يطابق مرشح مرحلة بند المقايسة المحدد."
+
+msgid "Matrix row {0} does not match the selected Execution breakdown filter."
+msgstr "صف المصفوفة {0} لا يطابق مرشح توزيع التنفيذ المحدد."
+
+msgid "Matrix row {0} does not match the selected Villa / unit filter."
+msgstr "صف المصفوفة {0} لا يطابق مرشح الفيلا / الوحدة المحدد."
+
+msgid "Matrix row {0}: Expected policy version is required. Refresh the matrix before saving."
+msgstr "صف المصفوفة {0}: إصدار السياسة المتوقع مطلوب. حدّث المصفوفة قبل الحفظ."
+
+msgid "Matrix row {0}: Expected policy version must be an integer."
+msgstr "صف المصفوفة {0}: إصدار السياسة المتوقع يجب أن يكون عدداً صحيحاً."
+
+msgid "Matrix row {0}: stale percentage basis (expected {1}, current {2}). Refresh the matrix before saving."
+msgstr "صف المصفوفة {0}: أساس النسبة قديم (المتوقع {1}، الحالي {2}). حدّث المصفوفة قبل الحفظ."
+
+msgid "Matrix row {0}: stale policy version (expected {1}, current {2}). Refresh the matrix before saving."
+msgstr "صف المصفوفة {0}: إصدار السياسة قديم (المتوقع {1}، الحالي {2}). حدّث المصفوفة قبل الحفظ."
+
+msgid "Matrix row {0}: stale prior accepted quantity (expected {1}, current {2}). Refresh the matrix before saving."
+msgstr "صف المصفوفة {0}: الكمية المقبولة السابقة قديمة (المتوقعة {1}، الحالية {2}). حدّث المصفوفة قبل الحفظ."
+
+msgid "Matrix row {0}: {1} is required. Refresh the matrix before saving."
+msgstr "صف المصفوفة {0}: {1} مطلوب. حدّث المصفوفة قبل الحفظ."
+
+msgid "Matrix row {0}: {1}"
+msgstr "صف المصفوفة {0}: {1}"
+
+msgid "No Location Measurement Policy is effective on {0}; the next policy takes effect on {1}."
+msgstr "لا توجد سياسة قياس موقع سارية على {0}؛ السياسة التالية تبدأ في {1}."
+
+msgid "No effective policy — villa claims are not editable"
+msgstr "لا توجد سياسة سارية — لا يمكن تعديل مطالبات الفيلا"
+
+msgid "No effective policy"
+msgstr "لا توجد سياسة سارية"
+
+msgid "Please enter a BOQ Item and a raw entered value."
+msgstr "يرجى إدخال بند المقايسة والقيمة الخام المدخلة."
+
+msgid "Progress Deduction % (تعلية)"
+msgstr "نسبة الخصم في الحصر (تعلية) %"
+
+msgid "QS Note Ref"
+msgstr "مرجع ملاحظة حصر الكميات"
+
+msgid "Remarks"
+msgstr "ملاحظات"
+
+msgid "Row {0}: Stale measurement policy — the policy is no longer effective for the measurement date. Reject and re-submit for fresh review."
+msgstr "صف {0}: سياسة القياس قديمة — لم تعد السياسة سارية على تاريخ القياس. ارفض وأعد الإرسال لمراجعة جديدة."
+
+msgid "Select a BOQ Item to load the matrix."
+msgstr "اختر بند مقايسة لتحميل المصفوفة."
+
+msgid "Select a valid Entry Mode."
+msgstr "اختر وضع إدخال صالحاً."
+
+msgid "Standard"
+msgstr "قياسي"
+
+msgid "The Location Measurement Policy for this measurement scope has been withdrawn; new work is blocked pending reconciliation."
+msgstr "تم سحب سياسة قياس الموقع لنطاق القياس هذا؛ الأعمال الجديدة محظورة بانتظار التسوية."
+
+msgid "Accepted location source line '{0}' references BOQ Item '{1}' outside header '{2}' at cutoff {3}."
+msgstr "سطر المصدر المقبول للموقع '{0}' يشير إلى بند مقايسة '{1}' خارج الترويسة '{2}' عند تاريخ القطع {3}."
+
+msgid "Accepted location source line '{0}' references BOQ Item Stage '{1}' outside item '{2}' at cutoff {3}."
+msgstr "سطر المصدر المقبول للموقع '{0}' يشير إلى مرحلة بند مقايسة '{1}' خارج البند '{2}' عند تاريخ القطع {3}."
+
+msgid "Accepted location source line is missing its identity at cutoff {0}."
+msgstr "سطر مصدر الموقع المقبول يفتقد هويته عند تاريخ القطع {0}."
+
+msgid "Cutoff reader mismatch for BOQ Header '{0}' at cutoff {1}: item sets differ ({2} vs {3})."
+msgstr "عدم تطابق قارئ تاريخ القطع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: مجموعات البنود مختلفة ({2} مقابل {3})."
+
+msgid "Cutoff reader mismatch for BOQ Header '{0}' at cutoff {1}: stage sets differ for item '{2}'."
+msgstr "عدم تطابق قارئ تاريخ القطع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: مجموعات المراحل مختلفة للبند '{2}'."
+
+msgid "Cutoff reader mismatch for BOQ Header '{0}' at cutoff {1}: unit evidence sets differ for item '{2}'."
+msgstr "عدم تطابق قارئ تاريخ القطع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: مجموعات أدلة الوحدات مختلفة للبند '{2}'."
+
+msgid "Cutoff readers disagree on accepted progress-measurement evidence for BOQ Header '{0}' at cutoff {1}."
+msgstr "قراء تاريخ القطع مختلفون بشأن أدلة قياس التقدم المقبولة لترويسة المقايسة '{0}' عند تاريخ القطع {1}."
+
+msgid "Cutoff readers disagree on accepted source-line completeness for BOQ Header '{0}' at cutoff {1}."
+msgstr "قراء تاريخ القطع مختلفون بشأن اكتمال أسطر المصدر المقبولة لترويسة المقايسة '{0}' عند تاريخ القطع {1}."
+
+msgid "Cutoff readers disagree on late accepted activity for BOQ Header '{0}' at cutoff {1}."
+msgstr "قراء تاريخ القطع مختلفون بشأن النشاط المقبول المتأخر لترويسة المقايسة '{0}' عند تاريخ القطع {1}."
+
+msgid "Duplicate BOQ Item evidence in IPC handoff at cutoff {0}."
+msgstr "دليل بند مقايسة مكرر في تسليم المستخلص عند تاريخ القطع {0}."
+
+msgid "Duplicate accepted source line '{0}' in location ledger at cutoff {1}; reconciliation blocked."
+msgstr "سطر المصدر المقبول '{0}' مكرر في سجل الموقع عند تاريخ القطع {1}؛ تم حظر التسوية."
+
+msgid "Duplicate progress measurement '{0}' in location source ledger at cutoff {1}."
+msgstr "قياس التقدم '{0}' مكرر في سجل مصدر الموقع عند تاريخ القطع {1}."
+
+msgid "Duplicate source line index '{0}' on progress measurement '{1}' at cutoff {2}; reconciliation blocked."
+msgstr "فهرس سطر المصدر '{0}' مكرر في قياس التقدم '{1}' عند تاريخ القطع {2}؛ تم حظر التسوية."
+
+msgid "Duplicate stage evidence for item '{0}' stage '{1}' at cutoff {2}."
+msgstr "دليل المرحلة مكرر للبند '{0}' المرحلة '{1}' عند تاريخ القطع {2}."
+
+msgid "Duplicate unit evidence for item '{0}', stage '{1}', unit '{2}' at cutoff {3}."
+msgstr "دليل الوحدة مكرر للبند '{0}'، المرحلة '{1}'، الوحدة '{2}' عند تاريخ القطع {3}."
+
+msgid "Duplicate unit evidence node for item '{0}', stage '{1}'."
+msgstr "عقدة دليل وحدة مكررة للبند '{0}'، المرحلة '{1}'."
+
+msgid "Evidence Only policy cannot contribute quantity."
+msgstr "سياسة الأدلة فقط لا يمكنها المساهمة بكمية."
+
+msgid "Frozen source handoff evidence hash mismatch; the draft source snapshot was modified."
+msgstr "عدم تطابق تجزئة أدلة تسليم المصدر المجمدة؛ تم تعديل لقطة مصدر المسودة."
+
+msgid "Frozen source handoff evidence is missing or malformed; refresh the draft."
+msgstr "أدلة تسليم المصدر المجمدة مفقودة أو غير صالحة؛ حدّث المسودة."
+
+msgid "Full BOQ Header read scope is required for location IPC evidence."
+msgstr "مطلوب نطاق قراءة كامل لترويسة المقايسة لأدلة مستخلص الموقع."
+
+msgid "IPC evidence manifest hash changed unexpectedly; refresh the draft."
+msgstr "تغيرت تجزئة بيان أدلة المستخلص بشكل غير متوقع؛ حدّث المسودة."
+
+msgid "IPC source ledger changed since draft preparation; refresh the IPC draft before continuing."
+msgstr "تغير سجل مصدر المستخلص منذ إعداد المسودة؛ حدّث مسودة المستخلص قبل المتابعة."
+
+msgid "IPC source response hash changed unexpectedly; refresh the draft."
+msgstr "تغيرت تجزئة استجابة مصدر المستخلص بشكل غير متوقع؛ حدّث المسودة."
+
+msgid "Item '{0}' certifies {1} above accepted measured qty {2}; excess certification requires override_reason_code and override_reason."
+msgstr "البند '{0}' يعتمد {1} أعلى من الكمية المقاسة المقبولة {2}؛ الاعتماد الزائد يتطلب override_reason_code و override_reason."
+
+msgid "Item '{0}' certifies {1} above accepted measured qty {2}; excess certification requires supporting evidence."
+msgstr "البند '{0}' يعتمد {1} أعلى من الكمية المقاسة المقبولة {2}؛ الاعتماد الزائد يتطلب أدلة داعمة."
+
+msgid "Location IPC cutoff reconciliation failed ({0}): assembled {1}, independent source {2}, variance {3}."
+msgstr "فشلت تسوية تاريخ قطع مستخلص الموقع ({0}): المجمع {1}، المصدر المستقل {2}، الفارق {3}."
+
+msgid "Location IPC cutoff reconciliation requires the frozen handoff evidence."
+msgstr "تسوية تاريخ قطع مستخلص الموقع تتطلب أدلة التسليم المجمدة."
+
+msgid "Location IPC evidence: {0}"
+msgstr "أدلة مستخلص الموقع: {0}"
+
+msgid "Location cutoff reconciliation failed ({0}): frozen label '{1}' is '{2}' in assembled evidence but '{3}' at cutoff."
+msgstr "فشلت تسوية تاريخ قطع الموقع ({0}): التسمية المجمدة '{1}' هي '{2}' في الأدلة المجمعة لكنها '{3}' عند تاريخ القطع."
+
+msgid "Location cutoff reconciliation failed ({0}): measurement mode '{1}' differs from effective scope '{2}'."
+msgstr "فشلت تسوية تاريخ قطع الموقع ({0}): وضع القياس '{1}' يختلف عن النطاق الساري '{2}'."
+
+msgid "Location cutoff reconciliation failed ({0}): policy version differs from effective cutoff version."
+msgstr "فشلت تسوية تاريخ قطع الموقع ({0}): إصدار السياسة يختلف عن الإصدار الساري عند تاريخ القطع."
+
+msgid "Location cutoff reconciliation failed ({0}): policy version {1} differs from effective cutoff version {2}."
+msgstr "فشلت تسوية تاريخ قطع الموقع ({0}): إصدار السياسة {1} يختلف عن الإصدار الساري عند تاريخ القطع {2}."
+
+msgid "Location cutoff reconciliation failed ({0}): unit evidence is missing from assembled evidence (independent total {1})."
+msgstr "فشلت تسوية تاريخ قطع الموقع ({0}): دليل الوحدة مفقود من الأدلة المجمعة (الإجمالي المستقل {1})."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: accepted source lines for item '{2}' are missing from assembled evidence (independent total {3})."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: أسطر المصدر المقبولة للبند '{2}' مفقودة من الأدلة المجمعة (الإجمالي المستقل {3})."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: duplicate source line identifiers in assembled evidence."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: معرفات أسطر المصدر مكررة في الأدلة المجمعة."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: item '{2}', stage '{3}', unit evidence '{4}' is not supported by accepted source lines."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: البند '{2}'، المرحلة '{3}'، دليل الوحدة '{4}' غير مدعوم بأسطر المصدر المقبولة."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: late accepted evidence differs between independent source and assembled payload."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: الأدلة المقبولة المتأخرة تختلف بين المصدر المستقل والحمولة المجمعة."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: progress measurement evidence manifest differs from independent accepted source rows."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: بيان أدلة قياس التقدم يختلف عن صفوف المصدر المقبولة المستقلة."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: source-line completeness/uniqueness mismatch (missing {2}, extra {3})."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: عدم تطابق اكتمال/تفرد أسطر المصدر (مفقود {2}، إضافي {3})."
+
+msgid "Location cutoff reconciliation failed for BOQ Header '{0}' at cutoff {1}: stage '{2}' of item '{3}' is missing from assembled evidence."
+msgstr "فشلت تسوية تاريخ قطع الموقع لترويسة المقايسة '{0}' عند تاريخ القطع {1}: المرحلة '{2}' للبند '{3}' مفقودة من الأدلة المجمعة."
+
+msgid "Location cutoff reconciliation failed: duplicate unit evidence for item '{0}', stage '{1}' at cutoff {2}."
+msgstr "فشلت تسوية تاريخ قطع الموقع: دليل الوحدة مكرر للبند '{0}'، المرحلة '{1}' عند تاريخ القطع {2}."
+
+msgid "Location measurement evidence schema is incomplete for governed IPC preparation; complete migration and review before preparing IPC."
+msgstr "مخطط أدلة قياس الموقع غير مكتمل لإعداد المستخلص الخاضع للحوكمة؛ أكمل الترحيل والمراجعة قبل إعداد المستخلص."
+
+msgid "Location measurement evidence state could not be verified for IPC preparation; writes are blocked pending review."
+msgstr "تعذر التحقق من حالة أدلة قياس الموقع لإعداد المستخلص؛ الكتابات محظورة بانتظار المراجعة."
+
+msgid "Location source line '{0}' has invalid parent type at cutoff {1}."
+msgstr "سطر مصدر الموقع '{0}' له نوع أب غير صالح عند تاريخ القطع {1}."
+
+msgid "Location source progress measurement row is missing its name at cutoff {0}."
+msgstr "صف قياس تقدم مصدر الموقع يفتقد اسمه عند تاريخ القطع {0}."
+
+msgid "Not permitted to trace IPC evidence."
+msgstr "غير مسموح بتتبع أدلة المستخلص."
+
+msgid "Project Location {0} belongs to a different project or BOQ Header."
+msgstr "موقع المشروع {0} ينتمي إلى مشروع أو ترويسة مقايسة مختلفة."
+
+msgid "Project Location {0} does not exist for IPC evidence."
+msgstr "موقع المشروع {0} غير موجود لأدلة المستخلص."
+
+msgid "Unit effective plan cannot be negative for Project Location {0}."
+msgstr "الخطة الفعلية للوحدة لا يمكن أن تكون سالبة لموقع المشروع {0}."
+
+msgid "Unsupported IPC evidence trace source."
+msgstr "مصدر تتبع أدلة المستخلص غير مدعوم."
+
+msgid "{0}: duplicate measurement snapshot for item '{1}', stage '{2}'."
+msgstr "{0}: لقطة قياس مكررة للبند '{1}'، المرحلة '{2}'."
+
+msgid "{0}: frozen measurement snapshot evidence is missing."
+msgstr "{0}: أدلة لقطة القياس المجمدة مفقودة."
+
+msgid "{0}: frozen snapshot field '{1}' changed."
+msgstr "{0}: تغير حقل اللقطة المجمدة '{1}'."
+
+msgid "{0}: frozen snapshot measurement-line evidence changed."
+msgstr "{0}: تغيرت أدلة سطر قياس اللقطة المجمدة."
+
+msgid "{0}: frozen snapshot policy version changed."
+msgstr "{0}: تغير إصدار سياسة اللقطة المجمدة."
+
+msgid "{0}: frozen snapshot progress-measurement evidence changed."
+msgstr "{0}: تغيرت أدلة قياس تقدم اللقطة المجمدة."
+
+msgid "{0}: frozen snapshot reference-rate explicit flag changed."
+msgstr "{0}: تغير علم السعر المرجعي الصريح في اللقطة المجمدة."
+
+msgid "{0}: frozen snapshot retention explicit flag changed."
+msgstr "{0}: تغير علم الاحتفاظ الصريح في اللقطة المجمدة."
+
+msgid "{0}: frozen unit field '{1}' differs between cutoff readers."
+msgstr "{0}: حقل الوحدة المجمد '{1}' يختلف بين قراء تاريخ القطع."
+
+msgid "{0}: frozen unit snapshot for item '{1}', stage '{2}', unit '{3}' is not in the cutoff evidence."
+msgstr "{0}: لقطة الوحدة المجمدة للبند '{1}'، المرحلة '{2}'، الوحدة '{3}' ليست في أدلة تاريخ القطع."
+
+msgid "{0}: governed IPC item '{1}' is missing from the prepared/submitted evidence."
+msgstr "{0}: بند المستخلص الخاضع للحوكمة '{1}' مفقود من الأدلة المعدة/المقدمة."
+
+msgid "{0}: policy scope snapshots differ."
+msgstr "{0}: لقطات نطاق السياسة مختلفة."
+
+msgid "{0}: policy version snapshots differ."
+msgstr "{0}: لقطات إصدار السياسة مختلفة."
+
+msgid "{0}: retention explicitness differs between cutoff readers."
+msgstr "{0}: صراحة الاحتفاظ تختلف بين قراء تاريخ القطع."
+
+msgid "{0}: source measurement-line evidence differs between cutoff readers."
+msgstr "{0}: أدلة سطر القياس المصدر تختلف بين قراء تاريخ القطع."
+
+msgid "Location Code Snapshot"
+msgstr "لقطة رمز الموقع"
+
+msgid "Location Title Snapshot"
+msgstr "لقطة عنوان الموقع"
+
+msgid "Location Title Ar Snapshot"
+msgstr "لقطة عنوان الموقع بالعربية"
+
+msgid "Location Villa No Snapshot"
+msgstr "لقطة رقم الفيلا"
+
+msgid "Policy Version Snapshot"
+msgstr "لقطة إصدار السياسة"
+
+msgid "Measurement Mode Snapshot"
+msgstr "لقطة وضع القياس"
+
+msgid "Unit Effective Planned Qty"
+msgstr "الكمية المخططة الفعلية للوحدة"
+
+msgid "Cutoff reader mismatch for BOQ Header '{0}': cutoff {1} vs {2}."
+msgstr "عدم تطابق قارئ تاريخ القطع لمقايسة BOQ '{0}': تاريخ القطع {1} مقابل {2}."
+
+msgid "Cutoff readers disagree on stage evidence for BOQ Header '{0}' at cutoff {1}."
+msgstr "قراء تاريخ القطع مختلفون بشأن أدلة المرحلة لمقايسة BOQ '{0}' عند تاريخ القطع {1}."
+
+msgid "Location measurement evidence metadata could not be verified for '{0}'; writes are blocked pending review."
+msgstr "تعذر التحقق من بيانات وصف أدلة قياس الموقع لـ '{0}'؛ تم حظر الكتابة لحين المراجعة."
+
+msgid "Location measurement evidence metadata could not be verified for '{0}.{1}'; writes are blocked pending review."
+msgstr "تعذر التحقق من بيانات وصف أدلة قياس الموقع لـ '{0}.{1}'؛ تم حظر الكتابة لحين المراجعة."
+
+msgid "Progress measurement metadata for '{0}' could not be verified."
+msgstr "تعذر التحقق من بيانات وصف قياس التقدم لـ '{0}'."
+
+msgid "Progress measurement metadata for '{0}.{1}' could not be verified."
+msgstr "تعذر التحقق من بيانات وصف قياس التقدم لـ '{0}.{1}'."
+
+msgid "{0}: item field '{1}' differs between cutoff readers."
+msgstr "{0}: حقل البند '{1}' يختلف بين قراء تاريخ القطع."
+
+msgid "{0}: source evidence field '{1}' differs between cutoff readers."
+msgstr "{0}: حقل دليل المصدر '{1}' يختلف بين قراء تاريخ القطع."
+
+msgid "{0}: stage field '{1}' differs between cutoff readers."
+msgstr "{0}: حقل المرحلة '{1}' يختلف بين قراء تاريخ القطع."
+
+msgid "BOQ Header changed while waiting for locks; reload and retry."
+msgstr "تغيرت مقايسة BOQ أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Contract Certificate member is missing its IPC Calculation; reload and retry."
+msgstr "عضو شهادة العقد يفتقد مستخلص IPC الخاص به؛ أعد التحميل والمحاولة."
+
+msgid "Contract Certificate member reference changed while waiting for locks; reload and retry."
+msgstr "تغير مرجع عضو شهادة العقد أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Contract Certificate members changed while waiting for locks; reload and retry."
+msgstr "تغير أعضاء شهادة العقد أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Contract Certificate project changed while waiting for locks; reload and retry."
+msgstr "تغير مشروع شهادة العقد أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Document header changed while waiting for locks; reload and retry."
+msgstr "تغير عنوان المستند أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Document project does not match the locked BOQ Header; reload and retry."
+msgstr "مشروع المستند لا يطابق مقايسة BOQ المقفلة؛ أعد التحميل والمحاولة."
+
+msgid "IPC Calculation {0} does not exist."
+msgstr "مستخلص IPC {0} غير موجود."
+
+msgid "IPC Contract Certificate {0} does not exist."
+msgstr "شهادة العقد IPC {0} غير موجودة."
+
+msgid "IPC header changed while waiting for locks; reload and retry."
+msgstr "تغير عنوان مستخلص IPC أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Location measurement evidence governance source is unsupported."
+msgstr "مصدر حوكمة أدلة قياس الموقع غير مدعوم."
+
+msgid "Location measurement governance changed during IPC preparation; reload and retry."
+msgstr "تغيرت حوكمة قياس الموقع أثناء إعداد IPC؛ أعد التحميل والمحاولة."
+
+msgid "Location measurement governance changed during IPC refresh; reload and retry."
+msgstr "تغيرت حوكمة قياس الموقع أثناء تحديث IPC؛ أعد التحميل والمحاولة."
+
+msgid "Location measurement governance changed while waiting for locks during {0}; reload and retry."
+msgstr "تغيرت حوكمة قياس الموقع أثناء انتظار الأقفال أثناء {0}؛ أعد التحميل والمحاولة."
+
+msgid "Location measurement governance changed while waiting for locks; reload and retry."
+msgstr "تغيرت حوكمة قياس الموقع أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Member BOQ Header project changed while waiting for locks; reload and retry."
+msgstr "تغير مشروع مقايسة BOQ العضو أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "Member BOQ Header project does not match the locked Contract Certificate."
+msgstr "مشروع مقايسة BOQ العضو لا يطابق شهادة العقد المقفلة."
+
+msgid "Not permitted to print IPC certificates."
+msgstr "غير مسموح بطباعة شهادات IPC."
+
+msgid "Not permitted to view IPC workbench data."
+msgstr "غير مسموح بعرض بيانات لوحة عمل IPC."
+
+msgid "Previous approved IPC reference changed while waiting for locks; reload and retry."
+msgstr "تغير مرجع مستخلص IPC المعتمد السابق أثناء انتظار الأقفال؛ أعد التحميل والمحاولة."
+
+msgid "The independent Progress Measurement cutoff reader is unavailable."
+msgstr "قارئ تاريخ القطع المستقل لقياس التقدم غير متاح."
+
+msgid "{0}: reference-rate explicitness differs between cutoff readers."
+msgstr "{0}: صراحة السعر المرجعي تختلف بين قراء تاريخ القطع."
+
+msgid "Progress Deduction Entered"
+msgstr "تم إدخال نسبة الاستقطاع"
+
+msgid "Durable presence flag for QS-layer progress deduction (distinguishes explicit 0% from an unassessed blank line)."
+msgstr "علم ثبات لاستقطاع نسبة تقدم طبقة الحصر (يميز 0% الصريح من السطر الفارغ غير المقيّم)."
+
+msgid "3B cash"
+msgstr "نقد 3B"
+
+msgid "3B checkpoint {0} cash arithmetic does not reconcile."
+msgstr "حساب نقد نقطة تحقق 3B {0} لا يتطابق."
+
+msgid "3B checkpoint {0} does not match the EGP 100,580.00 / 92,488.00 proof."
+msgstr "نقطة تحقق 3B {0} لا تطابق إثبات 100,580.00 / 92,488.00 جنيه مصري."
+
+msgid "3B checkpoint {0} is missing."
+msgstr "نقطة تحقق 3B {0} مفقودة."
+
+msgid "3B checkpoint {0} must be EGP."
+msgstr "يجب أن تكون نقطة تحقق 3B {0} بالجنيه المصري."
+
+msgid "3B checkpoints must be an object."
+msgstr "يجب أن تكون نقاط تحقق 3B كائناً."
+
+msgid "3B checkpoints"
+msgstr "نقاط تحقق 3B"
+
+msgid "3B deductions"
+msgstr "استقطاعات 3B"
+
+msgid "3B invoice"
+msgstr "فاتورة 3B"
+
+msgid "A unit split requires an explicit QS Engineer signature."
+msgstr "يتطلب تقسيم الوحدة توقيعاً صريحاً من مهندس حصر الكميات."
+
+msgid "A unit split requires an independent Commercial or Finance signature."
+msgstr "يتطلب تقسيم الوحدة توقيعاً مستقلاً من التجاري أو المالية."
+
+msgid "A unit split requires at least two independent explicit signatures."
+msgstr "يتطلب تقسيم الوحدة توقيعين صريحين مستقلين على الأقل."
+
+msgid "A unit split requires distinct signer identities."
+msgstr "يتطلب تقسيم الوحدة هويات موقّعين مختلفة."
+
+msgid "A unit split requires distinct signer roles."
+msgstr "يتطلب تقسيم الوحدة أدوار موقّعين مختلفة."
+
+msgid "Accepted Qty"
+msgstr "الكمية المعتمدة"
+
+msgid "Accepted total quantity"
+msgstr "إجمالي الكمية المعتمدة"
+
+msgid "Accepted total row {0} belongs to a foreign BOQ Header."
+msgstr "صف الإجمالي المعتمد {0} ينتمي إلى ترويسة مقايسة أجنبية."
+
+msgid "Accepted total row {0} belongs to a foreign Project."
+msgstr "صف الإجمالي المعتمد {0} ينتمي إلى مشروع أجنبي."
+
+msgid "Accepted total row {0} contains unsupported fields."
+msgstr "صف الإجمالي المعتمد {0} يحتوي على حقول غير مدعومة."
+
+msgid "Accepted total row {0} must be an object."
+msgstr "يجب أن يكون صف الإجمالي المعتمد {0} كائناً."
+
+msgid "Accepted total row {0}: BOQ Item Stage is invalid for this scope."
+msgstr "صف الإجمالي المعتمد {0}: مرحلة بند المقايسة غير صالحة لهذا النطاق."
+
+msgid "Accepted total row {0}: BOQ Item does not belong to this BOQ Header."
+msgstr "صف الإجمالي المعتمد {0}: بند المقايسة لا ينتمي لترويسة المقايسة هذه."
+
+msgid "Accepted total row {0}: Project Location belongs to another scope."
+msgstr "صف الإجمالي المعتمد {0}: موقع المشروع ينتمي لنطاق آخر."
+
+msgid "Accepted total row {0}: UOM does not match the BOQ Item UOM."
+msgstr "صف الإجمالي المعتمد {0}: وحدة القياس لا تطابق وحدة قياس بند المقايسة."
+
+msgid "Accepted totals contain a duplicate row for {0}."
+msgstr "الإجماليات المعتمدة تحتوي على صف مكرر لـ {0}."
+
+msgid "Accepted totals must be a list of rows."
+msgstr "يجب أن تكون الإجماليات المعتمدة قائمة صفوف."
+
+msgid "Accepted totals"
+msgstr "الإجماليات المعتمدة"
+
+msgid "Aggregate items are not attributed to villas."
+msgstr "البنود الإجمالية لا تنسب إلى الفيلات."
+
+msgid "Approved At"
+msgstr "تاريخ الاعتماد"
+
+msgid "Approved By"
+msgstr "معتمد بواسطة"
+
+msgid "Approved Role"
+msgstr "دور المعتمد"
+
+msgid "Approved history lines"
+msgstr "أسطر التاريخ المعتمدة"
+
+msgid "As-of Date must be a valid date."
+msgstr "يجب أن يكون تاريخ الاعتبار تاريخاً صالحاً."
+
+msgid "As-of Date"
+msgstr "تاريخ الاعتبار"
+
+msgid "At least one confirmed mapping is required."
+msgstr "مطلوب تعيين مؤكد واحد على الأقل."
+
+msgid "Captured At"
+msgstr "تاريخ الالتقاط"
+
+msgid "Captured By"
+msgstr "ملتقط بواسطة"
+
+msgid "Complete view"
+msgstr "عرض كامل"
+
+msgid "Confirmed At"
+msgstr "تاريخ التأكيد"
+
+msgid "Confirmed By"
+msgstr "مؤكد بواسطة"
+
+msgid "Confirmed mapping references a legacy location_ref not present in inventory."
+msgstr "التعيين المؤكد يشير إلى مرجع موقع قديم غير موجود في الجرد."
+
+msgid "Discrepancies"
+msgstr "الفروقات"
+
+msgid "Discrepancy Type"
+msgstr "نوع الفرق"
+
+msgid "Duplicate evidence_id in two-period evidence."
+msgstr "معرف دليل مكرر في أدلة الفترتين."
+
+msgid "Duplicate period_id in parity evidence."
+msgstr "معرف فترة مكرر في أدلة التطابق."
+
+msgid "Effective Plan Qty"
+msgstr "الكمية المخططة الفعلية"
+
+msgid "Evidence ID"
+msgstr "معرف الدليل"
+
+msgid "Evidence pack must be an object."
+msgstr "يجب أن تكون حزمة الأدلة كائناً."
+
+msgid "Evidence pack"
+msgstr "حزمة الأدلة"
+
+msgid "Executed %"
+msgstr "نسبة التنفيذ %"
+
+msgid "Execution breakdown filter is unavailable."
+msgstr "عامل تصفية هيكل التنفيذ غير متاح."
+
+msgid "Explicit human confirmation is required."
+msgstr "مطلوب تأكيد بشري صريح."
+
+msgid "Explicit signed unit split rows are required; a legacy total is never auto-divided."
+msgstr "مطلوب صفوف تقسيم وحدة موقعة صريحة؛ لا يُقسم الإجمالي القديم تلقائياً أبداً."
+
+msgid "GL evidence"
+msgstr "أدلة دفتر الأستاذ"
+
+msgid "Hash Name"
+msgstr "اسم التجزئة"
+
+msgid "Hash Value"
+msgstr "قيمة التجزئة"
+
+msgid "Hashes evidence must be an object."
+msgstr "يجب أن تكون أدلة التجزئات كائناً."
+
+msgid "Hashes"
+msgstr "التجزئات"
+
+msgid "Holdings evidence"
+msgstr "أدلة الأرصدة المحتجزة"
+
+msgid "Human Confirmation JSON"
+msgstr "JSON التأكيد البشري"
+
+msgid "Human confirmation BOQ Header does not match the requested BOQ Header."
+msgstr "ترويسة مقايسة التأكيد البشري لا تطابق ترويسة المقايسة المطلوبة."
+
+msgid "Human confirmation and separately signed unit splits are required."
+msgstr "مطلوب التأكيد البشري وتقسيمات الوحدات الموقعة بشكل منفصل."
+
+msgid "Human confirmation contains unsupported fields."
+msgstr "التأكيد البشري يحتوي على حقول غير مدعومة."
+
+msgid "Human confirmation must name an explicit human confirmer."
+msgstr "يجب أن يذكر التأكيد البشري مؤكداً بشرياً صريحاً."
+
+msgid "Human confirmation project does not match the requested Project."
+msgstr "مشروع التأكيد البشري لا يطابق المشروع المطلوب."
+
+msgid "Human confirmation"
+msgstr "التأكيد البشري"
+
+msgid "Human-confirmed location_ref mapping is missing."
+msgstr "تعيين مرجع الموقع المؤكد بشرياً مفقود."
+
+msgid "Independent Qty"
+msgstr "الكمية المستقلة"
+
+msgid "Invalid JSON input."
+msgstr "مدخل JSON غير صالح."
+
+msgid "Invalid location export scope."
+msgstr "نطاق تصدير الموقع غير صالح."
+
+msgid "Invalid location export timestamp."
+msgstr "طابع زمن تصدير الموقع غير صالح."
+
+msgid "Invoice amount"
+msgstr "مبلغ الفاتورة"
+
+msgid "Invoice evidence currency must be EGP."
+msgstr "يجب أن تكون عملة أدلة الفاتورة بالجنيه المصري."
+
+msgid "Invoice evidence"
+msgstr "أدلة الفاتورة"
+
+msgid "Legacy 3dp read-only rows"
+msgstr "صفوف 3 منازل القديمة للقراءة فقط"
+
+msgid "Legacy Location Cutover Dry Run"
+msgstr "تشغيل تجريبي لتحويل المواقع القديمة"
+
+msgid "Legacy Precision"
+msgstr "دقة البيانات القديمة"
+
+msgid "Legacy Total"
+msgstr "الإجمالي القديم"
+
+msgid "Legacy location_ref groups"
+msgstr "مجموعات مرجع الموقع القديم"
+
+msgid "Legacy precision exceptions require explicit approval."
+msgstr "استثناءات الدقة القديمة تتطلب موافقة صريحة."
+
+msgid "Location Progress Report"
+msgstr "تقرير تقدم المواقع"
+
+msgid "Location Quantity Audit"
+msgstr "تدقيق كميات المواقع"
+
+msgid "Location audit quantity for {0} is not a valid decimal."
+msgstr "كمية تدقيق الموقع لـ {0} ليست رقماً عشرياً صالحاً."
+
+msgid "Location progress report exported."
+msgstr "تم تصدير تقرير تقدم المواقع."
+
+msgid "Mapping row {0} cannot use inferred or automatic approval."
+msgstr "صف التعيين {0} لا يمكنه استخدام موافقة مستنتجة أو تلقائية."
+
+msgid "Mapping row {0} contains unsupported fields."
+msgstr "صف التعيين {0} يحتوي على حقول غير مدعومة."
+
+msgid "Mapping row {0} must be an object."
+msgstr "يجب أن يكون صف التعيين {0} كائناً."
+
+msgid "Mapping row {0} requires a non-blank legacy location reference."
+msgstr "صف التعيين {0} يتطلب مرجع موقع قديماً غير فارغ."
+
+msgid "Mapping row {0}: BOQ Item Stage is invalid for this scope."
+msgstr "صف التعيين {0}: مرحلة بند المقايسة غير صالحة لهذا النطاق."
+
+msgid "Mapping row {0}: BOQ Item does not belong to this BOQ Header."
+msgstr "صف التعيين {0}: بند المقايسة لا ينتمي لترويسة المقايسة هذه."
+
+msgid "Mapping row {0}: Project Location does not belong to this Project and BOQ Header."
+msgstr "صف التعيين {0}: موقع المشروع لا ينتمي لهذا المشروع وترويسة المقايسة."
+
+msgid "Mapping row {0}: duplicate legacy location reference."
+msgstr "صف التعيين {0}: مرجع موقع قديم مكرر."
+
+msgid "Mapping row {0}: duplicate target Project Location."
+msgstr "صف التعيين {0}: موقع مشروع مستهدف مكرر."
+
+msgid "Measurement Line"
+msgstr "سطر القياس"
+
+msgid "Never delete accepted Progress Measurement rows, frozen IPC snapshots, approved certificates or posted vouchers to restore a display."
+msgstr "لا تحذف أبداً صفوف حصر الأعمال المعتمدة أو لقطات المستخلص المجمدة أو الشهادات المعتمدة أو القيود المرحلة لاستعادة عرض."
+
+msgid "New 2dp violations"
+msgstr "مخالفات المنزلتين الجديدة"
+
+msgid "New governed entries with more than two decimal places must be corrected."
+msgstr "يجب تصحيح الإدخالات الخاضعة الجديدة التي تحتوي على أكثر من منزلتين عشريتين."
+
+msgid "No discrepancies."
+msgstr "لا توجد فروقات."
+
+msgid "Page Size must be at least 1."
+msgstr "يجب أن يكون حجم الصفحة 1 على الأقل."
+
+msgid "Page Size"
+msgstr "حجم الصفحة"
+
+msgid "Page must be at least 1."
+msgstr "يجب أن تكون الصفحة 1 على الأقل."
+
+msgid "Parity evidence BOQ Header does not match."
+msgstr "ترويسة مقايسة أدلة التطابق لا تطابق."
+
+msgid "Parity evidence project does not match."
+msgstr "مشروع أدلة التطابق لا يطابق."
+
+msgid "Parity evidence requires exactly two distinct consecutive periods."
+msgstr "تتطلب أدلة التطابق فترتين متتاليتين مختلفتين تماماً."
+
+msgid "Parity evidence"
+msgstr "أدلة التطابق"
+
+msgid "Parity periods are not ordered."
+msgstr "فترات التطابق غير مرتبة."
+
+msgid "Parity periods must be distinct, non-overlapping and consecutive."
+msgstr "يجب أن تكون فترات التطابق مختلفة وغير متداخلة ومتتالية."
+
+msgid "Period ID"
+msgstr "معرف الفترة"
+
+msgid "Period {0} ends before it starts."
+msgstr "الفترة {0} تنتهي قبل أن تبدأ."
+
+msgid "Period {0} is after the review date."
+msgstr "الفترة {0} بعد تاريخ المراجعة."
+
+msgid "Period {0} requires both independent reference and authoritative evidence."
+msgstr "الفترة {0} تتطلب دليل مرجعي مستقل ودليل مرجعي معتمد معاً."
+
+msgid "Precision Exceptions JSON"
+msgstr "JSON استثناءات الدقة"
+
+msgid "Precision Exceptions"
+msgstr "استثناءات الدقة"
+
+msgid "Precision exception {0} contains unsupported fields."
+msgstr "استثناء الدقة {0} يحتوي على حقول غير مدعومة."
+
+msgid "Precision exception {0} must be an object."
+msgstr "يجب أن يكون استثناء الدقة {0} كائناً."
+
+msgid "Precision exception {0}: approval cannot be inferred."
+msgstr "استثناء الدقة {0}: لا يمكن استنتاج الموافقة."
+
+msgid "Precision exception {0}: approver role is not permitted."
+msgstr "استثناء الدقة {0}: دور المعتمد غير مسموح."
+
+msgid "Precision exception {0}: auto_round must be explicitly false."
+msgstr "استثناء الدقة {0}: يجب أن تكون auto_round خطأ صراحةً."
+
+msgid "Precision exception {0}: automatic rounding is prohibited."
+msgstr "استثناء الدقة {0}: التقريب التلقائي ممنوع."
+
+msgid "Precision exception {0}: classification must be legacy_3dp_read_only."
+msgstr "استثناء الدقة {0}: يجب أن يكون التصنيف legacy_3dp_read_only."
+
+msgid "Precision exception {0}: duplicate exception for the same source field."
+msgstr "استثناء الدقة {0}: استثناء مكرر لنفس حقل المصدر."
+
+msgid "Precision exception {0}: field is not an audited quantity field."
+msgstr "استثناء الدقة {0}: الحقل ليس حقل كمية مدققاً."
+
+msgid "Precision exception {0}: measurement line is not in this BOQ Header."
+msgstr "استثناء الدقة {0}: سطر القياس ليس في ترويسة المقايسة هذه."
+
+msgid "Precision exception {0}: new governed entries must use strict 2dp Decimal."
+msgstr "استثناء الدقة {0}: الإدخالات الخاضعة الجديدة يجب أن تستخدم Decimal صارم بمنزلتين."
+
+msgid "Precision exception {0}: only approved history is eligible."
+msgstr "استثناء الدقة {0}: التاريخ المعتمد فقط مؤهل."
+
+msgid "Precision exception {0}: original bytes must be kept read-only."
+msgstr "استثناء الدقة {0}: يجب حفظ البايتات الأصلية للقراءة فقط."
+
+msgid "Precision exception {0}: raw_value does not match the historical source."
+msgstr "استثناء الدقة {0}: raw_value لا يطابق المصدر التاريخي."
+
+msgid "Precision exception {0}: raw_value is not a legacy extra-precision value."
+msgstr "استثناء الدقة {0}: raw_value ليس قيمة دقة إضافية قديمة."
+
+msgid "Precision exception {0}: raw_value is not a valid decimal."
+msgstr "استثناء الدقة {0}: raw_value ليس رقماً عشرياً صالحاً."
+
+msgid "Precision exception {0}: raw_value is required."
+msgstr "استثناء الدقة {0}: raw_value مطلوب."
+
+msgid "Precision exception {0}: source field is empty."
+msgstr "استثناء الدقة {0}: حقل المصدر فارغ."
+
+msgid "Precision exception {0}: source field is not a valid decimal."
+msgstr "استثناء الدقة {0}: حقل المصدر ليس رقماً عشرياً صالحاً."
+
+msgid "Precision exceptions must be a list."
+msgstr "يجب أن تكون استثناءات الدقة قائمة."
+
+msgid "Precision exceptions"
+msgstr "استثناءات الدقة"
+
+msgid "Preserve a verified database and files backup before any cutover activation."
+msgstr "احفظ نسخة احتياطية موثقة لقاعدة البيانات والملفات قبل أي تفعيل للتحويل."
+
+msgid "Progress Measurement"
+msgstr "حصر الأعمال"
+
+msgid "Project Location does not belong to the selected BOQ Header."
+msgstr "موقع المشروع لا ينتمي لترويسة المقايسة المحددة."
+
+msgid "Read Only"
+msgstr "للقراءة فقط"
+
+msgid "Read-only dry run. No cutover or data mutation was performed."
+msgstr "تشغيل تجريبي للقراءة فقط. لم يتم إجراء تحويل أو تعديل على البيانات."
+
+msgid "Reconcile post-cutover postings, register, GL, holdings and hashes before reverting scope."
+msgstr "طابق القيود بعد التحويل والسجل ودفتر الأستاذ والأرصدة المحتجزة والتجزئات قبل عكس النطاق."
+
+msgid "Reference and authoritative evidence cannot be byte-identical self-comparison."
+msgstr "لا يمكن أن يكون الدليل المرجعي والدليل المعتمد متطابقين بايتياً كمقارنة ذاتية."
+
+msgid "Reference and authoritative evidence cannot be the same evidence record."
+msgstr "لا يمكن أن يكون الدليل المرجعي والدليل المعتمد نفس سجل الدليل."
+
+msgid "Reference and authoritative evidence cannot self-compare the same source document."
+msgstr "لا يمكن للدليل المرجعي والدليل المعتمد مقارنة نفس مستند المصدر ذاتياً."
+
+msgid "Reference and authoritative evidence must come from independent sources."
+msgstr "يجب أن يأتي الدليل المرجعي والدليل المعتمد من مصادر مستقلة."
+
+msgid "Register evidence"
+msgstr "أدلة السجل"
+
+msgid "Restore original flags only after QS and Finance reconcile and confirm retained history."
+msgstr "استعد الأعلام الأصلية فقط بعد مطابقة حصر الكميات والمالية وتأكيدهما للتاريخ المحفوظ."
+
+msgid "Retain the approved mapping manifest, signed unit splits, precision exceptions, event history and before/after counts."
+msgstr "احتفظ ببيان التعيين المعتمد وتقسيمات الوحدات الموقعة واستثناءات الدقة وتاريخ الأحداث والأعداد قبل وبعد."
+
+msgid "Rollback Guidance"
+msgstr "إرشادات التراجع"
+
+msgid "Run Audit"
+msgstr "تشغيل التدقيق"
+
+msgid "Run Dry Run"
+msgstr "تشغيل تجريبي"
+
+msgid "Select a Project and BOQ Header first."
+msgstr "اختر مشروعاً وترويسة مقايسة أولاً."
+
+msgid "Select a Project first."
+msgstr "اختر مشروعاً أولاً."
+
+msgid "Separately signed reconciled unit split is missing."
+msgstr "تقسيم الوحدة الموقّع والمطابق بشكل منفصل مفقود."
+
+msgid "Signature {0} cannot be inferred or automatic."
+msgstr "التوقيع {0} لا يمكن استنتاجه أو أن يكون تلقائياً."
+
+msgid "Signature {0} has an unsupported signer role."
+msgstr "التوقيع {0} له دور موقّع غير مدعوم."
+
+msgid "Signature {0} must be an object."
+msgstr "يجب أن يكون التوقيع {0} كائناً."
+
+msgid "Signature {0} must name an explicit signer."
+msgstr "يجب أن يسمي التوقيع {0} موقّعاً صريحاً."
+
+msgid "Signed At"
+msgstr "تاريخ التوقيع"
+
+msgid "Signed By"
+msgstr "موقّع بواسطة"
+
+msgid "Signed Unit Split JSON"
+msgstr "JSON تقسيم الوحدة الموقع"
+
+msgid "Signer Role"
+msgstr "دور الموقّع"
+
+msgid "Source Evidence"
+msgstr "دليل المصدر"
+
+msgid "Source"
+msgstr "المصدر"
+
+msgid "Split Quantity"
+msgstr "كمية التقسيم"
+
+msgid "Split Source Basis"
+msgstr "أساس مصدر التقسيم"
+
+msgid "Split row {0} cannot be inferred or auto-divided."
+msgstr "صف التقسيم {0} لا يمكن استنتاجه أو تقسيمه تلقائياً."
+
+msgid "Split row {0} must be an object."
+msgstr "يجب أن يكون صف التقسيم {0} كائناً."
+
+msgid "Split row {0} must name an explicit signer."
+msgstr "يجب أن يسمي صف التقسيم {0} موقّعاً صريحاً."
+
+msgid "Split row {0}: Project Location does not belong to this Project and BOQ Header."
+msgstr "صف التقسيم {0}: موقع المشروع لا ينتمي لهذا المشروع وترويسة المقايسة."
+
+msgid "Split row {0}: duplicate Project Location."
+msgstr "صف التقسيم {0}: موقع مشروع مكرر."
+
+msgid "Stop new unit entries by suspending the operating switches; do not delete accepted work."
+msgstr "أوقف إدخالات الوحدات الجديدة بتعليق مفاتيح التشغيل؛ لا تحذف العمل المعتمد."
+
+msgid "Stored Qty"
+msgstr "الكمية المخزنة"
+
+msgid "The two-period parity proof requires EGP."
+msgstr "يتطلب إثبات تطابق الفترتين الجنيه المصري."
+
+msgid "Title (Arabic)"
+msgstr "العنوان (عربي)"
+
+msgid "Title (English)"
+msgstr "العنوان (إنجليزي)"
+
+msgid "Too many mapping rows in one confirmation."
+msgstr "عدد كبير جداً من صفوف التعيين في تأكيد واحد."
+
+msgid "Too many precision exceptions."
+msgstr "عدد كبير جداً من استثناءات الدقة."
+
+msgid "Too many unit split rows."
+msgstr "عدد كبير جداً من صفوف تقسيم الوحدة."
+
+msgid "Two-Period Parity JSON"
+msgstr "JSON تطابق الفترتين"
+
+msgid "Two-period independent parity evidence is missing."
+msgstr "أدلة التطابق المستقلة للفترتين مفقودة."
+
+msgid "Two-period parallel parity has differences."
+msgstr "التطابق المتوازي للفترتين يحتوي على فروقات."
+
+msgid "Unexpected extra 3B checkpoint keys."
+msgstr "مفاتيح نقاط تحقق 3B إضافية غير متوقعة."
+
+msgid "Unit split BOQ Header does not match the requested BOQ Header."
+msgstr "ترويسة مقايسة تقسيم الوحدة لا تطابق ترويسة المقايسة المطلوبة."
+
+msgid "Unit split BOQ Item Stage does not belong to the selected BOQ Item."
+msgstr "مرحلة بند مقايسة تقسيم الوحدة لا تنتمي لبند المقايسة المحدد."
+
+msgid "Unit split BOQ Item does not belong to this BOQ Header."
+msgstr "بند مقايسة تقسيم الوحدة لا ينتمي لترويسة المقايسة هذه."
+
+msgid "Unit split does not reconcile to the exact legacy total; variance {0}."
+msgstr "تقسيم الوحدة لا يطابق الإجمالي القديم الدقيق؛ الفرق {0}."
+
+msgid "Unit split project does not match the requested Project."
+msgstr "مشروع تقسيم الوحدة لا يطابق المشروع المطلوب."
+
+msgid "Unit split"
+msgstr "تقسيم الوحدة"
+
+msgid "Unit splits may never be auto-divided or inferred; provide separately signed splits."
+msgstr "لا يجوز أبداً تقسيم الوحدات تلقائياً أو استنتاجها؛ قدّم تقسيمات موقعة بشكل منفصل."
+
+msgid "Unsupported location export format."
+msgstr "صيغة تصدير الموقع غير مدعومة."
+
+msgid "Unsupported location export kind."
+msgstr "نوع تصدير الموقع غير مدعوم."
+
+msgid "{0} contains a duplicate {1}."
+msgstr "{0} يحتوي على {1} مكرر."
+
+msgid "{0} evidence belongs to a foreign BOQ Header."
+msgstr "أدلة {0} تنتمي إلى ترويسة مقايسة أجنبية."
+
+msgid "{0} evidence belongs to a foreign Project."
+msgstr "أدلة {0} تنتمي إلى مشروع أجنبي."
+
+msgid "{0} evidence content hash does not verify (tampered evidence)."
+msgstr "تجزئة محتوى أدلة {0} لا تتحقق (أدلة معدلة)."
+
+msgid "{0} evidence content_sha256 is invalid."
+msgstr "قيمة content_sha256 لأدلة {0} غير صالحة."
+
+msgid "{0} evidence currency must be EGP."
+msgstr "يجب أن تكون عملة أدلة {0} بالجنيه المصري."
+
+msgid "{0} evidence currency must be {1}."
+msgstr "يجب أن تكون عملة أدلة {0} هي {1}."
+
+msgid "{0} evidence is from the future or captured after the review date."
+msgstr "أدلة {0} من المستقبل أو ملتقطة بعد تاريخ المراجعة."
+
+msgid "{0} evidence is stale: it was captured before the period ended."
+msgstr "أدلة {0} قديمة: تم التقاطها قبل انتهاء الفترة."
+
+msgid "{0} evidence pack is missing required field(s): {1}."
+msgstr "حزمة أدلة {0} تفتقد حقولاً مطلوبة: {1}."
+
+msgid "{0} evidence period does not match the scoped period."
+msgstr "فترة أدلة {0} لا تطابق الفترة المحددة."
+
+msgid "{0} is required and must not be empty."
+msgstr "{0} مطلوب ويجب ألا يكون فارغاً."
+
+msgid "{0} must be a decimal number."
+msgstr "يجب أن يكون {0} رقماً عشرياً."
+
+msgid "{0} must be a valid date."
+msgstr "يجب أن يكون {0} تاريخاً صالحاً."
+
+msgid "{0} must be a valid date/time."
+msgstr "يجب أن يكون {0} تاريخاً/وقتاً صالحاً."
+
+msgid "{0} must be a valid decimal."
+msgstr "يجب أن يكون {0} رقماً عشرياً صالحاً."
+
+msgid "{0} must be a whole number."
+msgstr "يجب أن يكون {0} عدداً صحيحاً."
+
+msgid "{0} must be an object."
+msgstr "يجب أن يكون {0} كائناً."
+
+msgid "{0} must not be negative."
+msgstr "يجب ألا يكون {0} سالباً."
+
+msgid "{0} must not have more than {1} decimal places."
+msgstr "يجب ألا يحتوي {0} على أكثر من {1} منزلة عشرية."
+
+msgid "{0} row {1} must be an object."
+msgstr "يجب أن يكون صف {0} رقم {1} كائناً."
+
+msgid "3B checkpoint {0} must define currency, invoice, deductions and cash."
+msgstr "يجب أن تعرّف نقطة تحقق 3B {0} العملة والفاتورة والاستقطاعات والنقد."
+
+msgid "Accepted measurement line references a BOQ Item outside this header."
+msgstr "يشير سطر القياس المعتمد إلى بند مقايسة خارج هذه الترويسة."
+
+msgid "Accepted measurement line references a foreign Project Location."
+msgstr "يشير سطر القياس المعتمد إلى موقع مشروع أجنبي."
+
+msgid "Accepted measurement line references an invalid BOQ Item Stage."
+msgstr "يشير سطر القياس المعتمد إلى مرحلة بند مقايسة غير صالحة."
+
+msgid "Accepted measurement quantity is invalid."
+msgstr "كمية القياس المعتمدة غير صالحة."
+
+msgid "Approved net payable"
+msgstr "صافي المستحق المعتمد"
+
+msgid "Blank legacy location_ref carries accepted quantity and requires explicit unit identity."
+msgstr "مرجع الموقع القديم الفارغ يحمل كمية معتمدة ويتطلب هوية وحدة صريحة."
+
+msgid "Complete signed unit splits are required for every payable item/stage target."
+msgstr "مطلوب تقسيمات وحدات موقعة وكاملة لكل هدف بند/مرحلة مستحق."
+
+msgid "Confirmed mapping must cover the complete scoped inventory exactly; missing={0}, unknown={1}."
+msgstr "يجب أن يغطي التعيين المؤكد الجرد الكامل للنطاق بدقة؛ المفقود={0}، غير المعروف={1}."
+
+msgid "Date/time value is required."
+msgstr "قيمة التاريخ/الوقت مطلوبة."
+
+msgid "Duplicate split target in complete unit split set."
+msgstr "هدف تقسيم مكرر في مجموعة تقسيمات الوحدات الكاملة."
+
+msgid "GL credit"
+msgstr "دائن دفتر الأستاذ"
+
+msgid "GL debit"
+msgstr "مدين دفتر الأستاذ"
+
+msgid "Hash evidence values must be verified SHA-256 digests."
+msgstr "يجب أن تكون قيم أدلة التجزئة ملخصات SHA-256 متحققاً منها."
+
+msgid "Human confirmation as_of_date does not match the dry-run cutoff."
+msgstr "تاريخ الاعتبار للتأكيد البشري لا يطابق تاريخ التشغيل التجريبي."
+
+msgid "Human confirmation cannot predate the confirmation cutoff."
+msgstr "لا يمكن أن يسبق التأكيد البشري تاريخ قطع التأكيد."
+
+msgid "Human confirmation is stale: inventory content changed since it was reviewed."
+msgstr "التأكيد البشري قديم: تغير محتوى الجرد منذ مراجعته."
+
+msgid "IPC item accepted quantity"
+msgstr "كمية بند IPC المعتمدة"
+
+msgid "IPC snapshot accepted quantity"
+msgstr "كمية لقطة IPC المعتمدة"
+
+msgid "Invalid blank-reference accepted quantity."
+msgstr "كمية معتمدة لمرجع فارغ غير صالحة."
+
+msgid "Legacy location inventory cutoff does not match."
+msgstr "تاريخ قطع جرد المواقع القديم غير مطابق."
+
+msgid "Legacy location inventory is truncated; complete mapping cannot be verified."
+msgstr "جرد المواقع القديم مبتور؛ لا يمكن التحقق من التعيين الكامل."
+
+msgid "Legacy measurement line {0} has an invalid quantity."
+msgstr "سطر القياس القديم {0} يحتوي على كمية غير صالحة."
+
+msgid "Legacy total {0} does not match the stored accepted ledger at {1} ({2})."
+msgstr "الإجمالي القديم {0} لا يطابق دفتر القياس المعتمد المخزن في {1} ({2})."
+
+msgid "Pool available"
+msgstr "المتاح بالمجمع"
+
+msgid "Pool booked"
+msgstr "المحجوز بالمجمع"
+
+msgid "Pool opening"
+msgstr "افتتاح المجمع"
+
+msgid "Pool reservations"
+msgstr "حجوزات المجمع"
+
+msgid "Pool settled"
+msgstr "المسوى بالمجمع"
+
+msgid "Precision exception {0}: approval cannot predate the cutoff."
+msgstr "استثناء الدقة {0}: لا يمكن أن تسبق الموافقة تاريخ القطع."
+
+msgid "Precision exceptions must cover the complete legacy precision audit exactly; missing={0}, extra_or_invalid={1}."
+msgstr "يجب أن تغطي استثناءات الدقة تدقيق الدقة القديم الكامل بدقة؛ المفقود={0}، الزائد أو غير الصالح={1}."
+
+msgid "Provenance"
+msgstr "المصدر الموثق"
+
+msgid "Reference and authoritative provenance cannot overlap."
+msgstr "لا يمكن أن يتداخل مصدر المرجع والمصدر المعتمد."
+
+msgid "Sales Invoice grand total"
+msgstr "إجمالي فاتورة المبيعات"
+
+msgid "Signature {0} contains unsupported fields."
+msgstr "التوقيع {0} يحتوي على حقول غير مدعومة."
+
+msgid "Signed split for {0} does not match the stored accepted ledger at {1}."
+msgstr "التقسيم الموقع لـ {0} لا يطابق دفتر القياس المعتمد المخزن في {1}."
+
+msgid "Signed split rows do not cover the complete accepted unit ledger for this target."
+msgstr "صفوف التقسيم الموقعة لا تغطي دفتر الوحدات المعتمد الكامل لهذا الهدف."
+
+msgid "Signed split target contains unmapped legacy references; complete mapping is required."
+msgstr "هدف التقسيم الموقع يحتوي على مراجع قديمة غير معينة؛ التعيين الكامل مطلوب."
+
+msgid "Signed split unit ledger could not be verified."
+msgstr "تعذر التحقق من دفتر وحدات التقسيم الموقع."
+
+msgid "Signed splits must cover all payable item/stage targets; missing={0}, extra={1}."
+msgstr "يجب أن تغطي التقسيمات الموقعة جميع أهداف البنود/المراحل المستحقة؛ المفقود={0}، الزائد={1}."
+
+msgid "Split row {0} contains unsupported fields."
+msgstr "صف التقسيم {0} يحتوي على حقول غير مدعومة."
+
+msgid "Split row {0}: signature cannot predate the split cutoff."
+msgstr "صف التقسيم {0}: لا يمكن أن يسبق التوقيع تاريخ قطع التقسيم."
+
+msgid "Summary approved net payable"
+msgstr "ملخص صافي المستحق المعتمد"
+
+msgid "Summary gross due"
+msgstr "ملخص الإجمالي المستحق"
+
+msgid "Two-period parity authority is unverified."
+msgstr "سلطة تطابق الفترتين غير متحقق منها."
+
+msgid "Unit split As-of Date does not match the dry-run cutoff."
+msgstr "تاريخ اعتبار تقسيم الوحدات لا يطابق تاريخ التشغيل التجريبي."
+
+msgid "Unit split contains unsupported fields."
+msgstr "تقسيم الوحدات يحتوي على حقول غير مدعومة."
+
+msgid "Unit split signatures cannot predate the split cutoff."
+msgstr "تواقيع تقسيم الوحدات لا يمكن أن تسبق تاريخ قطع التقسيم."
+
+msgid "Unit split {0}"
+msgstr "تقسيم الوحدات {0}"
+
+msgid "Value must be a valid date/time."
+msgstr "يجب أن تكون القيمة تاريخاً/وقتاً صالحاً."
+
+msgid "inventory_sha256 must be a verified SHA-256 digest."
+msgstr "يجب أن يكون inventory_sha256 ملخص SHA-256 متحققاً منه."
+
+msgid "{0} accepted totals do not match independent stored evidence."
+msgstr "إجماليات {0} المعتمدة لا تطابق الأدلة المخزنة المستقلة."
+
+msgid "{0} evidence pack contains unsupported fields."
+msgstr "حزمة أدلة {0} تحتوي على حقول غير مدعومة."
+
+msgid "{0} evidence period_id does not match."
+msgstr "معرّف فترة أدلة {0} غير مطابق."
+
+msgid "{0} evidence provenance does not match stored evidence."
+msgstr "مصدر أدلة {0} الموثق لا يطابق الأدلة المخزنة."
+
+msgid "{0} evidence provenance requires stable record identifiers."
+msgstr "يتطلب مصدر أدلة {0} الموثق معرّفات سجلات ثابتة."
+
+msgid "{0} evidence provenance schema is incomplete."
+msgstr "مخطط مصدر أدلة {0} الموثق غير مكتمل."
+
+msgid "{0} evidence source does not match its stored provenance."
+msgstr "مصدر أدلة {0} لا يطابق مصدره الموثق المخزن."
+
+msgid "{0} is not a stored User."
+msgstr "{0} ليس مستخدماً مخزناً."
+
+msgid "{0} must name an explicit enabled human user."
+msgstr "يجب أن يسمي {0} مستخدماً بشرياً ممكّناً صريحاً."
+
+msgid "{0} must reference an enabled User."
+msgstr "يجب أن يشير {0} إلى مستخدم ممكّن."
+
+msgid "{0} {1} evidence does not match independent stored evidence."
+msgstr "أدلة {0} {1} لا تطابق الأدلة المخزنة المستقلة."
+
+msgid "{0}: signer does not hold the recorded role {1}."
+msgstr "{0}: الموقّع لا يحمل الدور المسجل {1}."
+
+msgid "{0}: user does not hold an authorized role."
+msgstr "{0}: المستخدم لا يحمل دوراً مصرحاً به."

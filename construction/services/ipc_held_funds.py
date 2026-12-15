@@ -241,9 +241,7 @@ def releasable_rule_bucket(summary_bucket, accounting_class, *, is_releasable=1)
         return None
     if not int(is_releasable or 0):
         return None
-    return validate_pool_bucket(
-        summary_bucket, accounting_class, is_releasable=is_releasable
-    )
+    return validate_pool_bucket(summary_bucket, accounting_class, is_releasable=is_releasable)
 
 
 def parse_rule_token(raw: str | None) -> str | None:
@@ -572,6 +570,7 @@ def reservation_effect(
 # ---------------------------------------------------------------------------
 # Canonical hashes and idempotency
 # ---------------------------------------------------------------------------
+
 
 def _release_payload(
     *,
