@@ -168,6 +168,7 @@ def seed_missing_arabic_translations(limit=500):
     translations that masked real ones. This is now report-only; a safer import
     path (reviewed, insert-only) lives in ``construction.insert_translations``.
     """
+    frappe.only_for("System Manager")
     limit = max(1, min(cint(limit) or 500, 5000))
     rows = frappe.db.sql(MISSING_SOURCES_SQL, {"limit": limit}, as_dict=True)
     return {"created": 0, "checked": len(rows), "missing": [r["source_text"] for r in rows]}
@@ -176,6 +177,7 @@ def seed_missing_arabic_translations(limit=500):
 @frappe.whitelist()
 def get_missing_arabic_translation_sources(limit=1000):
     """Return source texts (not row names) that have no Arabic entry at all."""
+    frappe.only_for("System Manager")
     limit = max(1, min(cint(limit) or 1000, 5000))
     rows = frappe.db.sql(MISSING_SOURCES_SQL, {"limit": limit}, as_dict=True)
     return [r["source_text"] for r in rows]
@@ -184,6 +186,7 @@ def get_missing_arabic_translation_sources(limit=1000):
 @frappe.whitelist()
 def get_placeholder_arabic_translation_sources(limit=1000):
     """Return source texts whose Arabic value still equals the English source (placeholder junk)."""
+    frappe.only_for("System Manager")
     limit = max(1, min(cint(limit) or 1000, 5000))
     rows = frappe.db.sql(
         """

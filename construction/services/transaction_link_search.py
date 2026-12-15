@@ -143,13 +143,39 @@ def _resolve_master_ids(master_doctype: str, txt: str) -> list[str]:
     return [row.get("value") for row in (matches or [])[:TOP_K_MASTER_MATCHES] if row.get("value")]
 
 
+def _mandate_master_labels_allowed() -> bool:
+    """WP06: projection-only/unknown mandate users may not receive master labels."""
+    try:
+        from construction.services import wp06_scope
+    except (ImportError, AssertionError):
+        return True
+    state = wp06_scope.mandate_probe(getattr(frappe.session, "user", None))
+    if state is False:
+        return True
+    if state is not True:
+        return False
+    ev = wp06_scope._load_evaluator()
+    if ev is None:
+        return False
+    try:
+        return any(
+            "view_operational_detail"
+            in ((ev.TEMPLATE_ACTION_GRANTS.get(m.get("template_id") or "", {}).get("allow")) or [])
+            for m in ev.active_mandates(frappe.session.user)
+        )
+    except Exception:
+        return False
+
+
 def _arabic_label_map(doctype: str, names: list[str]) -> dict[str, str]:
     """``name -> Arabic label`` for the returned rows, using the registry mapping."""
     if not names:
         return {}
+    if not _mandate_master_labels_allowed():
+        return {}
     try:
         from construction.services.bilingual_service import get_mapping
-    except ImportError:
+    except (ImportError, AssertionError):
         return {}
 
     mapping = get_mapping(doctype)
@@ -159,11 +185,18 @@ def _arabic_label_map(doctype: str, names: list[str]) -> dict[str, str]:
     if not arabic_field:
         return {}
 
-    rows = frappe.get_all(
-        doctype,
-        filters={"name": ("in", list(names))},
-        fields=["name", arabic_field],
-    )
+    try:
+        rows = frappe.get_list(
+            doctype,
+            filters={"name": ("in", list(names))},
+            fields=["name", arabic_field],
+            limit_page_length=0,
+            order_by="name asc",
+        )
+    except frappe.PermissionError:
+        return {}
+    except Exception:
+        return {}
     return {row["name"]: str(row.get(arabic_field) or "") for row in rows if row.get(arabic_field)}
 
 
@@ -180,11 +213,18 @@ def _enrich(results: list[dict], target_doctype: str, link_field: str, master_do
     if not names:
         return results
 
-    link_values = frappe.get_all(
-        target_doctype,
-        filters={"name": ("in", names)},
-        fields=["name", link_field],
-    )
+    try:
+        link_values = frappe.get_list(
+            target_doctype,
+            filters={"name": ("in", names)},
+            fields=["name", link_field],
+            limit_page_length=0,
+            order_by="name asc",
+        )
+    except frappe.PermissionError:
+        return results
+    except Exception:
+        return results
     master_names = {row.get(link_field) for row in link_values if row.get(link_field)}
     if not master_names:
         return results

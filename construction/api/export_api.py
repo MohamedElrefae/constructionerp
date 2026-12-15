@@ -22,6 +22,7 @@ from frappe.utils.pdf import get_pdf
 from frappe.utils.xlsxutils import make_xlsx
 
 from construction.construction.utils.export_sanitizer import escape_html_for_pdf, sanitize_spreadsheet_value
+from construction.services import wp06_scope
 
 # ── Non-exportable fieldtypes ────────────────────────────────────────────────
 NON_EXPORTABLE_FIELDTYPES = {
@@ -77,6 +78,7 @@ def export_doctype_excel(doctype, docname, column_config=None):
     dict  { "file_url": str } on success
     dict  { "error": str }   on failure
     """
+    wp06_scope.deny_restricted_output(action="export_data", target_doctype=doctype, target_name=docname)
     try:
         _check_global_export_enabled()
         doc = _get_doc_with_permission(doctype, docname)
@@ -108,6 +110,7 @@ def export_doctype_list_excel(doctype, filters=None, column_config=None):
     """
     Export multiple documents (list/tree view) matching filters as an Excel file.
     """
+    wp06_scope.deny_restricted_output(action="export_data", target_doctype=doctype)
     try:
         _check_global_export_enabled()
         # Verify read and export permissions on the DocType
@@ -128,7 +131,13 @@ def export_doctype_list_excel(doctype, filters=None, column_config=None):
         if "name" not in fields:
             fields.append("name")
 
-        records = frappe.get_list(doctype, filters=parsed_filters, fields=fields, limit=5000)
+        records = frappe.get_list(
+            doctype,
+            filters=parsed_filters,
+            fields=fields,
+            order_by="modified desc, name asc",
+            limit=5000,
+        )
 
         rows = []
         for r in records:
@@ -169,6 +178,7 @@ def export_doctype_pdf(doctype, docname, column_config=None):
     dict  { "file_url": str } on success
     dict  { "error": str }   on failure
     """
+    wp06_scope.deny_restricted_output(action="export_data", target_doctype=doctype, target_name=docname)
     try:
         _check_global_export_enabled()
         doc = _get_doc_with_permission(doctype, docname)
@@ -201,6 +211,7 @@ def export_doctype_list_pdf(doctype, filters=None, column_config=None):
     """
     Export multiple documents (list/tree view) matching filters as a PDF file.
     """
+    wp06_scope.deny_restricted_output(action="export_data", target_doctype=doctype)
     try:
         _check_global_export_enabled()
         if not frappe.has_permission(doctype, ptype="read"):
@@ -220,7 +231,13 @@ def export_doctype_list_pdf(doctype, filters=None, column_config=None):
         if "name" not in fields:
             fields.append("name")
 
-        records = frappe.get_list(doctype, filters=parsed_filters, fields=fields, limit=1000)
+        records = frappe.get_list(
+            doctype,
+            filters=parsed_filters,
+            fields=fields,
+            order_by="modified desc, name asc",
+            limit=1000,
+        )
 
         rows = []
         for r in records:

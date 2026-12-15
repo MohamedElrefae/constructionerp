@@ -1556,10 +1556,17 @@ def reconcile_held_fund_pool(pool_name: str, *, as_of_date: str | None = None):
 
 def get_held_fund_pool_ledger(pool_name: str, *, as_of_date: str | None = None):
     user = _current_user()
-    pool = frappe.get_doc(POOL_DOCTYPE, pool_name)
-    _enforce_pool_scope(pool)
     if not _has_explicit_role(user, FINANCE_VERIFIER_ROLES | COMMERCIAL_APPROVER_ROLES | PREPARER_ROLES):
         frappe.throw(_("Not permitted to read held-fund balances."), frappe.PermissionError)
+    try:
+        if not pool_name or not frappe.db.exists(POOL_DOCTYPE, pool_name):
+            raise frappe.DoesNotExistError(pool_name)
+        pool = frappe.get_doc(POOL_DOCTYPE, pool_name)
+        _enforce_pool_scope(pool)
+    except frappe.DoesNotExistError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
+    except frappe.PermissionError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
     ledger = _compute_pool_ledger(pool, as_of_date=as_of_date, strict=False)
     return {
         "pool": pool.name,

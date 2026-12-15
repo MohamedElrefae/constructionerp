@@ -158,6 +158,9 @@ def localized_report(report_name, filters=None, lang=None, mode=None):
     - Native report/company permission checks precede vendor execution.
     - Returns {columns, data, mode, report_name} — source data untouched.
     """
+    from construction.services import wp06_scope
+
+    wp06_scope.deny_restricted_output(action="export_data", target_doctype="Report", target_name=report_name)
     if report_name not in PILOT_REPORTS:
         frappe.throw(frappe._("Unsupported report: {0}").format(report_name))
     frappe.only_for(("Accounts User", "Accounts Manager", "System Manager"))

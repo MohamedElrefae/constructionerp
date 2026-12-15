@@ -602,6 +602,7 @@ def _evidence_rows_for_invoice(invoice_name: str, company: str | None = None) ->
             EVIDENCE_DOCTYPE,
             filters=filters,
             fields=list(_EVIDENCE_FIELDS),
+            order_by="creation asc, name asc",
             limit_page_length=10000,
         )
         or ()
@@ -628,6 +629,7 @@ def _historical_evidence_rows_for_invoice(invoice_name: str, company: str | None
             EVIDENCE_DOCTYPE,
             filters=filters,
             fields=list(_EVIDENCE_FIELDS),
+            order_by="creation asc, name asc",
             limit_page_length=10000,
         )
         or ()
@@ -656,21 +658,44 @@ def _advance_evidence_exists_for_voucher(
     return bool(rows)
 
 
+def _evidence_row_sort_key(row):
+    return (str(row.get("creation") or ""), str(row.get("name") or ""))
+
+
+def _evidence_basis_key(row):
+    return (
+        str(row.get("classification") or "").strip(),
+        str(row.get("source_voucher_type") or "").strip(),
+        str(row.get("source_voucher_no") or "").strip(),
+    )
+
+
 def _evidence_index(rows) -> dict:
-    by_detail: dict[tuple[str, str, str], dict] = {}
+    by_detail: dict[tuple[str, str, str], dict | None] = {}
     by_amount: dict[tuple[str, str, str], list[dict]] = {}
     by_pair: dict[tuple[str, str], list[dict]] = {}
-    for row in rows or ():
+    for row in sorted(rows or (), key=_evidence_row_sort_key):
         voucher_type = (row.get("voucher_type") or "").strip()
         voucher_no = (row.get("voucher_no") or "").strip()
         if not voucher_type or not voucher_no:
             continue
         detail = (row.get("voucher_detail_no") or "").strip()
         if detail:
-            by_detail[(voucher_type, voucher_no, detail)] = row
+            detail_key = (voucher_type, voucher_no, detail)
+            if detail_key in by_detail:
+                # Duplicate exact detail rows are ambiguous; never let the last
+                # unordered row silently win.
+                by_detail[detail_key] = None
+            else:
+                by_detail[detail_key] = row
         by_amount.setdefault((voucher_type, voucher_no, _amount_key(row.get("amount"))), []).append(row)
         by_pair.setdefault((voucher_type, voucher_no), []).append(row)
-    return {"by_detail": by_detail, "by_amount": by_amount, "by_pair": by_pair}
+    return {
+        "by_detail": by_detail,
+        "by_amount": by_amount,
+        "by_pair": by_pair,
+        "ambiguous_detail": {key for key, value in by_detail.items() if value is None},
+    }
 
 
 def _active_evidence_amounts(invoice: str, voucher_type: str, voucher_no: str) -> list[Decimal]:
@@ -684,7 +709,8 @@ def _active_evidence_amounts(invoice: str, voucher_type: str, voucher_no: str) -
             "voucher_no": voucher_no,
             "status": EVIDENCE_ACTIVE,
         },
-        fields=["amount"],
+        fields=["amount", "creation", "name"],
+        order_by="creation asc, name asc",
     )
     return [to_decimal(row.get("amount")) for row in (rows or ())]
 
@@ -713,7 +739,10 @@ def _select_evidence(
     voucher_no = (voucher_no or "").strip()
     detail = (detail or "").strip()
     if detail:
-        exact = index["by_detail"].get((voucher_type, voucher_no, detail))
+        detail_key = (voucher_type, voucher_no, detail)
+        if detail_key in index.get("ambiguous_detail", ()):
+            return None
+        exact = index["by_detail"].get(detail_key)
         if exact:
             return exact
     candidates = index["by_amount"].get((voucher_type, voucher_no, _amount_key(amount)), [])
@@ -726,16 +755,16 @@ def _select_evidence(
         ]
         if len(resolved) == 1:
             return resolved[0]
+        if resolved and len({_evidence_basis_key(row) for row in resolved}) == 1:
+            return resolved[0]
         if resolved:
-            distinct = {(row.get("classification") or "").strip() for row in resolved}
-            if len(distinct) == 1:
-                return resolved[0]
+            return None
     if len(candidates) == 1:
         return candidates[0]
     if candidates:
-        distinct = {(row.get("classification") or "").strip() for row in candidates}
-        if len(distinct) == 1:
+        if len({_evidence_basis_key(row) for row in candidates}) == 1:
             return candidates[0]
+        return None
     pair_rows = index["by_pair"].get((voucher_type, voucher_no), [])
     if len(pair_rows) == 1 and _amount_key(pair_rows[0].get("amount")) == _amount_key(amount):
         return pair_rows[0]
@@ -776,13 +805,14 @@ def _active_advance_ledger_rows(
         WHERE aple.company = %s
           AND aple.voucher_type = %s
           AND aple.voucher_no = %s
-          AND aple.delinked = 0{suffix}
+          AND aple.delinked = 0
+        ORDER BY aple.creation ASC, aple.name ASC{suffix}
     """
     values = (company, voucher_type, voucher_no)
     rows = (
         _current_sql(query, values, as_dict=True) if current else frappe.db.sql(query, values, as_dict=True)
     )
-    return list(rows or ())
+    return sorted(list(rows or ()), key=_evidence_row_sort_key)
 
 
 def _assert_native_advance_ledger(
@@ -1570,6 +1600,7 @@ def _submitted_payment_entries_for_invoice(invoice_name: str) -> list[str]:
         WHERE pe.docstatus = 1
           AND ref.reference_doctype = 'Sales Invoice'
           AND ref.reference_name = %s
+        ORDER BY pe.name ASC
         """,
         (invoice_name,),
         as_dict=True,
@@ -1586,6 +1617,7 @@ def _submitted_journal_entries_for_invoice(invoice_name: str) -> list[str]:
         WHERE je.docstatus = 1
           AND acc.reference_type = 'Sales Invoice'
           AND acc.reference_name = %s
+        ORDER BY je.name ASC
         """,
         (invoice_name,),
         as_dict=True,
@@ -2170,6 +2202,7 @@ def _reverse_evidence(
             EVIDENCE_DOCTYPE,
             filters=filters,
             fields=["name"],
+            order_by="creation asc, name asc",
             limit_page_length=10000,
         )
         or ()

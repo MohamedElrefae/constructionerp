@@ -94,10 +94,21 @@ def apply_location_unit_exception(name):
 @frappe.whitelist(methods=["GET"])
 def get_location_unit_exception(name):
     """Return one full-header exception with its signed lines and linkage."""
-    doc = frappe.get_doc("Location Unit Exception", name)
+    user = frappe.session.user
+    try:
+        if not name or not frappe.db.exists("Location Unit Exception", name):
+            raise frappe.DoesNotExistError(name)
+        doc = frappe.get_doc("Location Unit Exception", name)
+    except frappe.DoesNotExistError:
+        if user == "Administrator":
+            raise
+        frappe.throw(_("Not permitted."), frappe.PermissionError)
     # Exceptions carry unit lists; restricted villa users receive a generic
     # refusal before any lines or identity labels are disclosed.
-    plans.assert_plan_full_header_access(doc.project, doc.boq_header)
+    try:
+        plans.assert_plan_full_header_access(doc.project, doc.boq_header)
+    except frappe.PermissionError:
+        frappe.throw(_("Not permitted."), frappe.PermissionError)
     lines = frappe.get_all(
         "Location Unit Exception Line",
         filters={"parent": doc.name, "parenttype": "Location Unit Exception"},

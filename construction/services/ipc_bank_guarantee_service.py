@@ -415,12 +415,17 @@ def activate_bank_credit_facility(facility_name: str, *, total_lg_facility_limit
 
 def get_facility_capacity(facility_name: str):
     user = _current_user()
-    facility = frappe.get_doc(FACILITY_DOCTYPE, facility_name)
     _require_role(
         user,
         FACILITY_ROLES | TREASURY_ROLES | COMMERCIAL_APPROVER_ROLES,
         "read a bank credit facility",
     )
+    try:
+        if not facility_name or not frappe.db.exists(FACILITY_DOCTYPE, facility_name):
+            raise frappe.DoesNotExistError(facility_name)
+        facility = frappe.get_doc(FACILITY_DOCTYPE, facility_name)
+    except frappe.DoesNotExistError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
     exposure = bg.facility_capacity(
         facility_limit=facility.total_lg_facility_limit,
         utilized_exposure=facility.utilized_lg_exposure,

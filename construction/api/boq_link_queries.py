@@ -1,6 +1,7 @@
 from typing import Any
 
 import frappe
+from frappe import _
 
 from construction.services.bilingual_service import normalize_arabic
 from construction.services.boq_scope_filters import (
@@ -197,15 +198,23 @@ def get_boq_scope_token():
     return get_scope_payload(frappe.session.user)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def log_boq_scope_drift(form_doctype, form_name, previous_scope, current_scope):
-    """Audit-log a scope drift event detected client-side during save."""
+    """Audit-log a client-detected scope drift event (authenticated, bounded input)."""
+    user = getattr(frappe.session, "user", None)
+    if not user or user == "Guest":
+        frappe.throw(_("Not permitted."), frappe.PermissionError)
+    values = (form_doctype, form_name, previous_scope, current_scope)
+    if any(not isinstance(value, str) or len(value) > 500 for value in values):
+        frappe.throw(_("Invalid scope drift payload."), frappe.ValidationError)
+    if not form_doctype.strip() or not form_name.strip():
+        frappe.throw(_("Form identity is required."), frappe.ValidationError)
     frappe.log_error(
         title="BOQ Scope Drift",
         message=(
-            f"User {frappe.session.user} attempted to save {form_doctype} {form_name} "
+            f"User {user} attempted to save {form_doctype} {form_name} "
             f"after scope changed from {previous_scope} to {current_scope}. "
-            f"Form was reloaded to prevent invalid attribution."
+            "Form was reloaded to prevent invalid attribution."
         ),
     )
 
@@ -387,7 +396,7 @@ def get_boq_headers(
         + where_clause
         + "\n\t\t\tAND (h.name LIKE %(txt)s OR h.title LIKE %(txt)s OR h.project LIKE %(txt)s"
         + " OR h.title_ar LIKE %(txt)s OR h.title_ar_norm LIKE %(norm_txt)s)\n"
-        + "\t\tORDER BY h.modified DESC\n"
+        + "\t\tORDER BY h.modified DESC, h.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -465,7 +474,7 @@ def get_boq_structures(
         + where_clause
         + "\n\t\t\tAND (s.name LIKE %(txt)s OR s.title LIKE %(txt)s OR s.wbs_code LIKE %(txt)s"
         + " OR s.title_ar LIKE %(txt)s OR s.title_ar_norm LIKE %(norm_txt)s)\n"
-        + "\t\tORDER BY s.modified DESC\n"
+        + "\t\tORDER BY s.modified DESC, s.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -537,7 +546,7 @@ def get_boq_items(
         + "\n\t\tWHERE "
         + where_clause
         + "\n\t\t\tAND (i.name LIKE %(txt)s OR h.title LIKE %(txt)s)\n"
-        + "\t\tORDER BY i.modified DESC\n"
+        + "\t\tORDER BY i.modified DESC, i.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -612,7 +621,7 @@ def get_boq_item_stages(
         + "\n\t\tWHERE "
         + where_clause
         + "\n\t\t\tAND (st.name LIKE %(txt)s OR st.stage_code LIKE %(txt)s OR st.stage_name LIKE %(txt)s)\n"
-        + "\t\tORDER BY st.modified DESC\n"
+        + "\t\tORDER BY st.modified DESC, st.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -689,7 +698,7 @@ def get_variation_orders(
         + "\n\t\tWHERE "
         + where_clause
         + "\n\t\t\tAND (vo.name LIKE %(txt)s OR vo.vo_number LIKE %(txt)s OR vo.boq_header LIKE %(txt)s)\n"
-        + "\t\tORDER BY vo.modified DESC\n"
+        + "\t\tORDER BY vo.modified DESC, vo.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -772,7 +781,7 @@ def get_vo_line_boq_items(
         + "\n\t\tWHERE "
         + where_clause
         + "\n\t\t\tAND (i.name LIKE %(txt)s OR i.cost_item LIKE %(txt)s)\n"
-        + "\t\tORDER BY i.modified DESC\n"
+        + "\t\tORDER BY i.modified DESC, i.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)
@@ -840,7 +849,7 @@ def get_variation_structures(
         + "\n\t\tWHERE "
         + where_clause
         + "\n\t\t\tAND (s.name LIKE %(txt)s OR s.title LIKE %(txt)s OR s.wbs_code LIKE %(txt)s)\n"
-        + "\t\tORDER BY s.modified DESC\n"
+        + "\t\tORDER BY s.modified DESC, s.name ASC\n"
         + "\t\tLIMIT %(start)s, %(page_len)s\n"
     )
     return frappe.db.sql(query, values)

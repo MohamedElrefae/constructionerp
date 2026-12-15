@@ -33,7 +33,7 @@ def get_boq_cost_analysis_summary(boq_header):
         INNER JOIN `tabBOQ Item` bi ON bi.name = bca.boq_item
         WHERE bi.boq_header = %(boq_header)s
           AND bca.docstatus = 1
-        ORDER BY bi.idx
+        ORDER BY bi.idx, bi.name, bca.name
     """,
         {"boq_header": boq_header},
         as_dict=True,
@@ -78,7 +78,7 @@ def get_boq_item_cost_vs_contract(boq_header):
             AND bca.analysis_status = 'Approved'
             AND bca.docstatus = 1
         WHERE bi.boq_header = %(boq_header)s
-        ORDER BY bi.idx
+        ORDER BY bi.idx, bi.name, bca.name
     """,
         {"boq_header": boq_header},
         as_dict=True,
@@ -142,7 +142,7 @@ def get_resource_requirement_summary(boq_header, authorized_items=None):
         "INNER JOIN `tabBOQ Item` bi ON bi.name = bca.boq_item "
         "WHERE bi.boq_header = %(boq_header)s " + agg_filter + " "
         "GROUP BY bcd.cost_stream, bcd.item_code, bcd.item_name, bcd.resource_uom "
-        "ORDER BY bcd.cost_stream, total_resource_cost DESC"
+        "ORDER BY bcd.cost_stream, total_resource_cost DESC, bcd.item_code, bcd.item_name, bcd.resource_uom"
     )
     rows = frappe.db.sql(agg_sql, agg_values, as_dict=True)
     return rows
@@ -180,6 +180,7 @@ def get_resource_price_history(item_code=None, supplier=None, region=None, from_
         )
         .where(RPH.status == "Active")
         .orderby(RPH.item_code, RPH.price_date, order=frappe.qb.desc)
+        .orderby(RPH.name)
     )
 
     if item_code:
@@ -222,7 +223,7 @@ def get_boq_items_missing_analysis(boq_header):
                 AND bca.analysis_status = 'Approved'
                 AND bca.docstatus = 1
           )
-        ORDER BY bi.idx
+        ORDER BY bi.idx, bi.name
     """,
         {"boq_header": boq_header},
         as_dict=True,

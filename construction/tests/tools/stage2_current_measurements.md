@@ -828,3 +828,26 @@ Temporary bench Redis `13000`/`11000` was started for collection and shut down `
 The superseded `stage2-current-contract/2026-12-15-release-readiness` frozen block is
 preserved verbatim under `previous_frozen_contract_kept_as_history`. **Review status: PENDING**
 (builder measurement only; no owner/tester review claimed).
+
+
+### Measurement M2C — WP06 localization & freshness refresh (2026-12-15T21:12:08Z)
+
+Added the 2 missing WP06 Arabic strings (`boq_link_queries.py`), wrapped 6 backend
+permission throws (`bank_guarantee_api.py`, `held_fund_api.py`, `location_plan_api.py`),
+and ran a genuine read-only `construction.localization_freshness.collect()` against
+`v16.localhost`. Temporary bench Redis `13000`/`11000` was started for collection
+and shut down `nosave`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-wp06-localization` |
+| gate | `catalog=3508 files=519 wrapped=3144 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| freshness collection | site `v16.localhost`, `collected_utc=2026-12-15T21:12:08Z`, `critical_pass=true`, `has_drift=false`, `runtime_digest=73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646`, `packaged_rows=4337` |
+| source pins re-recorded | `construction/locale/ar.po` (`eaa7db7c78f7…`), `construction/data/localization/localization_manifest.json` (`9c95d7cae8a6…`) |
+| raw artifact | `construction/tests/tools/measurements/2026-12-15-wp06-localization/localization-freshness-collect.json` |
+| environment | WP06 route/scope changes on top of merged PR #13 (`develop` `c9b50a16`); installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The superseded `stage2-current-contract/2026-12-15-phase1-localization` frozen block is
+preserved verbatim under `previous_frozen_contract_kept_as_history`. **Review status: PENDING**
+(builder measurement only; no owner/tester review claimed).
