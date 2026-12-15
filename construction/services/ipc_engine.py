@@ -580,7 +580,12 @@ def compute_three_engine_item_rollup(
             raise ValueError(f"Node {idx + 1} executed_qty cannot be negative.")
         plan_q = to_decimal(node.get("planned_qty"), label=f"Node {idx + 1} planned_qty", allow_none=True)
         raw_ret = node.get("percent_retention")
-        ret_is_explicit = raw_ret is not None and raw_ret != ""
+        if "retention_is_explicit" in node:
+            ret_is_explicit = bool(node.get("retention_is_explicit"))
+            if not ret_is_explicit:
+                raw_ret = None
+        else:
+            ret_is_explicit = raw_ret is not None and raw_ret != ""
         if not ret_is_explicit and exec_q > ZERO:
             missing_retention_node_count += 1
         ret_pct = to_decimal(raw_ret, label=f"Node {idx + 1} percent_retention")

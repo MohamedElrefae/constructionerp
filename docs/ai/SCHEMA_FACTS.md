@@ -2,11 +2,11 @@
 
 > Generated from live DocType JSON by `scripts/schema_drift_checker.py --update`.
 > Do not hand-edit field tables. Update the DocType JSON, then regenerate this file.
-> Last verified: 2026-12-10
+> Last verified: 2026-12-14
 
 ## Summary
 
-- Schema-owning DocTypes: 59
+- Schema-owning DocTypes: 66
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
@@ -16,13 +16,13 @@
 | `bank_credit_facility` | Bank Credit Facility | `bank_credit_facility.json` | 23 |  |
 | `boq_cost_analysis` | BOQ Cost Analysis | `boq_cost_analysis.json` | 33 |  |
 | `boq_cost_analysis_detail` | BOQ Cost Analysis Detail | `boq_cost_analysis_detail.json` | 11 | Child table |
-| `boq_header` | BOQ Header | `boq_header.json` | 19 |  |
+| `boq_header` | BOQ Header | `boq_header.json` | 21 |  |
 | `boq_import_batch` | BOQ Import Batch | `boq_import_batch.json` | 18 |  |
 | `boq_item` | BOQ Item | `boq_item.json` | 62 |  |
 | `boq_item_stage` | BOQ Item Stage | `boq_item_stage.json` | 22 |  |
 | `boq_quantity_revision` | BOQ Quantity Revision | `boq_quantity_revision.json` | 61 |  |
 | `boq_structure` | BOQ Structure | `boq_structure.json` | 32 |  |
-| `construction_settings` | Construction Settings | `construction_settings.json` | 33 |  |
+| `construction_settings` | Construction Settings | `construction_settings.json` | 34 |  |
 | `construction_theme` | Construction Theme | `construction_theme.json` | 94 |  |
 | `contract_bank_guarantee` | Contract Bank Guarantee | `contract_bank_guarantee.json` | 66 |  |
 | `contract_commercial_profile` | Contract Commercial Profile | `contract_commercial_profile.json` | 69 |  |
@@ -55,12 +55,19 @@
 | `ipc_financial_account_profile` | IPC Financial Account Profile | `ipc_financial_account_profile.json` | 8 |  |
 | `ipc_financial_summary` | IPC Financial Summary | `ipc_financial_summary.json` | 12 | Child table |
 | `ipc_invoice_link_audit` | IPC Invoice Link Audit | `ipc_invoice_link_audit.json` | 7 | Child table |
-| `ipc_measurement_snapshot` | IPC Measurement Snapshot | `ipc_measurement_snapshot.json` | 28 | Child table |
+| `ipc_measurement_snapshot` | IPC Measurement Snapshot | `ipc_measurement_snapshot.json` | 36 | Child table |
 | `ipc_negative_supply_carry` | IPC Negative Supply Carry | `ipc_negative_supply_carry.json` | 23 |  |
+| `location_measurement_policy` | Location Measurement Policy | `location_measurement_policy.json` | 18 |  |
+| `location_plan_standard` | Location Plan Standard | `location_plan_standard.json` | 21 |  |
+| `location_plan_standard_unit` | Location Plan Standard Unit | `location_plan_standard_unit.json` | 2 | Child table |
+| `location_unit_exception` | Location Unit Exception | `location_unit_exception.json` | 27 |  |
+| `location_unit_exception_line` | Location Unit Exception Line | `location_unit_exception_line.json` | 6 | Child table |
 | `modern_theme_settings` | Modern Theme Settings | `modern_theme_settings.json` | 10 |  |
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
 | `progress_measurement` | Progress Measurement | `progress_measurement.json` | 27 |  |
-| `progress_measurement_line` | Progress Measurement Line | `progress_measurement_line.json` | 27 | Child table |
+| `progress_measurement_line` | Progress Measurement Line | `progress_measurement_line.json` | 33 | Child table |
+| `project_location` | Project Location | `project_location.json` | 29 |  |
+| `project_location_audit` | Project Location Audit | `project_location_audit.json` | 10 |  |
 | `resource_price_history` | Resource Price History | `resource_price_history.json` | 22 |  |
 | `retention_policy` | Retention Policy | `retention_policy.json` | 18 |  |
 | `sales_invoice_ipc_summary` | Sales Invoice IPC Summary | `sales_invoice_ipc_summary.json` | 23 | Child table |
@@ -188,7 +195,7 @@
 | `supplier` | Link | Supplier |  |
 | `remarks` | Small Text |  |  |
 
-### BOQ Header (`boq_header/boq_header.json`) - 19 fields
+### BOQ Header (`boq_header/boq_header.json`) - 21 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -196,6 +203,8 @@
 | `project_name` | Data |  | read_only |
 | `boq_type` | Select | Tender / Contract / Variation |  |
 | `contract_mode` | Select | Private Fixed BOQ / Government Direct (Indicative BOQ) |  |
+| `physical_unit_roster_enabled` | Check |  |  |
+| `expected_physical_unit_count` | Int |  |  |
 | `employer_authority_name` | Data |  |  |
 | `contract_ref` | Data |  |  |
 | `rate_change_threshold_pct` | Percent |  |  |
@@ -432,7 +441,7 @@
 | `rgt` | Int |  | hidden, read_only |
 | `old_parent` | Link | BOQ Structure | hidden |
 
-### Construction Settings (`construction_settings/construction_settings.json`) - 33 fields
+### Construction Settings (`construction_settings/construction_settings.json`) - 34 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -458,6 +467,7 @@
 | `enable_stage_plan_revisions` | Check |  |  |
 | `enable_progress_measurement_ledger` | Check |  |  |
 | `enable_ipc_certification` | Check |  |  |
+| `enable_project_locations` | Check |  |  |
 | `global_export_menu_section` | Section Break |  |  |
 | `enable_global_export_menu` | Check |  |  |
 | `vfc_form_config_section` | Section Break |  |  |
@@ -1698,7 +1708,7 @@
 | `approved_net_payable` | Currency |  | read_only |
 | `reason` | Small Text |  | read_only |
 
-### IPC Measurement Snapshot (`ipc_measurement_snapshot/ipc_measurement_snapshot.json`) - 28 fields
+### IPC Measurement Snapshot (`ipc_measurement_snapshot/ipc_measurement_snapshot.json`) - 36 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -1730,6 +1740,14 @@
 | `revision_ids` | Long Text |  | read_only |
 | `source_response_hash` | Data |  | read_only |
 | `evidence_manifest_hash` | Data |  | read_only |
+| `project_location` | Link | Project Location | read_only |
+| `location_code_snapshot` | Data |  | read_only |
+| `location_title_snapshot` | Data |  | read_only |
+| `location_title_ar_snapshot` | Data |  | read_only |
+| `location_villa_no_snapshot` | Data |  | read_only |
+| `policy_version_snapshot` | Int |  | read_only |
+| `measurement_mode_snapshot` | Data |  | read_only |
+| `unit_effective_planned_qty` | Float |  | read_only |
 
 ### IPC Negative Supply Carry (`ipc_negative_supply_carry/ipc_negative_supply_carry.json`) - 23 fields
 
@@ -1758,6 +1776,105 @@
 | `source_approved_snapshot_sha256` | Data |  | read_only |
 | `source_finance_verification_hash` | Data |  | read_only |
 | `consumed_by_sequence_no` | Int |  | read_only |
+
+### Location Measurement Policy (`location_measurement_policy/location_measurement_policy.json`) - 18 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_scope` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `company` | Link | Company | read_only |
+| `cost_center` | Link | Cost Center | read_only |
+| `boq_header` | Link | BOQ Header | reqd |
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_item_stage` | Link | BOQ Item Stage |  |
+| `cb_scope` | Column Break |  |  |
+| `measurement_mode` | Select | Location Based / Aggregate / Evidence Only | reqd |
+| `effective_date` | Date |  | reqd |
+| `status` | Select | Draft / Active / Superseded |  |
+| `policy_version` | Int |  | read_only |
+| `sb_governance` | Section Break |  |  |
+| `cutover_reconciliation_ref` | Data |  |  |
+| `proposed_by` | Link | User | read_only |
+| `cb_governance` | Column Break |  |  |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+
+### Location Plan Standard (`location_plan_standard/location_plan_standard.json`) - 21 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_scope` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `company` | Link | Company | read_only |
+| `cost_center` | Link | Cost Center | read_only |
+| `boq_header` | Link | BOQ Header | reqd |
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_item_stage` | Link | BOQ Item Stage |  |
+| `uom` | Link | UOM | read_only |
+| `cb_scope` | Column Break |  |  |
+| `effective_date` | Date |  | reqd |
+| `revision_no` | Int |  | read_only |
+| `status` | Select | Draft / Approved / Superseded |  |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+| `sb_standard` | Section Break |  |  |
+| `standard_qty_per_unit` | Data |  | reqd |
+| `standard_qty` | Float |  | read_only |
+| `is_explicit_zero` | Check |  | read_only |
+| `roster_mode` | Select | All Active Units / Explicit Roster | reqd |
+| `sb_roster` | Section Break |  |  |
+| `applicable_units` | Table | Location Plan Standard Unit |  |
+
+### Location Plan Standard Unit (`location_plan_standard_unit/location_plan_standard_unit.json`) - 2 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `project_location` | Link | Project Location | reqd |
+| `included` | Check |  |  |
+
+### Location Unit Exception (`location_unit_exception/location_unit_exception.json`) - 27 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_scope` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `company` | Link | Company | read_only |
+| `cost_center` | Link | Cost Center | read_only |
+| `boq_header` | Link | BOQ Header | reqd |
+| `boq_item` | Link | BOQ Item | reqd |
+| `boq_item_stage` | Link | BOQ Item Stage |  |
+| `exception_type` | Select | Zero-Net Redistribution / Contractual Scope Change | reqd |
+| `cb_scope` | Column Break |  |  |
+| `effective_date` | Date |  | reqd |
+| `status` | Select | Draft / Approved / Applied |  |
+| `net_delta_qty` | Float |  | read_only |
+| `idempotency_key` | Data |  | unique, hidden, read_only |
+| `payload_digest` | Data |  | hidden, read_only |
+| `sb_evidence` | Section Break |  |  |
+| `reason` | Small Text |  | reqd |
+| `supporting_evidence` | Attach |  |  |
+| `sb_lines` | Section Break |  |  |
+| `lines` | Table | Location Unit Exception Line | reqd |
+| `sb_linkage` | Section Break |  |  |
+| `linked_quantity_revision` | Link | BOQ Quantity Revision | read_only |
+| `linked_stage_plan_revision` | Link | Stage Plan Revision | read_only |
+| `sb_lifecycle` | Section Break |  |  |
+| `approved_by` | Link | User | read_only |
+| `approved_on` | Datetime |  | read_only |
+| `applied_by` | Link | User | read_only |
+| `applied_on` | Datetime |  | read_only |
+
+### Location Unit Exception Line (`location_unit_exception_line/location_unit_exception_line.json`) - 6 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `project_location` | Link | Project Location | reqd |
+| `prior_effective_qty` | Float |  | read_only |
+| `delta_qty` | Float |  | reqd |
+| `revised_effective_qty` | Float |  | read_only |
+| `accepted_qty_snapshot` | Float |  | read_only |
+| `certified_qty_snapshot` | Float |  | read_only |
 
 ### Modern Theme Settings (`modern_theme_settings/modern_theme_settings.json`) - 10 fields
 
@@ -1816,23 +1933,28 @@
 | `qs_accepted_on` | Datetime |  | read_only |
 | `rejection_reason` | Small Text |  | read_only |
 
-### Progress Measurement Line (`progress_measurement_line/progress_measurement_line.json`) - 27 fields
+### Progress Measurement Line (`progress_measurement_line/progress_measurement_line.json`) - 33 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
 | `boq_item` | Link | BOQ Item | reqd |
 | `boq_structure` | Link | BOQ Structure | read_only |
 | `boq_item_stage` | Link | BOQ Item Stage |  |
+| `project_location` | Link | Project Location |  |
 | `execution_node` | Link | Execution Breakdown Node | read_only |
 | `uom` | Link | UOM | read_only |
 | `cb_entry` | Column Break |  |  |
-| `entry_mode` | Select | Incremental / Cumulative / Percent of Stage Planned | reqd |
+| `entry_mode` | Select | Incremental / Cumulative / Percent of Item Planned / Percent of Stage Planned / Percent of Unit Item Plan / Percent of Unit Stage Plan | reqd |
 | `entered_value` | Float |  | reqd |
+| `entered_value_raw` | Data |  | hidden, read_only |
+| `is_explicit_zero` | Check |  | read_only |
 | `previous_accepted_qty` | Float |  | read_only |
 | `period_qty_delta` | Float |  | read_only |
 | `resulting_cumulative_qty` | Float |  | read_only |
 | `sb_snapshots` | Section Break |  |  |
 | `stage_planned_qty_snapshot` | Float |  | read_only |
+| `basis_qty_snapshot` | Float |  | read_only |
+| `measurement_policy_version` | Int |  | read_only |
 | `source_drawing_revision` | Link | BOQ Quantity Revision | read_only |
 | `pricing_revision_snapshot` | Link | BOQ Quantity Revision | read_only |
 | `exceeds_approved_scope` | Check |  | read_only |
@@ -1841,12 +1963,62 @@
 | `reference_measurement_line` | Data |  |  |
 | `adjustment_reason` | Small Text |  |  |
 | `opening_target_key` | Data |  | hidden, read_only |
-| `location_ref` | Data |  |  |
+| `location_ref` | Data |  | read_only |
 | `percent_retention` | Percent |  |  |
+| `retention_is_explicit` | Check |  | hidden |
 | `retention_note_ref` | Data |  |  |
 | `reference_rate` | Currency |  |  |
 | `reference_rate_is_explicit` | Check |  |  |
 | `remarks` | Data |  |  |
+
+### Project Location (`project_location/project_location.json`) - 29 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `sb_identity` | Section Break |  |  |
+| `project` | Link | Project | reqd |
+| `company` | Link | Company | read_only |
+| `cost_center` | Link | Cost Center | read_only |
+| `boq_header` | Link | BOQ Header | reqd |
+| `location_code` | Data |  | reqd |
+| `normalized_location_code` | Data |  | hidden, read_only |
+| `cb_identity` | Column Break |  |  |
+| `actual_villa_no` | Data |  |  |
+| `plot_no` | Data |  |  |
+| `zone` | Data |  |  |
+| `status` | Select | Active / Inactive |  |
+| `effective_from` | Date |  |  |
+| `effective_to` | Date |  |  |
+| `is_referenced` | Check |  | read_only |
+| `sb_labels` | Section Break |  |  |
+| `title_en` | Data |  | reqd |
+| `title_ar` | Data |  | reqd |
+| `sb_governance` | Section Break |  |  |
+| `identity_version` | Int |  | read_only |
+| `last_identity_change_by` | Link | User | read_only |
+| `last_identity_change_on` | Datetime |  | read_only |
+| `last_identity_change_reason` | Small Text |  | read_only |
+| `cb_governance` | Column Break |  |  |
+| `last_label_change_by` | Link | User | read_only |
+| `last_label_change_on` | Datetime |  | read_only |
+| `deactivated_by` | Link | User | read_only |
+| `deactivated_on` | Datetime |  | read_only |
+| `deactivation_reason` | Small Text |  | read_only |
+
+### Project Location Audit (`project_location_audit/project_location_audit.json`) - 10 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `project_location` | Link | Project Location | reqd |
+| `project` | Link | Project | read_only |
+| `boq_header` | Link | BOQ Header | read_only |
+| `action` | Select | Created / Label Updated / Identity Corrected / Deactivated / Referenced | reqd, read_only |
+| `fieldname` | Data |  | read_only |
+| `old_value` | Small Text |  | read_only |
+| `new_value` | Small Text |  | read_only |
+| `reason` | Small Text |  | read_only |
+| `changed_by` | Link | User | read_only |
+| `changed_on` | Datetime |  | read_only |
 
 ### Resource Price History (`resource_price_history/resource_price_history.json`) - 22 fields
 

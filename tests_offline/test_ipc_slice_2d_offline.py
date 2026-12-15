@@ -58,6 +58,7 @@ _STUB_MODULE_NAMES = (
     "construction.services.feature_flags",
     "construction.services.quantity_revisions",
     "construction.services.ipc_service",
+    "construction.services.location_ipc_evidence",
     "construction.services.ipc_adjustment_service",
     "construction.services.ipc_invoice_bridge",
     "construction.services.ipc_print",
@@ -579,7 +580,7 @@ def _make_frappe_runtime(env: _InMemorySlice2DEnv):
             return obj
         return MemDocument(copy.deepcopy(data))
 
-    def get_doc(arg1, name=None):
+    def get_doc(arg1, name=None, *, for_update=False, **kwargs):
         if isinstance(arg1, dict):
             return _wrap_ctrl_doc(arg1.get("doctype"), arg1)
         row = env.tables.get(arg1, {}).get(name)
@@ -713,7 +714,20 @@ def _make_frappe_runtime(env: _InMemorySlice2DEnv):
         q = " ".join(query.split())
         if "FROM `tabBOQ Header`" in q:
             h = env.tables["BOQ Header"].get(params[0])
-            rows = [_DictObj({"name": h["name"], "status": h.get("status")})] if h else []
+            rows = (
+                [
+                    _DictObj(
+                        {
+                            "name": h["name"],
+                            "project": h.get("project"),
+                            "status": h.get("status"),
+                            "contract_mode": h.get("contract_mode"),
+                        }
+                    )
+                ]
+                if h
+                else []
+            )
             return rows if as_dict else [(r["name"], r["status"]) for r in rows]
         if "FROM `tabBOQ Item` it" in q:
             hdr = params[0]

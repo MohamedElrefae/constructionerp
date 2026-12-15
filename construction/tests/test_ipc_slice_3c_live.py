@@ -40,9 +40,7 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                     "root_type": root_type,
                     "account_type": account_type,
                     "is_group": 0,
-                    "account_currency": frappe.db.get_value(
-                        "Company", self.company, "default_currency"
-                    ),
+                    "account_currency": frappe.db.get_value("Company", self.company, "default_currency"),
                 }
             )
             .insert(ignore_permissions=True)
@@ -98,7 +96,9 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
             contra = self._ensure_account("_Test Held Fund Opening", "Liability", equity_parent)
             if opening_created:
                 created_accounts.append(contra)
-        existing = {(row.component_type or ""): row for row in profile.get("accounts") or ()} if profile else {}
+        existing = (
+            {(row.component_type or ""): row for row in profile.get("accounts") or ()} if profile else {}
+        )
         mapping_rows = []
         for component, account in (
             ("Initial Retention", retention),
@@ -115,9 +115,7 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                     "doctype": "IPC Financial Account Profile",
                     "company": self.company,
                     "status": "Approved",
-                    "company_currency": frappe.db.get_value(
-                        "Company", self.company, "default_currency"
-                    ),
+                    "company_currency": frappe.db.get_value("Company", self.company, "default_currency"),
                     "accounts": mapping_rows,
                 }
             ).insert(ignore_permissions=True)
@@ -146,7 +144,6 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                 "profile": profile.name if profile_created else None,
             },
         }
-
 
     def _create_opening_and_pool(self, *, opening_date, amount="31000"):
         accounts = self._ensure_mapping()
@@ -267,9 +264,7 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
     def _make_release(self, ctx, *, amount, path=None, cash=None, offset=None, suffix="1"):
         users = ctx["users"]
         header = ctx["header"]
-        evidence = self._make_private_pdf(
-            attached_doctype="BOQ Header", attached_name=header.name
-        )
+        evidence = self._make_private_pdf(attached_doctype="BOQ Header", attached_name=header.name)
         frappe.set_user(users["qs_user"])
         return service.create_held_fund_release(
             pool=ctx["pool"].name,
@@ -331,9 +326,7 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                     if doc.docstatus == 1:
                         doc.flags.ignore_permissions = True
                         doc.cancel()
-                    frappe.delete_doc(
-                        "Contract Held-Fund Release", name, force=1, ignore_permissions=True
-                    )
+                    frappe.delete_doc("Contract Held-Fund Release", name, force=1, ignore_permissions=True)
 
             attempt(f"release {name}", drop_release)
 
@@ -345,14 +338,13 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                     pool = frappe.get_doc("Contract Held-Fund Pool", pool_name)
                     pool.status = "Draft Opening"
                     pool.save(ignore_permissions=True)
-                    frappe.delete_doc(
-                        "Contract Held-Fund Pool", pool_name, force=1, ignore_permissions=True
-                    )
+                    frappe.delete_doc("Contract Held-Fund Pool", pool_name, force=1, ignore_permissions=True)
 
             attempt("pool", drop_pool)
 
         opening = ctx.get("opening")
         if opening is not None and frappe.db.exists("Journal Entry", opening.name):
+
             def drop_opening(name=opening.name):
                 doc = frappe.get_doc("Journal Entry", name)
                 if doc.docstatus == 1:
@@ -376,18 +368,14 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
             if not frappe.db.exists("Contract Commercial Profile", {"customer": customer}):
                 attempt(
                     "customer",
-                    lambda: frappe.delete_doc(
-                        "Customer", customer, force=1, ignore_permissions=True
-                    ),
+                    lambda: frappe.delete_doc("Customer", customer, force=1, ignore_permissions=True),
                 )
 
         header_name = ctx["header"].name
         if frappe.db.exists("BOQ Header", header_name):
             attempt(
                 "BOQ header",
-                lambda: frappe.delete_doc(
-                    "BOQ Header", header_name, force=1, ignore_permissions=True
-                ),
+                lambda: frappe.delete_doc("BOQ Header", header_name, force=1, ignore_permissions=True),
             )
 
         if ctx.get("created_mapping_profile"):
@@ -410,6 +398,7 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
         created_accounts = set(ctx.get("created_accounts") or ())
         added_components = set(ctx["accounts"].get("added_components") or ())
         if created_accounts or added_components:
+
             def prune_mapping():
                 mapping_name = frappe.db.get_value(
                     "IPC Financial Account Profile", {"company": self.company}, "name"
@@ -439,7 +428,11 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                 )
 
         residue = {
-            "release": [r.name for r in ctx.get("releases", ()) if frappe.db.exists("Contract Held-Fund Release", r.name)],
+            "release": [
+                r.name
+                for r in ctx.get("releases", ())
+                if frappe.db.exists("Contract Held-Fund Release", r.name)
+            ],
             "pool": frappe.db.exists("Contract Held-Fund Pool", pool_name),
             "opening": bool(opening and frappe.db.exists("Journal Entry", opening.name)),
             "opening_gl": frappe.db.count("GL Entry", {"voucher_no": opening.name}) if opening else 0,

@@ -62,9 +62,7 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
                 }
             ).insert(ignore_permissions=True)
 
-        if not frappe.db.exists(
-            "User Scope Context", {"user": FINANCE_USER, "project": self.project}
-        ):
+        if not frappe.db.exists("User Scope Context", {"user": FINANCE_USER, "project": self.project}):
             frappe.get_doc(
                 {
                     "doctype": "User Scope Context",

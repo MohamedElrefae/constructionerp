@@ -28,6 +28,7 @@
     "enable_stage_plan_revisions",
     "enable_progress_measurement_ledger",
     "enable_ipc_certification",
+    "enable_project_locations",
     "global_export_menu_section",
     "enable_global_export_menu",
     "vfc_form_config_section",
@@ -191,6 +192,13 @@
       "fieldname": "enable_ipc_certification",
       "fieldtype": "Check",
       "label": "Enable IPC Certification"
+    },
+    {
+      "default": "0",
+      "description": "Enables FD-21 physical Project Location rosters, unit-level measurement scope and the scoped villa matrix. Existing aggregate processing stays unchanged while off.",
+      "fieldname": "enable_project_locations",
+      "fieldtype": "Check",
+      "label": "Enable Project Locations"
     },
     {
       "fieldname": "global_export_menu_section",

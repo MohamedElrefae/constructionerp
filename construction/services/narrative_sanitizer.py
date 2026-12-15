@@ -35,6 +35,9 @@ FIELDTYPE_TIER_MAP = {
 # Explicit non-standard narrative fields (e.g. Data fieldtypes carrying narrative codes)
 EXTRA_NARRATIVE_FIELDS = {
     ("Item", "customer_code"): 1,
+    ("Project Location", "location_code"): 1,
+    ("Project Location", "title_en"): 1,
+    ("Project Location", "title_ar"): 1,
 }
 
 # Static baseline fallback for offline / standalone test suites (27 fields across 10 doctypes)

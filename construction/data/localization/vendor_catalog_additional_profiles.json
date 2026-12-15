@@ -1,0 +1,57 @@
+{
+  "additional_reviewed_profiles": [
+    {
+      "apps": {
+        "erpnext": {
+          "commit": "316a03a7b660b672b40f23c75c920128a924669e",
+          "count": 12685,
+          "delta_sha": "95bf9a93f178f56f9fc382712f11737d6081a8170d1cca5bed42b5f6a13759af",
+          "msgid_sha": "7adc0fbe7e91b6e9ff5b1ec95f0d8cff512a6c7ceb7215829303174f3ed622a3",
+          "po_sha": "8e705db55b0cd6d2570fb5f6e267d3baceb11111e52e6b10af6e3225a674cb38"
+        },
+        "frappe": {
+          "commit": "314dec450f578db4f4cd1987b152563648b32010",
+          "count": 8021,
+          "delta_sha": "f855151416a5da83785df8af728c03c0056b4f0c34aff1bf4fee81b87bb25820",
+          "msgid_sha": "87141344e6fd29f508fd8f3d0ce167934c856d574bf16373388930b6acb9438d",
+          "po_sha": "2d697368168bfc53146ec3947495c02025f324d0afa7e7505b96314785d4ccef"
+        }
+      },
+      "delta_artifacts": {
+        "erpnext": "vendor_delta_erpnext_316a03a7_reviewed.json",
+        "frappe": "vendor_delta_frappe_314dec45_reviewed.json"
+      },
+      "id": "installed-v16-2026-12-14",
+      "inventory_files": {
+        "erpnext": "vendor_msgids_erpnext_316a03a7.txt",
+        "frappe": "vendor_msgids_frappe_314dec45.txt"
+      },
+      "review": {
+        "authority": "Technical compatibility review for the installed local vendor pair; NOT human approval and NOT an upstream-supported release claim.",
+        "basis": "Frappe 314dec450f578db4f4cd1987b152563648b32010 (v16.65.0) + ERPNext 316a03a7b660b672b40f23c75c920128a924669e (v16.63.0); git blobs verified locally and catalog deltas dispositioned by vendor-upgrade category.",
+        "catalog_delta": {
+          "erpnext": {
+            "added": 2736,
+            "changed": 2007,
+            "context_shift": 48,
+            "new_entries": 12685,
+            "old_entries": 10300,
+            "removed": 351
+          },
+          "frappe": {
+            "added": 1898,
+            "changed": 131,
+            "context_shift": 10,
+            "new_entries": 8021,
+            "old_entries": 6340,
+            "removed": 217
+          }
+        },
+        "recorded_by": "FD-21 vendor compatibility implementation sub-agent",
+        "recorded_utc": "2026-12-14T16:50:00Z"
+      }
+    }
+  ],
+  "recorded_utc": "2026-12-14T16:50:00Z",
+  "schema": "vendor-catalog-additional-profiles/v1"
+}

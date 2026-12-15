@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, getdate, nowdate
 
+from construction.services import location_measurement_rules as lm_rules
 from construction.services.boq_operational import (
     TOLERANCE,
     get_effective_planning_qty,
@@ -13,10 +14,14 @@ from construction.services.boq_operational import (
 )
 from construction.services.progress_measurement import (
     VALID_MEASUREMENT_TYPES,
+    _assert_line_baseline_current,
     _get_allowed_execution_nodes_for_user,
     _get_visible_accepted_item_total_qty,
+    _get_visible_accepted_target_decimal,
     _get_visible_accepted_target_qty,
-    compute_line_delta,
+    _has_pm_location_column,
+    _resolve_line_context,
+    compute_line_values,
     enforce_site_measurement_authority,
     get_accepted_reversals_for_line,
     is_pm_transition_guard,
@@ -35,7 +40,28 @@ class ProgressMeasurement(Document):
         """
         super().apply_fieldlevel_read_permissions()
         user = frappe.session.user
-        if user == "Administrator" or self.status != "Accepted":
+        if user == "Administrator":
+            return
+        # Restricted villa users never receive rows for hidden Project
+        # Locations (F1-R02) on any Progress Measurement response.
+        if _has_pm_location_column():
+            try:
+                from construction.services.project_location_access import visible_location_names
+
+                visible_names = visible_location_names(user, self.project, self.boq_header)
+            except Exception:
+                visible_names = set()
+            if visible_names is not None:
+                allowed = set(visible_names)
+                filtered = [
+                    line
+                    for line in (self.lines or [])
+                    if not lm_rules.normalize_location(line.get("project_location"))
+                    or lm_rules.normalize_location(line.get("project_location")) in allowed
+                ]
+                if len(filtered) != len(self.lines or []):
+                    self.lines = filtered
+        if self.status != "Accepted":
             return
 
         pm_perm_cache = {}
@@ -55,9 +81,20 @@ class ProgressMeasurement(Document):
                     user, line.boq_item, pm_perm_cache=pm_perm_cache
                 )
             if target_partial[target]:
-                fields = ["previous_accepted_qty", "resulting_cumulative_qty"]
-                # Both entry modes encode the resulting cumulative quantity.
-                if line.entry_mode in ("Cumulative", "Percent of Stage Planned"):
+                fields = [
+                    "previous_accepted_qty",
+                    "resulting_cumulative_qty",
+                    "entered_value_raw",
+                    "basis_qty_snapshot",
+                ]
+                # All cumulative target modes encode the resulting quantity.
+                if line.entry_mode in (
+                    "Cumulative",
+                    "Percent of Item Planned",
+                    "Percent of Stage Planned",
+                    "Percent of Unit Item Plan",
+                    "Percent of Unit Stage Plan",
+                ):
                     fields.append("entered_value")
                 for field in fields:
                     line.set(field, "XXXXXXXX")
@@ -129,14 +166,19 @@ class ProgressMeasurement(Document):
             row.boq_item or "",
             row.boq_structure or "",
             row.boq_item_stage or "",
+            row.get("project_location") or "",
             row.execution_node or "",
             row.uom or "",
             row.entry_mode or "",
+            row.get("entered_value_raw") or "",
+            cint(row.get("is_explicit_zero")),
             round(flt(row.entered_value), 6),
             round(flt(row.previous_accepted_qty), 6),
             round(flt(row.period_qty_delta), 6),
             round(flt(row.resulting_cumulative_qty), 6),
             round(flt(row.stage_planned_qty_snapshot), 6),
+            round(flt(row.get("basis_qty_snapshot")), 6),
+            cint(row.get("measurement_policy_version")),
             row.source_drawing_revision or "",
             row.pricing_revision_snapshot or "",
             cint(row.exceeds_approved_scope),
@@ -148,6 +190,7 @@ class ProgressMeasurement(Document):
             ""
             if row.get("percent_retention") in (None, "")
             else str(Decimal(str(row.get("percent_retention")))),
+            cint(row.get("retention_is_explicit")),
             row.get("retention_note_ref") or "",
             cint(row.get("reference_rate_is_explicit")),
             None
@@ -323,9 +366,16 @@ class ProgressMeasurement(Document):
             ref_line = None
             if self.measurement_type == "Dated Adjustment / Correction":
                 ref_line = resolve_reference_line(self, line, idx)
-                # Inherit exact (boq_item, boq_item_stage) from original Accepted line
+                # Inherit exact (boq_item, boq_item_stage, project_location) from original Accepted line
                 line.boq_item = ref_line.boq_item
                 line.boq_item_stage = (ref_line.boq_item_stage or "").strip() or None
+                if _has_pm_location_column():
+                    ref_location = (
+                        ref_line.get("project_location")
+                        if isinstance(ref_line, dict)
+                        else getattr(ref_line, "project_location", None)
+                    )
+                    line.project_location = lm_rules.normalize_location(ref_location) or None
                 line.reference_measurement_line = ref_line.name
                 if not (line.adjustment_reason or "").strip():
                     frappe.throw(
@@ -345,99 +395,47 @@ class ProgressMeasurement(Document):
                         frappe.ValidationError,
                     )
 
-            if not (line.boq_item or "").strip():
-                frappe.throw(_("Row {0}: BOQ Item is required.").format(idx), frappe.ValidationError)
-
-            item = frappe.db.get_value(
-                "BOQ Item",
-                line.boq_item,
-                [
-                    "name",
-                    "boq_header",
-                    "structure",
-                    "unit",
-                    "planned_execution_node",
-                    "last_quantity_revision",
-                ],
-                as_dict=True,
+            ctx = _resolve_line_context(
+                self,
+                line,
+                idx,
+                user=user,
+                allowed_nodes=allowed_nodes,
+                locking=False,
             )
-            if not item:
-                frappe.throw(
-                    _("Row {0}: BOQ Item '{1}' does not exist.").format(idx, line.boq_item),
-                    frappe.DoesNotExistError,
-                )
-            if item.boq_header != self.boq_header:
-                frappe.throw(
-                    _("Row {0}: BOQ Item '{1}' does not belong to BOQ Header '{2}'.").format(
-                        idx, line.boq_item, self.boq_header
-                    ),
-                    frappe.ValidationError,
-                )
-
-            stage_id = (line.boq_item_stage or "").strip() or None
-            if self.measurement_type != "Dated Adjustment / Correction":
-                has_active = item_has_active_stages(item.name)
-                if has_active and not stage_id:
-                    frappe.throw(
-                        _("Row {0}: BOQ Item '{1}' has active stages — select a BOQ Item Stage.").format(
-                            idx, item.name
-                        ),
-                        frappe.ValidationError,
-                    )
-                if not has_active and stage_id:
-                    frappe.throw(
-                        _("Row {0}: BOQ Item '{1}' is un-staged — leave BOQ Item Stage blank.").format(
-                            idx, item.name
-                        ),
-                        frappe.ValidationError,
-                    )
-
-            stage_planned = 0.0
-            exec_node = item.planned_execution_node or None
-            if stage_id:
-                st_cols = ["boq_item", "boq_header", "planned_qty", "execution_node"]
-                if frappe.db.has_column("BOQ Item Stage", "stage_plan_status"):
-                    st_cols.append("stage_plan_status")
-                st_row = frappe.db.get_value("BOQ Item Stage", stage_id, st_cols, as_dict=True)
-                if not st_row or st_row.boq_item != item.name or st_row.boq_header != self.boq_header:
-                    frappe.throw(
-                        _("Row {0}: BOQ Item Stage '{1}' does not belong to BOQ Item '{2}'.").format(
-                            idx, stage_id, item.name
-                        ),
-                        frappe.ValidationError,
-                    )
-                if (
-                    self.measurement_type != "Dated Adjustment / Correction"
-                    and (st_row.get("stage_plan_status") or "Active") == "Omitted / Closed"
-                ):
-                    frappe.throw(
-                        _("Row {0}: BOQ Item Stage '{1}' is Omitted / Closed.").format(idx, stage_id),
-                        frappe.ValidationError,
-                    )
-                stage_planned = flt(st_row.planned_qty)
-                exec_node = st_row.execution_node or None
-
-            if exec_node and allowed_nodes is not None and exec_node not in allowed_nodes:
-                frappe.throw(
-                    _("Not permitted to access Execution Location '{0}'.").format(exec_node),
-                    frappe.PermissionError,
-                )
-
-            target_key = (item.name, stage_id or "")
+            item = ctx["item"]
+            stage_id = ctx["stage_id"]
+            policy = ctx["policy"]
+            policy_mode = ctx["policy_mode"]
+            project_location = ctx["project_location"]
+            target_key = (item["name"], stage_id or "", project_location or "")
             if target_key in seen_targets:
+                target_label = stage_id or _("Direct Item")
+                if project_location:
+                    target_label = f"{target_label} / {ctx['unit_code'] or project_location}"
                 frappe.throw(
                     _("Duplicate target ({0}, {1}) in Progress Measurement.").format(
-                        item.name, stage_id or _("Direct Item")
+                        item["name"], target_label
                     ),
                     frappe.ValidationError,
                 )
             seen_targets.add(target_key)
 
-            vis_prev, is_partial = _get_visible_accepted_target_qty(
-                user, item.name, stage_id, pm_perm_cache=pm_perm_cache
+            vis_prev, is_partial = _get_visible_accepted_target_decimal(
+                user,
+                item["name"],
+                stage_id,
+                project_location=project_location or None,
+                pm_perm_cache=pm_perm_cache,
             )
             if is_partial:
-                if line.entry_mode in ("Cumulative", "Percent of Stage Planned"):
+                if line.entry_mode in (
+                    "Cumulative",
+                    "Percent of Item Planned",
+                    "Percent of Stage Planned",
+                    "Percent of Unit Item Plan",
+                    "Percent of Unit Stage Plan",
+                ):
                     frappe.throw(
                         _(
                             "Row {0}: Entry Mode '{1}' requires read access to all accepted Progress Measurements for this target."
@@ -451,18 +449,44 @@ class ProgressMeasurement(Document):
                         ).format(idx),
                         frappe.PermissionError,
                     )
-            prev_accepted = vis_prev
-            delta = compute_line_delta(
+
+            existing_prev_line = prev_lines_by_name.get(line.get("name")) if line.get("name") else None
+            if existing_prev_line is not None:
+                _assert_line_baseline_current(
+                    existing_prev_line,
+                    idx,
+                    ctx,
+                    vis_prev,
+                    compare_legacy_prior=True,
+                    entry_mode_override=line.entry_mode,
+                    measurement_type=self.measurement_type,
+                )
+
+            raw_value = getattr(line, "entered_value_raw", None)
+            if policy is not None and (raw_value is None or str(raw_value).strip() == ""):
+                raw_value = line.entered_value
+            computed = compute_line_values(
                 line.entry_mode,
                 line.entered_value,
-                prev_accepted,
-                stage_planned,
+                vis_prev,
+                ctx["stage_planned"],
                 bool(stage_id),
                 idx,
+                entered_value_raw=raw_value,
+                basis_qty=ctx["basis"],
+                policy_mode=policy_mode,
+                project_location=project_location,
+                measurement_type=self.measurement_type,
             )
+            delta_dec = computed["delta"]
+            delta = float(delta_dec)
+            prev_dec = computed["previous_accepted_qty"]
+            resulting_dec = computed["resulting_cumulative_qty"]
+            resulting = float(resulting_dec)
+            legacy_path = bool(computed.get("legacy_path"))
 
             if self.measurement_type == "Dated Adjustment / Correction":
-                if delta >= -TOLERANCE:
+                if delta_dec >= lm_rules.ZERO:
                     frappe.throw(
                         _(
                             "Row {0}: Dated Adjustment / Correction must have a negative quantity delta."
@@ -471,47 +495,116 @@ class ProgressMeasurement(Document):
                     )
                 already_rev = get_accepted_reversals_for_line(ref_line.name)
                 pending_rev = reversal_by_ref_line.get(ref_line.name, 0.0)
-                if already_rev + pending_rev + abs(delta) > flt(ref_line.period_qty_delta) + TOLERANCE:
-                    remaining = max(0.0, flt(ref_line.period_qty_delta) - already_rev - pending_rev)
-                    frappe.throw(
-                        _(
-                            "Row {0}: Cumulative reversals ({1}) exceed the remaining quantity ({2}) of referenced line '{3}'."
-                        ).format(idx, already_rev + pending_rev + abs(delta), remaining, ref_line.name),
-                        frappe.ValidationError,
-                    )
+                if legacy_path:
+                    if already_rev + pending_rev + abs(delta) > flt(ref_line.period_qty_delta) + TOLERANCE:
+                        remaining = max(0.0, flt(ref_line.period_qty_delta) - already_rev - pending_rev)
+                        frappe.throw(
+                            _(
+                                "Row {0}: Cumulative reversals ({1}) exceed the remaining quantity ({2}) of referenced line '{3}'."
+                            ).format(
+                                idx,
+                                already_rev + pending_rev + abs(delta),
+                                remaining,
+                                ref_line.name,
+                            ),
+                            frappe.ValidationError,
+                        )
+                else:
+                    try:
+                        original = lm_rules.database_decimal(
+                            ref_line.period_qty_delta, "Referenced line quantity"
+                        )
+                        already_dec = lm_rules.database_decimal(already_rev, "Accepted reversals")
+                        pending_dec = lm_rules.database_decimal(pending_rev, "Pending reversals")
+                        new_abs = abs(delta_dec)
+                        total_reversed = (already_dec + pending_dec + new_abs).quantize(lm_rules.TWO_PLACES)
+                        if total_reversed > original:
+                            remaining = max(
+                                lm_rules.ZERO,
+                                (original - already_dec - pending_dec).quantize(lm_rules.TWO_PLACES),
+                            )
+                            frappe.throw(
+                                _(
+                                    "Row {0}: Cumulative reversals ({1}) exceed the remaining quantity ({2}) of referenced line '{3}'."
+                                ).format(
+                                    idx,
+                                    lm_rules.format_2dp(total_reversed),
+                                    lm_rules.format_2dp(remaining),
+                                    ref_line.name,
+                                ),
+                                frappe.ValidationError,
+                            )
+                    except lm_rules.MeasurementRuleError as exc:
+                        frappe.throw(_("Row {0}: {1}").format(idx, exc.message), frappe.ValidationError)
                 reversal_by_ref_line[ref_line.name] = pending_rev + abs(delta)
             else:
-                if delta <= TOLERANCE:
+                if legacy_path:
+                    if delta <= TOLERANCE:
+                        frappe.throw(
+                            _("Row {0}: Period quantity delta must be positive for '{1}'.").format(
+                                idx, self.measurement_type
+                            ),
+                            frappe.ValidationError,
+                        )
+                elif policy_mode != lm_rules.EVIDENCE_ONLY and line.entry_mode == "Incremental":
+                    if delta_dec <= lm_rules.ZERO:
+                        frappe.throw(
+                            _("Row {0}: Period quantity delta must be positive for '{1}'.").format(
+                                idx, self.measurement_type
+                            ),
+                            frappe.ValidationError,
+                        )
+
+            if legacy_path:
+                if resulting < -TOLERANCE:
                     frappe.throw(
-                        _("Row {0}: Period quantity delta must be positive for '{1}'.").format(
-                            idx, self.measurement_type
+                        _("Row {0}: Resulting cumulative quantity ({1}) cannot be negative.").format(
+                            idx, resulting
                         ),
                         frappe.ValidationError,
                     )
-
-            resulting = prev_accepted + delta
-            if resulting < -TOLERANCE:
+                if abs(resulting) <= TOLERANCE:
+                    resulting = 0.0
+            elif resulting_dec < lm_rules.ZERO:
                 frappe.throw(
                     _("Row {0}: Resulting cumulative quantity ({1}) cannot be negative.").format(
-                        idx, resulting
+                        idx, lm_rules.format_2dp(resulting_dec)
                     ),
                     frappe.ValidationError,
                 )
-            if abs(resulting) <= TOLERANCE:
-                resulting = 0.0
 
-            scope_rev = get_latest_effective_scope_revision(item.name)
-            line.boq_structure = item.structure
-            line.uom = item.unit
-            line.execution_node = exec_node
-            line.stage_planned_qty_snapshot = stage_planned
+            scope_rev = get_latest_effective_scope_revision(item["name"])
+            line.boq_structure = item.get("structure")
+            line.uom = item.get("unit")
+            line.execution_node = ctx["exec_node"]
+            line.stage_planned_qty_snapshot = ctx["stage_planned"]
+            line.basis_qty_snapshot = float(ctx["basis"] or lm_rules.ZERO)
+            line.measurement_policy_version = cint(policy.get("policy_version")) if policy else 0
+            line.project_location = project_location or None
+            if project_location and ctx["unit_code"]:
+                line.location_ref = ctx["unit_code"]
             line.source_drawing_revision = scope_rev.name if scope_rev else None
-            line.pricing_revision_snapshot = item.last_quantity_revision or None
-            line.previous_accepted_qty = prev_accepted
-            line.period_qty_delta = delta
-            line.resulting_cumulative_qty = resulting
+            line.pricing_revision_snapshot = item.get("last_quantity_revision") or None
+            if not legacy_path:
+                line.entered_value_raw = computed["raw"]
+                line.entered_value = float(computed["raw_decimal"])
+                line.is_explicit_zero = 1 if computed["is_explicit_zero"] else 0
+                line.previous_accepted_qty = float(prev_dec)
+                line.period_qty_delta = float(delta_dec)
+                line.resulting_cumulative_qty = float(resulting_dec)
+            else:
+                if computed["raw"]:
+                    line.entered_value_raw = computed["raw"]
+                line.is_explicit_zero = 1 if computed["is_explicit_zero"] else 0
+                line.previous_accepted_qty = float(prev_dec)
+                line.period_qty_delta = delta
+                line.resulting_cumulative_qty = resulting
 
             raw_ret = line.get("percent_retention")
+            prev_line = prev_lines_by_name.get(line.get("name")) if line.get("name") else None
+            prev_ret_explicit = cint(prev_line.get("retention_is_explicit")) if prev_line is not None else 0
+            incoming_ret_flag = cint(line.get("retention_is_explicit"))
+            ret_dec = None
             if raw_ret is not None and raw_ret != "":
                 try:
                     ret_dec = Decimal(str(raw_ret))
@@ -525,8 +618,17 @@ class ProgressMeasurement(Document):
                         _("Row {0}: Progress Deduction % must be between 0 and 100.").format(idx),
                         frappe.ValidationError,
                     )
+            if raw_ret is None or raw_ret == "" or ret_dec is None:
+                line.retention_is_explicit = 0
+            elif prev_line is None:
+                line.retention_is_explicit = 1
+            elif prev_ret_explicit == 1 or incoming_ret_flag == 1:
+                line.retention_is_explicit = 1
+            elif ret_dec != Decimal("0"):
+                line.retention_is_explicit = 1
+            else:
+                line.retention_is_explicit = 0
 
-            prev_line = prev_lines_by_name.get(line.get("name")) if line.get("name") else None
             prev_explicit = cint(prev_line.get("reference_rate_is_explicit")) if prev_line is not None else 0
             explicit_flag = cint(line.get("reference_rate_is_explicit"))
             raw_rate = line.get("reference_rate")
@@ -556,7 +658,7 @@ class ProgressMeasurement(Document):
                 else:
                     line.reference_rate_is_explicit = 1 if explicit_flag else 0
 
-            delta_by_item[item.name] = delta_by_item.get(item.name, 0.0) + delta
+            delta_by_item[item["name"]] = delta_by_item.get(item["name"], 0.0) + delta
 
         # Preview whole-item over-scope exposure using caller-visible accepted work
         item_exposure = {}

@@ -87,9 +87,7 @@ _RELEASE_GUARD: ContextVar[str | None] = ContextVar("held_fund_release_guard", d
 _RELEASE_SETTLEMENT_GUARD: ContextVar[str | None] = ContextVar(
     "held_fund_release_settlement_guard", default=None
 )
-_RELEASE_REVERSAL_GUARD: ContextVar[str | None] = ContextVar(
-    "held_fund_release_reversal_guard", default=None
-)
+_RELEASE_REVERSAL_GUARD: ContextVar[str | None] = ContextVar("held_fund_release_reversal_guard", default=None)
 
 
 @contextmanager
@@ -226,7 +224,6 @@ def _lock_pool(pool_name: str):
     return pool
 
 
-
 def _lock_release_after_pool(release_name: str):
     """Lock a release only after its pool, using current reads in a deterministic order.
 
@@ -248,11 +245,8 @@ def _lock_release_after_pool(release_name: str):
     release = frappe.get_doc(RELEASE_DOCTYPE, release_name, for_update=True)
     _normalize_release_money(release)
     if release.pool != pool.name:
-        frappe.throw(
-            _("The release pool changed concurrently. Retry the operation."), frappe.ValidationError
-        )
+        frappe.throw(_("The release pool changed concurrently. Retry the operation."), frappe.ValidationError)
     return pool, release
-
 
 
 def _enforce_pool_scope(pool) -> None:
@@ -303,9 +297,7 @@ def _assert_pool_account(account: str, company: str, company_currency: str) -> d
         frappe.throw(_("Pool receivable account '{0}' cannot be a bank/cash account.").format(account))
     root_type = frappe.db.get_value("Account", account, "root_type")
     if root_type != "Asset":
-        frappe.throw(
-            _("Pool receivable account '{0}' must be an Asset account.").format(account)
-        )
+        frappe.throw(_("Pool receivable account '{0}' must be an Asset account.").format(account))
     if _account_currency(snapshot) not in ("", company_currency):
         frappe.throw(
             _(
@@ -327,7 +319,6 @@ def _project_cost_center(profile) -> str:
     if not profile.get("project"):
         return ""
     return (frappe.db.get_value("Project", profile.project, "cost_center") or "").strip()
-
 
 
 def _assert_bank_account(account: str, company: str, company_currency: str) -> dict:
@@ -404,10 +395,7 @@ def _resolve_pool_account(profile, rule, company_currency: str) -> tuple[str, st
     return mapped, cost_center
 
 
-
-def _assert_offset_account(
-    account: str, profile_name: str, company: str, company_currency: str
-) -> None:
+def _assert_offset_account(account: str, profile_name: str, company: str, company_currency: str) -> None:
     allowed = set()
     for component in DEFAULT_OFFSET_COMPONENTS:
         try:
@@ -426,7 +414,9 @@ def _assert_offset_account(
     if not snapshot or (snapshot.get("company") or "") != company or cint(snapshot.get("is_group")):
         frappe.throw(_("Offset account '{0}' is not a valid company account.").format(account))
     if (snapshot.get("account_type") or "") in ("Bank", "Cash", "Receivable", "Payable"):
-        frappe.throw(_("Offset account '{0}' cannot be a bank, cash, receivable or payable account.").format(account))
+        frappe.throw(
+            _("Offset account '{0}' cannot be a bank, cash, receivable or payable account.").format(account)
+        )
     if _account_currency(snapshot) not in ("", company_currency):
         frappe.throw(_("Offset account '{0}' must use the company currency.").format(account))
 
@@ -478,7 +468,6 @@ def _gl_rows(pool, as_of_date: str | None = None, *, current: bool = False) -> l
     return runner(query, values, as_dict=True)
 
 
-
 def _gl_delta(row) -> Decimal:
     return to_decimal(row.get("debit")) - to_decimal(row.get("credit"))
 
@@ -505,7 +494,9 @@ def _booking_invoice(si, pool) -> tuple[str, str]:
         raise hf.HeldFundError("booking_invoice", "Booking invoice currency does not match the pool.")
     summaries = list(si.get("ipc_summary") or ())
     if len(summaries) != 1:
-        raise hf.HeldFundError("booking_invoice", "Booking invoice does not carry exactly one IPC summary row.")
+        raise hf.HeldFundError(
+            "booking_invoice", "Booking invoice does not carry exactly one IPC summary row."
+        )
     srow = summaries[0]
     source_type = (srow.get("source_certificate_type") or "").strip()
     target_name = (srow.get("ipc_contract_certificate") or srow.get("ipc_calculation") or "").strip()
@@ -546,7 +537,9 @@ def _invoice_component_caps(invoice: str, pool) -> dict:
     si = frappe.get_doc("Sales Invoice", invoice)
     source_type, target_name = _booking_invoice(si, pool)
     target = frappe.get_doc(source_type, target_name)
-    precision = cint(frappe.db.get_value("Contract Commercial Profile", pool.commercial_profile, "rounding_precision") or 2)
+    precision = cint(
+        frappe.db.get_value("Contract Commercial Profile", pool.commercial_profile, "rounding_precision") or 2
+    )
     return _component_caps(target, precision)
 
 
@@ -697,9 +690,9 @@ def _pe_booking(invoice_hint, component_hint, detail, pool, *, precision=2, curr
     caps = _invoice_component_caps(invoice, pool)
     resolved_component = (component or component_hint or "").strip()
     if not resolved_component:
-        resolved_component = _only_settlement_component(
-            frappe.get_doc(*_booking_target(invoice, pool)), precision
-        ) or ""
+        resolved_component = (
+            _only_settlement_component(frappe.get_doc(*_booking_target(invoice, pool)), precision) or ""
+        )
     if resolved_component != pool.summary_bucket:
         raise hf.HeldFundError("booking_voucher", "Deduction component does not match this pool.")
     if pool.summary_bucket not in caps:
@@ -714,14 +707,13 @@ def _pe_booking(invoice_hint, component_hint, detail, pool, *, precision=2, curr
         rule_code or pool.rule_code,
         exclude_voucher=("Payment Entry", pe.name),
     )
-    _assert_booked_component(
-        target, pool, amount, rule_code, precision, posted_before=posted
-    )
+    _assert_booked_component(target, pool, amount, rule_code, precision, posted_before=posted)
     state = _posted_invoice_state(invoice, pool.company, current=current)
     pair = ("Payment Entry", pe.name)
     if pair not in state.get("active_positive_pairs", set()):
         raise hf.HeldFundError(
-            "booking_voucher", "Payment Entry has no active positive posted Payment Ledger allocation for this invoice."
+            "booking_voucher",
+            "Payment Entry has no active positive posted Payment Ledger allocation for this invoice.",
         )
     return amount
 
@@ -745,7 +737,9 @@ def _je_booking(invoice_hint, component_hint, detail, pool, *, precision=2, curr
             account_row = row
             break
     if account_row is None:
-        matches = [row for row in (je.get("accounts") or ()) if (row.get("account") or "") == pool.receivable_account]
+        matches = [
+            row for row in (je.get("accounts") or ()) if (row.get("account") or "") == pool.receivable_account
+        ]
         if len(matches) == 1:
             account_row = matches[0]
     if account_row is None:
@@ -765,9 +759,9 @@ def _je_booking(invoice_hint, component_hint, detail, pool, *, precision=2, curr
     caps = _invoice_component_caps(invoice, pool)
     resolved_component = (component or component_hint or "").strip()
     if not resolved_component:
-        resolved_component = _only_settlement_component(
-            frappe.get_doc(*_booking_target(invoice, pool)), precision
-        ) or ""
+        resolved_component = (
+            _only_settlement_component(frappe.get_doc(*_booking_target(invoice, pool)), precision) or ""
+        )
     if resolved_component != pool.summary_bucket:
         raise hf.HeldFundError("booking_voucher", "Journal Entry component does not match this pool.")
     if pool.summary_bucket not in caps:
@@ -784,17 +778,15 @@ def _je_booking(invoice_hint, component_hint, detail, pool, *, precision=2, curr
         rule_code or pool.rule_code,
         exclude_voucher=("Journal Entry", je.name),
     )
-    _assert_booked_component(
-        target, pool, amount, rule_code, precision, posted_before=posted
-    )
+    _assert_booked_component(target, pool, amount, rule_code, precision, posted_before=posted)
     state = _posted_invoice_state(invoice, pool.company, current=current)
     pair = ("Journal Entry", je.name)
     if pair not in state.get("active_positive_pairs", set()):
         raise hf.HeldFundError(
-            "booking_voucher", "Journal Entry has no active positive posted Payment Ledger allocation for this invoice."
+            "booking_voucher",
+            "Journal Entry has no active positive posted Payment Ledger allocation for this invoice.",
         )
     return amount
-
 
 
 def _release_settlement_index(
@@ -813,11 +805,13 @@ def _release_settlement_index(
     rows = runner(query, names, as_dict=True)
     index = {}
     for row in rows or ():
-        key = ((row.get("settlement_voucher_type") or "").strip(), (row.get("settlement_voucher_no") or "").strip())
+        key = (
+            (row.get("settlement_voucher_type") or "").strip(),
+            (row.get("settlement_voucher_no") or "").strip(),
+        )
         if key[0] and key[1]:
             index[key] = row
     return index
-
 
 
 def _bucket_sibling_count(pool) -> int:
@@ -854,8 +848,7 @@ def _pe_deduction_row_for_gl(pe, detail):
     rows = [
         row
         for row in (pe.get("deductions") or ())
-        if not cint(row.get("is_exchange_gain_loss"))
-        and to_decimal(row.get("amount")) != ZERO
+        if not cint(row.get("is_exchange_gain_loss")) and to_decimal(row.get("amount")) != ZERO
     ]
     if target_name:
         for row in rows:
@@ -866,21 +859,21 @@ def _pe_deduction_row_for_gl(pe, detail):
         return None
     if len(matches) == 1:
         return matches[0]
-    accounts = sorted({(row.get("account") or "").strip() for row in rows if row.get("account")})
+    accounts = {(row.get("account") or "").strip() for row in rows if row.get("account")}
     if not accounts:
         return None
-    placeholders = ", ".join(["%s"] * len(accounts))
     gl_rows = frappe.db.sql(
-        f"""
+        """
         SELECT name, account, debit, credit
         FROM `tabGL Entry`
         WHERE voucher_type = 'Payment Entry' AND voucher_no = %s
-          AND is_cancelled = 0 AND account IN ({placeholders})
+          AND is_cancelled = 0
         ORDER BY creation ASC, name ASC
         """,
-        (pe.get("name"), *accounts),
+        (pe.get("name"),),
         as_dict=True,
     )
+    gl_rows = [gl_row for gl_row in (gl_rows or ()) if (gl_row.get("account") or "").strip() in accounts]
     used = set()
     for row in rows:
         account = (row.get("account") or "").strip()
@@ -970,7 +963,6 @@ def _classify_gl_row(pool, row, index: dict, precision: int, *, current: bool = 
     return "unclassified", ZERO
 
 
-
 def _active_reservations(pool, *, lock_releases: bool = False, current: bool = False) -> Decimal:
     suffix = " FOR UPDATE" if current else ""
     query = f"""
@@ -998,8 +990,6 @@ def _active_reservations(pool, *, lock_releases: bool = False, current: bool = F
     return total
 
 
-
-
 def _latest_certified_cumulative(pool) -> Decimal:
     profile = frappe.get_doc("Contract Commercial Profile", pool.commercial_profile)
     chain = _approved_chain(profile)
@@ -1021,7 +1011,6 @@ def _latest_certified_cumulative(pool) -> Decimal:
     return ZERO
 
 
-
 def _stream_row_owner(stream, row, index):
     voucher_type = (row.get("voucher_type") or "").strip()
     voucher_no = (row.get("voucher_no") or "").strip()
@@ -1035,15 +1024,11 @@ def _stream_row_owner(stream, row, index):
         detail = _booking_detail_text(voucher_type, row)
         rule_code = _parse_rule_token(detail)
         if rule_code:
-            matches = [
-                item for item in stream if (item.rule_code or "").strip() == rule_code
-            ]
+            matches = [item for item in stream if (item.rule_code or "").strip() == rule_code]
             return matches[0] if len(matches) == 1 else None
         _invoice, component = _parse_allocation_token(detail)
         if component:
-            matches = [
-                item for item in stream if (item.summary_bucket or "").strip() == component
-            ]
+            matches = [item for item in stream if (item.summary_bucket or "").strip() == component]
             return matches[0] if len(matches) == 1 else None
         # Safe single-pool legacy fallback: the component token is unambiguous only when
         # one pool owns the stream.
@@ -1108,9 +1093,7 @@ def _compute_pool_ledger(
     stream_expected = stream_opening + total_booked - total_settled
     difference = stream_expected - gl_balance
     if unclassified and strict:
-        names = ", ".join(
-            f"{row.get('voucher_type')} {row.get('voucher_no')}" for row in unclassified[:5]
-        )
+        names = ", ".join(f"{row.get('voucher_type')} {row.get('voucher_no')}" for row in unclassified[:5])
         raise hf.HeldFundError(
             "unclassified_gl",
             f"Unclassified held-fund GL row(s) require Finance reconciliation: {names}.",
@@ -1156,7 +1139,6 @@ def _compute_pool_ledger(
         "unclassified_rows": unclassified,
         "precision": precision,
     }
-
 
 
 def _stamp_pool_ledger(pool, ledger: dict, user: str) -> None:
@@ -1344,9 +1326,7 @@ def create_held_fund_pools(
             )
         # Include the rule code so two releasable rules that share a deduction type
         # still map to distinct pools; the pair is stable across schedule revisions.
-        pool_code = (
-            f"{(rule.get('deduction_type') or '').strip() or rule['rule_code']}-{rule['rule_code']}"
-        )
+        pool_code = f"{(rule.get('deduction_type') or '').strip() or rule['rule_code']}-{rule['rule_code']}"
         pool_key = hf.canonical_pool_key(
             company=profile.company,
             project=profile.project,
@@ -1514,7 +1494,6 @@ def _assert_pool_stream_scope(profile, account: str, cost_center: str, *, cutove
             )
 
 
-
 def verify_held_fund_pool(pool_name: str, *, opening_evidence: str | None = None):
     """Finance verifies a Draft Opening pool after reconciling its GL opening."""
     user = _current_user()
@@ -1586,7 +1565,11 @@ def get_held_fund_pool_ledger(pool_name: str, *, as_of_date: str | None = None):
         "pool": pool.name,
         "pool_key": pool.pool_key,
         "status": pool.status,
-        **{key: dec_str(value) if isinstance(value, Decimal) else value for key, value in ledger.items() if key != "unclassified_rows"},
+        **{
+            key: dec_str(value) if isinstance(value, Decimal) else value
+            for key, value in ledger.items()
+            if key != "unclassified_rows"
+        },
         "unclassified_vouchers": [
             {
                 "voucher_type": row.get("voucher_type"),
@@ -1625,9 +1608,7 @@ def _release_hash_payload(release) -> dict:
     }
     if (release.settlement_path or "") == hf.PATH_LG:
         payload["retention_guarantee"] = release.retention_guarantee
-        payload["lg_cover_reserved_amount"] = dec_str(
-            to_decimal(release.lg_cover_reserved_amount)
-        )
+        payload["lg_cover_reserved_amount"] = dec_str(to_decimal(release.lg_cover_reserved_amount))
     return payload
 
 
@@ -1653,9 +1634,7 @@ def _assert_release_lg_cover(release, pool, *, lock_guarantee: bool = False):
         frappe.throw(_("A cash release against a retention LG requires the guarantee link."))
     if not frappe.db.exists("Contract Bank Guarantee", guarantee_name):
         frappe.throw(_("Retention guarantee '{0}' does not exist.").format(guarantee_name))
-    lg = frappe.get_doc(
-        "Contract Bank Guarantee", guarantee_name, for_update=bool(lock_guarantee)
-    )
+    lg = frappe.get_doc("Contract Bank Guarantee", guarantee_name, for_update=bool(lock_guarantee))
     if (lg.company or "") != pool.company:
         frappe.throw(_("The retention guarantee belongs to another company."))
     if (lg.customer or "") != pool.customer:
@@ -1668,9 +1647,7 @@ def _assert_release_lg_cover(release, pool, *, lock_guarantee: bool = False):
         frappe.throw(_("The retention guarantee belongs to another project."))
     release_date = str(release.posting_date or release.eligibility_date or "")[:10]
     own_reservation = (
-        to_decimal(release.lg_cover_reserved_amount)
-        if int(release.lg_cover_reserved or 0)
-        else ZERO
+        to_decimal(release.lg_cover_reserved_amount) if int(release.lg_cover_reserved or 0) else ZERO
     )
     outstanding_reserved = to_decimal(lg.reserved_cover_amount) - own_reservation
     if outstanding_reserved < ZERO:
@@ -1870,7 +1847,9 @@ def validate_release_document(release, *, is_new: bool, for_finance: bool = Fals
         if not guard:
             previous = release.get_doc_before_save() if hasattr(release, "get_doc_before_save") else None
             if previous is not None and (previous.get("status") or "") != release.status:
-                frappe.throw(_("Release status changes require the governed workflow."), frappe.PermissionError)
+                frappe.throw(
+                    _("Release status changes require the governed workflow."), frappe.PermissionError
+                )
     _hydrate_release_from_pool(release)
     _validate_identity_and_evidence(release, require_evidence=for_finance)
     fingerprint = hf.release_operation_fingerprint(
@@ -1949,12 +1928,12 @@ def approve_held_fund_release(release_name: str):
         )
     if (release.finance_verified_by or "") == user:
         frappe.throw(
-            _("Segregation of Duties violation: the Finance verifier cannot commercially approve the release."),
+            _(
+                "Segregation of Duties violation: the Finance verifier cannot commercially approve the release."
+            ),
             frappe.PermissionError,
         )
-    expected_finance = _finance_verification_hash(
-        release, verified_on=str(release.finance_verified_on or "")
-    )
+    expected_finance = _finance_verification_hash(release, verified_on=str(release.finance_verified_on or ""))
     if release.finance_verification_hash != expected_finance:
         frappe.throw(_("The Finance verification hash no longer verifies; re-verify the release."))
     _validate_identity_and_evidence(release, require_evidence=True)
@@ -2139,16 +2118,12 @@ def settle_held_fund_release(
             _("The settlement offset account differs from the approved release account."),
             frappe.ValidationError,
         )
-    settled_retry = bool(
-        release.settlement_state == hf.SETTLEMENT_SETTLED and release.settlement_voucher_no
-    )
+    settled_retry = bool(release.settlement_state == hf.SETTLEMENT_SETTLED and release.settlement_voucher_no)
     identity = {
         "release": release,
         "pool": pool,
         "posting_date": str(
-            posting_date
-            or (release.settlement_posting_date if settled_retry else release.posting_date)
-            or ""
+            posting_date or (release.settlement_posting_date if settled_retry else release.posting_date) or ""
         )[:10],
         "bank_account": bank_account or release.bank_account,
         "offset_expense_account": offset_expense_account or release.offset_expense_account,
@@ -2165,9 +2140,7 @@ def settle_held_fund_release(
         posting_date=identity["posting_date"],
     )
     if release.settlement_state == hf.SETTLEMENT_SETTLED and release.settlement_voucher_no:
-        stored_request = (release.settlement_request_hash or "").strip() or (
-            release.settlement_hash or ""
-        )
+        stored_request = (release.settlement_request_hash or "").strip() or (release.settlement_hash or "")
         if stored_request != fingerprint:
             frappe.throw(
                 _("The release is already settled with a different settlement identity."),
@@ -2180,9 +2153,7 @@ def settle_held_fund_release(
     _assert_pool_opening_integrity(pool)
     if release.settlement_voucher_no and release.settlement_state == hf.SETTLEMENT_NOT_SETTLED:
         frappe.throw(_("The release already has a settlement voucher."))
-    reopened = bool(
-        release.settlement_voucher_no and release.settlement_state == hf.SETTLEMENT_REVERSED
-    )
+    reopened = bool(release.settlement_voucher_no and release.settlement_state == hf.SETTLEMENT_REVERSED)
     _assert_approval_hash(release)
     _assert_reservation_matches(release)
     _validate_identity_and_evidence(release, require_evidence=True)
@@ -2252,8 +2223,12 @@ def cancel_held_fund_release(release_name: str, *, reason: str = ""):
     if release.settlement_state == hf.SETTLEMENT_SETTLED:
         frappe.throw(_("Reverse the posted settlement voucher before cancelling the approval."))
     if release.status in (hf.STATUS_DRAFT, hf.STATUS_PENDING_FINANCE):
-        if (release.prepared_by or "") != user and not _has_explicit_role(user, COMMERCIAL_APPROVER_ROLES | FINANCE_VERIFIER_ROLES):
-            frappe.throw(_("Only the preparer or Finance can cancel this Draft release."), frappe.PermissionError)
+        if (release.prepared_by or "") != user and not _has_explicit_role(
+            user, COMMERCIAL_APPROVER_ROLES | FINANCE_VERIFIER_ROLES
+        ):
+            frappe.throw(
+                _("Only the preparer or Finance can cancel this Draft release."), frappe.PermissionError
+            )
     else:
         _require_role(user, COMMERCIAL_APPROVER_ROLES | FINANCE_VERIFIER_ROLES, "cancel a held-fund release")
         if (release.prepared_by or "") == user and release.status == hf.STATUS_APPROVED:
@@ -2319,9 +2294,8 @@ def validate_held_fund_journal_entry(doc, method=None):
     _validate_identity_and_evidence(release, require_evidence=True)
     if release.settlement_state == hf.SETTLEMENT_NOT_SETTLED and release.settlement_voucher_no:
         frappe.throw(_("The release already has a settlement voucher."))
-    if (
-        release.settlement_state == hf.SETTLEMENT_SETTLED
-        and (release.settlement_voucher_no or "") != (doc.get("name") or "")
+    if release.settlement_state == hf.SETTLEMENT_SETTLED and (release.settlement_voucher_no or "") != (
+        doc.get("name") or ""
     ):
         frappe.throw(_("The release already has a different settlement voucher."))
     if (doc.get("company") or "") != pool.company:
@@ -2420,7 +2394,6 @@ def validate_held_fund_journal_entry(doc, method=None):
     return identity
 
 
-
 def before_cancel_held_fund_journal_entry(doc, method=None):
     release_name = _find_release_token(doc)
     if not release_name:
@@ -2428,9 +2401,8 @@ def before_cancel_held_fund_journal_entry(doc, method=None):
     user = _current_user()
     _require_finance(user, "cancel a held-fund settlement Journal Entry")
     _pool, release = _lock_release_after_pool(release_name)
-    if (
-        release.settlement_state != hf.SETTLEMENT_SETTLED
-        or (release.settlement_voucher_no or "") != (doc.get("name") or "")
+    if release.settlement_state != hf.SETTLEMENT_SETTLED or (release.settlement_voucher_no or "") != (
+        doc.get("name") or ""
     ):
         frappe.throw(_("The Journal Entry does not match the release's settled voucher."))
     _assert_approval_hash(release)
@@ -2518,9 +2490,7 @@ def _guard_booking_removal(company: str, doctype: str, voucher_no: str, accounts
     for row in candidates or ():
         pool = _lock_pool(row.get("name"))
         precision = cint(
-            frappe.db.get_value(
-                "Contract Commercial Profile", pool.commercial_profile, "rounding_precision"
-            )
+            frappe.db.get_value("Contract Commercial Profile", pool.commercial_profile, "rounding_precision")
             or 2
         )
         booked = _voucher_booked_on_pool(pool, doctype, voucher_no)
@@ -2549,7 +2519,6 @@ def _guard_booking_removal(company: str, doctype: str, voucher_no: str, accounts
                 ),
                 frappe.ValidationError,
             )
-
 
 
 def _voucher_booked_on_pool(pool, voucher_type: str, voucher_no: str) -> Decimal:
@@ -2607,9 +2576,6 @@ def _voucher_booked_on_pool(pool, voucher_type: str, voucher_no: str) -> Decimal
     return total
 
 
-
-
-
 def on_cancel_held_fund_journal_entry(doc, method=None):
     release_name = _find_release_token(doc)
     if not release_name:
@@ -2623,9 +2589,8 @@ def on_cancel_held_fund_journal_entry(doc, method=None):
     doc.ignore_linked_doctypes = ignored
     user = _current_user()
     pool, release = _lock_release_after_pool(release_name)
-    if (
-        release.settlement_state != hf.SETTLEMENT_SETTLED
-        or (release.settlement_voucher_no or "") != (doc.get("name") or "")
+    if release.settlement_state != hf.SETTLEMENT_SETTLED or (release.settlement_voucher_no or "") != (
+        doc.get("name") or ""
     ):
         frappe.throw(_("The cancelled Journal Entry does not match the settled release."))
     _assert_approval_hash(release)

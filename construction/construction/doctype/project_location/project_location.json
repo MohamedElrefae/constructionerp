@@ -1,0 +1,324 @@
+{
+ "actions": [],
+ "allow_import": 0,
+ "allow_rename": 0,
+ "autoname": "PLOC-.#####",
+ "creation": "2026-12-14 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_identity",
+  "project",
+  "company",
+  "cost_center",
+  "boq_header",
+  "location_code",
+  "normalized_location_code",
+  "cb_identity",
+  "actual_villa_no",
+  "plot_no",
+  "zone",
+  "status",
+  "effective_from",
+  "effective_to",
+  "is_referenced",
+  "sb_labels",
+  "title_en",
+  "title_ar",
+  "sb_governance",
+  "identity_version",
+  "last_identity_change_by",
+  "last_identity_change_on",
+  "last_identity_change_reason",
+  "cb_governance",
+  "last_label_change_by",
+  "last_label_change_on",
+  "deactivated_by",
+  "deactivated_on",
+  "deactivation_reason"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_identity",
+   "fieldtype": "Section Break",
+   "label": "Unit Identity"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_standard_filter": 0,
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "fetch_from": "project.company",
+   "in_standard_filter": 0,
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "fetch_from": "project.cost_center",
+   "in_standard_filter": 0,
+   "label": "Cost Center",
+   "options": "Cost Center",
+   "read_only": 1
+  },
+  {
+   "fieldname": "boq_header",
+   "fieldtype": "Link",
+   "in_standard_filter": 0,
+   "label": "BOQ Header",
+   "options": "BOQ Header",
+   "reqd": 1
+  },
+  {
+   "fieldname": "location_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Location Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "normalized_location_code",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Normalized Location Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_identity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_villa_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Actual Villa No"
+  },
+  {
+   "fieldname": "plot_no",
+   "fieldtype": "Data",
+   "label": "Plot No"
+  },
+  {
+   "fieldname": "zone",
+   "fieldtype": "Data",
+   "label": "Zone"
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Active\nInactive"
+  },
+  {
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From"
+  },
+  {
+   "fieldname": "effective_to",
+   "fieldtype": "Date",
+   "label": "Effective To"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_referenced",
+   "fieldtype": "Check",
+   "label": "Is Referenced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_labels",
+   "fieldtype": "Section Break",
+   "label": "Bilingual Labels"
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title En",
+   "reqd": 1
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title Ar",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_governance",
+   "fieldtype": "Section Break",
+   "label": "Identity Governance"
+  },
+  {
+   "default": "1",
+   "fieldname": "identity_version",
+   "fieldtype": "Int",
+   "label": "Identity Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_identity_change_by",
+   "fieldtype": "Link",
+   "label": "Last Identity Change By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_identity_change_on",
+   "fieldtype": "Datetime",
+   "label": "Last Identity Change On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_identity_change_reason",
+   "fieldtype": "Small Text",
+   "label": "Last Identity Change Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_governance",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_label_change_by",
+   "fieldtype": "Link",
+   "label": "Last Label Change By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_label_change_on",
+   "fieldtype": "Datetime",
+   "label": "Last Label Change On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deactivated_by",
+   "fieldtype": "Link",
+   "label": "Deactivated By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deactivated_on",
+   "fieldtype": "Datetime",
+   "label": "Deactivated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deactivation_reason",
+   "fieldtype": "Small Text",
+   "label": "Deactivation Reason",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-14 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "construction",
+ "name": "Project Location",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Construction Owner",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Project Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Site Engineer"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "QS Engineer"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Contracts Manager"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accountant"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager"
+  },
+  {
+   "read": 1,
+   "role": "Read-Only"
+  }
+ ],
+ "quick_entry": 0,
+ "search_fields": "location_code,actual_villa_no,plot_no,title_en,title_ar",
+ "sort_field": "location_code",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "title_en",
+ "track_changes": 1
+}

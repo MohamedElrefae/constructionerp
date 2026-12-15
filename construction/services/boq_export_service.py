@@ -1,3 +1,4 @@
+import io
 import math
 import os
 from typing import Any, Dict, List, Optional
@@ -68,6 +69,45 @@ class BOQExportService:
         "Version": "الإصدار",
         "WBS Code": "كود البند",
         "Item": "بند",
+        "Location Progress Report": "تقرير تقدم المواقع",
+        "Location Progress Matrix": "مصفوفة تقدم المواقع",
+        "Location Quantity Audit": "تدقيق كميات المواقع",
+        "Villa / unit": "الفيلا / الوحدة",
+        "Location Code": "رمز الموقع",
+        "Title (English)": "العنوان (إنجليزي)",
+        "Title (Arabic)": "العنوان (عربي)",
+        "Actual Villa No": "رقم الفيلا الفعلي",
+        "Plot No": "رقم القطعة",
+        "Accepted Qty": "الكمية المعتمدة",
+        "Effective Plan Qty": "الكمية المخططة الفعلية",
+        "Executed %": "نسبة التنفيذ %",
+        "Visible subtotal": "الإجمالي الظاهر",
+        "Visible subtotal only": "الإجمالي الظاهر فقط",
+        "Complete view": "عرض كامل",
+        "Aggregate items are not attributed to villas.": "البنود الإجمالية لا تنسب إلى الفيلات.",
+        "Location Drilldown": "تفاصيل المواقع",
+        "Quantity Audit Discrepancies": "فروقات تدقيق الكميات",
+        "Precision Exceptions": "استثناءات الدقة",
+        "Evidence exists in the workbook; no villa cash attribution or ledger posting is created.": "توجد الأدلة في المصنف؛ لا يتم إنشاء نسب نقدية للفيلات أو قيود دفترية.",
+        "Workbook rows are formula-sanitized.": "صفوف المصنف محمية من الصيغ.",
+        "Evidence Only — reference only": "دليل فقط — مرجعي فقط",
+        "Stage": "المرحلة",
+        "Policy Mode": "وضع السياسة",
+        "QS Note %": "ملاحظة حصر الكميات %",
+        "QS Note Ref": "مرجع ملاحظة حصر الكميات",
+        "Progress Measurement": "حصر الأعمال",
+        "Measurement Line": "سطر القياس",
+        "Measurement Date": "تاريخ القياس",
+        "Measurement Type": "نوع القياس",
+        "QS Accepted On": "تاريخ اعتماد حصر الكميات",
+        "Period Delta": "فرق الفترة",
+        "Discrepancy Type": "نوع الفرق",
+        "Stored Qty": "الكمية المخزنة",
+        "Independent Qty": "الكمية المستقلة",
+        "Variance": "الفرق",
+        "Raw Value": "القيمة الخام",
+        "Classification": "التصنيف",
+        "Read Only": "للقراءة فقط",
     }
 
     @staticmethod
@@ -868,6 +908,769 @@ class BOQExportService:
         if file_path != stored_path and os.path.exists(file_path):
             os.remove(file_path)
         return file_doc
+
+    @staticmethod
+    def _f5_safe_text(value):
+        if value is None:
+            return ""
+        return sanitize_spreadsheet_value(str(value))
+
+    @staticmethod
+    def _f5_number_or_text(value):
+        if value is None or str(value).strip() == "":
+            return ""
+        try:
+            from decimal import Decimal
+
+            return float(Decimal(str(value)))
+        except Exception:
+            return BOQExportService._f5_safe_text(value)
+
+    @staticmethod
+    def _f5_set_cell(ws, row, column, value, *, bold=False, fill=None, border=None, number_format=None):
+        from openpyxl.styles import Alignment, Font
+
+        cell = ws.cell(row=row, column=column, value=value)
+        if bold or fill or border or number_format:
+            if bold:
+                cell.font = Font(bold=True)
+            if fill is not None:
+                cell.fill = fill
+            if border is not None:
+                cell.border = border
+            if number_format:
+                cell.number_format = number_format
+            cell.alignment = Alignment(horizontal=BOQExportService._text_alignment(), vertical="center")
+        return cell
+
+    @staticmethod
+    def _f5_check_export_permissions(headers, user=None):
+        user = user or frappe.session.user
+        if not headers:
+            if user != "Administrator":
+                frappe.throw(_("Not permitted."), frappe.PermissionError)
+            return
+        for header in headers:
+            frappe.has_permission("BOQ Header", "export", doc=header, user=user, throw=True)
+
+    @staticmethod
+    def export_location_progress_report_to_excel(
+        project: str,
+        boq_header: str | None = None,
+        boq_item: str | None = None,
+        *,
+        boq_item_stage: str | None = None,
+        execution_breakdown: str | None = None,
+        project_location: str | None = None,
+        measurement_date=None,
+        uom: str | None = None,
+        search: str | None = None,
+        user: str | None = None,
+        include_bytes: bool = False,
+    ) -> Dict:
+        """Build the scoped bilingual location progress report Excel workbook in memory."""
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+
+        from construction.services import location_matrix as matrix
+
+        user = user or frappe.session.user
+        payload = matrix.get_location_progress_report(
+            project,
+            boq_header,
+            boq_item,
+            boq_item_stage=boq_item_stage,
+            execution_breakdown=execution_breakdown,
+            project_location=project_location,
+            measurement_date=measurement_date,
+            uom=uom,
+            search=search,
+            page=1,
+            page_size=matrix.MAX_REPORT_EXPORT_ROWS,
+            allow_export=True,
+        )
+        headers = [row.get("name") for row in payload.get("headers") or [] if row.get("name")]
+        BOQExportService._f5_check_export_permissions(headers, user=user)
+
+        wb = Workbook()
+        ws = wb.active
+        ws.title = BOQExportService._worksheet_title("Location Progress Report")
+        BOQExportService._apply_excel_direction(ws)
+        title_font = Font(bold=True, size=14)
+        header_font = Font(bold=True, size=11)
+        header_fill = PatternFill(start_color="CCCCCC", end_color="CCCCCC", fill_type="solid")
+        label_fill = PatternFill(start_color="D3D3D3", end_color="D3D3D3", fill_type="solid")
+
+        ws.cell(row=1, column=1, value=BOQExportService._label("Location Progress Report")).font = title_font
+        ws.cell(row=2, column=1, value=f"{BOQExportService._label('Project')}:")
+        ws.cell(row=2, column=2, value=BOQExportService._f5_safe_text(payload.get("project_name")))
+        ws.cell(row=2, column=4, value=f"{BOQExportService._label('BOQ Header')}:")
+        ws.cell(row=2, column=5, value=BOQExportService._f5_safe_text(boq_header or ""))
+        ws.cell(row=2, column=7, value=f"{BOQExportService._label('Measurement Date')}:")
+        ws.cell(row=2, column=8, value=BOQExportService._f5_safe_text(payload.get("measurement_date")))
+        ws.cell(row=3, column=1, value=f"{BOQExportService._label('Unit')}:")
+        ws.cell(row=3, column=2, value=BOQExportService._f5_safe_text(payload.get("uom") or ""))
+        ws.cell(row=3, column=4, value=f"{BOQExportService._label('Complete view')}:")
+        ws.cell(
+            row=3,
+            column=5,
+            value=BOQExportService._f5_safe_text(
+                "Yes" if payload.get("complete") else BOQExportService._label("Visible subtotal only")
+            ),
+        )
+        ws.cell(row=4, column=1, value=BOQExportService._label("Visible subtotal"))
+        ws.cell(row=4, column=2, value=BOQExportService._f5_safe_text(payload.get("reason") or ""))
+        ws.cell(
+            row=4,
+            column=4,
+            value=BOQExportService._f5_safe_text(
+                BOQExportService._label(
+                    "Evidence exists in the workbook; no villa cash attribution or ledger posting is created."
+                )
+            ),
+        )
+        ws.cell(
+            row=4,
+            column=9,
+            value=BOQExportService._f5_safe_text(
+                BOQExportService._label("Workbook rows are formula-sanitized.")
+            ),
+        )
+
+        columns = [
+            ("Location Code", "location_code", 16),
+            ("Villa / unit", "name", 16),
+            ("Title (English)", "title_en", 26),
+            ("Title (Arabic)", "title_ar", 26),
+            ("Actual Villa No", "actual_villa_no", 14),
+            ("Plot No", "plot_no", 12),
+            ("Zone", "zone", 12),
+            ("BOQ Header", "boq_header", 16),
+            ("Unit", "uom", 8),
+            ("Accepted Qty", "accepted_total_qty", 14),
+            ("Effective Plan Qty", "effective_plan_total_qty", 18),
+            ("Executed %", "executed_percent", 12),
+            ("Totals by UOM", "totals_by_uom_text", 28),
+        ]
+        row_idx = 6
+        for col_idx, (label, _key, width) in enumerate(columns, start=1):
+            cell = BOQExportService._f5_set_cell(
+                ws,
+                row_idx,
+                col_idx,
+                BOQExportService._label(label),
+                bold=True,
+                fill=header_fill,
+                border=None,
+            )
+            cell.font = header_font
+            cell.fill = header_fill
+            column_letter = ws.cell(row=1, column=col_idx).column_letter
+            ws.column_dimensions[column_letter].width = width
+        row_idx += 1
+        for unit in payload.get("rows") or []:
+            totals_by_uom = unit.get("totals_by_uom") or {}
+            totals_text = "; ".join(
+                f"{key}: {value.get('accepted_total_qty', '')} / {value.get('effective_plan_total_qty', '')}"
+                for key, value in sorted(totals_by_uom.items())
+            )
+            for col_idx, (_label, key, _width) in enumerate(columns, start=1):
+                if key == "totals_by_uom_text":
+                    value = BOQExportService._f5_safe_text(totals_text)
+                elif key in ("accepted_total_qty", "effective_plan_total_qty"):
+                    value = BOQExportService._f5_number_or_text(unit.get(key))
+                elif key == "executed_percent":
+                    value = BOQExportService._f5_safe_text(unit.get(key))
+                else:
+                    value = BOQExportService._f5_safe_text(unit.get(key))
+                BOQExportService._f5_set_cell(ws, row_idx, col_idx, value)
+            row_idx += 1
+
+        row_idx += 1
+        subtotal = payload.get("subtotal") or {}
+        ws.cell(row=row_idx, column=1, value=BOQExportService._label("Visible subtotal")).font = Font(
+            bold=True, size=12
+        )
+        for col_idx, (label, _key, _width) in enumerate(columns, start=1):
+            ws.cell(row=row_idx, column=col_idx).fill = label_fill
+            ws.cell(row=row_idx, column=col_idx).font = Font(bold=True)
+        row_idx += 1
+        by_uom = subtotal.get("by_uom") or {}
+        for uom_key in sorted(by_uom):
+            bucket = by_uom[uom_key]
+            ws.cell(row=row_idx, column=1, value=BOQExportService._f5_safe_text(uom_key))
+            ws.cell(row=row_idx, column=9, value=BOQExportService._f5_safe_text(uom_key))
+            ws.cell(
+                row=row_idx,
+                column=10,
+                value=BOQExportService._f5_number_or_text(bucket.get("accepted_total_qty")),
+            )
+            ws.cell(
+                row=row_idx,
+                column=11,
+                value=BOQExportService._f5_number_or_text(bucket.get("effective_plan_total_qty")),
+            )
+            ws.cell(
+                row=row_idx, column=12, value=BOQExportService._f5_safe_text(bucket.get("executed_percent"))
+            )
+            row_idx += 1
+        if not by_uom:
+            ws.cell(
+                row=row_idx,
+                column=10,
+                value=BOQExportService._f5_number_or_text(subtotal.get("accepted_total_qty")),
+            )
+            ws.cell(
+                row=row_idx,
+                column=11,
+                value=BOQExportService._f5_number_or_text(subtotal.get("effective_plan_total_qty")),
+            )
+            ws.cell(
+                row=row_idx, column=12, value=BOQExportService._f5_safe_text(subtotal.get("executed_percent"))
+            )
+            row_idx += 1
+
+        # Drilldown / audit trail sheet.
+        detail_ws = wb.create_sheet(BOQExportService._worksheet_title("Location Drilldown"))
+        BOQExportService._apply_excel_direction(detail_ws)
+        detail_columns = [
+            "BOQ Header",
+            "Location Code",
+            "Villa / unit",
+            "Title (English)",
+            "Title (Arabic)",
+            "BOQ Item",
+            "BOQ Item Stage",
+            "Stage",
+            "Policy Mode",
+            "Stage",
+            "QS Note %",
+            "QS Note Ref",
+            "Progress Measurement",
+            "Measurement Line",
+            "Measurement Date",
+            "Measurement Type",
+            "QS Accepted On",
+            "Period Delta",
+        ]
+        detail_idx = 1
+        for col_idx, label in enumerate(detail_columns, start=1):
+            cell = detail_ws.cell(row=detail_idx, column=col_idx, value=BOQExportService._label(label))
+            cell.font = header_font
+            cell.fill = header_fill
+        detail_idx += 1
+        for unit in payload.get("rows") or []:
+            for item in unit.get("items") or []:
+                for stage in item.get("stages") or []:
+                    stage_audit = stage.get("audit_trail") or []
+                    base = {
+                        "BOQ Header": unit.get("boq_header"),
+                        "Location Code": unit.get("location_code"),
+                        "Villa / unit": unit.get("name"),
+                        "Title (English)": unit.get("title_en"),
+                        "Title (Arabic)": unit.get("title_ar"),
+                        "BOQ Item": item.get("boq_item"),
+                        "BOQ Item Stage": stage.get("boq_item_stage"),
+                        "Stage": stage.get("stage_name") or stage.get("stage_code"),
+                        "Policy Mode": stage.get("policy_mode"),
+                        "QS Note %": (stage.get("qs_note") or {}).get("percent_retention"),
+                        "QS Note Ref": (stage.get("qs_note") or {}).get("retention_note_ref"),
+                    }
+                    if not stage_audit:
+                        values = [BOQExportService._f5_safe_text(base.get(label)) for label in detail_columns]
+                        for col_idx, value in enumerate(values, start=1):
+                            BOQExportService._f5_set_cell(detail_ws, detail_idx, col_idx, value)
+                        detail_idx += 1
+                    for audit in stage_audit:
+                        row_values = {
+                            **base,
+                            "Progress Measurement": audit.get("progress_measurement"),
+                            "Measurement Line": audit.get("measurement_line"),
+                            "Measurement Date": audit.get("measurement_date"),
+                            "Measurement Type": audit.get("measurement_type"),
+                            "QS Accepted On": audit.get("qs_accepted_on"),
+                            "Period Delta": audit.get("period_qty_delta"),
+                        }
+                        for col_idx, label in enumerate(detail_columns, start=1):
+                            BOQExportService._f5_set_cell(
+                                detail_ws,
+                                detail_idx,
+                                col_idx,
+                                BOQExportService._f5_safe_text(row_values.get(label)),
+                            )
+                        detail_idx += 1
+        for col_idx, width in enumerate(
+            (16, 14, 16, 22, 22, 16, 16, 18, 16, 18, 12, 16, 18, 16, 14, 18, 18, 12), start=1
+        ):
+            detail_ws.column_dimensions[detail_ws.cell(row=1, column=col_idx).column_letter].width = width
+
+        # Aggregate items are separate and never attributed to villas.
+        if payload.get("aggregate_items"):
+            agg_ws = wb.create_sheet(BOQExportService._worksheet_title("Aggregate Items"))
+            BOQExportService._apply_excel_direction(agg_ws)
+            agg_columns = [
+                "BOQ Header",
+                "BOQ Item",
+                "Title / Description",
+                "BOQ Item Stage",
+                "Unit",
+                "Policy Mode",
+                "Accepted Qty",
+                "Progress Measurement",
+                "Measurement Line",
+                "Period Delta",
+                "Villa / unit",
+            ]
+            for col_idx, label in enumerate(agg_columns, start=1):
+                cell = agg_ws.cell(row=1, column=col_idx, value=BOQExportService._label(label))
+                cell.font = header_font
+                cell.fill = header_fill
+            agg_ws.cell(
+                row=2,
+                column=1,
+                value=BOQExportService._label("Aggregate items are not attributed to villas."),
+            )
+            agg_idx = 3
+            for agg in payload.get("aggregate_items") or []:
+                for audit in agg.get("audit_trail") or [None]:
+                    row_values = {
+                        "BOQ Header": agg.get("boq_header"),
+                        "BOQ Item": agg.get("boq_item"),
+                        "Title / Description": agg.get("boq_item_title"),
+                        "BOQ Item Stage": agg.get("boq_item_stage"),
+                        "Unit": agg.get("uom"),
+                        "Policy Mode": agg.get("policy_mode"),
+                        "Accepted Qty": agg.get("accepted_total_qty"),
+                        "Progress Measurement": (audit or {}).get("progress_measurement"),
+                        "Measurement Line": (audit or {}).get("measurement_line"),
+                        "Period Delta": (audit or {}).get("period_qty_delta"),
+                        "Villa / unit": "",
+                    }
+                    for col_idx, label in enumerate(agg_columns, start=1):
+                        BOQExportService._f5_set_cell(
+                            agg_ws,
+                            agg_idx,
+                            col_idx,
+                            BOQExportService._f5_safe_text(row_values.get(label)),
+                        )
+                    agg_idx += 1
+
+        file_name = matrix.build_location_export_file_name(
+            "REPORT",
+            project,
+            boq_header,
+            payload.get("scope_fingerprint") or matrix.export_scope_fingerprint(project, boq_header, user),
+            extension=".xlsx",
+        )
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        result = {
+            "success": True,
+            "message": "Location progress report Excel file generated successfully",
+            "file_name": file_name,
+            "row_count": payload.get("row_count", 0),
+            "truncated": bool(payload.get("truncated")),
+            "complete": bool(payload.get("complete")),
+            "visible_subtotal": True,
+            "uom": payload.get("uom"),
+            "scope_fingerprint": payload.get("scope_fingerprint"),
+            "no_villa_cash_attribution": True,
+            "ledger_posting": False,
+            "persistent_file": False,
+        }
+        if include_bytes:
+            result["file_bytes"] = buffer.getvalue()
+        return result
+
+    @staticmethod
+    def export_location_matrix_to_excel(
+        project: str,
+        boq_header: str,
+        boq_item: str,
+        *,
+        boq_item_stage: str | None = None,
+        execution_breakdown: str | None = None,
+        project_location: str | None = None,
+        measurement_date=None,
+        uom: str | None = None,
+        user: str | None = None,
+        include_bytes: bool = False,
+    ) -> Dict:
+        """Build the scoped bilingual Site x Stage x Villa matrix workbook in memory."""
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+
+        from construction.services import location_matrix as matrix
+
+        user = user or frappe.session.user
+        payload = matrix.get_location_matrix(
+            project,
+            boq_header,
+            boq_item,
+            boq_item_stage=boq_item_stage,
+            measurement_date=measurement_date,
+            execution_breakdown=execution_breakdown,
+            project_location=project_location,
+            uom=uom,
+        )
+        BOQExportService._f5_check_export_permissions([boq_header], user=user)
+        scope_fp = matrix.export_scope_fingerprint(project, boq_header, user)
+        wb = Workbook()
+        ws = wb.active
+        ws.title = BOQExportService._worksheet_title("Location Progress Matrix")
+        BOQExportService._apply_excel_direction(ws)
+        title_font = Font(bold=True, size=14)
+        header_font = Font(bold=True, size=11)
+        header_fill = PatternFill(start_color="CCCCCC", end_color="CCCCCC", fill_type="solid")
+        label_fill = PatternFill(start_color="D3D3D3", end_color="D3D3D3", fill_type="solid")
+
+        ws.cell(row=1, column=1, value=BOQExportService._label("Location Progress Matrix")).font = title_font
+        ws.cell(row=2, column=1, value=f"{BOQExportService._label('Project')}:")
+        ws.cell(row=2, column=2, value=BOQExportService._f5_safe_text(project))
+        ws.cell(row=2, column=4, value=f"{BOQExportService._label('BOQ Header')}:")
+        ws.cell(row=2, column=5, value=BOQExportService._f5_safe_text(boq_header))
+        ws.cell(row=2, column=7, value=f"{BOQExportService._label('BOQ Item')}:")
+        ws.cell(row=2, column=8, value=BOQExportService._f5_safe_text(payload.get("boq_item_title")))
+        ws.cell(row=3, column=1, value=f"{BOQExportService._label('Unit')}:")
+        ws.cell(row=3, column=2, value=BOQExportService._f5_safe_text(payload.get("uom")))
+        ws.cell(row=3, column=4, value=f"{BOQExportService._label('Measurement Date')}:")
+        ws.cell(row=3, column=5, value=BOQExportService._f5_safe_text(payload.get("measurement_date")))
+        ws.cell(row=3, column=7, value=BOQExportService._label("Visible subtotal"))
+        ws.cell(
+            row=3,
+            column=8,
+            value=BOQExportService._f5_safe_text(
+                "Yes" if payload.get("complete") else BOQExportService._label("Visible subtotal only")
+            ),
+        )
+        ws.cell(
+            row=4,
+            column=1,
+            value=BOQExportService._f5_safe_text(
+                BOQExportService._label(
+                    "Evidence exists in the workbook; no villa cash attribution or ledger posting is created."
+                )
+            ),
+        )
+
+        stages = payload.get("stages") or []
+        columns = [
+            ("Location Code", 16),
+            ("Villa / unit", 16),
+            ("Title (English)", 24),
+            ("Title (Arabic)", 24),
+            ("Actual Villa No", 14),
+            ("Plot No", 12),
+        ]
+        for stage in stages:
+            stage_label = stage.get("stage_name") or stage.get("stage_code") or stage.get("name")
+            columns.append((f"{stage_label} ({stage.get('policy_mode') or ''})".strip(), 18))
+        columns.extend(
+            [
+                ("Accepted Qty", 14),
+                ("Effective Plan Qty", 18),
+                ("Executed %", 12),
+            ]
+        )
+        row_idx = 6
+        for col_idx, (label, width) in enumerate(columns, start=1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=BOQExportService._label(label))
+            cell.font = header_font
+            cell.fill = header_fill
+            ws.column_dimensions[cell.column_letter].width = width
+        row_idx += 1
+        for row in payload.get("rows") or []:
+            cells = row.get("cells") or {}
+            values = [
+                BOQExportService._f5_safe_text(row.get("location_code")),
+                BOQExportService._f5_safe_text(row.get("name")),
+                BOQExportService._f5_safe_text(row.get("title_en")),
+                BOQExportService._f5_safe_text(row.get("title_ar")),
+                BOQExportService._f5_safe_text(row.get("actual_villa_no")),
+                BOQExportService._f5_safe_text(row.get("plot_no")),
+            ]
+            for stage in stages:
+                cell_data = cells.get(stage.get("name")) or {}
+                values.append(BOQExportService._f5_number_or_text(cell_data.get("prior_accepted_qty")))
+            values.extend(
+                [
+                    BOQExportService._f5_number_or_text(row.get("accepted_total_qty")),
+                    BOQExportService._f5_number_or_text(row.get("effective_plan_total_qty")),
+                    BOQExportService._f5_safe_text(row.get("executed_percent")),
+                ]
+            )
+            for col_idx, value in enumerate(values, start=1):
+                BOQExportService._f5_set_cell(ws, row_idx, col_idx, value)
+            row_idx += 1
+
+        row_idx += 1
+        subtotal = payload.get("subtotal") or {}
+        for col_idx in range(1, len(columns) + 1):
+            ws.cell(row=row_idx, column=col_idx).fill = label_fill
+        ws.cell(row=row_idx, column=1, value=BOQExportService._label("Visible subtotal")).font = Font(
+            bold=True, size=12
+        )
+        for stage in stages:
+            col_idx = 7 + stages.index(stage)
+            stage_total = (subtotal.get("by_stage") or {}).get(stage.get("name")) or {}
+            ws.cell(
+                row=row_idx,
+                column=col_idx,
+                value=BOQExportService._f5_number_or_text(stage_total.get("accepted_qty")),
+            ).font = Font(bold=True)
+        total_col = 7 + len(stages)
+        ws.cell(
+            row=row_idx,
+            column=total_col,
+            value=BOQExportService._f5_number_or_text(subtotal.get("accepted_total_qty")),
+        ).font = Font(bold=True)
+        ws.cell(
+            row=row_idx,
+            column=total_col + 1,
+            value=BOQExportService._f5_number_or_text(subtotal.get("effective_plan_total_qty")),
+        ).font = Font(bold=True)
+        ws.cell(
+            row=row_idx,
+            column=total_col + 2,
+            value=BOQExportService._f5_safe_text(subtotal.get("executed_percent")),
+        ).font = Font(bold=True)
+
+        detail_ws = wb.create_sheet(BOQExportService._worksheet_title("Location Drilldown"))
+        BOQExportService._apply_excel_direction(detail_ws)
+        audit_columns = [
+            "Location Code",
+            "Villa / unit",
+            "BOQ Item",
+            "Stage",
+            "Policy Mode",
+            "Progress Measurement",
+            "Measurement Line",
+            "Measurement Type",
+            "Measurement Date",
+            "QS Accepted On",
+            "Period Delta",
+            "QS Note %",
+            "QS Note Ref",
+        ]
+        for col_idx, label in enumerate(audit_columns, start=1):
+            cell = detail_ws.cell(row=1, column=col_idx, value=BOQExportService._label(label))
+            cell.font = header_font
+            cell.fill = header_fill
+            detail_ws.column_dimensions[cell.column_letter].width = 18
+        audit_idx = 2
+        for row in payload.get("rows") or []:
+            for stage_id, cell_data in (row.get("cells") or {}).items():
+                audits = cell_data.get("audit_trail") or []
+                stage_meta = next((s for s in stages if s.get("name") == stage_id), {})
+                base = {
+                    "Location Code": row.get("location_code"),
+                    "Villa / unit": row.get("name"),
+                    "BOQ Item": payload.get("boq_item"),
+                    "Stage": stage_meta.get("stage_name") or stage_meta.get("stage_code") or stage_id,
+                    "Policy Mode": cell_data.get("policy_mode"),
+                    "QS Note %": (cell_data.get("qs_note") or {}).get("percent_retention"),
+                    "QS Note Ref": (cell_data.get("qs_note") or {}).get("retention_note_ref"),
+                }
+                if not audits:
+                    values = [BOQExportService._f5_safe_text(base.get(label)) for label in audit_columns]
+                    for col_idx, value in enumerate(values, start=1):
+                        BOQExportService._f5_set_cell(detail_ws, audit_idx, col_idx, value)
+                    audit_idx += 1
+                for audit in audits:
+                    row_values = {
+                        **base,
+                        "Progress Measurement": audit.get("progress_measurement"),
+                        "Measurement Line": audit.get("measurement_line"),
+                        "Measurement Type": audit.get("measurement_type"),
+                        "Measurement Date": audit.get("measurement_date"),
+                        "QS Accepted On": audit.get("qs_accepted_on"),
+                        "Period Delta": audit.get("period_qty_delta"),
+                    }
+                    for col_idx, label in enumerate(audit_columns, start=1):
+                        BOQExportService._f5_set_cell(
+                            detail_ws,
+                            audit_idx,
+                            col_idx,
+                            BOQExportService._f5_safe_text(row_values.get(label)),
+                        )
+                    audit_idx += 1
+
+        file_name = matrix.build_location_export_file_name(
+            "MATRIX", project, boq_header, scope_fp, extension=".xlsx"
+        )
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        result = {
+            "success": True,
+            "message": "Location matrix Excel file generated successfully",
+            "file_name": file_name,
+            "row_count": len(payload.get("rows") or []),
+            "truncated": False,
+            "complete": bool(payload.get("complete")),
+            "visible_subtotal": True,
+            "uom": payload.get("uom"),
+            "scope_fingerprint": scope_fp,
+            "no_villa_cash_attribution": True,
+            "ledger_posting": False,
+            "persistent_file": False,
+        }
+        if include_bytes:
+            result["file_bytes"] = buffer.getvalue()
+        return result
+
+    @staticmethod
+    def export_location_quantity_audit_to_excel(
+        project: str,
+        boq_header: str,
+        *,
+        boq_item: str | None = None,
+        boq_item_stage: str | None = None,
+        execution_breakdown: str | None = None,
+        as_of_date=None,
+        user: str | None = None,
+        include_bytes: bool = False,
+    ) -> Dict:
+        """Build the scoped QS/Finance quantity/location audit workbook in memory."""
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+
+        from construction.services import boq_rollup_audit as audit
+        from construction.services import location_matrix as matrix
+
+        user = user or frappe.session.user
+        payload = audit.audit_boq_location_quantities(
+            project,
+            boq_header,
+            boq_item=boq_item,
+            boq_item_stage=boq_item_stage,
+            execution_breakdown=execution_breakdown,
+            as_of_date=as_of_date,
+            user=user,
+        )
+        BOQExportService._f5_check_export_permissions([boq_header], user=user)
+        scope_fp = matrix.export_scope_fingerprint(project, boq_header, user)
+        wb = Workbook()
+        ws = wb.active
+        ws.title = BOQExportService._worksheet_title("Location Quantity Audit")
+        BOQExportService._apply_excel_direction(ws)
+        title_font = Font(bold=True, size=14)
+        header_font = Font(bold=True, size=11)
+        header_fill = PatternFill(start_color="CCCCCC", end_color="CCCCCC", fill_type="solid")
+        ws.cell(row=1, column=1, value=BOQExportService._label("Location Quantity Audit")).font = title_font
+        ws.cell(row=2, column=1, value=f"{BOQExportService._label('Project')}:")
+        ws.cell(row=2, column=2, value=BOQExportService._f5_safe_text(project))
+        ws.cell(row=2, column=4, value=f"{BOQExportService._label('BOQ Header')}:")
+        ws.cell(row=2, column=5, value=BOQExportService._f5_safe_text(boq_header))
+        ws.cell(row=2, column=7, value=f"{BOQExportService._label('Measurement Date')}:")
+        ws.cell(row=2, column=8, value=BOQExportService._f5_safe_text(payload.get("as_of_date")))
+        ws.cell(row=3, column=1, value=BOQExportService._label("Quantity Audit Discrepancies"))
+        discrepancies = payload.get("discrepancies") or []
+        disc_columns = [
+            "Discrepancy Type",
+            "BOQ Item",
+            "BOQ Item Stage",
+            "Villa / unit",
+            "Location Code",
+            "Title (English)",
+            "Title (Arabic)",
+            "Unit",
+            "Stored Qty",
+            "Independent Qty",
+            "Variance",
+        ]
+        row_idx = 5
+        for col_idx, label in enumerate(disc_columns, start=1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=BOQExportService._label(label))
+            cell.font = header_font
+            cell.fill = header_fill
+            ws.column_dimensions[cell.column_letter].width = 18
+        row_idx += 1
+        for item in discrepancies:
+            row_values = [
+                item.get("discrepancy_type"),
+                item.get("boq_item"),
+                item.get("boq_item_stage"),
+                item.get("project_location"),
+                item.get("location_code"),
+                item.get("title_en"),
+                item.get("title_ar"),
+                item.get("uom"),
+                item.get("stored_qty"),
+                item.get("independent_qty"),
+                item.get("variance"),
+            ]
+            for col_idx, value in enumerate(row_values, start=1):
+                BOQExportService._f5_set_cell(ws, row_idx, col_idx, BOQExportService._f5_safe_text(value))
+            row_idx += 1
+        if not discrepancies:
+            ws.cell(
+                row=row_idx,
+                column=1,
+                value=BOQExportService._f5_safe_text(payload.get("summary", {}).get("clean")),
+            )
+            row_idx += 1
+
+        precision_ws = wb.create_sheet(BOQExportService._worksheet_title("Precision Exceptions"))
+        BOQExportService._apply_excel_direction(precision_ws)
+        precision_columns = [
+            "Progress Measurement",
+            "Measurement Line",
+            "Measurement Date",
+            "BOQ Item",
+            "BOQ Item Stage",
+            "Villa / unit",
+            "Raw Value",
+            "Classification",
+            "Read Only",
+        ]
+        for col_idx, label in enumerate(precision_columns, start=1):
+            cell = precision_ws.cell(row=1, column=col_idx, value=BOQExportService._label(label))
+            cell.font = header_font
+            cell.fill = header_fill
+            precision_ws.column_dimensions[cell.column_letter].width = 18
+        p_idx = 2
+        for row in (payload.get("precision_exceptions") or []) + (
+            payload.get("new_precision_violations") or []
+        ):
+            row_values = {
+                "Progress Measurement": row.get("progress_measurement"),
+                "Measurement Line": row.get("measurement_line"),
+                "Measurement Date": row.get("measurement_date"),
+                "BOQ Item": row.get("boq_item"),
+                "BOQ Item Stage": row.get("boq_item_stage"),
+                "Villa / unit": row.get("project_location"),
+                "Raw Value": row.get("raw_value"),
+                "Classification": row.get("classification"),
+                "Read Only": "Yes" if row.get("read_only") else "No",
+            }
+            for col_idx, label in enumerate(precision_columns, start=1):
+                BOQExportService._f5_set_cell(
+                    precision_ws,
+                    p_idx,
+                    col_idx,
+                    BOQExportService._f5_safe_text(row_values.get(label)),
+                )
+            p_idx += 1
+
+        file_name = matrix.build_location_export_file_name(
+            "AUDIT", project, boq_header, scope_fp, extension=".xlsx"
+        )
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        result = {
+            "success": True,
+            "message": "Location quantity audit Excel file generated successfully",
+            "file_name": file_name,
+            "discrepancy_count": len(discrepancies),
+            "clean": bool(payload.get("summary", {}).get("clean")),
+            "scope_fingerprint": scope_fp,
+            "no_villa_cash_attribution": True,
+            "ledger_posting": False,
+            "persistent_file": False,
+        }
+        if include_bytes:
+            result["file_bytes"] = buffer.getvalue()
+        return result
 
     @staticmethod
     def get_section_rollup(structure_name: str) -> float:

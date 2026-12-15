@@ -71,7 +71,32 @@ def _load_ipc_deductions():
         return mod
 
 
+def _load_location_ipc_evidence():
+    """Load the FD-21 F4 cutoff evidence helper safely in guarded offline suites."""
+    try:
+        from construction.services import location_ipc_evidence as mod
+
+        return mod
+    except (ImportError, AssertionError):
+        import importlib.util
+        import sys
+        from pathlib import Path
+
+        cached = sys.modules.get("construction.services.location_ipc_evidence")
+        if cached is not None:
+            return cached
+        path = Path(__file__).resolve().with_name("location_ipc_evidence.py")
+        spec = importlib.util.spec_from_file_location("construction.services.location_ipc_evidence", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"Could not locate location_ipc_evidence.py at {path}")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["construction.services.location_ipc_evidence"] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
+
 _ipc_deductions = _load_ipc_deductions()
+_location_evidence = _load_location_ipc_evidence()
 DEDUCTION_RULE_VERSION = _ipc_deductions.DEDUCTION_RULE_VERSION
 RULE_SCHEDULE_HASH_VERSION = _ipc_deductions.RULE_SCHEDULE_HASH_VERSION
 LEGACY_RULE_SCHEDULE_HASH_VERSION = _ipc_deductions.LEGACY_RULE_SCHEDULE_HASH_VERSION
@@ -632,6 +657,224 @@ def _enforce_ipc_project_access(user: str, project: str, boq_header: str) -> Non
     _check_scope_context_for_user(user, project, allow_system_manager_bypass=True)
 
 
+def _lock_governed_location_evidence(boq_header: str, project: str) -> bool:
+    """Acquire canonical evidence locks when the pre-lock read sees governed history.
+
+    The post-lock authoritative governance re-check still runs in every
+    transition; a legacy fast path never skips that check.
+    """
+    state = _location_evidence.governance_state(boq_header)
+    if not state.get("governed"):
+        return False
+    _location_evidence.assert_governed_schema_ready(boq_header)
+    _location_evidence.lock_location_evidence_for_submit(boq_header, project)
+    return True
+
+
+def _recheck_governance_locked(boq_header: str, project: str, pre_governed: bool, *, action: str) -> bool:
+    """Re-check governance with current locking reads after canonical locks."""
+    state = _location_evidence.governance_state(boq_header, locking=True)
+    current_governed = bool(state.get("governed"))
+    if bool(pre_governed) != current_governed:
+        frappe.throw(
+            _(
+                "Location measurement governance changed while waiting for locks during {0}; reload and retry."
+            ).format(action),
+            frappe.ValidationError,
+        )
+    if current_governed:
+        _location_evidence.assert_governed_schema_ready(boq_header)
+        _location_evidence.assert_full_header_scope(project, boq_header, frappe.session.user, locking=True)
+    return current_governed
+
+
+def _read_locked_header(header_name: str) -> dict:
+    rows = current_boq_sql(
+        "SELECT `name`, `project`, `status`, `contract_mode` FROM `tabBOQ Header` "
+        "WHERE `name` = %s FOR UPDATE WAIT 5",
+        (header_name,),
+        as_dict=True,
+    )
+    if not rows:
+        frappe.throw(_("BOQ Header {0} does not exist.").format(header_name), frappe.DoesNotExistError)
+    header = rows[0]
+    return header if isinstance(header, dict) else dict(header)
+
+
+def _load_locked_ipc_calculation(ipc_name: str):
+    # Frappe's for_update load locks both parent and child rows with current
+    # locking reads; ordinary get_doc may keep an old REPEATABLE READ snapshot.
+    doc = frappe.get_doc("IPC Calculation", ipc_name, for_update=True)
+    if doc is None:
+        frappe.throw(_("IPC Calculation {0} does not exist.").format(ipc_name), frappe.DoesNotExistError)
+    return doc
+
+
+def _load_locked_contract_certificate(cert_name: str):
+    doc = frappe.get_doc("IPC Contract Certificate", cert_name, for_update=True)
+    if doc is None:
+        frappe.throw(
+            _("IPC Contract Certificate {0} does not exist.").format(cert_name),
+            frappe.DoesNotExistError,
+        )
+    return doc
+
+
+def _verify_locked_header_scope(doc, user: str, *, expected_header: str | None = None) -> dict:
+    header = _read_locked_header(doc.boq_header)
+    if expected_header is not None and header.get("name") != expected_header:
+        frappe.throw(
+            _("Document header changed while waiting for locks; reload and retry."),
+            frappe.ValidationError,
+        )
+    if str(header.get("project") or "") != str(doc.project or ""):
+        frappe.throw(
+            _("Document project does not match the locked BOQ Header; reload and retry."),
+            frappe.ValidationError,
+        )
+    _enforce_ipc_project_access(user, header.get("project"), header.get("name"))
+    return header
+
+
+def _lock_contract_location_evidence(ordered_headers, project: str) -> dict[str, bool]:
+    pre_map: dict[str, bool] = {}
+    for hdr_name in ordered_headers:
+        pre_map[hdr_name] = _lock_governed_location_evidence(hdr_name, project)
+    return pre_map
+
+
+def _recheck_contract_governance_locked(
+    ordered_headers, project: str, pre_map: dict[str, bool], *, action: str
+) -> dict[str, bool]:
+    governed_map: dict[str, bool] = {}
+    for hdr_name in ordered_headers:
+        governed_map[hdr_name] = _recheck_governance_locked(
+            hdr_name, project, bool(pre_map.get(hdr_name)), action=action
+        )
+    return governed_map
+
+
+def _load_locked_contract_with_members(cert_name: str, expected_headers, user: str, project: str):
+    doc = _load_locked_contract_certificate(cert_name)
+    member_rows = list(doc.members or ())
+    member_headers = [str(row.boq_header or "") for row in member_rows]
+    if sorted(set(member_headers)) != sorted(set(expected_headers)):
+        frappe.throw(
+            _("Contract Certificate members changed while waiting for locks; reload and retry."),
+            frappe.ValidationError,
+        )
+    if str(doc.project or "") != str(project or ""):
+        frappe.throw(
+            _("Contract Certificate project changed while waiting for locks; reload and retry."),
+            frappe.ValidationError,
+        )
+    member_docs = []
+    headers: dict[str, dict] = {}
+    for row in member_rows:
+        m_name = str(row.ipc_calculation or "").strip()
+        if not m_name:
+            frappe.throw(
+                _("Contract Certificate member is missing its IPC Calculation; reload and retry."),
+                frappe.ValidationError,
+            )
+        m_doc = _load_locked_ipc_calculation(m_name)
+        if str(m_doc.boq_header or "") != str(row.boq_header or "") or str(
+            m_doc.contract_certificate or ""
+        ) != str(doc.name):
+            frappe.throw(
+                _("Contract Certificate member reference changed while waiting for locks; reload and retry."),
+                frappe.ValidationError,
+            )
+        header = _verify_locked_header_scope(m_doc, user, expected_header=str(row.boq_header))
+        if str(header.get("project") or "") != str(project or ""):
+            frappe.throw(
+                _("Member BOQ Header project does not match the locked Contract Certificate."),
+                frappe.ValidationError,
+            )
+        headers[str(row.boq_header)] = header
+        member_docs.append(m_doc)
+    return doc, member_docs, headers
+
+
+def _verify_stored_source_handoff(doc) -> dict:
+    raw = doc.get("source_response_snapshot")
+    try:
+        stored = json.loads(raw) if isinstance(raw, str) else dict(raw or {})
+    except (TypeError, ValueError):
+        stored = None
+    if not isinstance(stored, dict) or not stored:
+        frappe.throw(
+            _("Frozen source handoff evidence is missing or malformed; refresh the draft."),
+            frappe.ValidationError,
+        )
+    if not _location_evidence.verify_handoff_payload_hash(stored):
+        frappe.throw(
+            _("Frozen source handoff evidence hash mismatch; the draft source snapshot was modified."),
+            frappe.ValidationError,
+        )
+    if (stored.get("source_response_hash") or "") != (doc.get("source_response_hash") or ""):
+        frappe.throw(
+            _("IPC source response hash changed unexpectedly; refresh the draft."),
+            frappe.ValidationError,
+        )
+    if (stored.get("evidence_manifest_hash") or "") != (doc.get("evidence_manifest_hash") or ""):
+        frappe.throw(
+            _("IPC evidence manifest hash changed unexpectedly; refresh the draft."),
+            frappe.ValidationError,
+        )
+    return stored
+
+
+def _verify_governed_ipc_source(
+    doc,
+    *,
+    locking: bool = False,
+    compare_stored: bool = True,
+    governed: bool | None = None,
+) -> dict | None:
+    header_name = str(doc.get("boq_header") or "")
+    if governed is None:
+        governed = _location_evidence.is_governed_header(header_name, locking=locking)
+    if not governed:
+        return None
+    if cint(doc.get("is_opening_baseline")) == 1:
+        return None
+    eff_cutoff = getdate(doc.get("cutoff_date") or doc.get("ipc_period_end")).isoformat()
+    current = get_ipc_handoff_snapshot(header_name, eff_cutoff, locking=locking)
+    if not current.get("location_governed"):
+        if locking:
+            frappe.throw(
+                _("Location measurement governance changed while waiting for locks; reload and retry."),
+                frappe.ValidationError,
+            )
+        return None
+    _location_evidence.reconcile_location_ledger_to_item_totals(
+        header_name, eff_cutoff, current, locking=locking
+    )
+    _location_evidence.assert_cutoff_readers_agree(
+        header_name, eff_cutoff, current, locking=locking, governed=True
+    )
+    _location_evidence.assert_ipc_rows_match_handoff(
+        current,
+        doc.get("items") or (),
+        doc.get("measurement_snapshots") or (),
+        context=f"IPC Calculation '{doc.get('name') or 'new'}' cutoff {eff_cutoff}",
+        governed=True,
+    )
+    if compare_stored:
+        stored = _verify_stored_source_handoff(doc)
+        if _location_evidence.canonical_handoff_state_hash(
+            stored
+        ) != _location_evidence.canonical_handoff_state_hash(current):
+            frappe.throw(
+                _(
+                    "IPC source ledger changed since draft preparation; refresh the IPC draft before continuing."
+                ),
+                frappe.ValidationError,
+            )
+    return current
+
+
 def _is_finance_only_actor(user: str) -> bool:
     return bool(
         user != "Administrator"
@@ -720,21 +963,21 @@ def _tolerance_policy_dict(tol_policy) -> dict:
 
 
 def _previous_approved_ipc_doc(boq_header: str) -> object | None:
-    rows = frappe.db.sql(
+    rows = current_boq_sql(
         """
         SELECT name
         FROM `tabIPC Calculation`
         WHERE boq_header = %s
           AND status IN ('Opening Locked', 'Commercial Approved')
         ORDER BY sequence_no DESC, creation DESC
-        LIMIT 1
+        LIMIT 1 FOR UPDATE
         """,
         boq_header,
         as_dict=True,
     )
     if not rows:
         return None
-    return frappe.get_doc("IPC Calculation", rows[0].name)
+    return frappe.get_doc("IPC Calculation", rows[0].name, for_update=True)
 
 
 def _append_closing_balance_snapshot_payload(
@@ -803,6 +1046,109 @@ def _append_deduction_snapshot_payload(payload: dict, doc, *, include_audit: boo
     payload["deduction_lines"] = lines
 
 
+def _snapshot_field(row, field):
+    return row.get(field) if hasattr(row, "get") else getattr(row, field, None)
+
+
+def _canonical_snapshot_list(raw) -> list:
+    if raw in (None, ""):
+        return []
+    if isinstance(raw, list | tuple):
+        values = list(raw)
+    else:
+        try:
+            parsed = json.loads(raw)
+        except (TypeError, ValueError):
+            return []
+        values = list(parsed) if isinstance(parsed, list) else []
+    return sorted(str(value) for value in values)
+
+
+def _location_snapshot_digest(rows) -> list[dict]:
+    """Conditional digest of project_location-typed snapshots (legacy rows untouched)."""
+    entries = []
+    for row in rows or ():
+        project_location = str(_snapshot_field(row, "project_location") or "").strip()
+        if not project_location:
+            continue
+        entries.append(
+            {
+                "boq_item": _snapshot_field(row, "boq_item") or "",
+                "node_type": _snapshot_field(row, "node_type") or "",
+                "boq_item_stage": _snapshot_field(row, "boq_item_stage") or "",
+                "execution_breakdown_node_id": _snapshot_field(row, "execution_breakdown_node_id") or "",
+                "project_location": project_location,
+                "location_ref": _snapshot_field(row, "location_ref") or "",
+                "location_code_snapshot": _snapshot_field(row, "location_code_snapshot") or "",
+                "location_title_snapshot": _snapshot_field(row, "location_title_snapshot") or "",
+                "location_title_ar_snapshot": _snapshot_field(row, "location_title_ar_snapshot") or "",
+                "location_villa_no_snapshot": _snapshot_field(row, "location_villa_no_snapshot") or "",
+                "policy_version_snapshot": cint(_snapshot_field(row, "policy_version_snapshot")),
+                "measurement_mode_snapshot": _snapshot_field(row, "measurement_mode_snapshot") or "",
+                "unit_effective_planned_qty": dec_str(
+                    to_decimal(_snapshot_field(row, "unit_effective_planned_qty"))
+                ),
+                "planned_qty": dec_str(to_decimal(_snapshot_field(row, "planned_qty"))),
+                "cum_accepted_qty": dec_str(to_decimal(_snapshot_field(row, "cum_accepted_qty"))),
+                "opening_balance_qty": dec_str(to_decimal(_snapshot_field(row, "opening_balance_qty"))),
+                "late_accepted_qty": dec_str(to_decimal(_snapshot_field(row, "late_accepted_qty"))),
+                "percent_complete": dec_str(to_decimal(_snapshot_field(row, "percent_complete"))),
+                "percent_retention": dec_str(to_decimal(_snapshot_field(row, "percent_retention"))),
+                "retention_is_explicit": cint(_snapshot_field(row, "retention_is_explicit")),
+                "effective_retention_line_id": _snapshot_field(row, "effective_retention_line_id") or "",
+                "reference_rate": dec_str(to_decimal(_snapshot_field(row, "reference_rate"))),
+                "reference_rate_is_explicit": cint(_snapshot_field(row, "reference_rate_is_explicit")),
+                "node_net_value_b": dec_str(to_decimal(_snapshot_field(row, "node_net_value_b"))),
+                "wbs_path_snapshot": _snapshot_field(row, "wbs_path_snapshot") or "",
+                "stage_plan_status_snapshot": _snapshot_field(row, "stage_plan_status_snapshot") or "",
+                "progress_measurement_ids": _canonical_snapshot_list(
+                    _snapshot_field(row, "progress_measurement_ids")
+                ),
+                "measurement_line_ids": _canonical_snapshot_list(
+                    _snapshot_field(row, "measurement_line_ids")
+                ),
+                "measurement_dates": _canonical_snapshot_list(_snapshot_field(row, "measurement_dates")),
+                "qs_acceptance_dates": _canonical_snapshot_list(_snapshot_field(row, "qs_acceptance_dates")),
+                "cutoff_date": str(_snapshot_field(row, "cutoff_date") or ""),
+                "rate_band_version": _snapshot_field(row, "rate_band_version") or "",
+                "revision_ids": _canonical_snapshot_list(_snapshot_field(row, "revision_ids")),
+                "source_response_hash": _snapshot_field(row, "source_response_hash") or "",
+                "evidence_manifest_hash": _snapshot_field(row, "evidence_manifest_hash") or "",
+            }
+        )
+    entries.sort(
+        key=lambda row: (
+            row["boq_item"],
+            row["boq_item_stage"],
+            row["project_location"],
+            row["location_ref"],
+            row["node_type"],
+        )
+    )
+    return entries
+
+
+def _contract_member_location_evidence(members) -> list[dict]:
+    evidence = []
+    for row in members or ():
+        member_name = (row.get("ipc_calculation") or "").strip()
+        if not member_name or not frappe.db.exists("IPC Calculation", member_name):
+            continue
+        member = frappe.get_doc("IPC Calculation", member_name)
+        snapshot_digest = _location_snapshot_digest(member.get("measurement_snapshots"))
+        if not snapshot_digest:
+            continue
+        evidence.append(
+            {
+                "boq_header": row.get("boq_header") or member.get("boq_header") or "",
+                "ipc_calculation": member_name,
+                "location_measurement_snapshots": snapshot_digest,
+            }
+        )
+    evidence.sort(key=lambda row: (row["ipc_calculation"], row["boq_header"]))
+    return evidence
+
+
 def _compute_approved_snapshot_hash(ipc_doc, *, include_closing_balances: bool | None = None) -> str:
     payload = {
         "name": ipc_doc.name,
@@ -840,6 +1186,9 @@ def _compute_approved_snapshot_hash(ipc_doc, *, include_closing_balances: bool |
     )
     _append_fd11_snapshot_payload(payload, ipc_doc)
     _append_deduction_snapshot_payload(payload, ipc_doc)
+    location_snapshots = _location_snapshot_digest(ipc_doc.get("measurement_snapshots"))
+    if location_snapshots:
+        payload["location_measurement_snapshots"] = location_snapshots
     return compute_canonical_sha256(payload)
 
 
@@ -979,6 +1328,13 @@ def _compute_finance_verification_hash(doc, *, is_contract_cert: bool = False) -
                     ],
                 }
             )
+        member_location_evidence = _contract_member_location_evidence(doc.get("members"))
+        if member_location_evidence:
+            payload["member_location_evidence"] = member_location_evidence
+    else:
+        location_snapshots = _location_snapshot_digest(doc.get("measurement_snapshots"))
+        if location_snapshots:
+            payload["location_measurement_snapshots"] = location_snapshots
     _append_deduction_snapshot_payload(payload, doc, include_audit=False)
     return compute_canonical_sha256(payload)
 
@@ -1085,7 +1441,7 @@ def verify_ipc_finance(doctype: str, docname: str):
     if doctype == "IPC Contract Certificate":
         cert_doc = frappe.get_doc(doctype, docname)
         member_headers = [m.boq_header for m in (cert_doc.members or ())]
-        _load_and_validate_contract_headers(
+        ctx = _load_and_validate_contract_headers(
             member_headers,
             user=user,
             allowed_roles=FINANCE_VERIFIER_ROLES,
@@ -1093,8 +1449,15 @@ def verify_ipc_finance(doctype: str, docname: str):
             contract_reference=cert_doc.contract_reference,
             require_explicit_role=True,
         )
-        _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, member_headers)
-        doc = frappe.get_doc(doctype, docname)
+        ordered = ctx["ordered"]
+        pre_map = _lock_contract_location_evidence(ordered, ctx["project"])
+        _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, ordered)
+        doc, member_docs, _member_locked_headers = _load_locked_contract_with_members(
+            docname, ordered, user, ctx["project"]
+        )
+        governed_map = _recheck_contract_governance_locked(
+            ordered, ctx["project"], pre_map, action="contract Finance verification"
+        )
         if cint(doc.is_opening_baseline) == 1:
             frappe.throw(_("Use opening-certificate Finance verification for IPC-000."))
         if doc.status not in (
@@ -1107,6 +1470,13 @@ def verify_ipc_finance(doctype: str, docname: str):
             frappe.throw(
                 _("Segregation of Duties violation: Finance verifier must be independent."),
                 frappe.PermissionError,
+            )
+        for m_doc in member_docs:
+            _verify_governed_ipc_source(
+                m_doc,
+                locking=True,
+                compare_stored=True,
+                governed=governed_map.get(m_doc.boq_header, False),
             )
         now_str = str(now_datetime())
         with _contract_cert_transition_context(doc.name):
@@ -1121,10 +1491,21 @@ def verify_ipc_finance(doctype: str, docname: str):
     doc = frappe.get_doc(doctype, docname)
     _enforce_standalone_ipc_not_contract_bound(doc, "verify_ipc_finance")
     _enforce_ipc_project_access(user, doc.project, doc.boq_header)
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc(doctype, docname)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(docname)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "verify_ipc_finance")
     if cint(doc.is_opening_baseline) == 1:
         frappe.throw(_("Use verify_opening_baseline_finance for IPC-000."))
+    header = _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    governed_location = _recheck_governance_locked(
+        header.get("name"), header.get("project"), pre_governed, action="Finance verification"
+    )
     if doc.status not in (
         "Submitted for Certification",
         "Consultant Signed — Pending Commercial Approval",
@@ -1136,6 +1517,7 @@ def verify_ipc_finance(doctype: str, docname: str):
             _("Segregation of Duties violation: Finance verifier must be independent."),
             frappe.PermissionError,
         )
+    _verify_governed_ipc_source(doc, locking=True, compare_stored=True, governed=governed_location)
     now_str = str(now_datetime())
     with _ipc_transition_context(doc.name):
         doc.finance_verified_by = user
@@ -1224,7 +1606,7 @@ def _build_engine_nodes_from_evidence(
     raw_nodes: list[dict],
     *,
     factor: Decimal,
-    frozen_snapshot_rates: dict[tuple[str, str, str], str] | None = None,
+    frozen_snapshot_rates: dict[tuple, str] | None = None,
     boq_item: str | None = None,
 ) -> list[dict]:
     """Assemble Engine B/C node dicts while preserving frozen per-node reference_rate."""
@@ -1232,6 +1614,7 @@ def _build_engine_nodes_from_evidence(
     for n in raw_nodes:
         st_id = n.get("boq_item_stage")
         loc_ref = n.get("location_ref") or ""
+        project_location = n.get("project_location") or ""
         if "reference_rate_is_explicit" in n and not n["reference_rate_is_explicit"]:
             ref_rate = None
         else:
@@ -1241,20 +1624,24 @@ def _build_engine_nodes_from_evidence(
             and frozen_snapshot_rates is not None
             and boq_item is not None
         ):
-            ref_rate = frozen_snapshot_rates.get((boq_item, st_id or "", loc_ref))
-        nodes.append(
-            {
-                "node_type": n.get("node_type") or "BOQ Item",
-                "boq_item_stage": st_id,
-                "execution_breakdown_node_id": n.get("execution_node"),
-                "location_ref": loc_ref,
-                "executed_qty": n.get("cum_accepted_measured_qty"),
-                "planned_qty": n.get("planned_qty"),
-                "percent_retention": n.get("percent_retention"),
-                "reference_rate": ref_rate if ref_rate not in (None, "") else None,
-                "factor": dec_str(factor),
-            }
-        )
+            ref_rate = frozen_snapshot_rates.get((boq_item, st_id or "", loc_ref, project_location))
+            if ref_rate is None:
+                ref_rate = frozen_snapshot_rates.get((boq_item, st_id or "", loc_ref))
+        retention_node = {
+            "node_type": n.get("node_type") or "BOQ Item",
+            "boq_item_stage": st_id,
+            "execution_breakdown_node_id": n.get("execution_node"),
+            "location_ref": loc_ref,
+            "project_location": project_location,
+            "executed_qty": n.get("cum_accepted_measured_qty"),
+            "planned_qty": n.get("planned_qty"),
+            "percent_retention": n.get("percent_retention"),
+            "reference_rate": ref_rate if ref_rate not in (None, "") else None,
+            "factor": dec_str(factor),
+        }
+        if "retention_is_explicit" in n:
+            retention_node["retention_is_explicit"] = bool(n.get("retention_is_explicit"))
+        nodes.append(retention_node)
     return nodes
 
 
@@ -3677,7 +4064,7 @@ def attempt_assisted_deduction_activation(
     if not parity["passed"]:
         detail = "; ".join(
             f"{m.get('certificate')}:{m['component']} exp {m['expected']} got {m['assisted']} "
-            f"diff {m['difference']} {m.get('reason', '')}"
+            + f"diff {m['difference']} {m.get('reason', '')}"
             for m in parity["mismatches"]
         )
         with _profile_transition_context(profile.name):
@@ -5114,6 +5501,16 @@ def _build_ipc_rows_from_handoff(
                     "boq_item_stage": raw_node.get("boq_item_stage"),
                     "execution_breakdown_node_id": raw_node.get("execution_node"),
                     "location_ref": raw_node.get("location_ref") or "",
+                    "project_location": raw_node.get("project_location") or "",
+                    "location_code_snapshot": raw_node.get("location_code_snapshot") or "",
+                    "location_title_snapshot": raw_node.get("location_title_snapshot") or "",
+                    "location_title_ar_snapshot": raw_node.get("location_title_ar_snapshot") or "",
+                    "location_villa_no_snapshot": raw_node.get("location_villa_no_snapshot") or "",
+                    "policy_version_snapshot": cint(raw_node.get("policy_version_snapshot") or 0),
+                    "measurement_mode_snapshot": raw_node.get("measurement_mode_snapshot") or "",
+                    "unit_effective_planned_qty": dec_str(
+                        to_decimal(raw_node.get("unit_effective_planned_qty"))
+                    ),
                     "wbs_path_snapshot": raw_node.get("execution_node_path") or "",
                     "stage_plan_status_snapshot": raw_node.get("stage_plan_status") or "Active",
                     "planned_qty": dec_str(to_decimal(raw_node.get("planned_qty"))),
@@ -5307,6 +5704,7 @@ def _create_regular_ipc_doc_internal(
     deduction_overrides: dict | None = None,
     enforced_exceptions: list[str] | None = None,
     vat_segments: list[dict] | None = None,
+    governed_location: bool | None = None,
 ):
     """Build and insert a regular Draft IPC Calculation from live handoff."""
     p_start = getdate(ipc_period_start)
@@ -5331,7 +5729,21 @@ def _create_regular_ipc_doc_internal(
         )
 
     eff_cutoff = getdate(cutoff_date or ipc_period_end).isoformat()
-    handoff = get_ipc_handoff_snapshot(header.name, eff_cutoff)
+    if governed_location is None:
+        governed_location = _location_evidence.is_governed_header(header.name)
+    handoff = get_ipc_handoff_snapshot(header.name, eff_cutoff, locking=bool(governed_location))
+    if bool(handoff.get("location_governed")) != bool(governed_location):
+        frappe.throw(
+            _("Location measurement governance changed during IPC preparation; reload and retry."),
+            frappe.ValidationError,
+        )
+    if governed_location:
+        _location_evidence.reconcile_location_ledger_to_item_totals(
+            header.name, eff_cutoff, handoff, locking=True
+        )
+        _location_evidence.assert_cutoff_readers_agree(
+            header.name, eff_cutoff, handoff, locking=True, governed=True
+        )
     computed = _build_ipc_rows_from_handoff(
         handoff=handoff,
         prev_ipc=prev_ipc,
@@ -5345,6 +5757,14 @@ def _create_regular_ipc_doc_internal(
         enforced_exceptions=enforced_exceptions,
         vat_segments=vat_segments,
     )
+    if governed_location:
+        _location_evidence.assert_ipc_rows_match_handoff(
+            handoff,
+            computed["items"],
+            computed["measurement_snapshots"],
+            context=f"IPC Calculation preparation '{header.name}' cutoff {eff_cutoff}",
+            governed=True,
+        )
     computed_doc_fields = {
         k: v
         for k, v in computed.items()
@@ -5440,7 +5860,23 @@ def prepare_ipc_calculation(
     ):
         frappe.throw(_("Not permitted to prepare IPC Calculations."), frappe.PermissionError)
 
+    pre_governed = _lock_governed_location_evidence(header.name, header.project)
     existing_chain = _lock_ipc_chain(header.name)
+    locked_header = _read_locked_header(str(boq_header))
+    if locked_header.get("name") != str(boq_header) or str(locked_header.get("project") or "") != str(
+        header.project or ""
+    ):
+        frappe.throw(
+            _("BOQ Header changed while waiting for locks; reload and retry."),
+            frappe.ValidationError,
+        )
+    _enforce_ipc_project_access(user, locked_header.get("project"), locked_header.get("name"))
+    header = locked_header
+    if header.get("status") != "Locked":
+        frappe.throw(_("BOQ Header must be Locked before preparing an IPC."), frappe.ValidationError)
+    governed_location = _recheck_governance_locked(
+        header.name, header.get("project"), pre_governed, action="IPC preparation"
+    )
     for row in existing_chain:
         if row.status in OPEN_IPC_STATUSES:
             frappe.throw(
@@ -5484,6 +5920,7 @@ def prepare_ipc_calculation(
         deduction_overrides=deduction_overrides,
         enforced_exceptions=enforced_exceptions,
         vat_segments=vat_segments,
+        governed_location=governed_location,
     )
     return doc
 
@@ -5508,12 +5945,44 @@ def refresh_draft_ipc(
     if doc.status != "Draft":
         frappe.throw(_("Only Draft IPC Calculations can be refreshed."), frappe.ValidationError)
 
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc("IPC Calculation", ipc_name)
-    prev_ipc = frappe.get_doc("IPC Calculation", doc.previous_approved_ipc)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(ipc_name)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "refresh_draft_ipc")
+    if cint(doc.is_opening_baseline) == 1:
+        frappe.throw(_("Opening Baseline IPC-000 cannot be refreshed from progress handoff."))
+    if doc.status != "Draft":
+        frappe.throw(_("Only Draft IPC Calculations can be refreshed."), frappe.ValidationError)
+    header = _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    governed_location = _recheck_governance_locked(
+        header.get("name"), header.get("project"), pre_governed, action="IPC refresh"
+    )
+    prev_ipc = frappe.get_doc("IPC Calculation", doc.previous_approved_ipc, for_update=True)
+    if prev_ipc is None or prev_ipc.boq_header != doc.boq_header:
+        frappe.throw(
+            _("Previous approved IPC reference changed while waiting for locks; reload and retry."),
+            frappe.ValidationError,
+        )
     profile, tol_policy, _adv, _init_ret, _final_ret = _load_profile_and_policies(doc.boq_header)
     eff_cutoff = getdate(doc.cutoff_date or doc.ipc_period_end).isoformat()
-    handoff = get_ipc_handoff_snapshot(doc.boq_header, eff_cutoff)
+    handoff = get_ipc_handoff_snapshot(doc.boq_header, eff_cutoff, locking=bool(governed_location))
+    if bool(handoff.get("location_governed")) != bool(governed_location):
+        frappe.throw(
+            _("Location measurement governance changed during IPC refresh; reload and retry."),
+            frappe.ValidationError,
+        )
+    if governed_location:
+        _location_evidence.reconcile_location_ledger_to_item_totals(
+            doc.boq_header, eff_cutoff, handoff, locking=True
+        )
+        _location_evidence.assert_cutoff_readers_agree(
+            doc.boq_header, eff_cutoff, handoff, locking=True, governed=True
+        )
     computed = _build_ipc_rows_from_handoff(
         handoff=handoff,
         prev_ipc=prev_ipc,
@@ -5527,6 +5996,14 @@ def refresh_draft_ipc(
         enforced_exceptions=enforced_exceptions,
         vat_segments=vat_segments,
     )
+    if governed_location:
+        _location_evidence.assert_ipc_rows_match_handoff(
+            handoff,
+            computed["items"],
+            computed["measurement_snapshots"],
+            context=f"IPC Calculation refresh '{doc.name}' cutoff {eff_cutoff}",
+            governed=True,
+        )
 
     with _ipc_transition_context(doc.name):
         doc.cutoff_end_timestamp = handoff["cutoff_end_timestamp"]
@@ -5588,12 +6065,32 @@ def submit_ipc_for_certification(ipc_name: str):
     ):
         frappe.throw(_("Not permitted to submit IPC Calculations."), frappe.PermissionError)
 
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc("IPC Calculation", ipc_name)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(ipc_name)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "submit_ipc_for_certification")
     if doc.status != "Draft":
         frappe.throw(_("Only Draft IPC Calculations can be submitted for certification."))
     if cint(doc.is_opening_baseline) == 1:
         frappe.throw(_("Use lock_opening_baseline_ipc for IPC-000."))
+    header = _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    governed_location = _recheck_governance_locked(
+        header.get("name"), header.get("project"), pre_governed, action="IPC submission"
+    )
+    if doc.get("previous_approved_ipc"):
+        prev_ref = frappe.get_doc("IPC Calculation", doc.previous_approved_ipc, for_update=True)
+        if prev_ref is None or prev_ref.boq_header != doc.boq_header:
+            frappe.throw(
+                _("Previous approved IPC reference changed while waiting for locks; reload and retry."),
+                frappe.ValidationError,
+            )
+
+    _verify_governed_ipc_source(doc, locking=True, compare_stored=True, governed=governed_location)
 
     profile, _tol, _adv, _init_ret, _final_ret = _load_profile_and_policies(doc.boq_header)
     if profile.approval_state != "Active":
@@ -5639,8 +6136,17 @@ def return_ipc_to_draft(ipc_name: str, *, reason: str):
     ):
         frappe.throw(_("Not permitted to return IPC Calculations."), frappe.PermissionError)
 
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc("IPC Calculation", ipc_name)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(ipc_name)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "return_ipc_to_draft")
+    _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    _recheck_governance_locked(locked_header_name, doc.project, pre_governed, action="IPC return to draft")
     if doc.status not in (
         "Submitted for Certification",
         "Consultant Signed — Pending Commercial Approval",
@@ -5679,7 +6185,12 @@ def _reconcile_ipc_items_from_overrides(
     handoff_by_item = {row["boq_item"]: row for row in (handoff.get("items") or ())}
     item_ov_map = {row["boq_item"]: row for row in (item_overrides or ())}
     frozen_snapshot_rates = {
-        (snap.boq_item, snap.boq_item_stage or "", snap.location_ref or ""): snap.reference_rate
+        (
+            snap.boq_item,
+            snap.boq_item_stage or "",
+            snap.location_ref or "",
+            snap.get("project_location") or "",
+        ): snap.reference_rate
         for snap in (doc.measurement_snapshots or ())
         if cint(snap.get("reference_rate_is_explicit")) == 1 and snap.get("reference_rate") not in (None, "")
     }
@@ -5771,7 +6282,12 @@ def _reconcile_ipc_items_from_overrides(
         )
         for n_raw, n_res in zip(raw_nodes, rollup["node_results"], strict=True):
             updated_snapshots[
-                (row.boq_item, n_raw.get("boq_item_stage") or "", n_raw.get("location_ref") or "")
+                (
+                    row.boq_item,
+                    n_raw.get("boq_item_stage") or "",
+                    n_raw.get("location_ref") or "",
+                    n_raw.get("project_location") or "",
+                )
             ] = (dec_str(n_res["reference_rate"]), dec_str(n_res["node_net_value_b"]))
 
         eff_approved_qty = to_decimal(row.contractual_total_qty)
@@ -5798,6 +6314,7 @@ def _reconcile_ipc_items_from_overrides(
             allow_owner_override=bool(
                 (ov.get("override_reason_code") or row.override_reason_code)
                 and (ov.get("override_reason") or row.override_reason)
+                and (ov.get("supporting_evidence") or row.supporting_evidence)
             ),
             precision=precision,
             rounding_mode=rounding_mode,
@@ -5878,6 +6395,7 @@ def _reconcile_ipc_items_from_overrides(
         has_override_reason = bool(
             (row.override_reason_code or "").strip() and (row.override_reason or "").strip()
         )
+        has_override_evidence = bool((row.supporting_evidence or "").strip())
         qty_audit_varies = (
             qty_audit["variance_owner_system_qty"] != ZERO
             or qty_audit["variance_approved_system_qty"] != ZERO
@@ -5911,6 +6429,21 @@ def _reconcile_ipc_items_from_overrides(
                 ).format(row.boq_item, dec_str(target_k), dec_str(measured_cum)),
                 frappe.ValidationError,
             )
+        if target_k > measured_cum:
+            if not has_override_reason:
+                frappe.throw(
+                    _(
+                        "Item '{0}' certifies {1} above accepted measured qty {2}; excess certification requires override_reason_code and override_reason."
+                    ).format(row.boq_item, dec_str(target_k), dec_str(measured_cum)),
+                    frappe.ValidationError,
+                )
+            if not has_override_evidence:
+                frappe.throw(
+                    _(
+                        "Item '{0}' certifies {1} above accepted measured qty {2}; excess certification requires supporting evidence."
+                    ).format(row.boq_item, dec_str(target_k), dec_str(measured_cum)),
+                    frappe.ValidationError,
+                )
         if period_qty < ZERO or period_app_val < ZERO:
             if (row.negative_classification or "None") not in D12_NEGATIVE_CLASSIFICATIONS:
                 frappe.throw(
@@ -5944,7 +6477,12 @@ def _reconcile_ipc_items_from_overrides(
             )
 
     for snap in doc.measurement_snapshots or ():
-        s_key = (snap.boq_item, snap.boq_item_stage or "", snap.location_ref or "")
+        s_key = (
+            snap.boq_item,
+            snap.boq_item_stage or "",
+            snap.location_ref or "",
+            snap.get("project_location") or "",
+        )
         if s_key in updated_snapshots:
             ref_rate_str, net_b_str = updated_snapshots[s_key]
             snap.reference_rate = ref_rate_str
@@ -6201,13 +6739,25 @@ def record_consultant_certification(
     ):
         frappe.throw(_("Not permitted to record consultant certification."), frappe.PermissionError)
 
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc("IPC Calculation", ipc_name)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(ipc_name)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "record_consultant_certification")
     if doc.status not in ("Submitted for Certification", "Consultant Signed — Pending Commercial Approval"):
         frappe.throw(
             _("Consultant certification can only be recorded after 'Submitted for Certification'."),
             frappe.ValidationError,
         )
+    header = _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    governed_location = _recheck_governance_locked(
+        header.get("name"), header.get("project"), pre_governed, action="consultant certification"
+    )
+    _verify_governed_ipc_source(doc, locking=True, compare_stored=True, governed=governed_location)
     assert_ipc_finance_verified(doc)
     finance_verified_hash = (doc.finance_verification_hash or "").strip()
 
@@ -6377,8 +6927,19 @@ def approve_ipc_commercial(ipc_name: str):
     doc = frappe.get_doc("IPC Calculation", ipc_name)
     _enforce_standalone_ipc_not_contract_bound(doc, "approve_ipc_commercial")
     _enforce_ipc_project_access(user, doc.project, doc.boq_header)
-    _lock_ipc_chain(doc.boq_header)
-    doc = frappe.get_doc("IPC Calculation", ipc_name)
+    locked_header_name = str(doc.boq_header or "")
+    pre_governed = _lock_governed_location_evidence(locked_header_name, doc.project)
+    _lock_ipc_chain(locked_header_name)
+    doc = _load_locked_ipc_calculation(ipc_name)
+    if str(doc.boq_header or "") != locked_header_name:
+        frappe.throw(
+            _("IPC header changed while waiting for locks; reload and retry."), frappe.ValidationError
+        )
+    _enforce_standalone_ipc_not_contract_bound(doc, "approve_ipc_commercial")
+    header = _verify_locked_header_scope(doc, user, expected_header=locked_header_name)
+    governed_location = _recheck_governance_locked(
+        header.get("name"), header.get("project"), pre_governed, action="commercial approval"
+    )
 
     if doc.status == "Commercial Approved":
         if _verify_approved_snapshot_hash(doc, is_contract_cert=False):
@@ -6436,6 +6997,7 @@ def approve_ipc_commercial(ipc_name: str):
                 frappe.PermissionError,
             )
 
+    _verify_governed_ipc_source(doc, locking=True, compare_stored=True, governed=governed_location)
     assert_ipc_finance_verified(doc)
     pdf_sha = _validate_certification_evidence_on_approval(doc, attached_doctype="IPC Calculation")
 
@@ -6594,7 +7156,7 @@ def _lock_contract_certificate_chain(
 
 
 def _previous_approved_contract_certificate(project: str, contract_reference: str):
-    rows = frappe.db.sql(
+    rows = current_boq_sql(
         """
         SELECT name
         FROM `tabIPC Contract Certificate`
@@ -6602,14 +7164,14 @@ def _previous_approved_contract_certificate(project: str, contract_reference: st
           AND contract_reference = %s
           AND status IN ('Opening Locked', 'Commercial Approved')
         ORDER BY sequence_no DESC, creation DESC
-        LIMIT 1
+        LIMIT 1 FOR UPDATE
         """,
         (project, contract_reference),
         as_dict=True,
     )
     if not rows:
         return None
-    return frappe.get_doc("IPC Contract Certificate", rows[0].name)
+    return frappe.get_doc("IPC Contract Certificate", rows[0].name, for_update=True)
 
 
 def _load_and_validate_contract_headers(
@@ -6917,6 +7479,9 @@ def _compute_contract_cert_approved_snapshot_hash(
     )
     _append_fd11_snapshot_payload(payload, cert_doc)
     _append_deduction_snapshot_payload(payload, cert_doc)
+    member_location_evidence = _contract_member_location_evidence(cert_doc.get("members"))
+    if member_location_evidence:
+        payload["member_location_evidence"] = member_location_evidence
     return compute_canonical_sha256(payload)
 
 
@@ -7377,7 +7942,26 @@ def prepare_contract_certificate(
     precision = cint(lead_profile.rounding_precision or 2)
     rounding_mode = lead_profile.rounding_mode or "ROUND_HALF_UP"
 
+    pre_governed_map = _lock_contract_location_evidence(ordered, project)
     _ordered, cert_rows = _lock_contract_certificate_chain(project, contract_ref, ordered)
+    locked_headers = {}
+    for hdr_name in ordered:
+        locked_header = _read_locked_header(hdr_name)
+        locked_headers[hdr_name] = locked_header
+        if locked_header.get("status") != "Locked":
+            frappe.throw(
+                _("BOQ Header '{0}' must be Locked before contract certification.").format(hdr_name),
+                frappe.ValidationError,
+            )
+        if str(locked_header.get("project") or "") != str(project or ""):
+            frappe.throw(
+                _("Member BOQ Header project changed while waiting for locks; reload and retry."),
+                frappe.ValidationError,
+            )
+        _enforce_ipc_project_access(user, locked_header.get("project"), locked_header.get("name"))
+    governed_map = _recheck_contract_governance_locked(
+        ordered, project, pre_governed_map, action="Contract Certificate preparation"
+    )
     for row in cert_rows:
         if row.status in OPEN_IPC_STATUSES:
             frappe.throw(
@@ -7438,10 +8022,12 @@ def prepare_contract_certificate(
     member_manifest_hashes: dict[str, str] = {}
 
     for hdr_name in ordered:
-        prev_m_ipc = frappe.get_doc("IPC Calculation", prev_member_by_hdr[hdr_name].ipc_calculation)
+        prev_m_ipc = frappe.get_doc(
+            "IPC Calculation", prev_member_by_hdr[hdr_name].ipc_calculation, for_update=True
+        )
         m_doc, m_computed = _create_regular_ipc_doc_internal(
             user=user,
-            header=ctx["headers"][hdr_name],
+            header=locked_headers[hdr_name],
             prev_ipc=prev_m_ipc,
             ipc_period_start=ipc_period_start,
             ipc_period_end=ipc_period_end,
@@ -7451,6 +8037,7 @@ def prepare_contract_certificate(
             supersedes_ipc=(supersedes_member_ipc_by_header or {}).get(hdr_name),
             ipc_number_override=(member_number_override_by_header or {}).get(hdr_name),
             sequence_no_override=sequence_no_override,
+            governed_location=governed_map[hdr_name],
         )
         member_docs.append(m_doc)
         member_manifest_hashes[hdr_name] = m_doc.evidence_manifest_hash or ""
@@ -7651,16 +8238,28 @@ def submit_contract_certificate(cert_name: str):
         lead_boq_header=cert_doc.lead_boq_header,
         contract_reference=cert_doc.contract_reference,
     )
-    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, member_headers)
-    cert_doc = frappe.get_doc("IPC Contract Certificate", cert_name)
+    pre_governed_map = _lock_contract_location_evidence(ctx["ordered"], ctx["project"])
+    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, ctx["ordered"])
+    cert_doc, member_docs, _member_headers = _load_locked_contract_with_members(
+        cert_name, ctx["ordered"], user, ctx["project"]
+    )
+    governed_map = _recheck_contract_governance_locked(
+        ctx["ordered"], ctx["project"], pre_governed_map, action="Contract Certificate submission"
+    )
     if cert_doc.status != "Draft":
         frappe.throw(_("Only Draft Contract Certificates can be submitted for certification."))
     if cint(cert_doc.is_opening_baseline) == 1:
         frappe.throw(_("Use lock_contract_opening_certificate for IPC-000."))
+    for m_doc in member_docs:
+        _verify_governed_ipc_source(
+            m_doc,
+            locking=True,
+            compare_stored=True,
+            governed=governed_map.get(m_doc.boq_header, False),
+        )
 
     now_str = str(now_datetime())
-    for m_row in cert_doc.members or ():
-        m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
+    for m_doc in member_docs:
         prof = ctx["profiles"][m_doc.boq_header][0]
         if (
             cint(m_doc.pre_opening_history_unavailable) == 1
@@ -7767,8 +8366,14 @@ def record_contract_consultant_certification(
         lead_boq_header=cert_doc.lead_boq_header,
         contract_reference=cert_doc.contract_reference,
     )
-    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, member_headers)
-    cert_doc = frappe.get_doc("IPC Contract Certificate", cert_name)
+    pre_governed_map = _lock_contract_location_evidence(ctx["ordered"], ctx["project"])
+    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, ctx["ordered"])
+    cert_doc, member_docs, _member_headers = _load_locked_contract_with_members(
+        cert_name, ctx["ordered"], user, ctx["project"]
+    )
+    governed_map = _recheck_contract_governance_locked(
+        ctx["ordered"], ctx["project"], pre_governed_map, action="contract consultant certification"
+    )
     if cert_doc.status not in (
         "Submitted for Certification",
         "Consultant Signed — Pending Commercial Approval",
@@ -7776,6 +8381,13 @@ def record_contract_consultant_certification(
         frappe.throw(
             _("Consultant certification can only be recorded after 'Submitted for Certification'."),
             frappe.ValidationError,
+        )
+    for m_doc in member_docs:
+        _verify_governed_ipc_source(
+            m_doc,
+            locking=True,
+            compare_stored=True,
+            governed=governed_map.get(m_doc.boq_header, False),
         )
 
     assert_ipc_finance_verified(cert_doc, is_contract_cert=True)
@@ -7798,13 +8410,12 @@ def record_contract_consultant_certification(
     now_str = str(now_datetime())
     cert_date_iso = evidence["consultant_certified_date"]
 
-    member_docs = []
+    updated_member_docs = []
     orig_period_sum = ZERO
     var_period_sum = ZERO
     any_item_override_reasons = False
 
-    for m_row in cert_doc.members or ():
-        m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
+    for m_doc in member_docs:
         profile, tol_policy, *_rest = ctx["profiles"][m_doc.boq_header]
         rec = _reconcile_ipc_items_from_overrides(
             m_doc,
@@ -7845,7 +8456,8 @@ def record_contract_consultant_certification(
             m_doc.owner_certified_net_payable = dec_str(m_period_net)
             m_doc.approved_net_payable = dec_str(m_period_net)
             m_doc.save()
-        member_docs.append(m_doc)
+        updated_member_docs.append(m_doc)
+    member_docs = updated_member_docs
 
     header_summaries = _contract_header_summaries_from_docs(member_docs, precision, rounding_mode)
     adv_pol, _init_ret, _final_ret = _load_contract_policies_from_cert(cert_doc)
@@ -8014,8 +8626,14 @@ def approve_contract_certificate_commercial(cert_name: str):
         contract_reference=cert_doc.contract_reference,
         require_explicit_role=True,
     )
-    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, member_headers)
-    cert_doc = frappe.get_doc("IPC Contract Certificate", cert_name)
+    pre_governed_map = _lock_contract_location_evidence(ctx["ordered"], ctx["project"])
+    _lock_contract_certificate_chain(cert_doc.project, cert_doc.contract_reference, ctx["ordered"])
+    cert_doc, member_docs, _member_headers = _load_locked_contract_with_members(
+        cert_name, ctx["ordered"], user, ctx["project"]
+    )
+    governed_map = _recheck_contract_governance_locked(
+        ctx["ordered"], ctx["project"], pre_governed_map, action="Contract Certificate commercial approval"
+    )
 
     if cert_doc.status == "Commercial Approved":
         if _verify_approved_snapshot_hash(cert_doc, is_contract_cert=True):
@@ -8077,6 +8695,13 @@ def approve_contract_certificate_commercial(cert_name: str):
                 frappe.PermissionError,
             )
 
+    for m_doc in member_docs:
+        _verify_governed_ipc_source(
+            m_doc,
+            locking=True,
+            compare_stored=True,
+            governed=governed_map.get(m_doc.boq_header, False),
+        )
     assert_ipc_finance_verified(cert_doc, is_contract_cert=True)
     pdf_sha = _validate_certification_evidence_on_approval(
         cert_doc, attached_doctype="IPC Contract Certificate"
@@ -8084,7 +8709,6 @@ def approve_contract_certificate_commercial(cert_name: str):
 
     precision = cint(cert_doc.rounding_precision_snapshot or 2)
     rounding_mode = cert_doc.rounding_mode_snapshot or "ROUND_HALF_UP"
-    member_docs = [frappe.get_doc("IPC Calculation", m.ipc_calculation) for m in (cert_doc.members or ())]
 
     for m_doc in member_docs:
         tol_policy = ctx["profiles"][m_doc.boq_header][1]
@@ -8250,3 +8874,220 @@ def reject_contract_certificate(cert_name: str, *, reason: str):
         cert_doc.rejection_reason = clean_reason
         cert_doc.save()
     return cert_doc
+
+
+def _row_value(row, field, default=None):
+    return row.get(field, default) if hasattr(row, "get") else getattr(row, field, default)
+
+
+def trace_ipc_evidence(source_doctype: str, source_name: str) -> dict:
+    """Trace voucher/invoice/certificate to frozen BOQ item and villa evidence.
+
+    Financial amounts remain at invoice/certificate level.  The trace never
+    allocates cash to a villa.
+    """
+    user = _enforce_authenticated_active_user()
+    if user != "Administrator" and not _has_explicit_role(
+        user,
+        IPC_PREPARER_ROLES
+        | FINANCE_VERIFIER_ROLES
+        | COMMERCIAL_APPROVER_ROLES
+        | frozenset({"System Manager"}),
+    ):
+        frappe.throw(
+            _("Not permitted to trace IPC evidence."),
+            frappe.PermissionError,
+        )
+    allowed_sources = (
+        "Payment Entry",
+        "Sales Invoice",
+        "IPC Contract Certificate",
+        "IPC Calculation",
+    )
+    if source_doctype not in allowed_sources or not (source_name or "").strip():
+        frappe.throw(_("Unsupported IPC evidence trace source."), frappe.ValidationError)
+    source_name = source_name.strip()
+    frappe.has_permission(source_doctype, "read", doc=source_name, user=user, throw=True)
+
+    voucher_payload = None
+    invoice_names: list[str] = []
+    targets: list[tuple[str, str]] = []
+
+    def _invoice_targets(si_name: str) -> list[tuple[str, str]]:
+        si_doc = frappe.get_doc("Sales Invoice", si_name)
+        frappe.has_permission("Sales Invoice", "read", doc=si_doc, user=user, throw=True)
+        found = []
+        for srow in si_doc.get("ipc_summary") or ():
+            src_type = str(_row_value(srow, "source_certificate_type") or "").strip()
+            cert_name = str(_row_value(srow, "ipc_contract_certificate") or "").strip()
+            ipc_name = str(_row_value(srow, "ipc_calculation") or "").strip()
+            if not src_type:
+                if cert_name and not ipc_name:
+                    src_type = "IPC Contract Certificate"
+                elif ipc_name and not cert_name:
+                    src_type = "IPC Calculation"
+            if src_type == "IPC Contract Certificate":
+                found.append((src_type, cert_name))
+            elif src_type == "IPC Calculation":
+                found.append((src_type, ipc_name))
+        return found
+
+    if source_doctype == "Payment Entry":
+        doc = frappe.get_doc("Payment Entry", source_name)
+        reference_rows = []
+        for ref in doc.get("references") or ():
+            if str(_row_value(ref, "reference_doctype") or "") != "Sales Invoice":
+                continue
+            ref_name = str(_row_value(ref, "reference_name") or "").strip()
+            if not ref_name:
+                continue
+            reference_rows.append(
+                {
+                    "sales_invoice": ref_name,
+                    "allocated_amount": dec_str(to_decimal(_row_value(ref, "allocated_amount"))),
+                }
+            )
+            if ref_name not in invoice_names:
+                invoice_names.append(ref_name)
+        voucher_payload = {
+            "doctype": "Payment Entry",
+            "name": doc.get("name"),
+            "posting_date": str(doc.get("posting_date") or ""),
+            "paid_amount": dec_str(to_decimal(doc.get("paid_amount"))),
+            "references": reference_rows,
+        }
+    elif source_doctype == "Sales Invoice":
+        invoice_names = [source_name]
+    else:
+        targets.append((source_doctype, source_name))
+        frappe.has_permission(source_doctype, "read", doc=source_name, user=user, throw=True)
+
+    invoice_payloads = []
+    for inv_name in invoice_names:
+        si_doc = frappe.get_doc("Sales Invoice", inv_name)
+        if not frappe.has_permission("Sales Invoice", "read", doc=si_doc, user=user):
+            frappe.throw(_("Not permitted to trace IPC evidence."), frappe.PermissionError)
+        found = _invoice_targets(inv_name)
+        for target_type, target_name in found:
+            if not target_name:
+                continue
+            target_doc = frappe.get_doc(target_type, target_name)
+            if not frappe.has_permission(target_type, "read", doc=target_doc, user=user):
+                frappe.throw(_("Not permitted to trace IPC evidence."), frappe.PermissionError)
+        invoice_payloads.append(
+            {
+                "doctype": "Sales Invoice",
+                "name": si_doc.get("name"),
+                "docstatus": cint(si_doc.get("docstatus")),
+                "posting_date": str(si_doc.get("posting_date") or ""),
+                "grand_total": dec_str(to_decimal(si_doc.get("grand_total"))),
+                "outstanding_amount": dec_str(to_decimal(si_doc.get("outstanding_amount"))),
+                "certificates": [{"doctype": t, "name": n} for t, n in found],
+            }
+        )
+        for target in found:
+            if target not in targets:
+                targets.append(target)
+
+    def _certificate_trace(source_type: str, cert_name: str) -> dict:
+        cert_doc = frappe.get_doc(source_type, cert_name)
+        if not frappe.has_permission(source_type, "read", doc=cert_doc, user=user):
+            frappe.throw(_("Not permitted to trace IPC evidence."), frappe.PermissionError)
+        if source_type == "IPC Contract Certificate":
+            member_docs = []
+            for m_row in cert_doc.get("members") or ():
+                m_name = str(_row_value(m_row, "ipc_calculation") or "").strip()
+                if not m_name:
+                    continue
+                m_doc = frappe.get_doc("IPC Calculation", m_name)
+                if not frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user):
+                    frappe.throw(_("Not permitted to trace IPC evidence."), frappe.PermissionError)
+                member_docs.append(m_doc)
+        else:
+            member_docs = [cert_doc]
+        members_payload = []
+        for m_doc in member_docs:
+            items_payload = []
+            for item_row in m_doc.get("items") or ():
+                item_id = str(_row_value(item_row, "boq_item") or "")
+                units = []
+                for snap in m_doc.get("measurement_snapshots") or ():
+                    if str(_row_value(snap, "boq_item") or "") != item_id:
+                        continue
+                    units.append(
+                        {
+                            "project_location": _row_value(snap, "project_location") or "",
+                            "location_code_snapshot": _row_value(snap, "location_code_snapshot") or "",
+                            "location_title_snapshot": _row_value(snap, "location_title_snapshot") or "",
+                            "location_title_ar_snapshot": _row_value(snap, "location_title_ar_snapshot")
+                            or "",
+                            "location_villa_no_snapshot": _row_value(snap, "location_villa_no_snapshot")
+                            or "",
+                            "policy_version_snapshot": cint(_row_value(snap, "policy_version_snapshot")),
+                            "measurement_mode_snapshot": _row_value(snap, "measurement_mode_snapshot") or "",
+                            "unit_effective_planned_qty": dec_str(
+                                to_decimal(_row_value(snap, "unit_effective_planned_qty"))
+                            ),
+                            "planned_qty": dec_str(to_decimal(_row_value(snap, "planned_qty"))),
+                            "cum_accepted_qty": dec_str(to_decimal(_row_value(snap, "cum_accepted_qty"))),
+                            "percent_complete": dec_str(to_decimal(_row_value(snap, "percent_complete"))),
+                            "percent_retention": dec_str(to_decimal(_row_value(snap, "percent_retention"))),
+                            "retention_is_explicit": cint(_row_value(snap, "retention_is_explicit")),
+                            "reference_rate": dec_str(to_decimal(_row_value(snap, "reference_rate"))),
+                            "wbs_path_snapshot": _row_value(snap, "wbs_path_snapshot") or "",
+                            "measurement_line_ids": _canonical_snapshot_list(
+                                _row_value(snap, "measurement_line_ids")
+                            ),
+                            "progress_measurement_ids": _canonical_snapshot_list(
+                                _row_value(snap, "progress_measurement_ids")
+                            ),
+                            "source_response_hash": _row_value(snap, "source_response_hash") or "",
+                            "evidence_manifest_hash": _row_value(snap, "evidence_manifest_hash") or "",
+                        }
+                    )
+                items_payload.append(
+                    {
+                        "boq_item": item_id,
+                        "approved_qty": dec_str(to_decimal(_row_value(item_row, "approved_qty"))),
+                        "approved_value": dec_str(to_decimal(_row_value(item_row, "approved_value"))),
+                        "unit_evidence": units,
+                    }
+                )
+            members_payload.append(
+                {
+                    "boq_header": m_doc.get("boq_header") or "",
+                    "ipc_calculation": m_doc.get("name"),
+                    "approved_net_payable": dec_str(to_decimal(m_doc.get("approved_net_payable"))),
+                    "approved_snapshot_sha256": m_doc.get("approved_snapshot_sha256") or "",
+                    "items": items_payload,
+                }
+            )
+        return {
+            "doctype": source_type,
+            "name": cert_doc.get("name"),
+            "project": cert_doc.get("project") or "",
+            "company": cert_doc.get("company") or "",
+            "customer": cert_doc.get("customer") or "",
+            "currency": cert_doc.get("currency") or "",
+            "approved_net_payable": dec_str(to_decimal(cert_doc.get("approved_net_payable"))),
+            "approved_snapshot_sha256": cert_doc.get("approved_snapshot_sha256") or "",
+            "linked_sales_invoice": cert_doc.get("linked_sales_invoice") or "",
+            "members": members_payload,
+        }
+
+    certificates_payload = []
+    seen_targets = set()
+    for source_type, cert_name in targets:
+        key = (source_type, cert_name)
+        if not cert_name or key in seen_targets:
+            continue
+        seen_targets.add(key)
+        certificates_payload.append(_certificate_trace(source_type, cert_name))
+
+    return {
+        "source": {"doctype": source_doctype, "name": source_name},
+        "voucher": voucher_payload,
+        "invoices": invoice_payloads,
+        "certificates": certificates_payload,
+        "cash_attribution": "Invoice/certificate level only; no villa cash allocation",
+    }

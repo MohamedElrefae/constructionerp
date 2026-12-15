@@ -154,14 +154,16 @@ def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
         frappe.throw(_("{0} '{1}' does not exist.").format(doctype, docname), frappe.DoesNotExistError)
 
     doc = frappe.get_doc(doctype, docname)
-    frappe.has_permission(doctype, "read", doc=doc, user=user, throw=True)
+    if not frappe.has_permission(doctype, "read", doc=doc, user=user):
+        frappe.throw(_("Not permitted to view IPC workbench data."), frappe.PermissionError)
     is_cert = doctype == SOURCE_CONTRACT_CERTIFICATE
 
     if is_cert:
         member_docs = []
         for m_row in doc.get("members") or ():
             m_doc = frappe.get_doc("IPC Calculation", m_row.ipc_calculation)
-            frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user, throw=True)
+            if not frappe.has_permission("IPC Calculation", "read", doc=m_doc, user=user):
+                frappe.throw(_("Not permitted to view IPC workbench data."), frappe.PermissionError)
             member_docs.append(m_doc)
         prof_name = doc.lead_commercial_profile
         header_names = [m.boq_header for m in member_docs] or [doc.lead_boq_header]
@@ -364,6 +366,14 @@ def get_ipc_workbench_data(doctype: str, docname: str) -> dict:
                     "boq_item_stage": snap.get("boq_item_stage") or "",
                     "execution_breakdown_node_id": snap.get("execution_breakdown_node_id") or "",
                     "location_ref": snap.get("location_ref") or "",
+                    "project_location": snap.get("project_location") or "",
+                    "location_code_snapshot": snap.get("location_code_snapshot") or "",
+                    "location_title_snapshot": snap.get("location_title_snapshot") or "",
+                    "location_title_ar_snapshot": snap.get("location_title_ar_snapshot") or "",
+                    "location_villa_no_snapshot": snap.get("location_villa_no_snapshot") or "",
+                    "policy_version_snapshot": cint(snap.get("policy_version_snapshot")),
+                    "measurement_mode_snapshot": snap.get("measurement_mode_snapshot") or "",
+                    "unit_effective_planned_qty": dec_str(to_decimal(snap.get("unit_effective_planned_qty"))),
                     "wbs_path_snapshot": snap.get("wbs_path_snapshot") or "",
                     "stage_plan_status_snapshot": snap.get("stage_plan_status_snapshot") or "",
                     "planned_qty": dec_str(to_decimal(snap.get("planned_qty"))),

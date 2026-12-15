@@ -48,6 +48,7 @@ PO = Path("construction/locale/ar.po")
 CSV = Path("construction/data/translations/approved_ar_overrides.csv")
 ALLOWLIST = Path("construction/data/translations/allowlisted_source_equal.txt")
 BASELINE = Path("construction/data/localization/vendor_catalog_baseline.json")
+ADDITIONAL_PROFILES = Path("construction/data/localization/vendor_catalog_additional_profiles.json")
 MANIFEST = Path("construction/data/localization/localization_manifest.json")
 FRESHNESS = Path("construction/data/localization/freshness_evidence.json")
 VENDOR_COVERED = Path("construction/data/translations/vendor_covered.txt")
@@ -1077,10 +1078,11 @@ def check_json_coverage(errors, rels, catalog, root=None):
     return counts_hit
 
 
-def load_msgid_inventory(app, root=None):
+def load_msgid_inventory(app, root=None, filename=None):
     """Read committed msgid inventory: {(context, msgid): trans_hash}."""
     root = _root(root)
-    p = root / "construction" / "data" / "localization" / f"vendor_msgids_{app}.txt"
+    name = filename or f"vendor_msgids_{app}.txt"
+    p = root / "construction" / "data" / "localization" / name
     if not p.exists():
         return None
     out = {}
@@ -1145,6 +1147,152 @@ def vendor_commit(app, root=None):
     return out.stdout.strip() if out.returncode == 0 else None
 
 
+def _reviewed_vendor_profiles(base, extras=None):
+    """Return the primary and additional reviewed vendor profiles in the baseline."""
+    apps = base.get("apps") or {}
+    profiles = [
+        {
+            "id": "pinned",
+            "apps": apps,
+            "inventory_files": {app: f"vendor_msgids_{app}.txt" for app in ("frappe", "erpnext")},
+            "delta_artifacts": None,
+            "primary": True,
+        }
+    ]
+    if extras is None:
+        extras = base.get("additional_reviewed_profiles")
+    if extras is None:
+        return profiles
+    if not isinstance(extras, list):
+        raise ValueError("additional_reviewed_profiles must be a list")
+    seen = {"pinned"}
+    for index, extra in enumerate(extras):
+        if not isinstance(extra, dict):
+            raise ValueError(f"additional_reviewed_profiles[{index}] must be an object")
+        pid = extra.get("id")
+        if not isinstance(pid, str) or not pid.strip() or pid in seen:
+            raise ValueError(f"additional_reviewed_profiles[{index}] has an invalid or duplicate id")
+        seen.add(pid)
+        extra_apps = extra.get("apps")
+        if not isinstance(extra_apps, dict):
+            raise ValueError(f"additional_reviewed_profiles[{index}] apps must be an object")
+        inventory = extra.get("inventory_files")
+        if not isinstance(inventory, dict):
+            raise ValueError(f"additional_reviewed_profiles[{index}] inventory_files must be an object")
+        for app in ("frappe", "erpnext"):
+            record = extra_apps.get(app)
+            if not isinstance(record, dict) or not record.get("commit") or not record.get("po_sha"):
+                raise ValueError(f"additional_reviewed_profiles[{index}] lacks a valid {app} pin")
+            inv_name = inventory.get(app)
+            if (
+                not isinstance(inv_name, str)
+                or "/" in inv_name
+                or "\\" in inv_name
+                or not inv_name.startswith("vendor_msgids_")
+            ):
+                raise ValueError(f"additional_reviewed_profiles[{index}] has an invalid {app} inventory")
+        artifacts = extra.get("delta_artifacts")
+        if not isinstance(artifacts, dict):
+            raise ValueError(f"additional_reviewed_profiles[{index}] delta_artifacts must be an object")
+        for app in ("frappe", "erpnext"):
+            art = artifacts.get(app)
+            if not isinstance(art, str) or "/" in art or "\\" in art or not art.startswith("vendor_delta_"):
+                raise ValueError(f"additional_reviewed_profiles[{index}] has an invalid {app} delta artifact")
+        profiles.append(
+            {
+                "id": pid,
+                "apps": extra_apps,
+                "inventory_files": inventory,
+                "delta_artifacts": artifacts,
+                "review": extra.get("review") or {},
+                "primary": False,
+            }
+        )
+    return profiles
+
+
+def _validate_reviewed_profile_deltas(errors, root, profile, primary_profile):
+    """Prove the additional profile's rehearsed catalog deltas are reviewed and exact."""
+    for app in ("frappe", "erpnext"):
+        primary = (primary_profile.get("apps") or {}).get(app) or {}
+        record = (profile.get("apps") or {}).get(app) or {}
+        filename = (profile.get("delta_artifacts") or {}).get(app)
+        path = root / "construction" / "data" / "localization" / str(filename or "")
+        delta = load_reviewed_delta(path)
+        if delta is None:
+            errors.append(
+                f"vendor-profile-delta: {app} reviewed delta artifact missing or unreviewed: {filename}"
+            )
+            continue
+        provenance = (
+            delta.get("app"),
+            delta.get("old"),
+            delta.get("new"),
+            delta.get("old_po_sha"),
+            delta.get("new_po_sha"),
+        )
+        expected_provenance = (
+            app,
+            primary.get("commit"),
+            record.get("commit"),
+            primary.get("po_sha"),
+            record.get("po_sha"),
+        )
+        if provenance != expected_provenance:
+            errors.append(f"vendor-profile-delta: {app} delta provenance mismatch in {filename}")
+            continue
+        primary_inv = load_msgid_inventory(
+            app,
+            root,
+            filename=(primary_profile.get("inventory_files") or {}).get(app),
+        )
+        live_inv = load_msgid_inventory(
+            app,
+            root,
+            filename=(profile.get("inventory_files") or {}).get(app),
+        )
+        if primary_inv is None or live_inv is None:
+            errors.append(f"vendor-profile-delta: {app} inventory unreadable while validating {filename}")
+            continue
+        if record.get("count") != len(live_inv):
+            errors.append(
+                f"vendor-profile-delta: {app} declared count {record.get('count')!r} "
+                f"does not match committed inventory ({len(live_inv)})"
+            )
+            continue
+        expected_msgid_sha = hashlib.sha256(repr(sorted(live_inv)).encode()).hexdigest()
+        if record.get("msgid_sha") != expected_msgid_sha:
+            errors.append(
+                f"vendor-profile-delta: {app} declared msgid_sha does not match committed inventory"
+            )
+            continue
+        expected_delta_sha = hashlib.sha256(
+            json.dumps(delta, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        if record.get("delta_sha") != expected_delta_sha:
+            errors.append(f"vendor-profile-delta: {app} declared delta_sha does not match {filename}")
+            continue
+        old_map = {key: {"targets": {"t": val}} for key, val in primary_inv.items()}
+        new_map = {key: {"targets": {"t": val}} for key, val in live_inv.items()}
+        added, removed, changed, shift = classify_delta(old_map, new_map)
+        want = canonical_delta_sets(added, removed, changed, shift)
+        got = canonical_delta_sets(
+            delta.get("added") or [],
+            delta.get("removed") or [],
+            delta.get("changed") or [],
+            delta.get("context_shift") or [],
+        )
+        if want != got:
+            errors.append(
+                f"vendor-profile-delta: {app} delta sets do not match committed inventories in {filename}"
+            )
+            continue
+        need_keys = {delta_item_key(c, m) for c, m in added + removed + changed}
+        need_keys |= {delta_item_key("", item.get("msgid")) for item in (delta.get("context_shift") or [])}
+        if need_keys - set((delta.get("dispositions") or {}).keys()):
+            errors.append(f"vendor-profile-delta: {app} delta items lack dispositions in {filename}")
+
+
 def check_vendor_baseline(errors, root=None):
     root = _root(root)
     p = root / BASELINE
@@ -1156,6 +1304,43 @@ def check_vendor_baseline(errors, root=None):
     except ValueError as exc:
         errors.append(f"baseline-parse: {exc}")
         return
+    try:
+        extras = None
+        extra_path = root / ADDITIONAL_PROFILES
+        if extra_path.exists():
+            extra_data = json.loads(extra_path.read_text(encoding="utf-8"))
+            if not isinstance(extra_data, dict):
+                raise ValueError("additional vendor profile file must be an object")
+            extras = extra_data.get("additional_reviewed_profiles")
+        profiles = _reviewed_vendor_profiles(base, extras=extras)
+    except ValueError as exc:
+        errors.append(f"vendor-profile-invalid: {exc}")
+        return
+    live_commits = {app: vendor_commit(app, root) for app in ("frappe", "erpnext")}
+    selected = None
+    for profile in profiles:
+        if all(
+            ((profile.get("apps") or {}).get(app) or {}).get("commit") == live_commits.get(app)
+            for app in ("frappe", "erpnext")
+        ):
+            selected = profile
+            break
+    if selected is None:
+        known = {app: set() for app in ("frappe", "erpnext")}
+        for profile in profiles:
+            for app in ("frappe", "erpnext"):
+                commit = ((profile.get("apps") or {}).get(app) or {}).get("commit")
+                if commit:
+                    known[app].add(commit)
+        if all(live_commits.get(app) in known[app] for app in ("frappe", "erpnext")):
+            errors.append(
+                "vendor-profile-mismatch: installed Frappe/ERPNext commits are not a reviewed "
+                "vendor pair — use a reviewed matching pair or triage a new delta"
+            )
+            return
+        selected = profiles[0]
+    if not selected.get("primary"):
+        _validate_reviewed_profile_deltas(errors, root, selected, profiles[0])
     for app in ("frappe", "erpnext"):
         po = root.parent / app / app / "locale" / "ar.po"
         if not po.exists():
@@ -1164,7 +1349,12 @@ def check_vendor_baseline(errors, root=None):
                 "(see linter.yml sibling checkouts) or vendor/upgrade-delta triage"
             )
             continue
-        committed = load_msgid_inventory(app, root)
+        record = (selected.get("apps") or {}).get(app) or {}
+        committed = load_msgid_inventory(
+            app,
+            root,
+            filename=(selected.get("inventory_files") or {}).get(app),
+        )
         if committed is None:
             errors.append(f"vendor-inventory-missing: vendor_msgids_{app}.txt unreadable")
             continue
@@ -1172,7 +1362,7 @@ def check_vendor_baseline(errors, root=None):
         if live is None:
             errors.append(f"vendor-unreadable: {app} catalog cannot be parsed")
             continue
-        if sha256(po) != ((base.get("apps") or {}).get(app) or {}).get("po_sha"):
+        if sha256(po) != record.get("po_sha"):
             errors.append(
                 f"vendor-delta: {app} PO bytes differ from baseline — run "
                 "scripts/vendor_upgrade_delta.py, triage, re-record (reviewed)"
@@ -1184,8 +1374,8 @@ def check_vendor_baseline(errors, root=None):
                 f"{BASELINE} — triage required even when commit/po_sha metadata match"
             )
             continue
-        live_commit = vendor_commit(app, root)
-        pinned = ((base.get("apps") or {}).get(app) or {}).get("commit")
+        live_commit = live_commits.get(app)
+        pinned = record.get("commit")
         if live_commit is None:
             errors.append(f"vendor-commit-unknown: {app} has no git HEAD to pin")
         elif pinned != live_commit:
@@ -1797,7 +1987,114 @@ LEGACY_SOURCE_PINS = {}
 #
 # Recorded as measurements M1O (shared candidate) and M1P (isolated reference)
 # in stage2_current_measurements.json. Review status: PENDING.
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-11-ipc3c"
+#
+# 2026-12-14 — re-measurement for the FD-21 F1/F2 candidate and the installed
+# reviewed vendor profile.
+#
+# The FD-21 F1/F2 working tree added 256 Arabic catalog entries (catalog
+# 2738 -> 2994), 23 scanned source files (files 470 -> 493), 197 wrapped
+# strings (wrapped 2482 -> 2679) and an additive reviewed installed-vendor
+# profile with reviewed deltas/inventories. The stale Company entry was removed
+# from vendor_covered.txt because the installed vendor catalogs do not contain
+# it (the construction catalog now owns msgid "Company"). Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=2994 files=493 wrapped=2679 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2) errors=0
+#   python3 scripts/check_localization_gates.py --audit-vendor-coverage
+#   -> errors=0
+#
+# ar.po and localization_manifest.json were re-recorded from the genuine
+# 2026-12-14 site collection; the approved CSV, primary vendor baseline and
+# inventory manifest are byte-identical to the older generation and preserved.
+# The current contract additionally pins vendor_covered.txt and the additive
+# installed vendor profile, inventories and reviewed delta artifacts so drift
+# in any of those reviewed inputs also fails closed. The superseded
+# 2026-12-11-ipc3c frozen block is preserved verbatim under
+# previous_frozen_contract_kept_as_history in the measurement record.
+#
+# Recorded as measurement M1U in stage2_current_measurements.json. Review
+# status: PENDING (builder re-measurement only; no owner/tester review).
+#
+# 2026-12-15 — re-measurement for FD-21 F4 location IPC preparation/submission
+# evidence, reconciliation and trace messages.
+#
+# The working tree added 72 Arabic catalog entries (the new location IPC
+# source messages and IPC Measurement Snapshot field labels). Re-measured with:
+#
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=3191 files=502 wrapped=2843 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2); the only local error is the expected
+#      freshness-stale because no site freshness collection is authorized.
+#   python3 scripts/check_localization_gates.py --audit-vendor-coverage
+#   -> errors=0
+#
+# ar.po and localization_manifest.json construction_po_sha were re-recorded
+# from the live working-tree bytes; freshness_evidence.json was not rewritten.
+# The approved CSV, primary vendor baseline, vendor_covered.txt and additive
+# installed vendor profiles/inventories/reviewed deltas are unchanged and
+# remain pinned. The superseded 2026-12-14-fd21f2 frozen block is preserved
+# verbatim under previous_frozen_contract_kept_as_history in the measurement
+# record.
+#
+# Recorded as measurement M1W in stage2_current_measurements.json. Review
+# status: PENDING (builder re-measurement only; no owner/tester review).
+#
+# 2026-12-15 — follow-up re-measurement for FD-21 F4 governance/locking,
+# whole-IPC villa-scope permission messages and durable retention presence.
+#
+# The working-tree follow-up added 33 Arabic catalog entries (new guarded
+# locking/error messages and the Progress Measurement Line durable retention
+# presence field). Re-measured with the same authorized offline commands:
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=3224 files=502 wrapped=2873 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2); still only the expected freshness-stale.
+# ar.po and localization_manifest.json construction_po_sha were re-recorded
+# from live working-tree bytes; freshness_evidence.json was not rewritten and
+# all other reviewed pins remain unchanged. The superseded
+# stage2-current-contract/2026-12-15-fd21f4 frozen block is preserved under
+# previous_frozen_contract_kept_as_history in the measurement record.
+#
+# Recorded as measurement M1X in stage2_current_measurements.json. Review
+# status: PENDING (builder re-measurement only; no owner/tester review).
+
+# 2026-12-15 — re-measurement for FD-21 F5 scoped reporting, exports,
+# quantity audit and read-only legacy cutover tooling.
+#
+# The working tree added 212 Arabic catalog entries (new reporting/audit/
+# cutover service messages and Desk report/audit/cutover UI labels) plus one
+# production JS asset and one new cutover service module. Re-measured with:
+#   GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
+#   -> catalog=3436 files=504 wrapped=3085 json_labels=89 missing=0
+#      (csv_rows 4337, raw_text 7/0/2); still only the expected freshness-stale.
+# ar.po and localization_manifest.json construction_po_sha were re-recorded
+# from live working-tree bytes; freshness_evidence.json was not rewritten and
+# all other reviewed pins remain unchanged. The superseded
+# stage2-current-contract/2026-12-15-fd21f4-followup frozen block is preserved
+# under previous_frozen_contract_kept_as_history in the measurement record.
+#
+# Recorded as measurement M1Y in stage2_current_measurements.json. Review
+# status: PENDING (builder re-measurement only; no owner/tester review).
+#
+# 2026-12-15 follow-up: F5 review follow-up added 64 Arabic catalog entries for
+# stored-evidence cutover validation and streaming export messages. ar.po and
+# localization_manifest.json construction_po_sha were re-recorded from live
+# working-tree bytes; freshness_evidence.json was not rewritten and all other
+# reviewed pins remain unchanged. The superseded
+# stage2-current-contract/2026-12-15-fd21f5 frozen block is preserved under
+# previous_frozen_contract_kept_as_history in the measurement record.
+# Recorded as measurement M1Z in stage2_current_measurements.json. Review
+# status: PENDING (builder re-measurement only; no owner/tester review).
+#
+# 2026-12-15 — release-readiness evidence refresh (M2A). Genuine read-only
+# construction.localization_freshness.collect() run on v16.localhost refreshed
+# freshness_evidence.json and the manifest freshness bindings; the manifest
+# source pin was re-recorded (ar.po, gate counts, thresholds and vendor pins
+# are unchanged). The superseded stage2-current-contract/2026-12-15-fd21f5-followup
+# frozen block is preserved verbatim under previous_frozen_contract_kept_as_history.
+# Recorded as measurement M2A in stage2_current_measurements.json. Review
+# status: PENDING (builder evidence refresh only; no owner/tester review).
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-15-release-readiness"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -1812,9 +2109,9 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 2738,
-    "files": 470,
-    "wrapped": 2482,
+    "catalog": 3500,
+    "files": 504,
+    "wrapped": 3133,
     "json_labels": 89,
     "missing": 0,
 }
@@ -1823,12 +2120,15 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("a8e00f00c26ce76e1ec8f8f6b8df76a37e831b9ee8216ffe54ad74bc72d76dd3"),
+    "construction/locale/ar.po": ("62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
+    "construction/data/translations/vendor_covered.txt": (
+        "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d"
+    ),
     "construction/data/localization/localization_manifest.json": (
-        "96f141a186e14d9c3b9004d25d412a952f53fd0f7fc2cd65257b79f53b86f1ca"
+        "23c26d5ea0ed4eddfb359deb664f28716282c6a1015595b45459e75f9051f630"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit
@@ -1838,6 +2138,21 @@ CURRENT_SOURCE_PINS = {
     ),
     "construction/data/localization/stage2_inventory_manifest.json": (
         "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d"
+    ),
+    "construction/data/localization/vendor_catalog_additional_profiles.json": (
+        "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191"
+    ),
+    "construction/data/localization/vendor_msgids_frappe_314dec45.txt": (
+        "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4"
+    ),
+    "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": (
+        "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53"
+    ),
+    "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": (
+        "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f"
+    ),
+    "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": (
+        "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
     ),
 }
 
@@ -2665,9 +2980,12 @@ def classify_delta(old_map, new_map):
     for c, m in new_map:
         new_by_msgid.setdefault(m, set()).add(c)
     context_shift = sorted(
-        {"msgid": m, "old_contexts": sorted(old_by_msgid[m]), "new_contexts": sorted(new_by_msgid[m])}
-        for m in old_by_msgid
-        if m in new_by_msgid and old_by_msgid[m] != new_by_msgid[m]
+        (
+            {"msgid": m, "old_contexts": sorted(old_by_msgid[m]), "new_contexts": sorted(new_by_msgid[m])}
+            for m in old_by_msgid
+            if m in new_by_msgid and old_by_msgid[m] != new_by_msgid[m]
+        ),
+        key=lambda item: item["msgid"],
     )
     return added, removed, changed, context_shift
 

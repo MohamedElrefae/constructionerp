@@ -32,6 +32,20 @@ EXPECTED_APP_ORDER = ("frappe", "erpnext", "construction")
 SUPPORTED_APP_NAMES = frozenset(EXPECTED_APP_ORDER)
 EXPECTED_WILDCARD_QUERY_HOOK = "construction.overrides.scope_query.add_scope_conditions"
 
+STOCK_SCHEMA_ERP_NEXT_16_50 = "erpnext-16.50.0"
+STOCK_SCHEMA_ERP_NEXT_16_63 = "erpnext-16.63.0"
+
+# Reviewed ERPNext 16.63.0 company-restriction hook inventory. These exact
+# handlers are permitted only for the reviewed vendor hook profile; the
+# permission decision is mirrored by execution_tree_access for Project.
+ERP_COMPANY_RESTRICTION_HAS_PERMISSION = (
+    "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission"
+)
+ERP_COMPANY_RESTRICTION_QUERY_CONDITIONS = (
+    "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions"
+)
+RESTRICTABLE_MASTER_DOCTYPES = frozenset({"Item", "Customer", "Supplier"})
+
 AUTHORITY_DOCTYPES = frozenset(
     {
         "Project",
@@ -159,6 +173,107 @@ PINNED_STOCK_PROJECT_FIELDS = (
     ("copied_from", "Data", None, 1, 0, 1, 0, 1, 0),
     ("section_break0", "Section Break", "fa fa-list", 0, 0, 0, 0, 0, 0),
     ("notes", "Text Editor", None, 0, 0, 0, 0, 0, 0),
+    ("connections_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+)
+
+# Reviewed 2026-12-14 compatibility projection for installed ERPNext 16.63.0
+# (commit 316a03a7b660b672b40f23c75c920128a924669e, project.json full-blob
+# SHA-256 d5201215f6e80d628550b5f7addbeaf88216f19ce0d6789ec97c683a57c32178).
+# Meaningful differences from the 16.50.0 projection: new Overview/Details/
+# Tasks/Budgets/Accounting/Users tab and HTML/Vue Component fields, and the
+# Priority Select option order changed to Low\nMedium\nHigh. No Link target,
+# permlevel, read-only, hidden, required or ownership boundary changed.
+PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63 = (
+    ("overview_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("overview_dashboard", "Vue Component", "erpnext.project_overview", 0, 0, 0, 0, 0, 0),
+    ("details_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("naming_series", "Select", "PROJ-.####", 0, 0, 0, 1, 0, 0),
+    ("project_name", "Data", None, 0, 0, 0, 1, 0, 0),
+    ("status", "Select", "Open\nOn hold\nCompleted\nCancelled", 0, 0, 0, 0, 0, 0),
+    ("project_type", "Link", "Project Type", 0, 0, 0, 0, 0, 0),
+    (
+        "percent_complete_method",
+        "Select",
+        "Manual\nTask Completion\nTask Progress\nTask Weight",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ),
+    ("column_break_5", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("project_template", "Link", "Project Template", 0, 0, 0, 0, 0, 0),
+    ("priority", "Select", "Low\nMedium\nHigh", 0, 0, 0, 0, 0, 0),
+    ("department", "Link", "Department", 0, 0, 0, 0, 0, 0),
+    ("is_active", "Select", "Yes\nNo", 0, 0, 0, 0, 0, 0),
+    ("percent_complete", "Percent", None, 0, 0, 0, 0, 0, 0),
+    ("section_break_18", "Section Break", None, 0, 0, 0, 0, 0, 0),
+    ("expected_start_date", "Date", None, 0, 0, 0, 0, 0, 0),
+    ("expected_end_date", "Date", None, 0, 0, 0, 0, 0, 0),
+    ("column_break_20", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("actual_start_date", "Date", None, 0, 0, 0, 0, 1, 0),
+    ("actual_end_date", "Date", None, 0, 0, 0, 0, 1, 0),
+    ("actual_time", "Float", None, 0, 0, 0, 0, 1, 0),
+    ("accounting_section", "Section Break", None, 0, 0, 0, 0, 0, 0),
+    ("company", "Link", "Company", 0, 0, 0, 1, 0, 0),
+    ("estimated_costing", "Currency", "Company:company:default_currency", 0, 0, 0, 0, 0, 0),
+    ("column_break_accounting", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("cost_center", "Link", "Cost Center", 0, 0, 0, 0, 0, 0),
+    ("tasks_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("tasks_html", "HTML", None, 0, 0, 0, 0, 0, 0),
+    ("more_info_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("customer_details", "Section Break", "fa fa-user", 0, 0, 0, 0, 0, 0),
+    ("customer", "Link", "Customer", 0, 0, 0, 0, 0, 0),
+    ("column_break_14", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("sales_order", "Link", "Sales Order", 0, 0, 0, 0, 0, 0),
+    ("section_break0", "Section Break", "fa fa-list", 0, 0, 0, 0, 0, 0),
+    ("notes", "Text Editor", None, 0, 0, 0, 0, 0, 0),
+    ("costing_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("costing_dashboard", "Vue Component", "erpnext.project_costing", 0, 0, 0, 0, 0, 0),
+    ("project_details", "Section Break", "fa fa-money", 0, 0, 0, 0, 0, 0),
+    ("total_costing_amount", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("total_purchase_cost", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("column_break_28", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("total_sales_amount", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("total_billable_amount", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("total_billed_amount", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("total_consumed_material_cost", "Currency", None, 0, 0, 0, 0, 1, 0),
+    ("margin", "Section Break", None, 0, 0, 0, 0, 0, 0),
+    ("gross_margin", "Currency", "Company:company:default_currency", 0, 0, 0, 0, 1, 0),
+    ("column_break_37", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("per_gross_margin", "Percent", None, 0, 0, 0, 0, 1, 0),
+    ("budgets_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("budgets_html", "HTML", None, 0, 0, 0, 0, 0, 0),
+    ("monitor_progress_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("section_break_sjmx", "Section Break", None, 0, 0, 0, 0, 0, 0),
+    ("collect_progress", "Check", None, 0, 0, 0, 0, 0, 0),
+    ("holiday_list", "Link", "Holiday List", 0, 0, 0, 0, 0, 0),
+    ("frequency", "Select", "Hourly\nTwice Daily\nDaily\nWeekly", 0, 0, 0, 0, 0, 0),
+    ("from_time", "Time", None, 0, 0, 0, 0, 0, 0),
+    ("to_time", "Time", None, 0, 0, 0, 0, 0, 0),
+    ("first_email", "Time", None, 0, 0, 0, 0, 0, 0),
+    ("second_email", "Time", None, 0, 0, 0, 0, 0, 0),
+    ("daily_time_to_send", "Time", None, 0, 0, 0, 0, 0, 0),
+    (
+        "day_to_send",
+        "Select",
+        "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ),
+    ("weekly_time_to_send", "Time", None, 0, 0, 0, 0, 0, 0),
+    ("column_break_45", "Column Break", None, 0, 0, 0, 0, 0, 0),
+    ("subject", "Data", None, 0, 0, 0, 0, 0, 0),
+    ("message", "Text", None, 0, 0, 0, 0, 0, 0),
+    ("users_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
+    ("users_section", "Section Break", None, 0, 0, 0, 0, 0, 0),
+    ("users", "Table", "Project User", 1, 0, 0, 0, 0, 0),
+    ("copied_from", "Data", None, 1, 0, 1, 0, 1, 0),
     ("connections_tab", "Tab Break", None, 0, 0, 0, 0, 0, 0),
 )
 
@@ -1231,8 +1346,16 @@ def validate_hook_projection(app, projection, expected_wildcard=EXPECTED_WILDCAR
 
     if not isinstance(has_permission, dict) or not isinstance(query_conditions, dict):
         raise HookProjectionError("invalid_hook", "Permission hooks must be mappings.")
-    if "Project" in has_permission or "*" in has_permission:
-        raise HookProjectionError("unsupported_profile", "Project or wildcard has_permission hook installed.")
+    if "Project" in has_permission:
+        raise HookProjectionError("unsupported_profile", "Project has_permission hook installed.")
+    if "*" in has_permission:
+        # ERPNext 16.63.0 adds exactly one inherited company-restriction hook
+        # for every DocType (including Project through its Customer link).
+        if app != "erpnext" or has_permission.get("*") != ERP_COMPANY_RESTRICTION_HAS_PERMISSION:
+            raise HookProjectionError(
+                "unsupported_profile",
+                "Wildcard has_permission hook is outside the reviewed vendor profile.",
+            )
     if "Project" in query_conditions:
         raise HookProjectionError("unsupported_profile", "Project permission query hook installed.")
     wildcard = query_conditions.get("*")
@@ -1247,11 +1370,11 @@ def validate_hook_projection(app, projection, expected_wildcard=EXPECTED_WILDCAR
                 "Wildcard permission query hook registration is not the exact expected handler.",
             )
     elif wildcard:
-        # Any vendor wildcard entry would be merged with the Construction
-        # registration and violate the exact effective inventory.
-        raise HookProjectionError(
-            "unsupported_profile", "A vendor wildcard permission query hook adds an unsupported handler."
-        )
+        if app != "erpnext" or list(wildcard) != [ERP_COMPANY_RESTRICTION_QUERY_CONDITIONS]:
+            raise HookProjectionError(
+                "unsupported_profile",
+                "A vendor wildcard permission query hook is outside the reviewed profile.",
+            )
     for table, label in ((overrides, "override"), (extensions, "extension")):
         if not isinstance(table, dict):
             raise HookProjectionError("invalid_hook", f"Unsupported {label} hook shape.")
@@ -1405,25 +1528,36 @@ def stock_field_projection(field):
     )
 
 
-def validate_stock_field_projection(doctype, fields):
+def validate_stock_field_projection(doctype, fields, schema=STOCK_SCHEMA_ERP_NEXT_16_50):
     """Require the complete stock field inventory to match the pinned schema.
 
     Any missing, extra, reordered or altered stock field denies the profile.
     Supported extensions live in Custom Field rows and are validated
-    separately; they never widen this stock projection.
+    separately; they never widen this stock projection. ``schema`` selects an
+    explicitly reviewed vendor schema generation; unknown generations deny.
     """
 
-    pinned = {
-        "Project": PINNED_STOCK_PROJECT_FIELDS,
-        "Project User": PINNED_STOCK_PROJECT_USER_FIELDS,
-    }.get(doctype)
+    schemas = {
+        STOCK_SCHEMA_ERP_NEXT_16_50: {
+            "Project": PINNED_STOCK_PROJECT_FIELDS,
+            "Project User": PINNED_STOCK_PROJECT_USER_FIELDS,
+        },
+        STOCK_SCHEMA_ERP_NEXT_16_63: {
+            "Project": PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63,
+            "Project User": PINNED_STOCK_PROJECT_USER_FIELDS,
+        },
+    }
+    pinned = schemas.get(schema, {}).get(doctype)
     if pinned is None:
-        raise UnsupportedProfile("unsupported_stock_schema", f"No pinned stock schema for {doctype}.")
+        raise UnsupportedProfile(
+            "unsupported_stock_schema",
+            f"No pinned stock schema for {doctype} in profile {schema!r}.",
+        )
     actual = tuple(stock_field_projection(field) for field in fields)
     if actual != pinned:
         raise UnsupportedProfile(
             "unsupported_stock_schema",
-            f"The stock {doctype} field inventory does not match the pinned schema.",
+            f"The stock {doctype} field inventory does not match the pinned schema for {schema}.",
         )
     return True
 
@@ -1543,12 +1677,30 @@ def protected_definition_projection(definition):
     return flags, tuple(rows)
 
 
-def validate_protected_definition(doctype, existing_meta, existing_fields, candidate):
+def _is_subsequence(subsequence, sequence):
+    iterator = iter(sequence)
+    return all(any(item == candidate for candidate in iterator) for item in subsequence)
+
+
+def validate_protected_definition(
+    doctype, existing_meta, existing_fields, candidate, *, allow_additive=False
+):
     """Refuse incompatible customer metadata before framework synchronization.
 
     An existing protected DocType is compatible only when its ownership,
     identity flags and complete ordered field projection equal the candidate
     definition. Anything else is a collision, not a repair opportunity.
+
+    ``allow_additive=True`` is the pre-synchronization upgrade mode: the
+    existing ordered fields must be an exact subsequence of the candidate
+    fields, so a reviewed candidate may only add fields (sync will create
+    them) and may never remove, reorder or redefine an existing field. The
+    post-synchronization ensure path always re-validates with the exact mode.
+    F5: additive additions must be non-required (``reqd=0``); a required
+    addition would land empty on existing rows with no backfill, so it is
+    denied here unless a reviewed companion backfill changes this rule
+    deliberately. Non-required mid-order insertions remain accepted and are
+    covered by an explicit offline case.
     """
 
     expected_flags, expected_fields = protected_definition_projection(candidate)
@@ -1578,6 +1730,23 @@ def validate_protected_definition(doctype, existing_meta, existing_fields, candi
         )
         for field in existing_fields
     )
+    if allow_additive:
+        if not _is_subsequence(actual_fields, expected_fields):
+            raise RuleViolation(
+                "schema_collision", f"The existing {doctype} field definitions are incompatible."
+            )
+        existing_names = {field[0] for field in actual_fields}
+        added = [field for field in expected_fields if field[0] not in existing_names]
+        # Tuple layout: (fieldname, fieldtype, options, permlevel,
+        # ignore_user_permissions, hidden, reqd, read_only, is_virtual).
+        required_added = [field[0] for field in added if int(field[6] or 0)]
+        if required_added:
+            raise RuleViolation(
+                "schema_collision",
+                f"The existing {doctype} additive upgrade adds required field(s) "
+                f"{', '.join(str(name) for name in required_added)} without a reviewed backfill.",
+            )
+        return True
     if actual_fields != expected_fields:
         raise RuleViolation("schema_collision", f"The existing {doctype} field definitions are incompatible.")
     return True

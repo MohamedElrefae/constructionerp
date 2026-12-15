@@ -15,6 +15,7 @@ from construction.overrides.file_permissions import (
     has_file_parent_permission,
     is_boq_attached,
     is_construction_export,
+    is_location_export,
 )
 
 
@@ -22,7 +23,9 @@ from construction.overrides.file_permissions import (
 @frappe.whitelist(allow_guest=True)
 def download_file(file_url: str):
     file_doc = find_file_by_url(file_url)
-    if file_doc is not None and (is_boq_attached(file_doc) or is_construction_export(file_doc)):
+    if file_doc is not None and (
+        is_boq_attached(file_doc) or is_construction_export(file_doc) or is_location_export(file_doc)
+    ):
         allowed = has_file_parent_permission(file_doc, "read")
         if not allowed:
             frappe.throw(

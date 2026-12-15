@@ -233,9 +233,7 @@ def _enforce_contract_member_integrity(target_doc, user: str) -> None:
         member_hash = _verify_approved_snapshot_hash(m_doc, is_contract_cert=False)
         if not member_hash:
             frappe.throw(
-                _("Member IPC Calculation '{0}' approved snapshot verification failed.").format(
-                    member_name
-                ),
+                _("Member IPC Calculation '{0}' approved snapshot verification failed.").format(member_name),
                 frappe.ValidationError,
             )
         member_contract = (m_doc.get("contract_certificate") or "").strip()

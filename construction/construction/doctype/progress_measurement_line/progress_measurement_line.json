@@ -8,16 +8,21 @@
     "boq_item",
     "boq_structure",
     "boq_item_stage",
+    "project_location",
     "execution_node",
     "uom",
     "cb_entry",
     "entry_mode",
     "entered_value",
+    "entered_value_raw",
+    "is_explicit_zero",
     "previous_accepted_qty",
     "period_qty_delta",
     "resulting_cumulative_qty",
     "sb_snapshots",
     "stage_planned_qty_snapshot",
+    "basis_qty_snapshot",
+    "measurement_policy_version",
     "source_drawing_revision",
     "pricing_revision_snapshot",
     "exceeds_approved_scope",
@@ -28,6 +33,7 @@
     "opening_target_key",
     "location_ref",
     "percent_retention",
+    "retention_is_explicit",
     "retention_note_ref",
     "reference_rate",
     "reference_rate_is_explicit",
@@ -58,6 +64,13 @@
       "options": "BOQ Item Stage"
     },
     {
+      "fieldname": "project_location",
+      "fieldtype": "Link",
+      "in_standard_filter": 0,
+      "label": "Project Location",
+      "options": "Project Location"
+    },
+    {
       "fieldname": "execution_node",
       "fieldtype": "Link",
       "label": "Execution Location",
@@ -83,7 +96,7 @@
       "fieldtype": "Select",
       "in_list_view": 1,
       "label": "Entry Mode",
-      "options": "Incremental\nCumulative\nPercent of Stage Planned",
+      "options": "Incremental\nCumulative\nPercent of Item Planned\nPercent of Stage Planned\nPercent of Unit Item Plan\nPercent of Unit Stage Plan",
       "reqd": 1
     },
     {
@@ -93,6 +106,20 @@
       "in_list_view": 1,
       "label": "Entered Value",
       "reqd": 1
+    },
+    {
+      "fieldname": "entered_value_raw",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Entered Value Raw",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "is_explicit_zero",
+      "fieldtype": "Check",
+      "label": "Is Explicit Zero",
+      "read_only": 1
     },
     {
       "default": "0",
@@ -128,6 +155,20 @@
       "fieldname": "stage_planned_qty_snapshot",
       "fieldtype": "Float",
       "label": "Stage Planned Qty Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "basis_qty_snapshot",
+      "fieldtype": "Float",
+      "label": "Basis Qty Snapshot",
+      "read_only": 1
+    },
+    {
+      "default": "0",
+      "fieldname": "measurement_policy_version",
+      "fieldtype": "Int",
+      "label": "Measurement Policy Version",
       "read_only": 1
     },
     {
@@ -182,13 +223,22 @@
     {
       "fieldname": "location_ref",
       "fieldtype": "Data",
-      "label": "Location Ref"
+      "label": "Location Ref",
+      "read_only": 1
     },
     {
       "description": "QS-layer progress deduction ratio (تعلية %); leave blank if unassessed, 0 if cleared.",
       "fieldname": "percent_retention",
       "fieldtype": "Percent",
       "label": "Progress Deduction % (تعلية)"
+    },
+    {
+      "default": "0",
+      "description": "Durable presence flag for QS-layer progress deduction (distinguishes explicit 0% from an unassessed blank line).",
+      "fieldname": "retention_is_explicit",
+      "fieldtype": "Check",
+      "hidden": 1,
+      "label": "Progress Deduction Entered"
     },
     {
       "fieldname": "retention_note_ref",

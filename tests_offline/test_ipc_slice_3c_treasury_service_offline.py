@@ -658,8 +658,7 @@ def _load_events(rt, guarantee="CBG-1", event_type=None):
     return [
         row
         for row in rt.env.tables.get("Contract LG Amendment", {}).values()
-        if row.get("guarantee") == guarantee
-        and (event_type is None or row.get("event_type") == event_type)
+        if row.get("guarantee") == guarantee and (event_type is None or row.get("event_type") == event_type)
     ]
 
 
@@ -735,9 +734,7 @@ def test_reused_bank_reference_refuses_changed_amount_request_or_evidence():
         with pytest.raises(rt.frappe.ValidationError):
             _endorse(service, request="CLGR-1", amount="4000", reference="ADV-1")
         with pytest.raises(rt.frappe.ValidationError):
-            _endorse(
-                service, request="CLGR-1", amount="5000", reference="ADV-1", evidence="advice-2"
-            )
+            _endorse(service, request="CLGR-1", amount="5000", reference="ADV-1", evidence="advice-2")
         # A second request cannot silently reuse the first request's bank reference.
         with pytest.raises(rt.frappe.ValidationError):
             _endorse(service, request="CLGR-2", amount="5000", reference="ADV-1")
@@ -1091,11 +1088,19 @@ def test_mixed_invoice_deduction_rows_pair_with_native_gl_order():
             }
         )
         gl_rows = [
+            _DictObj({"name": "GL-OTHER", "account": "Other Account", "debit": "9999", "credit": "0"})
+        ] + [
             _DictObj({"name": f"GL-{index}", "account": account, "debit": "2000", "credit": "0"})
             for index in range(1, 5)
         ]
+        sql_calls = []
+
+        def fake_sql(query, values=None, as_dict=True, **kwargs):
+            sql_calls.append((query, values))
+            return gl_rows
+
         held.frappe.get_doc = lambda *args, **kwargs: pe
-        held.frappe.db.sql = lambda *args, **kwargs: gl_rows
+        held.frappe.db.sql = fake_sql
 
         for index, expected in enumerate(("40", "45", "40", "45"), start=1):
             detail = _DictObj(
@@ -1112,3 +1117,6 @@ def test_mixed_invoice_deduction_rows_pair_with_native_gl_order():
             text = held._booking_detail_text("Payment Entry", detail)
             assert held._parse_rule_token(text) == expected
             assert held._pe_deduction_row_for_gl(pe, detail).get("name") == f"D{index}"
+        assert sql_calls
+        assert all(values == ("PE-MIXED",) for _query, values in sql_calls)
+        assert all(" IN (" not in query for query, _values in sql_calls)

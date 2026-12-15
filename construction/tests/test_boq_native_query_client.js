@@ -45,52 +45,115 @@ const root = path.resolve(__dirname, "../..");
 // (the ERPNext dimension setup is executed, not re-implemented) and fails when
 // the BOQ cascade query is replaced.
 //
-// Provenance: every vendor file is digest-verified against the pinned vendor
-// HEAD (Frappe 2871914b69b6e14a4b023d9b7cc52dc3e269cc1b, ERPNext
-// 7474d9e786277383de1242ab882f16856d17a9c9). A missing or mismatched vendor
-// file FAILS the run; it is never silently substituted.
+// Provenance: every vendor file is digest-verified against one of the
+// reviewed vendor profiles below:
+//   * legacy CI profile: Frappe 16.51.1 private Pillow13 divergence
+//     af44091716ed4e9be32720483a27d3f1937ad7fd + ERPNext 16.50.0
+//     7474d9e786277383de1242ab882f16856d17a9c9;
+//   * installed profile reviewed 2026-12-14: Frappe 16.65.0
+//     314dec450f578db4f4cd1987b152563648b32010 + ERPNext 16.63.0
+//     316a03a7b660b672b40f23c75c920128a924669e.
+// A missing, mismatched, mixed or unreviewed vendor root FAILS the run; it is
+// never silently substituted.
 // ---------------------------------------------------------------------------
 
-// Pinned vendor files, keyed by vendor app and by the path INSIDE that app
-// root (a bench app root holds the python package, e.g. apps/frappe/frappe/...).
-const PINNED_VENDOR_FILES = {
-	frappe: {
-		"frappe/public/js/frappe/form/form.js":
-			"3d883c7b6baf9113008b3c87a417350dd8fdafc60a102bd6e8321f8845b3e9cd",
-		"frappe/public/js/frappe/form/grid.js":
-			"1d0472f0e7fa1c37fe45bbbaf47b00a50205a59103dcac170896c032fd402118",
-		"frappe/public/js/frappe/form/grid_row.js":
-			"9e7de34e9a306b42509f40573ff678d799391b5f4c2d6bedf08f48c948a6be34",
-		"frappe/public/js/frappe/form/grid_row_form.js":
-			"6af04d1b1346e0a7c27925f868390ce83cdcdd89e2a4170ac72e95a9e359e4fb",
-		"frappe/public/js/frappe/form/layout.js":
-			"87425319ff0d6ae308f835a3ee8a9ae9cf54d90cda388feeda4cac75589ca1bf",
-		"frappe/public/js/frappe/form/controls/link.js":
-			"02a3405293ae6624030ecfbcc1a76a78b8e502aaa479de5c931e0e494075e2af",
+const PINNED_VENDOR_PROFILES = {
+	"frappe-af44091716_erpnext-7474d9e7": {
+		dimensionMethod:
+			"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions",
+		files: {
+			frappe: {
+				"frappe/public/js/frappe/form/form.js":
+					"3d883c7b6baf9113008b3c87a417350dd8fdafc60a102bd6e8321f8845b3e9cd",
+				"frappe/public/js/frappe/form/grid.js":
+					"1d0472f0e7fa1c37fe45bbbaf47b00a50205a59103dcac170896c032fd402118",
+				"frappe/public/js/frappe/form/grid_row.js":
+					"9e7de34e9a306b42509f40573ff678d799391b5f4c2d6bedf08f48c948a6be34",
+				"frappe/public/js/frappe/form/grid_row_form.js":
+					"6af04d1b1346e0a7c27925f868390ce83cdcdd89e2a4170ac72e95a9e359e4fb",
+				"frappe/public/js/frappe/form/layout.js":
+					"87425319ff0d6ae308f835a3ee8a9ae9cf54d90cda388feeda4cac75589ca1bf",
+				"frappe/public/js/frappe/form/controls/link.js":
+					"02a3405293ae6624030ecfbcc1a76a78b8e502aaa479de5c931e0e494075e2af",
+			},
+			erpnext: {
+				"erpnext/public/js/utils/dimension_tree_filter.js":
+					"7b3f32dfcd8145bb4604a8a4eb02940241512f2c3611283887fbfeb2e460146a",
+				"erpnext/public/js/queries.js":
+					"50a139ba5e4ac38ea1c3235583cf0ed220d81cecb3ac054dc3a0acb37a2116e5",
+				"erpnext/buying/doctype/purchase_order_item/purchase_order_item.json":
+					"0da8a88a96fd392500f20d86b0a3ecd1514fb4af92cce8b0b77657837b0de01c",
+				"erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json":
+					"7dfa7e834701f2b932623491dd8a3d7fd7b9430f55eb1c1cc07efe6ad661592e",
+				"erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json":
+					"4c88eb2a1291dc59cfbd527a6505569dc6e90808dd860f886268c64f927ac4a9",
+				"erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json":
+					"73519a9dbb694e6ed2bcec41a8e4f80c7169a100278e1daf1f0675853739fd53",
+				"erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json":
+					"8f75633127931a5ac5f2713f8fdc2c531a2bc7ac504b40e3ab128513af9e1e4f",
+				"erpnext/projects/doctype/timesheet_detail/timesheet_detail.json":
+					"5ee38ef48f0df5fa68448137f79e434c0e9c42b379d6281f31e39f3991a716be",
+				"erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json":
+					"d3abcfaea902140cd746af056e36c7cdea9bdd171775ff4c6c5941ca6cb4ae66",
+				"erpnext/stock/doctype/material_request_item/material_request_item.json":
+					"203485b3a735a882cd8e54133cb9952d7861e0d59ca8af4afd938c204a515b38",
+			},
+		},
 	},
-	erpnext: {
-		"erpnext/public/js/utils/dimension_tree_filter.js":
-			"7b3f32dfcd8145bb4604a8a4eb02940241512f2c3611283887fbfeb2e460146a",
-		"erpnext/public/js/queries.js":
-			"50a139ba5e4ac38ea1c3235583cf0ed220d81cecb3ac054dc3a0acb37a2116e5",
-		"erpnext/buying/doctype/purchase_order_item/purchase_order_item.json":
-			"0da8a88a96fd392500f20d86b0a3ecd1514fb4af92cce8b0b77657837b0de01c",
-		"erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json":
-			"7dfa7e834701f2b932623491dd8a3d7fd7b9430f55eb1c1cc07efe6ad661592e",
-		"erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json":
-			"4c88eb2a1291dc59cfbd527a6505569dc6e90808dd860f886268c64f927ac4a9",
-		"erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json":
-			"73519a9dbb694e6ed2bcec41a8e4f80c7169a100278e1daf1f0675853739fd53",
-		"erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json":
-			"8f75633127931a5ac5f2713f8fdc2c531a2bc7ac504b40e3ab128513af9e1e4f",
-		"erpnext/projects/doctype/timesheet_detail/timesheet_detail.json":
-			"5ee38ef48f0df5fa68448137f79e434c0e9c42b379d6281f31e39f3991a716be",
-		"erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json":
-			"d3abcfaea902140cd746af056e36c7cdea9bdd171775ff4c6c5941ca6cb4ae66",
-		"erpnext/stock/doctype/material_request_item/material_request_item.json":
-			"203485b3a735a882cd8e54133cb9952d7861e0d59ca8af4afd938c204a515b38",
+	"frappe-314dec450f_erpnext-316a03a7": {
+		dimensionMethod:
+			"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions_for_user",
+		files: {
+			frappe: {
+				"frappe/public/js/frappe/form/form.js":
+					"0e109b4792b3ddf48a88180d8c98c470a62a0e226e0d2d150d54f74627a2ec1d",
+				"frappe/public/js/frappe/form/grid.js":
+					"3e468578d1d9b3dba86a35a2ee5a140d0bc88f43d90e3fb0b7a05d6adf4776db",
+				"frappe/public/js/frappe/form/grid_row.js":
+					"e869e2a799853d80aa14f58325f62e63d051a80a2fd729f96f5c53093bc4160b",
+				"frappe/public/js/frappe/form/grid_row_form.js":
+					"6af04d1b1346e0a7c27925f868390ce83cdcdd89e2a4170ac72e95a9e359e4fb",
+				"frappe/public/js/frappe/form/layout.js":
+					"442ff99078c69294cc7d3c65d3b9c035fbe91ced51b394edebdc15f845bf67a4",
+				"frappe/public/js/frappe/form/controls/link.js":
+					"2148ceb7d983bfc5d47e0733bc8e151ddff8271b1e7e94ea6821f40be61f5d5e",
+			},
+			erpnext: {
+				"erpnext/public/js/utils/dimension_tree_filter.js":
+					"b496b0815f167513e6f5d3add9e65ed0607f3162168357a7a3db32dd74a72152",
+				"erpnext/public/js/queries.js":
+					"2877c509ff556f8df68d764a61a629a522fc1875c9c098cea6998916f2b90ce9",
+				"erpnext/buying/doctype/purchase_order_item/purchase_order_item.json":
+					"fb258ebadace6ed6eb445f0b300dcc716405dee115b8054f433da4e9494e9bf9",
+				"erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json":
+					"f877069a247601eb2c7555b32b8dbd8f97902f8fc8a7d8961762c7910f00ffd1",
+				"erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json":
+					"66f0779bab14ebfd0db80f77d34a32191d000a9ec28cf47ae72be2df763d4b15",
+				"erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json":
+					"bb7dcece2950441f4b0a46b2959f07d42f5c8a2518e5a55c2c7e0046765915f3",
+				"erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json":
+					"b688a43bf0efc4bf07febc323107cdd3ca214f5bff094e5ac9e87edcecaa0160",
+				"erpnext/projects/doctype/timesheet_detail/timesheet_detail.json":
+					"e6ba615be979f556e5ef2c56a716be8fd0572f0a730ca26990b888de7f5b02df",
+				"erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json":
+					"d3abcfaea902140cd746af056e36c7cdea9bdd171775ff4c6c5941ca6cb4ae66",
+				"erpnext/stock/doctype/material_request_item/material_request_item.json":
+					"c9e4e1e3e2d3d430ba4d0d1fc7a06942acfe21a96f2fa0a2c53c2f05f2f8abff",
+			},
+		},
 	},
 };
+
+// Union of the pinned vendor paths, used by the hermetic vendor-root controls.
+const PINNED_VENDOR_FILES = {};
+Object.values(PINNED_VENDOR_PROFILES).forEach((profile) => {
+	Object.entries(profile.files).forEach(([app, files]) => {
+		PINNED_VENDOR_FILES[app] = PINNED_VENDOR_FILES[app] || {};
+		Object.keys(files).forEach((relative) => {
+			PINNED_VENDOR_FILES[app][relative] = true;
+		});
+	});
+});
 
 const VENDOR_ROOT_ENV = "F44_PINNED_VENDOR_ROOT";
 
@@ -101,11 +164,11 @@ const IS_HERMETIC_CHILD = process.env[HERMETIC_CHILD_ENV] === "1";
 // The configured vendor root is AUTHORITATIVE.
 //
 // When F44_PINNED_VENDOR_ROOT is set it must name a directory that holds the
-// pinned frappe/ and erpnext/ apps, and every pinned file must match its
-// digest. A missing, empty, non-directory, unreadable or tampered root FAILS
-// the run: the test never falls back to a sibling or mirror copy of the
-// vendor, because such a fallback would silently qualify a different vendor
-// than the reviewed one.
+// pinned frappe/ and erpnext/ apps, and every pinned file must match one
+// reviewed profile's digest. A missing, empty, non-directory, unreadable,
+// tampered or unreviewed root FAILS the run: the test never falls back to a
+// sibling or mirror copy of the vendor, because such a fallback would silently
+// qualify a different vendor than the reviewed one.
 //
 // Only an UNSET environment may use the sibling discovery of a bench layout.
 function resolveVendorRoot() {
@@ -181,54 +244,129 @@ function vendorRoots() {
 	return [path.resolve(root, ".."), path.resolve(root, "..", "..")];
 }
 
+let cachedVendor = null;
+
+function detectPinnedVendorProfile(base) {
+	let firstMismatch = null;
+	let firstMissing = null;
+	for (const [id, profile] of Object.entries(PINNED_VENDOR_PROFILES)) {
+		let matches = true;
+		for (const app of Object.keys(profile.files).sort()) {
+			for (const relative of Object.keys(profile.files[app]).sort()) {
+				const expected = profile.files[app][relative];
+				const candidate = path.join(base, app, relative);
+				let content = null;
+				try {
+					content = fs.readFileSync(candidate);
+				} catch (error) {
+					matches = false;
+					if (!firstMissing) {
+						firstMissing = { candidate, error };
+					}
+					break;
+				}
+				const actual = crypto.createHash("sha256").update(content).digest("hex");
+				if (actual !== expected) {
+					matches = false;
+					if (!firstMismatch) {
+						firstMismatch = { candidate, actual, expected };
+					}
+					break;
+				}
+			}
+			if (!matches) break;
+		}
+		if (matches) {
+			return { base: base, id: id, profile: profile };
+		}
+	}
+	if (firstMismatch) {
+		throw new Error(
+			"pinned vendor file mismatch at " +
+				firstMismatch.candidate +
+				": sha256 " +
+				firstMismatch.actual +
+				" != pinned " +
+				firstMismatch.expected
+		);
+	}
+	if (firstMissing) {
+		throw new Error(
+			"pinned vendor file not found: " +
+				firstMissing.candidate +
+				" (" +
+				(firstMissing.error && firstMissing.error.message
+					? firstMissing.error.message
+					: String(firstMissing.error)) +
+				"); no supported pinned vendor profile matches"
+		);
+	}
+	throw new Error("no supported pinned vendor profile matches " + base);
+}
+
+function selectVendor() {
+	if (cachedVendor) return cachedVendor;
+	const tried = [];
+	for (const base of vendorRoots()) {
+		const hasApps =
+			fs.existsSync(path.join(base, "frappe")) && fs.existsSync(path.join(base, "erpnext"));
+		if (!hasApps) {
+			tried.push(base);
+			continue;
+		}
+		cachedVendor = detectPinnedVendorProfile(base);
+		return cachedVendor;
+	}
+	throw new Error("no pinned vendor root is available (tried " + tried.join(", ") + ")");
+}
+
+function vendorDimensionMethod() {
+	return selectVendor().profile.dimensionMethod;
+}
+
 // Reads a pinned vendor file. The key is "<vendor app>" plus the path inside
 // that app root (a bench app root holds the python package, e.g.
 // apps/frappe/frappe/public/js/...).
 function readPinnedVendor(app, appRelative) {
-	const expected = (PINNED_VENDOR_FILES[app] || {})[appRelative];
-	if (!expected) {
+	if (!(PINNED_VENDOR_FILES[app] || {})[appRelative]) {
 		throw new Error("unpinned vendor file requested: " + app + "/" + appRelative);
 	}
-	const tried = [];
-	for (const base of vendorRoots()) {
-		const candidate = path.join(base, app, appRelative);
-		if (!fs.existsSync(candidate)) {
-			tried.push(candidate);
-			continue;
-		}
-		let content = null;
-		try {
-			content = fs.readFileSync(candidate);
-		} catch (error) {
-			throw new Error(
-				"pinned vendor file is not readable at " +
-					candidate +
-					": " +
-					(error && error.message ? error.message : String(error))
-			);
-		}
-		const actual = crypto.createHash("sha256").update(content).digest("hex");
-		if (actual !== expected) {
-			throw new Error(
-				"pinned vendor file mismatch at " +
-					candidate +
-					": sha256 " +
-					actual +
-					" != pinned " +
-					expected
-			);
-		}
-		return content.toString("utf8");
+	const selected = selectVendor();
+	const expected = (selected.profile.files[app] || {})[appRelative];
+	if (!expected) {
+		throw new Error(
+			"vendor file is not part of the selected profile " +
+				selected.id +
+				": " +
+				app +
+				"/" +
+				appRelative
+		);
 	}
-	throw new Error(
-		"pinned vendor file not found: " +
-			app +
-			"/" +
-			appRelative +
-			" (tried " +
-			tried.join(", ") +
-			")"
-	);
+	const candidate = path.join(selected.base, app, appRelative);
+	let content = null;
+	try {
+		content = fs.readFileSync(candidate);
+	} catch (error) {
+		throw new Error(
+			"pinned vendor file is not readable at " +
+				candidate +
+				": " +
+				(error && error.message ? error.message : String(error))
+		);
+	}
+	const actual = crypto.createHash("sha256").update(content).digest("hex");
+	if (actual !== expected) {
+		throw new Error(
+			"pinned vendor file mismatch at " +
+				candidate +
+				": sha256 " +
+				actual +
+				" != pinned " +
+				expected
+		);
+	}
+	return content.toString("utf8");
 }
 // The BOQ-enabled child grids of the app, and the ERPNext child doctype each
 // one hosts. Mirrors construction/public/js/boq_filters.js (childTables).
@@ -619,8 +757,9 @@ function resolveSearchArgs(control, doc, cdt, cdn) {
 }
 
 const SCOPE_TOKEN_METHOD = "construction.api.boq_link_queries.get_boq_scope_token";
-const DIMENSION_METHOD =
-	"erpnext.accounts.doctype.accounting_dimension.accounting_dimension.get_dimensions";
+function dimensionMethod() {
+	return vendorDimensionMethod();
+}
 
 // The Accounting Dimension that construction/install.py provisions for
 // "BOQ Item" (ERPNext derives the fieldname "boq_item" from the label).
@@ -649,7 +788,7 @@ function runNativeFormLifecycle(env, frm, parent) {
 }
 
 function landDimensionSetup(sandbox, calls) {
-	const call = calls.find((candidate) => candidate.method === DIMENSION_METHOD);
+	const call = calls.find((candidate) => candidate.method === dimensionMethod());
 	assert.ok(call, "the pinned ERPNext dimension setup must issue its server call");
 	call.resolve([[BOQ_DIMENSION].concat(NATIVE_DIMENSIONS), {}]);
 	return call;
@@ -950,7 +1089,7 @@ test("the scope token request of the app is not confused with the dimension requ
 
 	const scopeCall = env.calls.find((call) => call.method === SCOPE_TOKEN_METHOD);
 	assert.ok(scopeCall, "the app must request its BOQ scope token");
-	const dimensionCall = env.calls.find((call) => call.method === DIMENSION_METHOD);
+	const dimensionCall = env.calls.find((call) => call.method === dimensionMethod());
 	assert.ok(dimensionCall, "the pinned ERPNext dimension setup must request the dimensions");
 });
 
@@ -1243,15 +1382,7 @@ test("a healthy row without an account keeps the search open", () => {
 // ---------------------------------------------------------------------------
 
 function sourceVendorRoot() {
-	for (const base of vendorRoots()) {
-		if (
-			fs.existsSync(path.join(base, "frappe")) &&
-			fs.existsSync(path.join(base, "erpnext"))
-		) {
-			return base;
-		}
-	}
-	throw new Error("no pinned vendor root is available to build the hermetic layout");
+	return selectVendor().base;
 }
 
 // A synthetic bench layout: <base>/apps/{construction,frappe,erpnext}.
@@ -1505,22 +1636,19 @@ test(
 //
 // The regression below drives the REAL asset and fails on the unpatched base.
 //
-// PROVENANCE: every pinned vendor file is digest-verified against the pinned
-// vendor HEAD (Frappe 2871914b69b6e14a4b023d9b7cc52dc3e269cc1b). A missing or
-// mismatched vendor file FAILS the run; it is never silently substituted.
+// PROVENANCE: every pinned vendor file is digest-verified against the
+// reviewed profiles above. A missing or mismatched vendor file FAILS the run;
+// it is never silently substituted.
 // ===========================================================================
 
 // Pinned Frappe files that define the control contract the regression assumes.
+// Their digests are verified by the selected reviewed vendor profile above.
 const CT_PINNED_VENDOR_FILES = {
 	frappe: {
-		"frappe/public/js/frappe/form/grid_row.js":
-			"9e7de34e9a306b42509f40573ff678d799391b5f4c2d6bedf08f48c948a6be34",
-		"frappe/public/js/frappe/form/grid_row_form.js":
-			"6af04d1b1346e0a7c27925f868390ce83cdcdd89e2a4170ac72e95a9e359e4fb",
-		"frappe/public/js/frappe/form/layout.js":
-			"87425319ff0d6ae308f835a3ee8a9ae9cf54d90cda388feeda4cac75589ca1bf",
-		"frappe/public/js/frappe/form/controls/link.js":
-			"02a3405293ae6624030ecfbcc1a76a78b8e502aaa479de5c931e0e494075e2af",
+		"frappe/public/js/frappe/form/grid_row.js": true,
+		"frappe/public/js/frappe/form/grid_row_form.js": true,
+		"frappe/public/js/frappe/form/layout.js": true,
+		"frappe/public/js/frappe/form/controls/link.js": true,
 	},
 };
 

@@ -65,7 +65,9 @@ def test_only_releasable_deduction_buckets_can_own_a_pool():
         == "Initial Retention"
     )
     assert (
-        hf.validate_pool_bucket("Insurance / Social Insurance", hf.RELEASABLE_ACCOUNTING_CLASS, is_releasable=1)
+        hf.validate_pool_bucket(
+            "Insurance / Social Insurance", hf.RELEASABLE_ACCOUNTING_CLASS, is_releasable=1
+        )
         == "Insurance / Social Insurance"
     )
     with pytest.raises(hf.HeldFundError) as exc:
@@ -113,8 +115,6 @@ def test_booked_row_ownership_prefers_explicit_rule_and_fails_closed_without_one
     assert hf.booked_row_owned(rule_code=None, pool_rule_code="R-40", sibling_count=1)
     # Two rules share the bucket but the voucher has no rule detail: ambiguous, no owner.
     assert not hf.booked_row_owned(rule_code=None, pool_rule_code="R-40", sibling_count=2)
-
-
 
 
 def test_cash_release_and_documented_split_are_balanced():

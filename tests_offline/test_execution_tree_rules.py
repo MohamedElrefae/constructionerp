@@ -367,6 +367,73 @@ def test_vendor_project_or_wildcard_registrations_are_denied():
             rules.validate_hook_projection("erpnext", projection)
 
 
+def test_reviewed_erpnext_company_restriction_hooks_are_exact_and_unknown_wildcards_denied():
+    source = """
+has_permission = {"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission"}
+permission_query_conditions = {"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions"}
+override_doctype_class = {}
+extend_doctype_class = {"Address": "erpnext.address"}
+get_child_provider = {}
+"""
+    projection = rules.extract_hook_projection(source, mode="vendor")
+    assert rules.validate_hook_projection("erpnext", projection) is None
+    for bad in (
+        source.replace("has_inherited_permission", "other_permission"),
+        source.replace("get_inherited_permission_query_conditions", "other_query"),
+        source.replace(
+            '{"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission"}',
+            '{"*": "x"}',
+        ),
+        source.replace(
+            '{"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions"}',
+            '{"*": "x"}',
+        ),
+    ):
+        projection = rules.extract_hook_projection(bad, mode="vendor")
+        with pytest.raises(rules.UnsupportedProfile):
+            rules.validate_hook_projection("erpnext", projection)
+    # The construction wildcard query registration remains exact and cannot add
+    # a has_permission wildcard.
+    construction = rules.extract_hook_projection(HOOK_TEMPLATE)
+    rules.validate_hook_projection("construction", construction)
+    bad_construction = rules.extract_hook_projection(
+        HOOK_TEMPLATE.replace("has_permission = {}", 'has_permission = {"*": "x"}')
+    )
+    with pytest.raises(rules.UnsupportedProfile):
+        rules.validate_hook_projection("construction", bad_construction)
+
+
+def test_erpnext_16_63_stock_project_projection_is_pinned_separately():
+    new_fields = [
+        dict(zip(rules.STOCK_FIELD_PROJECTION_ATTRIBUTES, row, strict=True))
+        for row in rules.PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63
+    ]
+    old_fields = [
+        dict(zip(rules.STOCK_FIELD_PROJECTION_ATTRIBUTES, row, strict=True))
+        for row in rules.PINNED_STOCK_PROJECT_FIELDS
+    ]
+    assert (
+        rules.validate_stock_field_projection("Project", new_fields, schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63)
+        is True
+    )
+    assert (
+        rules.validate_stock_field_projection("Project", old_fields, schema=rules.STOCK_SCHEMA_ERP_NEXT_16_50)
+        is True
+    )
+    with pytest.raises(rules.UnsupportedProfile):
+        rules.validate_stock_field_projection("Project", old_fields, schema=rules.STOCK_SCHEMA_ERP_NEXT_16_63)
+    with pytest.raises(rules.UnsupportedProfile):
+        rules.validate_stock_field_projection("Project", new_fields, schema=rules.STOCK_SCHEMA_ERP_NEXT_16_50)
+    with pytest.raises(rules.UnsupportedProfile):
+        rules.validate_stock_field_projection("Project", new_fields, schema="unknown-schema")
+    assert [row[0] for row in rules.PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63[:3]] == [
+        "overview_tab",
+        "overview_dashboard",
+        "details_tab",
+    ]
+    assert rules.PINNED_STOCK_PROJECT_FIELDS_ERP_NEXT_16_63[10][2] == "Low\nMedium\nHigh"
+
+
 def test_stock_field_projection_is_complete_and_exact():
     fields = [
         dict(zip(rules.STOCK_FIELD_PROJECTION_ATTRIBUTES, row, strict=True))

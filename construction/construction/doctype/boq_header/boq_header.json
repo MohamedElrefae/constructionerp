@@ -9,6 +9,8 @@
     "project_name",
     "boq_type",
     "contract_mode",
+    "physical_unit_roster_enabled",
+    "expected_physical_unit_count",
     "employer_authority_name",
     "contract_ref",
     "rate_change_threshold_pct",
@@ -59,6 +61,20 @@
       "in_list_view": 1,
       "label": "Contract Mode",
       "options": "Private Fixed BOQ\nGovernment Direct (Indicative BOQ)"
+    },
+    {
+      "default": "0",
+      "description": "Physical villa roster switch for FD-21. Kept separate from Contract Commercial Profile.unit_count so a commercial multiplier of 1 never implies one physical villa.",
+      "fieldname": "physical_unit_roster_enabled",
+      "fieldtype": "Check",
+      "label": "Physical Unit Roster Enabled"
+    },
+    {
+      "default": "0",
+      "description": "Expected active physical units for roster completeness checks. Zero means not yet confirmed.",
+      "fieldname": "expected_physical_unit_count",
+      "fieldtype": "Int",
+      "label": "Expected Physical Unit Count"
     },
     {
       "fieldname": "employer_authority_name",

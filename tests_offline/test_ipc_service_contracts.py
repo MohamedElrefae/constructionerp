@@ -66,6 +66,7 @@ class TestIPCSlice2AContracts(unittest.TestCase):
         for required_name in (
             "location_ref",
             "percent_retention",
+            "retention_is_explicit",
             "retention_note_ref",
             "reference_rate",
             "reference_rate_is_explicit",
@@ -73,6 +74,8 @@ class TestIPCSlice2AContracts(unittest.TestCase):
             self.assertIn(required_name, pm_fields)
         self.assertIsNone(pm_fields["percent_retention"].get("default"))
         self.assertIsNone(pm_fields["reference_rate"].get("default"))
+        self.assertEqual(pm_fields["retention_is_explicit"]["fieldtype"], "Check")
+        self.assertEqual(pm_fields["retention_is_explicit"].get("default"), "0")
         self.assertEqual(pm_fields["reference_rate_is_explicit"]["fieldtype"], "Check")
         self.assertEqual(pm_fields["reference_rate_is_explicit"].get("default"), "0")
 

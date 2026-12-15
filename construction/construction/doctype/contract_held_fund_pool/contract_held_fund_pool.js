@@ -24,7 +24,10 @@ frappe.ui.form.on("Contract Held-Fund Pool", {
 					(values) => {
 						frappe.call({
 							method: "construction.api.held_fund_api.verify_held_fund_pool",
-							args: { pool_name: frm.doc.name, opening_evidence: values.opening_evidence },
+							args: {
+								pool_name: frm.doc.name,
+								opening_evidence: values.opening_evidence,
+							},
 							freeze: true,
 							callback: () => frm.reload_doc(),
 						});
@@ -50,7 +53,9 @@ frappe.ui.form.on("Contract Held-Fund Pool", {
 							__("Available") + ": " + (d.available_amount || "0"),
 							__("GL balance") + ": " + (d.gl_balance || "0"),
 							__("Difference") + ": " + (d.reconciliation_difference || "0"),
-							__("Certified awaiting booking") + ": " + (d.certified_awaiting_booking || "0"),
+							__("Certified awaiting booking") +
+								": " +
+								(d.certified_awaiting_booking || "0"),
 						].join("<br>"),
 					});
 				},

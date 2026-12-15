@@ -120,19 +120,39 @@ def setup_website_branding():
         settings.save(ignore_permissions=True)
 
 
+def _protected_execution_tree_doctypes():
+    """Single source of truth for protected DocTypes (F9).
+
+    Imported lazily: ``execution_tree_rules`` is framework-independent, and
+    lazy resolution avoids any import-order risk during early install while
+    keeping the list defined exactly once (in rules.PROTECTED_DOCTYPES).
+    """
+
+    from construction.services.execution_tree_rules import PROTECTED_DOCTYPES
+
+    return tuple(PROTECTED_DOCTYPES)
+
+
 def fix_select_permissions():
     """Enable select for app-owned readable permissions; leave vendor roles alone.
 
     Permission setup participates in the install/migration transaction and
     must surface errors instead of committing or silently skipping failures.
+    Protected execution-tree DocTypes are excluded explicitly (WP01/F3):
+    their framework-auto DocPerm row must never be widened; the exact
+    fingerprint cleanup in ``ensure_execution_tree_schema`` owns it.
     """
-    frappe.db.sql("""
+    frappe.db.sql(
+        """
         UPDATE `tabDocPerm` permission
         JOIN `tabDocType` doctype ON doctype.name = permission.parent
         SET permission.`select` = 1
         WHERE doctype.module = 'Construction'
+          AND permission.parent NOT IN %(protected)s
           AND permission.`read` = 1 AND permission.`select` = 0
-    """)
+        """,
+        {"protected": _protected_execution_tree_doctypes()},
+    )
     frappe.clear_cache()
 
 
@@ -144,15 +164,25 @@ def fix_system_manager_permissions():
     management own role grants. Existing valid rights are preserved; removing
     old grants needs a separately reviewed inventory because their origin is
     not reliably identifiable from DocPerm alone.
+
+    Protected execution-tree DocTypes are excluded (F3): rewriting
+    ``import=1`` to 0 there could normalise a genuine customization into
+    framework-auto fingerprint shape immediately before ensure deletes
+    fingerprint rows. Exclusion keeps such a row visibly non-fingerprint so
+    migration fails closed and preserves it.
     """
-    frappe.db.sql("""
+    frappe.db.sql(
+        """
         UPDATE `tabDocPerm` permission
         JOIN `tabDocType` doctype ON doctype.name = permission.parent
         SET permission.`import` = 0
         WHERE permission.role = 'System Manager'
+          AND permission.parent NOT IN %(protected)s
           AND permission.`import` = 1
           AND (COALESCE(doctype.allow_import, 0) = 0 OR doctype.issingle = 1)
-    """)
+        """,
+        {"protected": _protected_execution_tree_doctypes()},
+    )
     frappe.clear_cache()
 
 
