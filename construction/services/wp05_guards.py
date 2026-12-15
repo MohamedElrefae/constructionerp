@@ -77,9 +77,7 @@ MANDATORY_WRAPPERS = (
     "frappe.utils.print_format.download_multi_pdf_async",
     "frappe.utils.print_format._download_multi_pdf",
     "frappe.utils.print_format.report_to_pdf",
-    "frappe.utils.print_format.download_report_pdf",
     "frappe.utils.print_format.print_by_server",
-    "frappe.utils.print_format.render_report_jinja",
     "frappe.utils.print_format_generator.download_pdf",
     "frappe.utils.print_format_generator.get_html",
     "frappe.utils.weasyprint.download_pdf",
@@ -87,6 +85,15 @@ MANDATORY_WRAPPERS = (
     "frappe.utils.weasyprint_legacy.download_pdf",
     "frappe.utils.pdf.get_pdf",
     "frappe.utils.response.download_private_file",
+)
+
+# Version-conditional Frappe v16 print helpers: absent in Frappe 16.51.1
+# (af440917) and added in later v16 releases (314dec45). When present on the
+# running Frappe version they are wrapped and verified fail-closed; when
+# absent there is no endpoint to bypass.
+OPTIONAL_VERSION_WRAPPERS = (
+    "frappe.utils.print_format.download_report_pdf",
+    "frappe.utils.print_format.render_report_jinja",
 )
 
 
@@ -662,11 +669,12 @@ def _install_output_guards():
         "download_multi_pdf_async",
         "_download_multi_pdf",
         "report_to_pdf",
-        "download_report_pdf",
         "print_by_server",
-        "render_report_jinja",
     ):
         _wrap(print_format, attr, _print_deny)
+    for attr in ("download_report_pdf", "render_report_jinja"):
+        if hasattr(print_format, attr):
+            _wrap(print_format, attr, _print_deny)
 
     try:
         import frappe.utils.print_format_generator as generator
@@ -756,7 +764,7 @@ def _install_private_file_guard():
 def _verify_mandatory_health():
     missing = [key for key in MANDATORY_WRAPPERS if key not in _GUARDS["wrappers"]]
     unverified = []
-    for key in MANDATORY_WRAPPERS:
+    for key in (*MANDATORY_WRAPPERS, *(k for k in OPTIONAL_VERSION_WRAPPERS if k in _GUARDS["targets"])):
         target = _GUARDS["targets"].get(key)
         if not target:
             unverified.append(key)
