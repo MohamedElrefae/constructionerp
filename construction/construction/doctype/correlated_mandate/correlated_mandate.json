@@ -1,0 +1,222 @@
+{
+ "actions": [],
+ "creation": "2026-12-15 00:00:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mandate_id",
+  "user",
+  "template_id",
+  "persona",
+  "state",
+  "company",
+  "project",
+  "department",
+  "package",
+  "zone",
+  "boq_header",
+  "execution_node",
+  "cost_center",
+  "warehouse_scope",
+  "account_scope",
+  "supplier_scope",
+  "dimensions_json",
+  "currency",
+  "monetary_limit",
+  "starts_at",
+  "ends_at",
+  "policy_revision",
+  "source",
+  "requested_by",
+  "approved_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "mandate_id",
+   "fieldtype": "Data",
+   "label": "Mandate ID",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "reqd": 1,
+   "options": "User",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "template_id",
+   "fieldtype": "Data",
+   "label": "Template ID",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "persona",
+   "fieldtype": "Data",
+   "label": "Persona"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "reqd": 1,
+   "default": "Active",
+   "options": "Active\nSuspended\nRevoked",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "reqd": 1,
+   "options": "Company",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "reqd": 1,
+   "options": "Project",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department"
+  },
+  {
+   "fieldname": "package",
+   "fieldtype": "Data",
+   "label": "Package Alias"
+  },
+  {
+   "fieldname": "zone",
+   "fieldtype": "Data",
+   "label": "Zone Alias"
+  },
+  {
+   "fieldname": "boq_header",
+   "fieldtype": "Link",
+   "label": "BOQ Header",
+   "options": "BOQ Header"
+  },
+  {
+   "fieldname": "execution_node",
+   "fieldtype": "Data",
+   "label": "Execution Node Alias"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "warehouse_scope",
+   "fieldtype": "Small Text",
+   "label": "Warehouse Scope JSON"
+  },
+  {
+   "fieldname": "account_scope",
+   "fieldtype": "Small Text",
+   "label": "Account Scope JSON"
+  },
+  {
+   "fieldname": "supplier_scope",
+   "fieldtype": "Small Text",
+   "label": "Supplier Scope JSON"
+  },
+  {
+   "fieldname": "dimensions_json",
+   "fieldtype": "Code",
+   "label": "Dimension Modes JSON"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Data",
+   "label": "Currency",
+   "default": "EGP"
+  },
+  {
+   "fieldname": "monetary_limit",
+   "fieldtype": "Currency",
+   "label": "Monetary Limit (Ex-VAT)"
+  },
+  {
+   "fieldname": "starts_at",
+   "fieldtype": "Datetime",
+   "label": "Starts At (UTC)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "ends_at",
+   "fieldtype": "Datetime",
+   "label": "Ends At (UTC, Exclusive)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "policy_revision",
+   "fieldtype": "Int",
+   "label": "Policy Revision",
+   "reqd": 1,
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Source"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 00:00:00",
+ "modified_by": "Administrator",
+ "module": "construction",
+ "name": "Correlated Mandate",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:mandate_id",
+ "naming_rule": "By fieldname"
+}

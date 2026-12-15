@@ -2094,7 +2094,7 @@ LEGACY_SOURCE_PINS = {}
 # frozen block is preserved verbatim under previous_frozen_contract_kept_as_history.
 # Recorded as measurement M2A in stage2_current_measurements.json. Review
 # status: PENDING (builder evidence refresh only; no owner/tester review).
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-15-release-readiness"
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-15-phase1-localization"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -2109,9 +2109,9 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 3500,
-    "files": 504,
-    "wrapped": 3133,
+    "catalog": 3506,
+    "files": 518,
+    "wrapped": 3142,
     "json_labels": 89,
     "missing": 0,
 }
@@ -2120,7 +2120,7 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99"),
+    "construction/locale/ar.po": ("47c6a8bf2c14b92949b61e2fa410438a7bf1c3d1f99351746fdf6539e8f80da6"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
@@ -2128,7 +2128,7 @@ CURRENT_SOURCE_PINS = {
         "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "23c26d5ea0ed4eddfb359deb664f28716282c6a1015595b45459e75f9051f630"
+        "55fdb5d5b6f80d01f8fed5f3ae2db6d9fbae172c6b198c9ea524eb30fee01e31"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit

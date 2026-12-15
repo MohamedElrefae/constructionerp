@@ -84,6 +84,47 @@ def reconcile_ledger_cached_totals(boq_header: str | None = None):
     return pm_service.reconcile_ledger_cached_totals(boq_header=boq_header)
 
 
+def _sanitize_docinfo_for_mandate(target_doctype):
+    """Strip protected native fields from history/versions before delivery."""
+    try:
+        from construction.services import wp05_guards
+        from construction.services import wp05_policy as policy
+    except Exception:
+        return
+
+    user = frappe.session.user
+    if not wp05_guards._restricted(user):
+        return
+    docinfo = (frappe.response or {}).get("docinfo")
+    if not isinstance(docinfo, dict):
+        return
+    if target_doctype in policy.PROJECTION_ONLY_NATIVE_DOCTYPES:
+        docinfo["versions"] = []
+    else:
+        strip = set(policy.NATIVE_STRIP_FIELDS.get(target_doctype) or ())
+        if not strip:
+            return
+        for version in docinfo.get("versions") or []:
+            raw = version.get("data")
+            if not raw:
+                continue
+            try:
+                payload = frappe.parse_json(raw) if isinstance(raw, str) else raw
+            except Exception:
+                version["data"] = "{}"
+                continue
+            if isinstance(payload, dict):
+                for section in ("changed", "added", "removed"):
+                    rows = payload.get(section)
+                    if isinstance(rows, list):
+                        payload[section] = [
+                            row
+                            for row in rows
+                            if not (isinstance(row, list) and row and str(row[0]) in strip)
+                        ]
+                version["data"] = frappe.as_json(payload)
+
+
 @frappe.whitelist()
 def get_safe_docinfo(doc=None, doctype=None, name=None):
     """Apply measurement response privacy to independently requested Desk history."""
@@ -95,12 +136,22 @@ def get_safe_docinfo(doc=None, doctype=None, name=None):
         docname = supplied.get("name") if supplied else name
         ipc = frappe.get_doc(supplied_doctype, docname)
         ipc.check_permission("read")
-        return get_docinfo(doc=ipc)
+        result = get_docinfo(doc=ipc)
+        _sanitize_docinfo_for_mandate(supplied_doctype)
+        return result
     if supplied_doctype != "Progress Measurement":
-        return get_docinfo(doc=doc, doctype=doctype, name=name)
+        result = get_docinfo(doc=doc, doctype=doctype, name=name)
+        target_doctype = supplied_doctype
+        if not target_doctype and isinstance(frappe.response, dict):
+            info = frappe.response.get("docinfo") or {}
+            target_doctype = info.get("doctype")
+        _sanitize_docinfo_for_mandate(target_doctype)
+        return result
 
     docname = supplied.get("name") if supplied else name
     measurement = frappe.get_doc("Progress Measurement", docname)
     measurement.check_permission("read")
     measurement.apply_fieldlevel_read_permissions()
-    return get_docinfo(doc=measurement)
+    result = get_docinfo(doc=measurement)
+    _sanitize_docinfo_for_mandate("Progress Measurement")
+    return result

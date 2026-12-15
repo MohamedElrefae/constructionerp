@@ -190,6 +190,11 @@ def setup_boq_integration():
     """Idempotently provision BOQ accounting and operational fields."""
     setup_boq_accounting_dimension()
     setup_boq_custom_fields()
+    # WP03/WP05: permanent trusted package/zone/execution-node/department/
+    # cost-center schema on BOQ Header (hooks.py remains WP01-pinned).
+    from construction.setup.phase1_dimensions import ensure_phase1_dimensions
+
+    ensure_phase1_dimensions(commit=False)
     setup_boq_indexes()
     setup_boq_rollout_mode()
     setup_direct_labor_designations()

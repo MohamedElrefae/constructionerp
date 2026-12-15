@@ -806,3 +806,25 @@ The superseded `stage2-current-contract/2026-12-15-fd21f5-followup` frozen block
 preserved verbatim under `previous_frozen_contract_kept_as_history`. Historical
 evidence sets and artifacts were preserved. **Review status: PENDING** (builder
 evidence refresh only; no owner/tester review claimed).
+
+
+### Measurement M2B — Phase 1 localization & freshness refresh (2026-12-15T18:19:52Z)
+
+Added the 6 missing Phase 1 Arabic strings (`correlated_mandate.py`, `scope_context_api.py`)
+to `construction/locale/ar.po` and ran a genuine read-only
+`construction.localization_freshness.collect()` against `v16.localhost`.
+Temporary bench Redis `13000`/`11000` was started for collection and shut down `nosave`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-phase1-localization` |
+| gate | `catalog=3506 files=518 wrapped=3142 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| freshness collection | site `v16.localhost`, `collected_utc=2026-12-15T18:19:21Z`, `critical_pass=true`, `has_drift=false`, `runtime_digest=73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646`, `packaged_rows=4337` |
+| source pins re-recorded | `construction/locale/ar.po` (`47c6a8bf2c14…`), `construction/data/localization/localization_manifest.json` (`55fdb5d5b6f8…`) |
+| raw artifact | `construction/tests/tools/measurements/2026-12-15-phase1-localization/localization-freshness-collect.json` |
+| environment | `develop` HEAD `0513ea75` with Phase 1 WP01/WP03/WP05 changes; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The superseded `stage2-current-contract/2026-12-15-release-readiness` frozen block is
+preserved verbatim under `previous_frozen_contract_kept_as_history`. **Review status: PENDING**
+(builder measurement only; no owner/tester review claimed).

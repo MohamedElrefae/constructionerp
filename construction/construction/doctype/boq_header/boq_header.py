@@ -8,6 +8,20 @@ from construction.services.execution_mapping import enforce_boq_header_project_c
 
 
 class BOQHeader(Document):
+    def before_print(self, print_settings):
+        # WP03 BD-15: no mandate template grants print (see
+        # ProgressMeasurement.before_print). Privileged actors unaffected.
+        try:
+            from construction.services import mandate_evaluator as _ev
+
+            _probe = _ev.mandate_user_probe(frappe.session.user)
+            _generic = _ev.GENERIC_DENIAL_EN
+        except Exception:
+            _probe = None
+            _generic = "This record or action is unavailable."
+        if _probe is None or _probe is True:
+            frappe.throw(_(_generic), frappe.PermissionError)
+
     VALID_TRANSITIONS = {
         "Draft": "Pricing",
         "Pricing": "Frozen",
