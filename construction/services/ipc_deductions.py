@@ -93,7 +93,9 @@ VALID_ACCOUNTING_CLASSES = frozenset(
         "Contractual Addition",
     }
 )
-TAXABLE_BASE_COMPONENTS = frozenset({"Stockpiled Materials (Net)", "Materials Price Differences"})
+TAXABLE_BASE_COMPONENTS = frozenset(
+    {"Stockpiled Materials (Net)", "Materials Price Differences", "Commercial Adjustment"}
+)
 TAX_STATUTORY_COMPONENTS = frozenset({"VAT Added", "VAT Withheld", "Tax Withholding"})
 NON_NEGATIVE_DEDUCTION_COMPONENTS = frozenset(
     comp for comp, direction in FINANCIAL_COMPONENT_SPECS if direction == "Deduction"

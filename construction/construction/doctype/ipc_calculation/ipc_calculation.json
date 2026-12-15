@@ -16,6 +16,11 @@
     "ipc_number",
     "sequence_no",
     "is_opening_baseline",
+    "opening_external_invoiced_total",
+    "opening_external_collected_total",
+    "opening_external_ar_balance",
+    "opening_external_reconciliation_ref",
+    "opening_external_reconciliation_evidence",
     "previous_approved_ipc",
     "supersedes_ipc",
     "superseded_by_ipc",
@@ -205,6 +210,50 @@
       "fieldname": "is_opening_baseline",
       "fieldtype": "Check",
       "label": "Is Opening Baseline (IPC-000)",
+      "no_copy": 1
+    },
+    {
+      "default": "0",
+      "depends_on": "eval:doc.is_opening_baseline == 1",
+      "fieldname": "opening_external_invoiced_total",
+      "fieldtype": "Currency",
+      "label": "Opening External Invoiced Total",
+      "no_copy": 1,
+      "non_negative": 1,
+      "options": "currency"
+    },
+    {
+      "default": "0",
+      "depends_on": "eval:doc.is_opening_baseline == 1",
+      "fieldname": "opening_external_collected_total",
+      "fieldtype": "Currency",
+      "label": "Opening External Collected Total",
+      "no_copy": 1,
+      "non_negative": 1,
+      "options": "currency"
+    },
+    {
+      "default": "0",
+      "depends_on": "eval:doc.is_opening_baseline == 1",
+      "fieldname": "opening_external_ar_balance",
+      "fieldtype": "Currency",
+      "label": "Opening External AR Balance",
+      "no_copy": 1,
+      "options": "currency",
+      "read_only": 1
+    },
+    {
+      "depends_on": "eval:doc.is_opening_baseline == 1",
+      "fieldname": "opening_external_reconciliation_ref",
+      "fieldtype": "Data",
+      "label": "Opening External Reconciliation Ref",
+      "no_copy": 1
+    },
+    {
+      "depends_on": "eval:doc.is_opening_baseline == 1",
+      "fieldname": "opening_external_reconciliation_evidence",
+      "fieldtype": "Attach",
+      "label": "Opening External Reconciliation Evidence",
       "no_copy": 1
     },
     {

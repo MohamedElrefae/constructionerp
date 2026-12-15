@@ -12525,3 +12525,54 @@ msgstr "معرّف النموذج مطلوب."
 
 msgid "Invalid scope drift payload."
 msgstr "بيانات انحراف النطاق غير صالحة."
+
+msgid "At least one settled held-fund release is required to retire LG cover."
+msgstr "يلزم تحديد إفراج واحد على الأقل من المبالغ المحجوزة المسوّاة لإخلاء تغطية خطاب الضمان."
+
+msgid "Bank LG reduction or return advice reference is required."
+msgstr "مرجع إشعار البنك بتخفيض أو رد خطاب الضمان مطلوب."
+
+msgid "Employer completion or DLP certificate reference is required."
+msgstr "مرجع شهادة الاستلام أو انتهاء فترة الضمان من المالك مطلوب."
+
+msgid "Held-fund release {0} does not exist."
+msgstr "إفراج المبالغ المحجوزة {0} غير موجود."
+
+msgid "Held-fund release {0} has no reserved retention LG cover."
+msgstr "إفراج المبالغ المحجوزة {0} لا يمتلك تغطية محجوزة بخطاب ضمان."
+
+msgid "Held-fund release {0} is not backed by guarantee {1}."
+msgstr "إفراج المبالغ المحجوزة {0} غير مغطى بخطاب الضمان {1}."
+
+msgid "Held-fund release {0} must be settled before its retention LG cover can be retired."
+msgstr "يجب تسوية إفراج المبالغ المحجوزة {0} قبل إخلاء تغطية خطاب ضمان المحجوز الخاصة به."
+
+msgid "Only Retention bank guarantees hold reservable retention cover."
+msgstr "خطابات ضمان المحجوزات فقط هي التي تحمل تغطية محجوز قابلة للحجز."
+
+msgid "Opening external collected total cannot exceed opening external invoiced total."
+msgstr "لا يمكن أن يتجاوز إجمالي التحصيل الخارجي الافتتاحي إجمالي الفواتير الخارجية الافتتاحية."
+
+msgid "Opening external invoiced and collected totals cannot be negative."
+msgstr "لا يمكن أن تكون إجماليات الفواتير والتحصيل الخارجية الافتتاحية سالبة."
+
+msgid "Opening external invoiced/collected baseline fields are only allowed on IPC-000."
+msgstr "حقول خط الأساس الافتتاحي للفواتير والتحصيل الخارجي مسموح بها فقط في المستخلص الافتتاحي IPC-000."
+
+msgid "Opening external reconciliation reference is required before locking IPC-000."
+msgstr "مرجع مطابقة الأرصدة الخارجية الافتتاحية مطلوب قبل قفل المستخلص الافتتاحي IPC-000."
+
+msgid "Retention LG cover for release {0} has already been retired."
+msgstr "تم إخلاء تغطية خطاب ضمان المحجوز للإفراج {0} مسبقاً."
+
+msgid "Retirement date is required."
+msgstr "تاريخ الإخلاء مطلوب."
+
+msgid "Segregation of Duties violation: Finance and Commercial approvers must differ."
+msgstr "مخالفة فصل المهام: يجب أن يختلف المعتمد المالي عن المعتمد التجاري."
+
+msgid "Segregation of Duties violation: the release preparer cannot retire its LG cover."
+msgstr "مخالفة فصل المهام: لا يمكن لمُعدّ الإفراج إخلاء تغطية خطاب الضمان الخاصة به."
+
+msgid "Supporting retirement evidence reference is required."
+msgstr "مرجع المستند المؤيد لإخلاء تغطية خطاب الضمان مطلوب."

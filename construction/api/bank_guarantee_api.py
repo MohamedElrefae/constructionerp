@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import frappe
 from frappe import _
 
@@ -308,6 +310,32 @@ def record_expiry_lapse(guarantee_name: str, bank_reference: str, effective_date
         service.record_expiry_lapse(
             guarantee_name, bank_reference=bank_reference, effective_date=effective_date
         )
+    )
+
+
+@frappe.whitelist(methods=["POST"])
+def retire_settled_retention_cover(
+    guarantee_name: str,
+    release_names,
+    employer_completion_reference: str,
+    bank_advice_reference: str,
+    evidence_reference: str,
+    retirement_date: str,
+    commercial_approver: str = "",
+    reason: str = "",
+):
+    parsed_releases = release_names
+    if isinstance(release_names, str):
+        parsed_releases = json.loads(release_names)
+    return service.retire_settled_retention_cover(
+        guarantee_name,
+        release_names=parsed_releases,
+        employer_completion_reference=employer_completion_reference,
+        bank_advice_reference=bank_advice_reference,
+        evidence_reference=evidence_reference,
+        retirement_date=retirement_date,
+        commercial_approver=commercial_approver,
+        reason=reason,
     )
 
 

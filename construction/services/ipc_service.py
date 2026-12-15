@@ -1189,6 +1189,17 @@ def _compute_approved_snapshot_hash(ipc_doc, *, include_closing_balances: bool |
     location_snapshots = _location_snapshot_digest(ipc_doc.get("measurement_snapshots"))
     if location_snapshots:
         payload["location_measurement_snapshots"] = location_snapshots
+    if cint(ipc_doc.get("is_opening_baseline")) == 1:
+        ext_inv = to_decimal(ipc_doc.get("opening_external_invoiced_total") or 0)
+        ext_col = to_decimal(ipc_doc.get("opening_external_collected_total") or 0)
+        ext_ref = (ipc_doc.get("opening_external_reconciliation_ref") or "").strip()
+        if ext_inv != ZERO or ext_col != ZERO or ext_ref:
+            payload["opening_external_baseline"] = {
+                "invoiced_total": dec_str(ext_inv),
+                "collected_total": dec_str(ext_col),
+                "ar_balance": dec_str(ext_inv - ext_col),
+                "reconciliation_ref": ext_ref,
+            }
     return compute_canonical_sha256(payload)
 
 
