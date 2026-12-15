@@ -7,8 +7,12 @@
 # bounded paging and exports. Finance ledgers are NOT included (finance-only
 # boundary); the integrity view passes through the Administrator-only audit.
 
+import uuid
+
 import frappe
 from frappe import _
+
+from construction.services import wp06_scope
 
 REPORTS = (
     "analysis_summary",
@@ -31,6 +35,50 @@ def _putlist(value, cap):
     return max(1, min(n, cap))
 
 
+def _export_token():
+    """Per-export unique suffix so same-second permitted exports never collide."""
+    return uuid.uuid4().hex[:12]
+
+
+def _cleanup_failed_export_file(file_doc):
+    """Remove a private file written by a File insert that did not complete.
+
+    File.before_insert writes the file before the DB row is committed.  Prefer
+    Frappe's own rollback cleanup, then fall back to removing the unreferenced
+    private path when the insert failed before its rollback flags were set.
+    """
+    if file_doc is None:
+        return
+    flags = getattr(file_doc, "flags", None)
+    on_rollback = getattr(file_doc, "on_rollback", None)
+    if flags is not None and getattr(flags, "new_file", False) and callable(on_rollback):
+        try:
+            on_rollback()
+            return
+        except Exception:
+            pass
+    url = getattr(file_doc, "file_url", None) or ""
+    leaf = ""
+    if url.startswith("/private/files/"):
+        leaf = url.split("/private/files/", 1)[1].split("/", 1)[0]
+    if not leaf:
+        leaf = getattr(file_doc, "file_name", None) or ""
+    if not leaf or "/" in leaf or ".." in leaf:
+        return
+    try:
+        if url and frappe.db.exists("File", {"file_url": url}):
+            return
+        if frappe.db.exists("File", {"file_name": leaf}):
+            return
+        from pathlib import Path
+
+        target = Path(frappe.get_site_path("private", "files", leaf))
+        if target.exists():
+            target.unlink()
+    except Exception:
+        pass
+
+
 @frappe.whitelist()
 def report_view(
     report,
@@ -47,8 +95,34 @@ def report_view(
     """Read-only, permission-checked projection of one existing estimation service."""
     if report not in REPORTS:
         frappe.throw(_("Unknown report '{0}'.").format(report), frappe.ValidationError)
+    user = frappe.session.user
+    mandate_state = wp06_scope.mandate_probe(user)
+    if mandate_state is not False:
+        # Mandate users receive no existence oracle and no raw commercial report
+        # unless one active mandate covers the requested scope and grants it.
+        if not company or not frappe.db.exists("Company", company):
+            wp06_scope.deny_unavailable()
+        if report == "price_history":
+            mandates = wp06_scope._commercial_rate_mandates(user)
+            requested_company = str(company or "").strip()
+            if not mandates or not any(
+                str(m.get("company") or "").strip() == requested_company for m in mandates
+            ):
+                wp06_scope.deny_unavailable()
+        else:
+            if not boq_header or not frappe.db.exists("BOQ Header", boq_header):
+                wp06_scope.deny_unavailable()
+            header_project = frappe.db.get_value("BOQ Header", boq_header, "project")
+            header_company = (
+                frappe.db.get_value("Project", header_project, "company") if header_project else None
+            )
+            if not header_project or (header_company and header_company != company):
+                wp06_scope.deny_unavailable()
+            wp06_scope.require_commercial_rates_access(user, wp06_scope.header_target_dims(boq_header))
     if not company or not frappe.db.exists("Company", company):
         frappe.throw(_("A valid company filter is required."))
+    # Keep the native Company permission/scope gate for every caller (including
+    # mandate users); mandate policy is additive, never a native bypass.
     frappe.has_permission("Company", "read", doc=company, throw=True)
     from construction.overrides.boq_permissions import scope_company_allows
 
@@ -95,8 +169,13 @@ def report_view(
             from_date=from_date,
             to_date=to_date,
         )
-        rows = [r for r in rows if (r.get("company") or company) == company and _readable_rph(r)]
-        rows = rows[:EXPORT_MAX]
+        if mandate_state is False:
+            rows = [r for r in rows if (r.get("company") or company) == company]
+        else:
+            rows = wp06_scope.filter_price_history_rows(rows, company=company, user=user) or []
+        # Keep native per-row document permission checks after the strict scope
+        # filter; never trust a mandate decision as a substitute for DocPerm.
+        rows = [r for r in rows if _readable_rph(r)]
         basis = "Active price history rows only, recorded currency/UOM shown; no cross-currency aggregation."
     else:
         rows = svc.get_boq_items_missing_analysis(boq_header)
@@ -132,7 +211,10 @@ def report_export(
     to_date=None,
 ):
     """Same boundary as the view; at most EXPORT_MAX rows, private download."""
-    data = report_view(
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
+    first = report_view(
         report,
         company=company,
         boq_header=boq_header,
@@ -142,46 +224,80 @@ def report_export(
         from_date=from_date,
         to_date=to_date,
         page=1,
-        page_size=EXPORT_MAX,
+        page_size=PAGE_MAX,
     )
+    # Interactive totals are computed over the full eligible, filtered set by
+    # report_view; exports collect their own bounded EXPORT_MAX rows (up to
+    # 2000) through stable PAGE_MAX pages instead of inheriting the 200-row
+    # interactive page cap or a 2000-row pre-total silent truncation.
+    export_rows = list(first["rows"])
+    total = int(first["row_count"] or 0)
+    page = 2
+    while len(export_rows) < EXPORT_MAX and len(export_rows) < total:
+        nxt = report_view(
+            report,
+            company=company,
+            boq_header=boq_header,
+            item_code=item_code,
+            supplier=supplier,
+            region=region,
+            from_date=from_date,
+            to_date=to_date,
+            page=page,
+            page_size=PAGE_MAX,
+        )
+        chunk = list(nxt["rows"] or [])
+        if not chunk:
+            break
+        export_rows.extend(chunk[: EXPORT_MAX - len(export_rows)])
+        page += 1
     import json as _json
 
     content = _json.dumps(
         {
             "report": report,
-            "basis": data["basis"],
-            "filters": data["effective_filters"],
-            "rows": data["rows"],
+            "basis": first["basis"],
+            "filters": first["effective_filters"],
+            "rows": export_rows,
         },
         default=str,
     )
-    fname = f"F19_{report}_{frappe.utils.now_datetime().strftime('%Y%m%d_%H%M%S')}.json"
-    fpath = frappe.get_site_path("private", "files", fname)
-    with open(fpath, "w", encoding="utf-8") as f:
-        f.write(content)
+    stamp = frappe.utils.now_datetime().strftime("%Y%m%d_%H%M%S")
+    fname = f"F19_{report}_{stamp}_{_export_token()}.json"
+    # Use the private File content API: Frappe writes one unique hashed file
+    # per export from the in-request content without a shared staging path.
     file_doc = frappe.get_doc(
         {
             "doctype": "File",
             "file_name": fname,
-            "file_url": f"/private/files/{fname}",
             "attached_to_doctype": "BOQ Header" if boq_header else None,
             "attached_to_name": boq_header,
             "is_private": 1,
+            "content": content,
         }
     )
-    file_doc.insert(ignore_permissions=True)
+    try:
+        file_doc.insert(ignore_permissions=True)
+    except Exception:
+        _cleanup_failed_export_file(file_doc)
+        raise
+    actual_name = getattr(file_doc, "file_name", None) or fname
+    actual_url = getattr(file_doc, "file_url", None) or f"/private/files/{actual_name}"
     return {
         "success": True,
-        "file_url": file_doc.file_url,
-        "file_name": fname,
-        "row_count": len(data["rows"]),
-        "truncated": data["has_more"],
+        "file_url": actual_url,
+        "file_name": actual_name,
+        "row_count": len(export_rows),
+        "truncated": total > len(export_rows),
     }
 
 
 @frappe.whitelist()
 def integrity_view(boq_header):
     """Restricted read-only view of the rollup audit. Administrator only (service-enforced)."""
+    wp06_scope.deny_restricted_output(
+        action="report_view", target_doctype="BOQ Header", target_name=boq_header
+    )
     from construction.services.boq_rollup_audit import audit_boq_rollups
 
     result = audit_boq_rollups(boq_header)

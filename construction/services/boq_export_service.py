@@ -286,7 +286,7 @@ class BOQExportService:
                 "owner_file_ref",
                 "is_variation_item",
             ],
-            order_by="lft",
+            order_by="lft asc, name asc",
         )
 
         # Get BOQ Items for leaf nodes
@@ -306,6 +306,7 @@ class BOQExportService:
                 "owner_file_ref",
                 "is_variation_item",
             ],
+            order_by="name asc",
         )
         from construction.services.variation_orders import get_revised_boq_rows
 
@@ -432,6 +433,14 @@ class BOQExportService:
     def export_header_to_excel(boq_header: str, column_config: str | None = None) -> Dict:
         """Export BOQ Header information only (summary view like print format)."""
         try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data", target_doctype="BOQ Header", target_name=boq_header
+            )
+        try:
             import openpyxl
             from openpyxl.styles import Alignment, Font, PatternFill
 
@@ -551,6 +560,14 @@ class BOQExportService:
     @staticmethod
     def export_to_excel(boq_header: str, column_config: str | None = None) -> Dict:
         """Export complete BOQ (Header + Structure + Items) to Excel format."""
+        try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data", target_doctype="BOQ Header", target_name=boq_header
+            )
         try:
             import openpyxl
             from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -773,6 +790,14 @@ class BOQExportService:
     def export_to_pdf(boq_header: str, column_config: str | None = None) -> Dict:
         """Export complete BOQ to PDF."""
         try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data", target_doctype="BOQ Header", target_name=boq_header
+            )
+        try:
             from frappe.utils import now_datetime
             from frappe.utils.pdf import get_pdf
 
@@ -834,6 +859,14 @@ class BOQExportService:
     @staticmethod
     def export_header_to_pdf(boq_header: str, column_config: str | None = None) -> Dict:
         """Export BOQ Header summary to PDF."""
+        try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data", target_doctype="BOQ Header", target_name=boq_header
+            )
         try:
             from frappe.utils import now_datetime
             from frappe.utils.pdf import get_pdf
@@ -975,6 +1008,17 @@ class BOQExportService:
         from construction.services import location_matrix as matrix
 
         user = user or frappe.session.user
+        try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data",
+                target_doctype="BOQ Header",
+                target_name=boq_header,
+                user=user,
+            )
         payload = matrix.get_location_progress_report(
             project,
             boq_header,
@@ -1303,6 +1347,17 @@ class BOQExportService:
         from construction.services import location_matrix as matrix
 
         user = user or frappe.session.user
+        try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data",
+                target_doctype="BOQ Header",
+                target_name=boq_header,
+                user=user,
+            )
         payload = matrix.get_location_matrix(
             project,
             boq_header,
@@ -1538,6 +1593,17 @@ class BOQExportService:
         from construction.services import location_matrix as matrix
 
         user = user or frappe.session.user
+        try:
+            from construction.services import wp06_scope
+        except (ImportError, AssertionError):
+            wp06_scope = None
+        if wp06_scope is not None:
+            wp06_scope.deny_restricted_output(
+                action="export_data",
+                target_doctype="BOQ Header",
+                target_name=boq_header,
+                user=user,
+            )
         payload = audit.audit_boq_location_quantities(
             project,
             boq_header,

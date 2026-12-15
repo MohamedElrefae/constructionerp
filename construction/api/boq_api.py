@@ -5,12 +5,25 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from construction.services import wp06_scope
+
 
 def require_boq_access(boq_header: str, ptype: str = "read") -> None:
     """Validate that the session user has the requested permission and scope on the BOQ Header."""
     if not boq_header:
         frappe.throw(_("BOQ Header is required."), frappe.ValidationError)
     if frappe.session.user == "Administrator":
+        return
+    mandate_state = wp06_scope.mandate_probe(frappe.session.user)
+    if mandate_state is not False:
+        # Generic unavailable for restricted/mandate callers: do not disclose
+        # whether an out-of-scope header exists or echo its identifier.
+        if (
+            mandate_state is not True
+            or not frappe.db.exists("BOQ Header", boq_header)
+            or not frappe.has_permission("BOQ Header", ptype=ptype, doc=boq_header)
+        ):
+            wp06_scope.deny_unavailable()
         return
     if not frappe.db.exists("BOQ Header", boq_header):
         frappe.throw(_("BOQ Header {0} does not exist.").format(boq_header), frappe.DoesNotExistError)
@@ -79,7 +92,7 @@ def get_children(doctype, parent="", boq_header=None, is_root=False, **filters):
         as_dict=True,
     )
 
-    return nodes
+    return wp06_scope.filter_boq_payload(nodes, boq_header)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -156,6 +169,9 @@ def advance_boq_status(boq_header, target_status):
 @frappe.whitelist()
 def export_boq_header_pdf(boq_header, column_config=None):
     """Export BOQ Header information only to PDF."""
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
     require_boq_access(boq_header, ptype="read")
     frappe.has_permission("BOQ Header", ptype="export", doc=boq_header, throw=True)
 
@@ -175,6 +191,9 @@ def export_boq_header_pdf(boq_header, column_config=None):
 @frappe.whitelist()
 def export_boq_header_excel(boq_header, column_config=None):
     """Export BOQ Header information only to Excel."""
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
     require_boq_access(boq_header, ptype="read")
     frappe.has_permission("BOQ Header", ptype="export", doc=boq_header, throw=True)
 
@@ -194,6 +213,9 @@ def export_boq_header_excel(boq_header, column_config=None):
 @frappe.whitelist()
 def export_boq_excel(boq_header, column_config=None):
     """Export full BOQ structure and items to Excel."""
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
     require_boq_access(boq_header, ptype="read")
     frappe.has_permission("BOQ Header", ptype="export", doc=boq_header, throw=True)
 
@@ -213,6 +235,9 @@ def export_boq_excel(boq_header, column_config=None):
 @frappe.whitelist()
 def export_boq_pdf(boq_header, column_config=None):
     """Export full BOQ structure and items to PDF."""
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
     require_boq_access(boq_header, ptype="read")
     frappe.has_permission("BOQ Header", ptype="export", doc=boq_header, throw=True)
 
@@ -250,6 +275,9 @@ def generate_boq_import_error_report(
     file_url, boq_header=None, confirmed_import_mode=None, row_resolutions=None
 ):
     """Generate an Excel review workbook with import errors and warnings."""
+    wp06_scope.deny_restricted_output(
+        action="export_data", target_doctype="BOQ Header", target_name=boq_header
+    )
     if boq_header:
         require_boq_access(boq_header, ptype="read")
 
@@ -432,7 +460,7 @@ def get_variation_order_summary(boq_header):
         as_dict=True,
     )
     counts = {r.status: {"count": r.count, "total_delta": float(r.total_delta or 0)} for r in rows}
-    return {"boq_header": boq_header, "by_status": counts}
+    return wp06_scope.filter_boq_payload({"boq_header": boq_header, "by_status": counts}, boq_header)
 
 
 @frappe.whitelist()
@@ -450,10 +478,11 @@ def get_revised_boq_view(boq_header):
 
     from construction.services.variation_orders import get_revised_boq_rows, get_revised_variation_rows
 
-    return {
+    payload = {
         "contract_rows": get_revised_boq_rows(boq_header),
         "variation_rows": get_revised_variation_rows(boq_header),
     }
+    return wp06_scope.filter_boq_payload(payload, boq_header)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -615,7 +644,7 @@ def get_boq_structure_summary(boq_header):
     group_count = sum(1 for node in nodes if node.get("is_group"))
     item_count = sum(frappe.utils.cint(node.get("item_count")) for node in nodes)
 
-    return {
+    payload = {
         "header": header,
         "nodes": nodes,
         "summary": {
@@ -627,6 +656,7 @@ def get_boq_structure_summary(boq_header):
             "total_budgeted_cost": header.get("total_budgeted_cost") or 0,
         },
     }
+    return wp06_scope.filter_boq_payload(payload, boq_header)
 
 
 # ---------------------------------------------------------------------------

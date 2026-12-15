@@ -12519,3 +12519,9 @@ msgstr "لا يمكن إصدار التفويضات التجريبية لمست�
 
 msgid "This record or action is unavailable."
 msgstr "هذا السجل أو الإجراء غير متاح."
+
+msgid "Form identity is required."
+msgstr "معرّف النموذج مطلوب."
+
+msgid "Invalid scope drift payload."
+msgstr "بيانات انحراف النطاق غير صالحة."

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import frappe
+from frappe import _
 
 from construction.services import ipc_bank_guarantee_service as service
 
@@ -374,13 +375,22 @@ def get_expiring_guarantees(days_before: int | None = None):
 @frappe.whitelist(methods=["GET"])
 def get_guarantee_detail(guarantee_name: str):
     user = service._current_user()
-    guarantee = frappe.get_doc(service.GUARANTEE_DOCTYPE, guarantee_name)
-    service._enforce_scope(guarantee.project, guarantee.boq_header)
+    # Authorize the role before touching the named record, and return the same
+    # generic unavailable response for missing and out-of-scope records.
     service._require_role(
         user,
         service.FINANCE_VERIFIER_ROLES | service.TREASURY_ROLES | service.COMMERCIAL_APPROVER_ROLES,
         "read a contract bank guarantee",
     )
+    try:
+        if not guarantee_name or not frappe.db.exists(service.GUARANTEE_DOCTYPE, guarantee_name):
+            raise frappe.DoesNotExistError(guarantee_name)
+        guarantee = frappe.get_doc(service.GUARANTEE_DOCTYPE, guarantee_name)
+        service._enforce_scope(guarantee.project, guarantee.boq_header)
+    except frappe.DoesNotExistError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
+    except frappe.PermissionError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
     events = frappe.get_all(
         service.EVENT_DOCTYPE,
         filters={"guarantee": guarantee.name},

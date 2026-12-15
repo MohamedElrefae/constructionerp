@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 import frappe
+from frappe import _
 
 from construction.api.ipc_api import _parse_json_arg
 from construction.services import ipc_held_fund_service as service
@@ -137,13 +138,20 @@ def cancel_held_fund_release(release_name: str, reason: str):
 @frappe.whitelist(methods=["GET"])
 def get_held_fund_release_context(release_name: str):
     user = service._current_user()
-    release = frappe.get_doc(service.RELEASE_DOCTYPE, release_name)
-    service._enforce_release_scope(release)
     service._require_role(
         user,
         service.PREPARER_ROLES | service.FINANCE_VERIFIER_ROLES | service.COMMERCIAL_APPROVER_ROLES,
         "read a held-fund release",
     )
+    try:
+        if not release_name or not frappe.db.exists(service.RELEASE_DOCTYPE, release_name):
+            raise frappe.DoesNotExistError(release_name)
+        release = frappe.get_doc(service.RELEASE_DOCTYPE, release_name)
+        service._enforce_release_scope(release)
+    except frappe.DoesNotExistError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
+    except frappe.PermissionError:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
     pool = frappe.get_doc(service.POOL_DOCTYPE, release.pool)
     ledger = service._compute_pool_ledger(pool, strict=False)
     info = service.hf.certified_awaiting_booking(
