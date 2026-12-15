@@ -1066,6 +1066,9 @@ def compute_ipc_invoice_bridge_totals(
     )
     stockpiled_materials_net = by_comp.get("Stockpiled Materials (Net)", ZERO)
     materials_price_differences = by_comp.get("Materials Price Differences", ZERO)
+    commercial_adj = by_comp.get("Commercial Adjustment", ZERO)
+    positive_commercial_adj = commercial_adj if commercial_adj > ZERO else ZERO
+    negative_commercial_adj = commercial_adj if commercial_adj < ZERO else ZERO
     tax_adj = by_comp.get(D03_CARRY_COMPONENT, ZERO)
     if d03_invoice_base_amount is None:
         # Historical/manual interpretation: the whole bucket is a settlement adjustment.
@@ -1081,8 +1084,15 @@ def compute_ipc_invoice_bridge_totals(
         precision=precision,
         rounding_mode=rounding_mode,
     )
+    # FD-11 Decision 1: positive Commercial Adjustment enters the taxable invoice base so
+    # VAT/WHT and Sales Invoice grand total stay reconciled and settlement is always closable;
+    # negative Commercial Adjustment remains a settlement deduction.
     expected_invoice_net_before_vat = round_currency(
-        gross_certified_work + stockpiled_materials_net + materials_price_differences + invoice_base_tax_adj,
+        gross_certified_work
+        + stockpiled_materials_net
+        + materials_price_differences
+        + positive_commercial_adj
+        + invoice_base_tax_adj,
         precision=precision,
         rounding_mode=rounding_mode,
     )
@@ -1100,11 +1110,10 @@ def compute_ipc_invoice_bridge_totals(
     final_retention = by_comp.get("Final Retention", ZERO)
     insurance_ded = by_comp.get("Insurance / Social Insurance", ZERO)
     penalty_ded = by_comp.get("Penalty / Liquidated Damages", ZERO)
-    commercial_adj = by_comp.get("Commercial Adjustment", ZERO)
     other_add_ded = by_comp.get("Other Deductions / Additions", ZERO)
 
     other_deductions_net = round_currency(
-        (insurance_ded + penalty_ded) - (commercial_adj + other_add_ded + settlement_tax_adj),
+        (insurance_ded + penalty_ded) - (negative_commercial_adj + other_add_ded + settlement_tax_adj),
         precision=precision,
         rounding_mode=rounding_mode,
     )
@@ -1140,6 +1149,9 @@ def compute_ipc_invoice_bridge_totals(
         "gross_certified_work": gross_certified_work,
         "stockpiled_materials_net": stockpiled_materials_net,
         "materials_price_differences": materials_price_differences,
+        "commercial_adjustment": commercial_adj,
+        "positive_commercial_adjustment": positive_commercial_adj,
+        "negative_commercial_adjustment": negative_commercial_adj,
         "tax_adjustment": tax_adj,
         "d03_invoice_base_amount": invoice_base_tax_adj,
         "settlement_tax_adjustment": settlement_tax_adj,

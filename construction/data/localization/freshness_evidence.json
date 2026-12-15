@@ -1,10 +1,10 @@
 {
   "audit_timestamps": {
     "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
-    "last_drift_checked_at": "2026-12-16 02:42:08.232934",
+    "last_drift_checked_at": "2026-12-16 03:32:32.259743",
     "last_release_import_at": "2026-12-15 05:53:58.621888"
   },
-  "collected_utc": "2026-12-15T21:12:08Z",
+  "collected_utc": "2026-12-15T22:02:32Z",
   "critical_keys": {
     "Desktop": "سطح المكتب",
     "Edit Sidebar": "تحرير الشريط الجانبي",
@@ -14,7 +14,7 @@
     "Workspaces": "مساحات العمل"
   },
   "critical_pass": true,
-  "db_now_at_collection": "2026-12-15 23:12:08",
+  "db_now_at_collection": "2026-12-16 00:02:32",
   "health": {
     "constraint_name": "ct_translation_key_digest",
     "constraint_present": true,
@@ -24,13 +24,13 @@
     "has_null_digests": false,
     "has_orphan_site_overrides": false,
     "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
-    "last_drift_checked_at": "2026-12-16 02:42:08.232934",
+    "last_drift_checked_at": "2026-12-16 03:32:32.259743",
     "last_release_import_at": "2026-12-15 05:53:58.621888",
     "loader_installed": true,
     "using_safe_fallback": false
   },
   "inputs": {
-    "construction_po_sha": "eaa7db7c78f7fb4616b01a5d4cf3532ce071fadd388614c988fd6a2d4313039b",
+    "construction_po_sha": "3fbff5b80a4cdb732d18ecca0ba72d931074f6f0d04443f5c5f68895b090ee56",
     "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
   },
   "packaged_rows": 4337,

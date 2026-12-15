@@ -33,6 +33,13 @@
   "lg_cover_reserved",
   "lg_cover_reserved_amount",
   "lg_cover_hash",
+  "lg_cover_retired",
+  "lg_cover_retired_amount",
+  "lg_cover_retired_on",
+  "lg_cover_retired_by",
+  "lg_cover_retirement_ref",
+  "lg_cover_retirement_bank_ref",
+  "lg_cover_retirement_hash",
   "eligibility_date",
   "eligibility_reference",
   "posting_date",
@@ -278,6 +285,59 @@
    "fieldname": "lg_cover_hash",
    "fieldtype": "Data",
    "label": "LG Cover Reservation Hash",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "lg_cover_retired",
+   "fieldtype": "Check",
+   "label": "LG Cover Retired",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "lg_cover_retired_amount",
+   "fieldtype": "Currency",
+   "label": "LG Cover Retired Amount",
+   "options": "currency",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_retired_on",
+   "fieldtype": "Datetime",
+   "label": "LG Cover Retired On",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_retired_by",
+   "fieldtype": "Link",
+   "label": "LG Cover Retired By",
+   "options": "User",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_retirement_ref",
+   "fieldtype": "Data",
+   "label": "LG Cover Retirement Completion Ref",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_retirement_bank_ref",
+   "fieldtype": "Data",
+   "label": "LG Cover Retirement Bank Advice Ref",
+   "read_only": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "lg_cover_retirement_hash",
+   "fieldtype": "Data",
+   "label": "LG Cover Retirement Hash",
    "read_only": 1,
    "allow_on_submit": 1
   },

@@ -851,3 +851,23 @@ and shut down `nosave`.
 The superseded `stage2-current-contract/2026-12-15-phase1-localization` frozen block is
 preserved verbatim under `previous_frozen_contract_kept_as_history`. **Review status: PENDING**
 (builder measurement only; no owner/tester review claimed).
+
+
+### Measurement M2D — FD-11 owner decisions localization & freshness refresh (2026-12-15T22:02:32Z)
+
+Added 17 Arabic strings (`ipc_bank_guarantee_service.py`, `ipc_calculation.py`) to
+`construction/locale/ar.po` and ran a genuine read-only
+`construction.localization_freshness.collect()` against `v16.localhost`.
+
+| item | value |
+|---|---|
+| contract | `stage2-current-contract/2026-12-15-fd11-decisions` |
+| gate | `catalog=3525 files=519 wrapped=3161 json_labels=89 missing=0` (csv_rows 4337, raw_text 7/0/2) |
+| module set, module counts, aggregate, dry-run | unchanged (283; 4337/0/0/4337/0) |
+| freshness collection | site `v16.localhost`, `collected_utc=2026-12-15T22:02:32Z`, `critical_pass=true`, `has_drift=false`, `runtime_digest=73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646`, `packaged_rows=4337` |
+| source pins re-recorded | `construction/locale/ar.po` (`3fbff5b80a4c…`), `construction/data/localization/localization_manifest.json` (`de40d5b3bb3b…`) |
+| raw artifact | `construction/tests/tools/measurements/2026-12-15-fd11-decisions/localization-freshness-collect.json` |
+| environment | `feat/fd11-owner-decisions-closure` off `develop` `47b3ba33`; installed vendor frappe `314dec45`, erpnext `316a03a7` |
+
+The superseded frozen block is preserved verbatim under `previous_frozen_contract_kept_as_history`.
+**Review status: PENDING** (builder measurement only; no owner/tester review claimed).

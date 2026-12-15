@@ -2,7 +2,7 @@
 
 > Generated from live DocType JSON by `scripts/schema_drift_checker.py --update`.
 > Do not hand-edit field tables. Update the DocType JSON, then regenerate this file.
-> Last verified: 2026-12-14
+> Last verified: 2026-12-15
 
 ## Summary
 
@@ -33,7 +33,7 @@
 | `contract_deduction_template_rule` | Contract Deduction Template Rule | `contract_deduction_template_rule.json` | 32 | Child table |
 | `contract_deduction_type` | Contract Deduction Type | `contract_deduction_type.json` | 10 |  |
 | `contract_held_fund_pool` | Contract Held-Fund Pool | `contract_held_fund_pool.json` | 51 |  |
-| `contract_held_fund_release` | Contract Held-Fund Release | `contract_held_fund_release.json` | 68 |  |
+| `contract_held_fund_release` | Contract Held-Fund Release | `contract_held_fund_release.json` | 75 |  |
 | `contract_lg_amendment` | Contract LG Amendment | `contract_lg_amendment.json` | 47 |  |
 | `contract_lg_reduction_request` | Contract LG Reduction Request | `contract_lg_reduction_request.json` | 25 |  |
 | `contract_quantity_tolerance_policy` | Contract Quantity Tolerance Policy | `contract_quantity_tolerance_policy.json` | 16 |  |
@@ -48,7 +48,7 @@
 | `ipc_adjustment` | IPC Adjustment | `ipc_adjustment.json` | 47 |  |
 | `ipc_adjustment_item` | IPC Adjustment Item | `ipc_adjustment_item.json` | 10 | Child table |
 | `ipc_advance_settlement_evidence` | IPC Advance Settlement Evidence | `ipc_advance_settlement_evidence.json` | 19 |  |
-| `ipc_calculation` | IPC Calculation | `ipc_calculation.json` | 119 |  |
+| `ipc_calculation` | IPC Calculation | `ipc_calculation.json` | 124 |  |
 | `ipc_calculation_item` | IPC Calculation Item | `ipc_calculation_item.json` | 73 | Child table |
 | `ipc_contract_certificate` | IPC Contract Certificate | `ipc_contract_certificate.json` | 111 |  |
 | `ipc_contract_certificate_member` | IPC Contract Certificate Member | `ipc_contract_certificate_member.json` | 9 | Child table |
@@ -933,7 +933,7 @@
 | `last_reconciled_by` | Link | User | read_only |
 | `notes` | Small Text |  |  |
 
-### Contract Held-Fund Release (`contract_held_fund_release/contract_held_fund_release.json`) - 68 fields
+### Contract Held-Fund Release (`contract_held_fund_release/contract_held_fund_release.json`) - 75 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -965,6 +965,13 @@
 | `lg_cover_reserved` | Check |  | read_only |
 | `lg_cover_reserved_amount` | Currency |  | read_only |
 | `lg_cover_hash` | Data |  | read_only |
+| `lg_cover_retired` | Check |  | read_only |
+| `lg_cover_retired_amount` | Currency | currency | read_only |
+| `lg_cover_retired_on` | Datetime |  | read_only |
+| `lg_cover_retired_by` | Link | User | read_only |
+| `lg_cover_retirement_ref` | Data |  | read_only |
+| `lg_cover_retirement_bank_ref` | Data |  | read_only |
+| `lg_cover_retirement_hash` | Data |  | read_only |
 | `eligibility_date` | Date |  | reqd |
 | `eligibility_reference` | Data |  | reqd |
 | `posting_date` | Date |  | reqd |
@@ -1331,7 +1338,7 @@
 | `reason` | Small Text |  | read_only |
 | `native_evidence` | Long Text |  | read_only |
 
-### IPC Calculation (`ipc_calculation/ipc_calculation.json`) - 119 fields
+### IPC Calculation (`ipc_calculation/ipc_calculation.json`) - 124 fields
 
 | Field | Type | Options | Flags |
 |---|---|---|---|
@@ -1346,6 +1353,11 @@
 | `ipc_number` | Data |  | reqd |
 | `sequence_no` | Int |  | reqd |
 | `is_opening_baseline` | Check |  |  |
+| `opening_external_invoiced_total` | Currency | currency |  |
+| `opening_external_collected_total` | Currency | currency |  |
+| `opening_external_ar_balance` | Currency | currency | read_only |
+| `opening_external_reconciliation_ref` | Data |  |  |
+| `opening_external_reconciliation_evidence` | Attach |  |  |
 | `previous_approved_ipc` | Link | IPC Calculation | read_only |
 | `supersedes_ipc` | Link | IPC Calculation | read_only |
 | `superseded_by_ipc` | Link | IPC Calculation | read_only |

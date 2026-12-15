@@ -297,10 +297,39 @@ class IPCCalculation(Document):
             seen.add(row.boq_item)
 
     def _validate_opening_baseline_invariants(self):
+        from construction.services.ipc_engine import ZERO, dec_str, round_currency, to_decimal
+
+        ext_invoiced = to_decimal(self.get("opening_external_invoiced_total") or 0)
+        ext_collected = to_decimal(self.get("opening_external_collected_total") or 0)
+        ext_ref = (self.get("opening_external_reconciliation_ref") or "").strip()
+
         if cint(self.is_opening_baseline) == 1:
             if cint(self.sequence_no) != 0:
                 frappe.throw(
                     _("Opening Baseline IPC-000 must have sequence_no = 0."),
+                    frappe.ValidationError,
+                )
+            if ext_invoiced < ZERO or ext_collected < ZERO:
+                frappe.throw(
+                    _("Opening external invoiced and collected totals cannot be negative."),
+                    frappe.ValidationError,
+                )
+            if ext_collected > ext_invoiced:
+                frappe.throw(
+                    _("Opening external collected total cannot exceed opening external invoiced total."),
+                    frappe.ValidationError,
+                )
+            ext_ar = round_currency(ext_invoiced - ext_collected)
+            self.opening_external_invoiced_total = dec_str(round_currency(ext_invoiced))
+            self.opening_external_collected_total = dec_str(round_currency(ext_collected))
+            self.opening_external_ar_balance = dec_str(ext_ar)
+            if (
+                (ext_invoiced > ZERO or ext_collected > ZERO)
+                and self.status == "Opening Locked"
+                and not ext_ref
+            ):
+                frappe.throw(
+                    _("Opening external reconciliation reference is required before locking IPC-000."),
                     frappe.ValidationError,
                 )
             self.invoicing_status = "Not Applicable (Opening)"
@@ -310,6 +339,12 @@ class IPCCalculation(Document):
                     _("Regular IPC Calculations must have sequence_no >= 1."),
                     frappe.ValidationError,
                 )
+            if ext_invoiced != ZERO or ext_collected != ZERO or ext_ref:
+                frappe.throw(
+                    _("Opening external invoiced/collected baseline fields are only allowed on IPC-000."),
+                    frappe.ValidationError,
+                )
+            self.opening_external_ar_balance = "0"
             if self.invoicing_status == "Not Applicable (Opening)":
                 self.invoicing_status = "Pending Invoice"
 

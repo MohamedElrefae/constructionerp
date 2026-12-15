@@ -21,6 +21,8 @@ voucher; the DocType controllers and Journal Entry hooks enforce the guards.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from contextlib import contextmanager
 from contextvars import ContextVar
 from decimal import Decimal
@@ -1773,6 +1775,167 @@ def release_retention_cover(
         guarantee.last_cover_release = release
         guarantee.save(ignore_permissions=True)
     return guarantee
+
+
+def retire_settled_retention_cover(
+    guarantee_name: str,
+    *,
+    release_names: list[str] | tuple[str, ...],
+    employer_completion_reference: str,
+    bank_advice_reference: str,
+    evidence_reference: str,
+    retirement_date: str,
+    commercial_approver: str = "",
+    reason: str = "",
+) -> dict:
+    """Retire reserved retention-LG cover for settled releases upon DLP/taking-over and bank advice.
+
+    Enforces FD-11 Decision 2:
+    - Finance/Treasury role authorization and Segregation of Duties (cannot self-retire own
+      prepared release or match the commercial approver).
+    - Requires explicit Employer completion/DLP reference, bank advice reference, supporting
+      evidence reference, and retirement date.
+    - Follows canonical lock order: facility -> guarantee -> pools (sorted) -> releases (sorted).
+    - Every release must be Settled with active, unretired retention LG cover on this guarantee.
+    """
+    from construction.services import ipc_held_fund_service as hf_service
+    from construction.services import ipc_held_funds as hf
+
+    user = _current_user()
+    _require_finance(user, "retire settled retention LG cover")
+    completion_ref = (employer_completion_reference or "").strip()
+    bank_ref = (bank_advice_reference or "").strip()
+    ev_ref = (evidence_reference or "").strip()
+    retire_date = str(retirement_date or "").strip()[:10]
+    comm_approver = (commercial_approver or "").strip()
+    if not completion_ref:
+        frappe.throw(_("Employer completion or DLP certificate reference is required."))
+    if not bank_ref:
+        frappe.throw(_("Bank LG reduction or return advice reference is required."))
+    if not ev_ref:
+        frappe.throw(_("Supporting retirement evidence reference is required."))
+    if not retire_date:
+        frappe.throw(_("Retirement date is required."))
+    if comm_approver and comm_approver == user:
+        frappe.throw(
+            _("Segregation of Duties violation: Finance and Commercial approvers must differ."),
+            frappe.PermissionError,
+        )
+
+    cleaned_names = sorted(
+        {str(name or "").strip() for name in (release_names or ()) if str(name or "").strip()}
+    )
+    if not cleaned_names:
+        frappe.throw(_("At least one settled held-fund release is required to retire LG cover."))
+
+    # Canonical global lock order: facility -> guarantee -> pools -> releases.
+    _facility, guarantee = _lock_facility_and_guarantee(guarantee_name)
+    _enforce_scope(guarantee.project, guarantee.boq_header)
+    if (guarantee.lg_type or "") != bg.LG_RETENTION:
+        frappe.throw(_("Only Retention bank guarantees hold reservable retention cover."))
+
+    pool_names: set[str] = set()
+    for rel_name in cleaned_names:
+        pool_name = frappe.db.get_value(hf_service.RELEASE_DOCTYPE, rel_name, "pool")
+        if not pool_name:
+            frappe.throw(_("Held-fund release {0} does not exist.").format(rel_name))
+        pool_names.add(str(pool_name))
+    for pool_name in sorted(pool_names):
+        _lock_row(hf_service.POOL_DOCTYPE, pool_name)
+
+    releases = []
+    total_retire = ZERO
+    for rel_name in cleaned_names:
+        _lock_row(hf_service.RELEASE_DOCTYPE, rel_name)
+        rel = frappe.get_doc(hf_service.RELEASE_DOCTYPE, rel_name, for_update=True)
+        if (rel.retention_guarantee or "") != guarantee.name:
+            frappe.throw(
+                _("Held-fund release {0} is not backed by guarantee {1}.").format(rel.name, guarantee.name),
+                frappe.ValidationError,
+            )
+        if (rel.status or "") != hf.STATUS_SETTLED or (rel.settlement_state or "") != hf.SETTLEMENT_SETTLED:
+            frappe.throw(
+                _(
+                    "Held-fund release {0} must be settled before its retention LG cover can be retired."
+                ).format(rel.name),
+                frappe.ValidationError,
+            )
+        if not int(rel.get("lg_cover_reserved") or 0):
+            frappe.throw(
+                _("Held-fund release {0} has no reserved retention LG cover.").format(rel.name),
+                frappe.ValidationError,
+            )
+        if int(rel.get("lg_cover_retired") or 0):
+            frappe.throw(
+                _("Retention LG cover for release {0} has already been retired.").format(rel.name),
+                frappe.ValidationError,
+            )
+        if (rel.get("prepared_by") or "") == user:
+            frappe.throw(
+                _("Segregation of Duties violation: the release preparer cannot retire its LG cover."),
+                frappe.PermissionError,
+            )
+        rel_amount = to_decimal(rel.get("lg_cover_reserved_amount"))
+        if rel_amount <= ZERO:
+            frappe.throw(
+                _("Held-fund release {0} has no reserved retention LG cover.").format(rel.name),
+                frappe.ValidationError,
+            )
+        total_retire += rel_amount
+        releases.append((rel, rel_amount))
+
+    reserved_before = to_decimal(guarantee.reserved_cover_amount)
+    if total_retire > reserved_before + _tolerance(2):
+        frappe.throw(_("The cover release exceeds the reserved amount."), frappe.ValidationError)
+
+    retired_on = str(now_datetime())
+    reserved_after = max(ZERO, reserved_before - total_retire)
+    retirement_payload = {
+        "guarantee": guarantee.name,
+        "releases": [{"name": rel.name, "amount": dec_str(amt)} for rel, amt in releases],
+        "retired_amount": dec_str(total_retire),
+        "employer_completion_reference": completion_ref,
+        "bank_advice_reference": bank_ref,
+        "evidence_reference": ev_ref,
+        "retirement_date": retire_date,
+        "commercial_approver": comm_approver,
+        "retired_by": user,
+        "reason": (reason or "").strip(),
+    }
+    retirement_hash = hashlib.sha256(
+        json.dumps(retirement_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    for rel, rel_amount in releases:
+        with hf_service._release_guard(rel.name):
+            rel.lg_cover_retired = 1
+            rel.lg_cover_retired_amount = dec_str(rel_amount)
+            rel.lg_cover_retired_on = retired_on
+            rel.lg_cover_retired_by = user
+            rel.lg_cover_retirement_ref = completion_ref
+            rel.lg_cover_retirement_bank_ref = bank_ref
+            rel.lg_cover_retirement_hash = retirement_hash
+            rel.save(ignore_permissions=True)
+
+    with _guard(_GUARANTEE_GUARD, guarantee.name):
+        guarantee.reserved_cover_amount = dec_str(reserved_after)
+        guarantee.last_cover_released_on = retired_on
+        guarantee.last_cover_release = ",".join(rel.name for rel, _amt in releases)
+        guarantee.save(ignore_permissions=True)
+
+    return {
+        "guarantee": guarantee.name,
+        "retired_releases": [rel.name for rel, _amt in releases],
+        "retired_amount": dec_str(total_retire),
+        "reserved_cover_before": dec_str(reserved_before),
+        "reserved_cover_after": dec_str(reserved_after),
+        "retirement_hash": retirement_hash,
+        "employer_completion_reference": completion_ref,
+        "bank_advice_reference": bank_ref,
+        "evidence_reference": ev_ref,
+        "retirement_date": retire_date,
+        "retired_by": user,
+    }
 
 
 # ---------------------------------------------------------------------------
