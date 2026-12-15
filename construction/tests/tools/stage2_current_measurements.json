@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-15T14:51:46Z",
-    "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
+    "latest_review_utc": "2026-12-15T18:19:52Z",
+    "contract_id": "stage2-current-contract/2026-12-15-phase1-localization",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -265,6 +265,19 @@
           "missing": 0
         },
         "note": "Evidence refresh only (measurement M2A): read-only v16.localhost freshness collection updated freshness_evidence.json and manifest freshness bindings; manifest source pin re-recorded. No source/gate/vendor pin change; prior frozen block preserved as history. No owner/tester review claimed; review status PENDING."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-15-phase1-localization",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3506,
+          "files": 518,
+          "wrapped": 3142,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "Phase 1 localization refresh (measurement M2B): added 6 missing Arabic strings to construction/locale/ar.po for Correlated Mandate and Scope Context API, ran read-only v16.localhost freshness collection, and updated freshness_evidence.json, localization_manifest.json, and Stage-2 contract pins. Prior frozen block preserved verbatim as history. Builder re-measurement only; owner/tester review remains PENDING."
       }
     ],
     "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L, M1M), 2026-12-11 (M1O-M1T), 2026-12-14 (M1U/M1V) and 2026-12-15 (M1W, M1X, M1Y); no owner/tester review has occurred yet. Additional builder re-measurement M1Z recorded 2026-12-15; owner/tester review remains PENDING."
@@ -1323,14 +1336,75 @@
           "Historical evidence sets, prior frozen contracts and measurements were preserved."
         ]
       }
+    },
+    {
+      "id": "M2B",
+      "date_utc": "2026-12-15T18:19:52Z",
+      "kind": "phase1_localization_and_freshness_refresh",
+      "description": "Added 6 missing Phase 1 Arabic strings to construction/locale/ar.po and ran genuine read-only construction.localization_freshness.collect() against v16.localhost; refreshed freshness_evidence.json, localization_manifest.json, and Stage-2 current contract pins.",
+      "measured": {
+        "gate": {
+          "catalog": 3506,
+          "files": 518,
+          "wrapped": 3142,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "site": "v16.localhost",
+        "collected_utc": "2026-12-15T18:19:21Z",
+        "db_now_at_collection": "2026-12-15 20:19:21",
+        "critical_pass": true,
+        "packaged_rows": 4337,
+        "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
+        "inputs": {
+          "construction_po_sha": "47c6a8bf2c14b92949b61e2fa410438a7bf1c3d1f99351746fdf6539e8f80da6",
+          "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
+        },
+        "health": {
+          "constraint_name": "ct_translation_key_digest",
+          "constraint_present": true,
+          "drift_details": [],
+          "has_drift": false,
+          "has_duplicates": false,
+          "has_null_digests": false,
+          "has_orphan_site_overrides": false,
+          "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+          "last_drift_checked_at": "2026-12-15 23:49:21.672886",
+          "last_release_import_at": "2026-12-15 05:53:58.621888",
+          "loader_installed": true,
+          "using_safe_fallback": false
+        }
+      },
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-15-phase1-localization/localization-freshness-collect.json",
+          "sha256": "0ab7a701a3038fd0a79e0684c1a070365bd722d294f478b31eb0e596a3a4c08a"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/apps/construction",
+        "site": "v16.localhost",
+        "app_head": "0513ea753286bc6d3cde43cb387b2ae71029b222",
+        "working_tree": "develop HEAD 0513ea75 (post-FD-21 merge) with concurrent Phase 1 WP01/WP03/WP05 changes",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-15T18:19:21Z",
+        "notes": [
+          "Read-only site collection: only SELECT queries and in-process health checks; no sync, deployment, import, migration or business-data write was run.",
+          "Temporary bench Redis 13000/11000 was started for Frappe runtime and shut down nosave afterwards; MariaDB and shared Redis 6379 were unchanged.",
+          "Historical evidence sets, prior frozen contracts and measurements were preserved verbatim."
+        ]
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
+    "contract_id": "stage2-current-contract/2026-12-15-phase1-localization",
     "gate": {
-      "catalog": 3500,
-      "files": 504,
-      "wrapped": 3133,
+      "catalog": 3506,
+      "files": 518,
+      "wrapped": 3142,
       "json_labels": 89,
       "missing": 0
     },
@@ -1356,10 +1430,10 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99",
+      "construction/locale/ar.po": "47c6a8bf2c14b92949b61e2fa410438a7bf1c3d1f99351746fdf6539e8f80da6",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
       "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
-      "construction/data/localization/localization_manifest.json": "23c26d5ea0ed4eddfb359deb664f28716282c6a1015595b45459e75f9051f630",
+      "construction/data/localization/localization_manifest.json": "55fdb5d5b6f80d01f8fed5f3ae2db6d9fbae172c6b198c9ea524eb30fee01e31",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
       "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
       "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
@@ -2152,6 +2226,53 @@
       "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
       "reconciled_utc": "2026-12-15T16:30:00Z",
       "reconciliation_note": "Builder re-measurement for FD-21 F5 review follow-up stored-evidence and streaming export messages (measurement M1Z). No owner/tester review claimed; review status PENDING. Superseded 2026-12-15-fd21f5 frozen block preserved under previous_frozen_contract_kept_as_history."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-release-readiness",
+      "gate": {
+        "catalog": 3500,
+        "files": 504,
+        "wrapped": 3133,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "62e55dd6950e51c94df1e9ec81697a60ea5438c2245c39f06b9aa7dcc4ee7b99",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "23c26d5ea0ed4eddfb359deb664f28716282c6a1015595b45459e75f9051f630",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+      "reconciled_utc": "2026-12-15T14:51:46Z",
+      "reconciliation_note": "Release-readiness evidence refresh (measurement M2A): genuine read-only freshness collection on v16.localhost refreshed freshness_evidence.json and only the manifest freshness bindings; manifest source pin re-recorded. ar.po, gate counts, module counts, dry-run, approved CSV, vendor baseline/profile pins and inventory manifest are unchanged. Prior stage2-current-contract/2026-12-15-fd21f5-followup frozen block preserved verbatim under previous_frozen_contract_kept_as_history. Review status PENDING; no owner/tester review claimed."
     }
   ],
   "historical_expectation_kept_separate": {

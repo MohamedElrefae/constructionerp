@@ -36,6 +36,24 @@ def get_allowed_scope_dimensions(user=None):
             frappe.PermissionError,
         )
 
+    # WP03: a mandate user\'s allowed dimensions come ONLY from active
+    # correlated mandates. Role-wide get_list fallbacks (which would union
+    # every project a role can read) and User Permission grants can never
+    # widen a mandate user\'s scope, and removing the final User Permission
+    # therefore cannot expose excluded projects.
+    try:
+        from construction.services import mandate_evaluator as _ev
+
+        _probe = _ev.mandate_user_probe(user)
+        if _probe is None:
+            frappe.logger("scope_context").error("Mandate evaluator unavailable; denying scope dimensions.")
+            return {"company": set(), "cost_center": set(), "project": set(), "department": set()}
+        if _probe:
+            return _ev.mandate_dimension_values(user)
+    except Exception:
+        frappe.logger("scope_context").error("Mandate dimension lookup failed; denying scope dimensions.")
+        return {"company": set(), "cost_center": set(), "project": set(), "department": set()}
+
     kw = {"ignore_permissions": True} if cross_user else {}
 
     def _user_permission_values(doctype):
@@ -212,6 +230,31 @@ def _load_scope_hierarchy(user, ignore_permissions, cache_key):
         order_by="department_name asc",
     )
 
+    # WP03: mandate users only ever see their active-mandate dimensions in
+    # the hierarchy (role-wide readable companies/projects/departments and
+    # cost centers are filtered out before caching or delivery).
+    try:
+        from construction.services import mandate_evaluator as _ev
+
+        _probe = _ev.mandate_user_probe(user)
+        if _probe is None:
+            raise RuntimeError("mandate evaluator unavailable")
+        if _probe:
+            allowed = _ev.mandate_dimension_values(user)
+
+            def _filter_rows(rows, values, names=("name",)):
+                return [r for r in rows if any(r.get(n) in values for n in names)]
+
+            hierarchy["companies"] = _filter_rows(hierarchy.get("companies") or [], allowed["company"])
+            hierarchy["projects"] = _filter_rows(hierarchy.get("projects") or [], allowed["project"])
+            hierarchy["departments"] = _filter_rows(hierarchy.get("departments") or [], allowed["department"])
+            hierarchy["cost_centers"] = _filter_rows(
+                hierarchy.get("cost_centers") or [], allowed["cost_center"]
+            )
+    except Exception:
+        frappe.logger("scope_context").error("Mandate hierarchy filter failed; returning empty hierarchy.")
+        hierarchy = {"companies": [], "cost_centers": [], "projects": [], "departments": []}
+
     # Cache for 5 minutes under the evaluation-mode-specific key
     frappe.cache().set_value(cache_key, hierarchy, expires_in_sec=300)
 
@@ -380,6 +423,28 @@ def set_scope_context(
         frappe.throw(_("Not authorized: Project '{0}'").format(scope_doc.project))
     if scope_doc.department and scope_doc.department not in allowed_depts:
         frappe.throw(_("Not authorized: Department '{0}'").format(scope_doc.department))
+
+    # WP03: for a mandate user, ONE active mandate must cover the whole
+    # chosen combination. Per-dimension allowlists alone would let a caller
+    # combine Project A with a cost center/department from Project B.
+    try:
+        from construction.services import mandate_evaluator as _ev
+
+        _probe = _ev.mandate_user_probe(user)
+        if _probe is None:
+            frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
+        if _probe and not _ev.mandate_covers_scope(
+            user,
+            company=scope_doc.company or None,
+            project=scope_doc.project or None,
+            department=scope_doc.department or None,
+            cost_center=scope_doc.cost_center or None,
+        ):
+            frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
+    except frappe.PermissionError:
+        raise
+    except Exception:
+        frappe.throw(_("This record or action is unavailable."), frappe.PermissionError)
 
     # 5. Cross-dimension validation
     is_valid, error_msg = validate_scope_dimensions(

@@ -31,6 +31,107 @@ BOQ_CHILD_DOCTYPES = (
 WRITE_TYPES = {"write", "create", "delete", "submit", "cancel", "amend"}
 
 
+_MANDATE_EVALUATOR_FALLBACK = {"loaded": False, "module": None}
+
+
+def _mandate_evaluator():
+    try:
+        from construction.services import mandate_evaluator
+
+        return mandate_evaluator
+    except Exception:
+        pass
+    # Fallback by file path (e.g. stubbed-package test environments):
+    # recovers the real evaluator when the file exists. When the file
+    # itself is unavailable this still returns None (fail closed).
+    if _MANDATE_EVALUATOR_FALLBACK["loaded"]:
+        return _MANDATE_EVALUATOR_FALLBACK["module"]
+    module = None
+    try:
+        import importlib.util
+        from pathlib import Path
+
+        _path = Path(__file__).resolve().parents[1] / "services" / "mandate_evaluator.py"
+        _spec = importlib.util.spec_from_file_location("mandate_evaluator_fallback", _path)
+        if _spec is not None and _spec.loader is not None:
+            module = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(module)
+    except Exception:
+        module = None
+    _MANDATE_EVALUATOR_FALLBACK.update({"loaded": True, "module": module})
+    return module
+
+
+def _mandate_probe(user):
+    """(evaluator, probe) where probe is True/False, or None if unavailable."""
+    ev = _mandate_evaluator()
+    if ev is None:
+        return None, None
+    try:
+        return ev, ev.mandate_user_probe(user)
+    except Exception:
+        return ev, None
+
+
+def _is_mandate_user(user) -> bool:
+    _ev, probe = _mandate_probe(user)
+    return probe is True
+
+
+def _mandate_allows_headers(user, headers, action, context=None, extra_dims=None, native_only=False) -> bool:
+    """One active mandate must grant ``action`` covering every header.
+
+    ``extra_dims`` (trusted dims of the document itself and of its
+    stored version) must be covered by that SAME mandate, so a record
+    whose own project/BOQ/package combination crosses mandates cannot
+    pass by matching only one parent header.
+    """
+    ev = _mandate_evaluator()
+    if ev is None:
+        return False
+    active = ev.active_mandates(user)
+    if not active:
+        return False
+    header_dims = []
+    for header in headers:
+        project = frappe.db.get_value("BOQ Header", header, "project")
+        if not project:
+            return False
+        # Trusted parent resolution: company/cost-center via Project,
+        # package via the BOQ Header record itself when it carries it.
+        # Strict BD-15 then denies any required dimension that no
+        # trusted source carries (e.g. QS package on a header without a
+        # package value) or that mismatches the single covering mandate.
+        header_dims.append(
+            ev.target_dims_from_values(
+                {"name": header, "boq_header": header, "project": project},
+                doctype="BOQ Header",
+            )
+        )
+    all_dims = header_dims + list(extra_dims or [])
+    # The SAME mandate must grant the action and cover every header
+    # (whole-certificate rule for multi-header documents).
+    for mandate in active:
+        ok = True
+        for dims in all_dims:
+            decision = ev.evaluate_against(
+                [mandate],
+                user=user,
+                action=action,
+                target_dims=dims,
+                context=context,
+                current_policy_revision=ev.current_policy_revision(),
+                now=ev._now(),
+                user_enabled=True,
+            )
+            if not decision["allowed"] or (native_only and decision.get("delivery") != "allow"):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
 def _headers(doc):
     headers = {doc.get("boq_header"), doc.get("lead_boq_header")}
     if doc.doctype == "IPC Contract Certificate":
@@ -112,9 +213,16 @@ def has_boq_parent_permission(doc, ptype, user=None, **kwargs):
     user = user or frappe.session.user
     if user == "Administrator":
         return True
+    # WP03 fail-closed: BOQ children are protected records. When the
+    # mandate evaluator is unavailable, deny regardless of the UI scope
+    # flag instead of falling through to native role checks alone.
+    _ev_probe, _probe = _mandate_probe(user)
+    if _probe is None:
+        return False
     headers = _headers(doc)
     # A caller cannot move a forbidden existing child into an allowed parent
     # to make the first permission check pass.
+    stored = None
     if not doc.is_new():
         # When a service already loaded the document with a current locking
         # read, keep the stored-row guard on that same current view so a stale
@@ -201,6 +309,56 @@ def has_boq_parent_permission(doc, ptype, user=None, **kwargs):
         parent_type = "read"
     if not _scope_allows(headers, user):
         return False
+    # WP03: mandate users additionally need ONE active mandate granting the
+    # mapped action over every header — reads as operational detail (or its
+    # server projection), writes as field-record writes, except Progress
+    # Measurement review transitions which map to review_measurement.
+    if _is_mandate_user(user):
+        if ptype in ("print", "export"):
+            _ev_deny = _mandate_evaluator()
+            if _ev_deny is not None:
+                try:
+                    _ev_deny.record_event(
+                        actor_user=user,
+                        event_type="PrintAttempt" if ptype == "print" else "ExportAttempt",
+                        result="Deny",
+                        reason_code="template_does_not_grant_output",
+                        action="print_document" if ptype == "print" else "export_data",
+                        target_user=user,
+                        target_doctype=doc.doctype,
+                        target_name=getattr(doc, "name", None),
+                        commit=True,
+                    )
+                except Exception:
+                    pass
+            return False
+        # The SAME mandate must also cover the document's own trusted
+        # dimensions (and its stored version): a record carrying
+        # Project A with BOQ-B/package-B1 crosses mandates and denies
+        # even though one parent header alone would match a mandate.
+        _ev_doc = _mandate_evaluator()
+        extra_dims = []
+        if _ev_doc is not None:
+            extra_dims.append(_ev_doc.target_dims_from_values(doc, doctype=doc.doctype))
+            if stored is not None:
+                extra_dims.append(_ev_doc.target_dims_from_values(stored, doctype=doc.doctype))
+        if ptype in WRITE_TYPES:
+            if doc.doctype == "Progress Measurement":
+                ctx = {
+                    "actor_is_submitter": bool(doc.get("submitted_by") and doc.get("submitted_by") == user)
+                }
+                if not _mandate_allows_headers(
+                    user, headers, "review_measurement", ctx, extra_dims=extra_dims
+                ):
+                    return False
+            elif not _mandate_allows_headers(
+                user, headers, "create_or_edit_field_record", extra_dims=extra_dims
+            ):
+                return False
+        elif not _mandate_allows_headers(
+            user, headers, "view_operational_detail", extra_dims=extra_dims, native_only=True
+        ):
+            return False
     if doc.doctype in (
         "IPC Calculation",
         "IPC Contract Certificate",
@@ -492,6 +650,13 @@ def _scope_allows(headers, user):
             return True
     except Exception:
         return False
+    # WP03: mandate users are scoped by active mandates regardless of flag;
+    # an unavailable evaluator denies (fail closed) rather than widening.
+    _ev_scope, _probe_scope = _mandate_probe(user)
+    if _probe_scope is None:
+        return False
+    if _probe_scope is True:
+        return _mandate_allows_headers(user, headers, "view_operational_detail", native_only=True)
     try:
         enabled = bool(frappe.db.get_single_value("Construction Settings", "enable_scope_context"))
     except Exception:
@@ -552,16 +717,16 @@ def has_boq_header_permission(doc, ptype, user=None, **kwargs):
     project = doc.get("project") if doc else None
     if not project and doc is not None and getattr(doc, "name", None):
         project = frappe.db.get_value("BOQ Header", doc.name, "project")
-    if not _scope_allows_header(project, user):
+    if not _scope_allows_header(project, user, boq_header=getattr(doc, "name", None) if doc else None):
         return False
     return True
 
 
-def _scope_allows_header(project, user):
-    return scope_allows_project(project, user)
+def _scope_allows_header(project, user, boq_header=None):
+    return scope_allows_project(project, user, boq_header=boq_header)
 
 
-def scope_allows_project(project, user=None):
+def scope_allows_project(project, user=None, boq_header=None):
     """Shared selected-scope boundary for a project (used by FD-21 locations)."""
     user = user or frappe.session.user
     if user == "Administrator":
@@ -573,6 +738,40 @@ def scope_allows_project(project, user=None):
         return False
     if not project:
         return False
+    # WP03: mandate users keep their project boundary with the flag off;
+    # an unavailable evaluator denies. A project-only boundary check
+    # verifies the supplied dimensions only, while a BOQ Header record
+    # check (boq_header supplied) is strict BD-15: package must also be
+    # present on the trusted header and match the same mandate.
+    _ev_proj, _probe_proj = _mandate_probe(user)
+    if _probe_proj is None:
+        return False
+    if _probe_proj is True:
+        ev = _ev_proj
+        if ev is None:
+            return False
+        company = frappe.db.get_value("Project", project, "company")
+        if boq_header:
+            return any(
+                "view_operational_detail"
+                in (ev.TEMPLATE_ACTION_GRANTS.get(m.get("template_id") or "", {}).get("allow") or [])
+                and ev.mandate_covers_dims(
+                    m,
+                    ev.target_dims_from_values(
+                        {"name": boq_header, "boq_header": boq_header, "project": project},
+                        doctype="BOQ Header",
+                    ),
+                )
+                for m in ev.active_mandates(user)
+            )
+        return any(
+            ev.mandate_covers_dims(
+                m,
+                {"company": company, "project": project},
+                require_present_required=False,
+            )
+            for m in ev.active_mandates(user)
+        )
     try:
         enabled = bool(frappe.db.get_single_value("Construction Settings", "enable_scope_context"))
     except Exception:
@@ -655,6 +854,90 @@ def boq_parent_query_conditions(user, doctype=None):
     """Use native parent query permissions without materializing all headers."""
     if user == "Administrator" or doctype not in BOQ_CHILD_DOCTYPES:
         return ""
+    # WP03 BD-15: no mandate template grants export; Frappe's
+    # export_query bypasses has_permission via role-only can_export.
+    # Deny synchronous mandate export attempts at this always-run hook
+    # (background export re-entry is a documented residual).
+    try:
+        _cmd = frappe.local.form_dict.get("cmd") if hasattr(frappe.local, "form_dict") else None
+    except Exception:
+        _cmd = None
+    if _cmd == "frappe.desk.reportview.export_query":
+        _ev_exp, _probe_exp = _mandate_probe(user)
+        if _probe_exp is not False:
+            if _ev_exp is not None:
+                try:
+                    _ev_exp.record_event(
+                        actor_user=user,
+                        event_type="ExportAttempt",
+                        result="Deny",
+                        reason_code="template_does_not_grant_export",
+                        action="export_data",
+                        target_user=user,
+                        target_doctype=doctype,
+                        commit=True,
+                    )
+                except Exception:
+                    pass
+            frappe.throw(
+                frappe._("This record or action is unavailable."),
+                frappe.PermissionError,
+            )
+    # WP03: mandate users see only headers named by an active mandate,
+    # regardless of the enable_scope_context flag or role-wide header reads.
+    # An unavailable evaluator denies (1=0) rather than falling through
+    # to native match conditions.
+    _ev_qc, _probe_qc = _mandate_probe(user)
+    if _probe_qc is None:
+        return "1=0"
+    if _probe_qc is True:
+        ev = _ev_qc
+        if ev is None:
+            return "1=0"
+        active = ev.active_mandates(user)
+        # Strict BD-15: a header is listed only when ONE active mandate with
+        # native operational detail grant covers its trusted project,
+        # company and permanent package/zone/department/cost-center/scope
+        # dimensions.  Scanning candidate headers also handles templates
+        # whose BOQ Header dimension is optional/blank (e.g. PM) without
+        # widening beyond the mandate.
+        native_mandates = [
+            m
+            for m in active
+            if "view_operational_detail"
+            in (ev.TEMPLATE_ACTION_GRANTS.get(m.get("template_id") or "", {}).get("allow") or [])
+        ]
+        strict_headers = []
+        if native_mandates:
+            for row in (
+                frappe.get_all("BOQ Header", fields=["name", "project"], ignore_permissions=True) or []
+            ):
+                if not row.get("project"):
+                    continue
+                dims = ev.target_dims_from_values(
+                    {"name": row["name"], "boq_header": row["name"], "project": row["project"]},
+                    doctype="BOQ Header",
+                )
+                if any(ev.mandate_covers_dims(m, dims) for m in native_mandates):
+                    strict_headers.append(row["name"])
+        allowed_headers = sorted(strict_headers)
+        if not allowed_headers:
+            return "1=0"
+        escaped = ", ".join(frappe.db.escape(h) for h in allowed_headers)
+        if doctype == "IPC Contract Certificate":
+            lead = "`tabIPC Contract Certificate`.`lead_boq_header`"
+            return (
+                f"({lead} IN ({escaped}) "
+                "AND NOT EXISTS ("
+                "SELECT 1 FROM `tabIPC Contract Certificate Member` m "
+                "WHERE m.parent = `tabIPC Contract Certificate`.`name` "
+                "AND m.parenttype = 'IPC Contract Certificate' "
+                f"AND m.boq_header NOT IN ({escaped})"
+                "))"
+            )
+        if doctype == "IPC Adjustment":
+            return _ipc_adjustment_header_predicate("`tabIPC Adjustment`.`boq_header`", escaped)
+        return f"`tab{doctype}`.`boq_header` IN ({escaped})"
     from frappe.model.db_query import DatabaseQuery
 
     try:
@@ -729,6 +1012,14 @@ def scope_company_allows(company, user=None):
     try:
         if "System Manager" in frappe.get_roles(user):
             return True
+        ev, probe = _mandate_probe(user)
+        if probe is None:
+            return False
+        if probe is True:
+            return bool(ev) and any(
+                ev.mandate_dim_mode(m, "company") != "inapplicable" and m.get("company") == company
+                for m in ev.active_mandates(user)
+            )
         if not frappe.db.get_single_value("Construction Settings", "enable_scope_context"):
             return True
         active_company = _cached_scope_dims(user).get("company")

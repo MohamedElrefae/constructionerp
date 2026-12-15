@@ -6,7 +6,7 @@
 
 ## Summary
 
-- Schema-owning DocTypes: 66
+- Schema-owning DocTypes: 69
 - Override-only DocType folders: 1
 - Source path: `construction/construction/doctype/*/*.json`
 
@@ -37,6 +37,8 @@
 | `contract_lg_amendment` | Contract LG Amendment | `contract_lg_amendment.json` | 47 |  |
 | `contract_lg_reduction_request` | Contract LG Reduction Request | `contract_lg_reduction_request.json` | 25 |  |
 | `contract_quantity_tolerance_policy` | Contract Quantity Tolerance Policy | `contract_quantity_tolerance_policy.json` | 16 |  |
+| `correlated_mandate` | Correlated Mandate | `correlated_mandate.json` | 25 |  |
+| `correlated_mandate_policy` | Correlated Mandate Policy | `correlated_mandate_policy.json` | 2 |  |
 | `costitem` | CostItem | `cost_item.json` | 9 |  |
 | `direct_labor_designation` | Direct Labor Designation | `direct_labor_designation.json` | 2 | Child table |
 | `execution_breakdown_node` | Execution Breakdown Node | `execution_breakdown_node.json` | 9 |  |
@@ -62,6 +64,7 @@
 | `location_plan_standard_unit` | Location Plan Standard Unit | `location_plan_standard_unit.json` | 2 | Child table |
 | `location_unit_exception` | Location Unit Exception | `location_unit_exception.json` | 27 |  |
 | `location_unit_exception_line` | Location Unit Exception Line | `location_unit_exception_line.json` | 6 | Child table |
+| `mandate_audit_event` | Mandate Audit Event | `mandate_audit_event.json` | 13 |  |
 | `modern_theme_settings` | Modern Theme Settings | `modern_theme_settings.json` | 10 |  |
 | `plantresource` | PlantResource | `plant_resource.json` | 5 |  |
 | `progress_measurement` | Progress Measurement | `progress_measurement.json` | 27 |  |
@@ -1106,6 +1109,43 @@
 | `provisional_rate_ceiling` | Percent |  |  |
 | `notes` | Small Text |  |  |
 
+### Correlated Mandate (`correlated_mandate/correlated_mandate.json`) - 25 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `mandate_id` | Data |  | reqd, unique |
+| `user` | Link | User | reqd |
+| `template_id` | Data |  | reqd |
+| `persona` | Data |  |  |
+| `state` | Select | Active / Suspended / Revoked | reqd |
+| `company` | Link | Company | reqd |
+| `project` | Link | Project | reqd |
+| `department` | Link | Department |  |
+| `package` | Data |  |  |
+| `zone` | Data |  |  |
+| `boq_header` | Link | BOQ Header |  |
+| `execution_node` | Data |  |  |
+| `cost_center` | Link | Cost Center |  |
+| `warehouse_scope` | Small Text |  |  |
+| `account_scope` | Small Text |  |  |
+| `supplier_scope` | Small Text |  |  |
+| `dimensions_json` | Code |  |  |
+| `currency` | Data |  |  |
+| `monetary_limit` | Currency |  |  |
+| `starts_at` | Datetime |  | reqd |
+| `ends_at` | Datetime |  | reqd |
+| `policy_revision` | Int |  | reqd |
+| `source` | Data |  |  |
+| `requested_by` | Link | User |  |
+| `approved_by` | Link | User |  |
+
+### Correlated Mandate Policy (`correlated_mandate_policy/correlated_mandate_policy.json`) - 2 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `enabled` | Check |  |  |
+| `policy_revision` | Int |  | reqd |
+
 ### CostItem (`costitem/cost_item.json`) - 9 fields
 
 | Field | Type | Options | Flags |
@@ -1875,6 +1915,24 @@
 | `revised_effective_qty` | Float |  | read_only |
 | `accepted_qty_snapshot` | Float |  | read_only |
 | `certified_qty_snapshot` | Float |  | read_only |
+
+### Mandate Audit Event (`mandate_audit_event/mandate_audit_event.json`) - 13 fields
+
+| Field | Type | Options | Flags |
+|---|---|---|---|
+| `event_type` | Select | Authorization / Grant / Renewal / Suspension / Transfer / Revoke / Expiry / PrintAttempt / ExportAttempt / DocShareAttempt / ScopeSwitch | reqd |
+| `event_time` | Datetime |  | reqd |
+| `actor_user` | Link | User |  |
+| `target_user` | Link | User |  |
+| `mandate_id` | Data |  |  |
+| `template_id` | Data |  |  |
+| `action` | Data |  |  |
+| `result` | Select | Allow / Deny / Info |  |
+| `reason_code` | Data |  |  |
+| `target_doctype` | Data |  |  |
+| `target_name` | Data |  |  |
+| `policy_revision` | Int |  |  |
+| `correlation_id` | Data |  |  |
 
 ### Modern Theme Settings (`modern_theme_settings/modern_theme_settings.json`) - 10 fields
 

@@ -665,7 +665,7 @@
       "guards": [
         {
           "path": "construction/overrides/scope_query.py",
-          "sha256": "706b7480fe73bb6b7586a3a502f87757224d86fe5ebb78fa81654d0e66b1cf0b"
+          "sha256": "cba24c2b3cf2c1858225f9a16c3a1f2eabd0b6276f43455365507f9125c6109d"
         },
         {
           "path": "construction/hooks.py",
@@ -677,7 +677,7 @@
         },
         {
           "path": "construction/api/scope_context_api.py",
-          "sha256": "0dfadd52b3692080ecf6e90daed279cabdf375b8de270963c1573cce43f0f1ba"
+          "sha256": "dcb35ecb5a4dde89c807f605f4ce81d551eb20d26d306b06c3f49a03466f6c9d"
         }
       ],
       "permission_record": {
@@ -920,7 +920,7 @@
           },
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "404805a2d1b68433384c808aae502866f10c1897cc4050878e3e1b2058aa7892"
+        "reviewed_source_manifest_sha256": "9ddd986ac6d4f093df77d9fed409dffe31962f461e5a4c3f3e3ba8de26fe570d"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",

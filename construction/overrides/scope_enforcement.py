@@ -22,6 +22,95 @@ _TIMESHEET_ROW_PROJECT_FIELD = "project"
 # A plain ``doc.flags.ignore_permissions`` is NOT sufficient anymore.
 
 
+_MANDATE_DOCTYPES = {"Correlated Mandate", "Mandate Audit Event", "Correlated Mandate Policy"}
+_PILOT_SHARE_DOCTYPES = {
+    "Progress Measurement",
+    "BOQ Header",
+    "BOQ Item",
+    "BOQ Structure",
+    "IPC Calculation",
+    "IPC Contract Certificate",
+    "IPC Adjustment",
+    "Project",
+    "File",
+    "Journal Entry",
+    "Sales Invoice",
+    "Payment Entry",
+    "Contract Held-Fund Pool",
+    "Contract Held-Fund Release",
+}
+
+# WP05: restricted finance/journal source records are never delivered raw to
+# the nine mandate users; the role-checked projection API is the only channel.
+_WP05_PROJECTION_ONLY_NATIVE_DOCTYPES = {
+    "Journal Entry",
+    "Sales Invoice",
+    "Payment Entry",
+    "Contract Held-Fund Pool",
+    "Contract Held-Fund Release",
+}
+
+
+_MANDATE_EVALUATOR_FALLBACK = {"loaded": False, "module": None}
+
+
+def _mandate_evaluator():
+    try:
+        from construction.services import mandate_evaluator
+
+        return mandate_evaluator
+    except Exception:
+        pass
+    # Fallback by file path (e.g. stubbed-package test environments):
+    # recovers the real evaluator when the file exists. When the file
+    # itself is unavailable this still returns None (fail closed).
+    if _MANDATE_EVALUATOR_FALLBACK["loaded"]:
+        return _MANDATE_EVALUATOR_FALLBACK["module"]
+    module = None
+    try:
+        import importlib.util
+        from pathlib import Path
+
+        _path = Path(__file__).resolve().parents[1] / "services" / "mandate_evaluator.py"
+        _spec = importlib.util.spec_from_file_location("mandate_evaluator_fallback", _path)
+        if _spec is not None and _spec.loader is not None:
+            module = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(module)
+    except Exception:
+        module = None
+    _MANDATE_EVALUATOR_FALLBACK.update({"loaded": True, "module": module})
+    return module
+
+
+def _mandate_probe(user):
+    """(evaluator, probe) where probe is True/False, or None if unavailable."""
+    ev = _mandate_evaluator()
+    if ev is None:
+        return None, None
+    try:
+        return ev, ev.mandate_user_probe(user)
+    except Exception:
+        return ev, None
+
+
+def _is_mandate_user(user) -> bool:
+    _ev, probe = _mandate_probe(user)
+    return probe is True
+
+
+def _is_protected_doctype(doctype) -> bool:
+    if not doctype or _is_scope_excluded_doctype(doctype):
+        return False
+    if doctype in _PILOT_SHARE_DOCTYPES:
+        return True
+    try:
+        return any(
+            _has_scope_column(doctype, field) for field in (*_SCOPE_DIMENSION_FIELDS, "boq_header", "package")
+        )
+    except Exception:
+        return True
+
+
 def _in_system_install() -> bool:
     return bool(
         getattr(frappe.flags, "in_migrate", False)
@@ -209,7 +298,12 @@ def _stored_scope_values(doc):
         return None
     fields = [
         f
-        for f in (*_SCOPE_DIMENSION_FIELDS, _TIMESHEET_HEADER_PROJECT_FIELD)
+        for f in (
+            *_SCOPE_DIMENSION_FIELDS,
+            _TIMESHEET_HEADER_PROJECT_FIELD,
+            "boq_header",
+            "package",
+        )
         if _has_scope_column(doctype, f)
     ]
     if not fields:
@@ -325,11 +419,93 @@ def has_scope_permission(doc, ptype="read", user=None, **kwargs) -> bool:
         enabled = bool(frappe.db.get_single_value("Construction Settings", "enable_scope_context") or False)
     except Exception:
         return False
-    if not enabled:
+    # WP03 fail-closed probe: when the evaluator is unavailable, a
+    # protected document is denied regardless of the UI flag (never
+    # fall through to the flag-off allow below).
+    ev, probe = _mandate_probe(user)
+    if probe is None and _is_protected_doctype(getattr(doc, "doctype", None)):
+        frappe.throw(
+            frappe._("This record or action is unavailable."),
+            frappe.PermissionError,
+        )
+    # WP03: a disabled UI scope flag never widens a mandate user. The flag
+    # governs only users without correlated mandates.
+    mandate_user = probe is True
+    if not enabled and not mandate_user:
         return True
 
     if _is_scope_excluded_doctype(getattr(doc, "doctype", None)):
         return True
+
+    if mandate_user:
+        if ev is None:
+            return False
+        dims = ev.target_dims_from_values(doc, doctype=getattr(doc, "doctype", None))
+        stored_dims = _stored_scope_values(doc)
+        if stored_dims:
+            # Trusted stored values win over in-memory (possibly
+            # tampered) values; a document cannot be moved into an
+            # allowed parent to pass this check.
+            for key, value in stored_dims.items():
+                if value not in (None, ""):
+                    dims[key] = value
+        if ptype in ("print", "export"):
+            action = "print_document" if ptype == "print" else "export_data"
+            decision = ev.evaluate(user, action, dims)
+            if not decision["allowed"]:
+                ev.record_event(
+                    actor_user=user,
+                    event_type="PrintAttempt" if ptype == "print" else "ExportAttempt",
+                    result="Deny",
+                    reason_code=decision["reason_code"],
+                    action=action,
+                    target_user=user,
+                    target_doctype=getattr(doc, "doctype", None),
+                    target_name=getattr(doc, "name", None),
+                    commit=True,
+                )
+            return bool(decision["allowed"])
+        if getattr(doc, "doctype", None) in _WP05_PROJECTION_ONLY_NATIVE_DOCTYPES and ptype in (
+            "read",
+            "select",
+            "report",
+            "print",
+            "export",
+        ):
+            ev.record_event(
+                actor_user=user,
+                event_type="Authorization",
+                result="Deny",
+                reason_code="restricted_projection_route_required",
+                action="view_operational_detail",
+                target_user=user,
+                target_doctype=getattr(doc, "doctype", None),
+                target_name=getattr(doc, "name", None),
+                commit=True,
+            )
+            return False
+        if not dims and _is_protected_doctype(getattr(doc, "doctype", None)):
+            # Strict BD-15: a mandate user on a protected record with no
+            # resolvable trusted dimensions is missing required
+            # dimensions — deny instead of falling through to legacy.
+            return False
+        if dims:
+            if ptype in ("read", "select", "report"):
+                action = "view_operational_detail"
+            elif ptype in ("write", "create", "submit", "cancel", "amend", "delete"):
+                # Progress Measurement review transitions run inside the PM
+                # transition guard and are gated as review_measurement in
+                # boq_permissions; a generic save is a field-record write.
+                action = "create_or_edit_field_record"
+            else:
+                action = ptype
+            decision = ev.evaluate(user, action, dims)
+            if not decision["allowed"]:
+                return False
+            # Restricted server projections are the delivery channel for
+            # projection-only templates; native source read/write is denied.
+            if decision["delivery"] != "allow":
+                return False
 
     stored = _stored_scope_values(doc)
     referenced_projects = list(_timesheet_project_references(doc))
@@ -393,6 +569,18 @@ def validate(doc, method):
         _validate_own_scope_context_write(doc)
         return
 
+    # WP03 mandate store/history/policy are System Manager governed records;
+    # the evaluator reads them with ignore_permissions and must never recurse.
+    if doc.doctype in _MANDATE_DOCTYPES:
+        return
+
+    # Framework authentication-failure logging inserts an Activity Log as
+    # Guest; rejecting it here would turn a normal disabled-login
+    # rejection into an HTTP 500. Activity Log carries no scope fields
+    # and is already scope-query skipped — never a business record.
+    if doc.doctype == "Activity Log":
+        return
+
     # In migration / setup / install, skip scope enforcement
     if _in_system_install():
         return
@@ -402,12 +590,58 @@ def validate(doc, method):
         return
 
     # ─────────────────────────────────────────────────────────
+    # WP03: business DocShares on pilot records are forbidden for every
+    # non-privileged actor, for mandate users on any business doctype.
+    # Frappe's automatic User self-shares (share_doctype == "User") are the
+    # only permitted shares; execution-tree protected shares remain blocked
+    # by execution_tree_access.reject_protected_share for everyone.
+    # ─────────────────────────────────────────────────────────
+    if doc.doctype == "DocShare":
+        share_doctype = doc.get("share_doctype")
+        if share_doctype == "User":
+            return
+        actor = frappe.session.user
+        privileged_actor = actor == "Administrator" or "System Manager" in frappe.get_roles()
+        _ev_docshare, _probe_docshare = _mandate_probe(actor)
+        if not privileged_actor and (
+            share_doctype in _PILOT_SHARE_DOCTYPES or _probe_docshare is True or _probe_docshare is None
+        ):
+            ev = _mandate_evaluator()
+            if ev is not None:
+                ev.record_event(
+                    actor_user=actor,
+                    event_type="DocShareAttempt",
+                    result="Deny",
+                    reason_code="business_docshare_forbidden",
+                    action="share_record_via_docshare",
+                    target_user=actor,
+                    target_doctype=share_doctype,
+                    target_name=doc.get("share_name"),
+                    commit=True,
+                )
+            frappe.throw(
+                frappe._("This record or action is unavailable."),
+                frappe.PermissionError,
+            )
+        return
+
+    # ─────────────────────────────────────────────────────────
     # OPTIONAL: Scope context checks (only when feature is enabled).
     # Configuration-read failures fail CLOSED (see helper).
     # ─────────────────────────────────────────────────────────
     enabled = _scope_enabled_or_fail_closed()
 
-    if not enabled:
+    # WP03 fail-closed probe: when the evaluator is unavailable, writes
+    # to protected records deny regardless of the UI flag.
+    _ev_validate, _probe_validate = _mandate_probe(frappe.session.user)
+    if _probe_validate is None and _is_protected_doctype(doc.doctype):
+        frappe.throw(
+            frappe._("This record or action is unavailable."),
+            frappe.PermissionError,
+        )
+
+    # WP03: mandate users stay enforced even when the UI scope flag is off.
+    if not enabled and not _is_mandate_user(frappe.session.user):
         return
 
     user = frappe.session.user
@@ -491,3 +725,34 @@ def validate(doc, method):
             frappe._("Not authorized: Department '{0}'").format(doc.department),
             frappe.PermissionError,
         )
+
+    # WP03 correlated-mandate boundary (applies even with the UI scope flag
+    # off, and independently of the chosen scope context): one active
+    # mandate must grant a field-record write covering this document.
+    # Progress Measurement saves inside the PM transition guard are the
+    # existing QS accept/reject service path and are gated there and in
+    # boq_permissions as review_measurement, not as generic writes.
+    if _is_mandate_user(user):
+        ev = _mandate_evaluator()
+        if ev is None:
+            frappe.throw(
+                frappe._("This record or action is unavailable."),
+                frappe.PermissionError,
+            )
+        in_pm_transition = False
+        if doc.doctype == "Progress Measurement":
+            try:
+                from construction.services.progress_measurement import is_pm_transition_guard
+
+                in_pm_transition = bool(is_pm_transition_guard(getattr(doc, "name", None)))
+            except Exception:
+                in_pm_transition = False
+        if not in_pm_transition:
+            dims = ev.target_dims_from_values(doc, doctype=doc.doctype)
+            if dims.get("project") or dims.get("company") or dims.get("boq_header"):
+                decision = ev.evaluate(user, "create_or_edit_field_record", dims)
+                if not decision["allowed"]:
+                    frappe.throw(
+                        frappe._("This record or action is unavailable."),
+                        frappe.PermissionError,
+                    )

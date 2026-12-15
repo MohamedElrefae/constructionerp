@@ -84,3 +84,43 @@ except Exception as e:
         _f.log_error(f"Translation loader import failed: {e}", "Translation Loader")
     except Exception:
         pass
+
+
+# WP05 runtime guards (native field masking, output/export/print denial,
+# private-file authorization).  Installed via the reviewed startup-monkeypatch
+# pattern; construction/hooks.py itself remains byte-identical to the WP01 pin.
+# FAIL-CLOSED: a missing or unverifiable mandatory protection is a FATAL
+# startup error (web and queue bootstrap), never log-and-continue.
+class WP05GuardEnforcementError(RuntimeError):
+    """Fatal startup error: mandatory WP05 runtime guards are incomplete."""
+
+
+try:
+    from construction.services.wp05_guards import (
+        health as _wp05_guard_health,
+    )
+    from construction.services.wp05_guards import (
+        install as _install_wp05_guards,
+    )
+
+    _install_wp05_guards()
+    _wp05_health = _wp05_guard_health()
+    if not _wp05_health.get("installed") or not _wp05_health.get("complete"):
+        raise RuntimeError(
+            "WP05 guard health is incomplete: " + ", ".join(_wp05_health.get("missing") or ["unknown"])
+        )
+except Exception as _wp05_guard_error:
+    try:
+        import frappe as _frappe
+
+        if hasattr(_frappe, "log_error"):
+            _frappe.log_error(
+                f"WP05 guard installation failed: {_wp05_guard_error}",
+                "WP05 Guard Install",
+            )
+    except Exception:
+        pass
+    raise WP05GuardEnforcementError(
+        "FATAL: mandatory WP05 runtime protections could not be installed or "
+        f"verified; refusing startup. {_wp05_guard_error}"
+    ) from _wp05_guard_error

@@ -12501,3 +12501,21 @@ msgstr "{0}: الموقّع لا يحمل الدور المسجل {1}."
 
 msgid "{0}: user does not hold an authorized role."
 msgstr "{0}: المستخدم لا يحمل دوراً مصرحاً به."
+
+msgid "Changing an existing mandate's identity/scope in any state requires the ordered transfer protocol (suspension, session termination and cache purge before activation)."
+msgstr "يتطلب تغيير هوية أو نطاق تفويض قائم في أي حالة اتباع بروتوكول النقل المرتب (التعليق، وإنهاء الجلسات، ومسح الذاكرة المؤقتة قبل التفعيل)."
+
+msgid "Mandate approver must differ from requester."
+msgstr "يجب أن يختلف المعتمد للتفويض عن مقدم الطلب."
+
+msgid "Mandate end must be after start (inclusive start, exclusive end)."
+msgstr "يجب أن يكون تاريخ نهاية التفويض بعد تاريخ البداية (البداية شاملة والنهاية غير شاملة)."
+
+msgid "Mandate lifecycle audit could not be recorded."
+msgstr "تعذر تسجيل تدقيق دورة حياة التفويض."
+
+msgid "Pilot mandates cannot be issued to Administrator."
+msgstr "لا يمكن إصدار التفويضات التجريبية لمستخدم Administrator."
+
+msgid "This record or action is unavailable."
+msgstr "هذا السجل أو الإجراء غير متاح."
