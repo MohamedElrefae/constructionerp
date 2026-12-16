@@ -135,7 +135,10 @@ function createHarness(options) {
 				}
 				return;
 			}
-			if (opts.responses && Object.prototype.hasOwnProperty.call(opts.responses, req.method)) {
+			if (
+				opts.responses &&
+				Object.prototype.hasOwnProperty.call(opts.responses, req.method)
+			) {
 				const resp = opts.responses[req.method];
 				if (typeof req.callback === "function") {
 					req.callback({ message: resp });
@@ -414,17 +417,18 @@ test("IPC Contract Certificate List exposes multi-header opening and prepare dia
 
 	// Valid multi-header opening deduplicates and calls API
 	openDlg.cfg.primary_action({
-		boq_headers: [{ boq_header: "BOQ-SA" }, { boq_header: "BOQ-TA" }, { boq_header: "BOQ-SA" }],
+		boq_headers: [
+			{ boq_header: "BOQ-SA" },
+			{ boq_header: "BOQ-TA" },
+			{ boq_header: "BOQ-SA" },
+		],
 		lead_boq_header: "BOQ-SA",
 		contract_reference: "CREF-01",
 		opening_date: "2026-12-16",
 		opening_mode: "Zero Opening",
 	});
 	const openCall = h.calls.at(-1);
-	assert.equal(
-		openCall.method,
-		"construction.api.ipc_api.create_contract_opening_certificate"
-	);
+	assert.equal(openCall.method, "construction.api.ipc_api.create_contract_opening_certificate");
 	assert.equal(openCall.args.boq_headers, '["BOQ-SA","BOQ-TA"]');
 	assert.equal(openCall.args.lead_boq_header, "BOQ-SA");
 	assert.equal(openCall.args.contract_reference, "CREF-01");
@@ -468,7 +472,11 @@ test("Refresh from Approved Measurements appears only on saved standalone regula
 			is_opening_baseline: 0,
 			contract_certificate: "IPCC-001",
 		}),
-		h.makeFrm("IPC Calculation", { name: "IPC-RET", status: "Returned", is_opening_baseline: 0 }),
+		h.makeFrm("IPC Calculation", {
+			name: "IPC-RET",
+			status: "Returned",
+			is_opening_baseline: 0,
+		}),
 		h.makeFrm("IPC Calculation", {
 			name: "IPC-SUB",
 			status: "Submitted for Certification",

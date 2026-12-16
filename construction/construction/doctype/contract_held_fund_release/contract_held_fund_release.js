@@ -220,15 +220,9 @@
 					const completionRef = String(
 						(values && values.employer_completion_reference) || ""
 					).trim();
-					const bankRef = String(
-						(values && values.bank_advice_reference) || ""
-					).trim();
-					const evidenceRef = String(
-						(values && values.evidence_reference) || ""
-					).trim();
-					const retirementDate = String(
-						(values && values.retirement_date) || ""
-					).trim();
+					const bankRef = String((values && values.bank_advice_reference) || "").trim();
+					const evidenceRef = String((values && values.evidence_reference) || "").trim();
+					const retirementDate = String((values && values.retirement_date) || "").trim();
 					const commercialApprover = String(
 						(values && values.commercial_approver) || ""
 					).trim();

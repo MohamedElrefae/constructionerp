@@ -121,8 +121,8 @@
 					typeof row === "string"
 						? row
 						: row && row.held_fund_release
-						  ? row.held_fund_release
-						  : "";
+						? row.held_fund_release
+						: "";
 				const cleaned = String(raw).trim();
 				if (cleaned && !seen[cleaned]) {
 					seen[cleaned] = true;
@@ -257,15 +257,9 @@
 					const completionRef = String(
 						(values && values.employer_completion_reference) || ""
 					).trim();
-					const bankRef = String(
-						(values && values.bank_advice_reference) || ""
-					).trim();
-					const evidenceRef = String(
-						(values && values.evidence_reference) || ""
-					).trim();
-					const retirementDate = String(
-						(values && values.retirement_date) || ""
-					).trim();
+					const bankRef = String((values && values.bank_advice_reference) || "").trim();
+					const evidenceRef = String((values && values.evidence_reference) || "").trim();
+					const retirementDate = String((values && values.retirement_date) || "").trim();
 					const commercialApprover = String(
 						(values && values.commercial_approver) || ""
 					).trim();
@@ -384,7 +378,12 @@
 				});
 			} else if (event_type === "Quarterly Renewal / Extension") {
 				fields.push(
-					{ fieldname: "new_expiry", fieldtype: "Date", label: __("New Expiry"), reqd: 1 },
+					{
+						fieldname: "new_expiry",
+						fieldtype: "Date",
+						label: __("New Expiry"),
+						reqd: 1,
+					},
 					{
 						fieldname: "commission_amount",
 						fieldtype: "Currency",
@@ -449,7 +448,10 @@
 					}
 					f.call({
 						method: "construction.api.bank_guarantee_api.post_guarantee_event",
-						args: Object.assign({ guarantee_name: frm.doc.name, event_type: event_type }, values),
+						args: Object.assign(
+							{ guarantee_name: frm.doc.name, event_type: event_type },
+							values
+						),
 						callback: function () {
 							frm.reload_doc();
 						},
@@ -546,7 +548,10 @@
 									function (values) {
 										f.call({
 											method: "construction.api.bank_guarantee_api.verify_contract_bank_guarantee",
-											args: Object.assign({ guarantee_name: frm.doc.name }, values),
+											args: Object.assign(
+												{ guarantee_name: frm.doc.name },
+												values
+											),
 											callback: function () {
 												frm.reload_doc();
 											},

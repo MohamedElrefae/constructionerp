@@ -373,7 +373,11 @@
 		}
 
 		function addListButton(listview, label, handler) {
-			if (listview && listview.page && typeof listview.page.add_inner_button === "function") {
+			if (
+				listview &&
+				listview.page &&
+				typeof listview.page.add_inner_button === "function"
+			) {
 				listview.page.add_inner_button(label, handler);
 			}
 		}
@@ -401,13 +405,9 @@
 						);
 					}
 					if (hasAnyRole(PREPARER_ROLES)) {
-						addListButton(
-							listview,
-							__("Prepare Contract Certificate"),
-							function () {
-								openPrepareContractCertificateDialog();
-							}
-						);
+						addListButton(listview, __("Prepare Contract Certificate"), function () {
+							openPrepareContractCertificateDialog();
+						});
 					}
 				},
 				error: function () {

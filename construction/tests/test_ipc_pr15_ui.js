@@ -224,10 +224,7 @@ test("Contract Held-Fund Release: Retire Settled LG Cover button eligibility & f
 	];
 	for (const patch of invalidCases) {
 		const hInv = createHarness({ roles: ["Accountant"], enableIpc: true });
-		const frmInv = makeForm(
-			"Contract Held-Fund Release",
-			baseEligibleReleaseDoc(patch)
-		);
+		const frmInv = makeForm("Contract Held-Fund Release", baseEligibleReleaseDoc(patch));
 		hInv.formHandlers["Contract Held-Fund Release"].refresh(frmInv);
 		assert.equal(
 			frmInv._buttons["Retire Settled LG Cover"],
@@ -303,10 +300,25 @@ test("Contract Bank Guarantee: Eligibility, release Link query filter, empty che
 
 	// Non-retention or zero reserved cover or wrong role or flag OFF -> hidden
 	const badGuarantees = [
-		{ name: "CBG-APG", status: "Issued", lg_type: "Advance Payment Guarantee", reserved_cover_amount: 12000 },
-		{ name: "CBG-PB", status: "Issued", lg_type: "Performance Bond", reserved_cover_amount: 12000 },
+		{
+			name: "CBG-APG",
+			status: "Issued",
+			lg_type: "Advance Payment Guarantee",
+			reserved_cover_amount: 12000,
+		},
+		{
+			name: "CBG-PB",
+			status: "Issued",
+			lg_type: "Performance Bond",
+			reserved_cover_amount: 12000,
+		},
 		{ name: "CBG-BB", status: "Issued", lg_type: "Bid Bond", reserved_cover_amount: 12000 },
-		{ name: "CBG-ZERO", status: "Issued", lg_type: "Retention Guarantee", reserved_cover_amount: 0 },
+		{
+			name: "CBG-ZERO",
+			status: "Issued",
+			lg_type: "Retention Guarantee",
+			reserved_cover_amount: 0,
+		},
 	];
 	for (const docData of badGuarantees) {
 		const frmBad = makeForm("Contract Bank Guarantee", docData);
