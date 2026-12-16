@@ -1,5 +1,5 @@
 {
-  "construction_po_sha": "3fbff5b80a4cdb732d18ecca0ba72d931074f6f0d04443f5c5f68895b090ee56",
+  "construction_po_sha": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
   "critical": {
     "Desktop": "سطح المكتب",
     "Edit Sidebar": "تحرير الشريط الجانبي",
@@ -10,14 +10,14 @@
   },
   "decision_root": "07a492a2abf51e0e27cf9b8c4cf3b7159a1afc3f62f9eea35cc24ee1fa833278",
   "decisions_sha": "26844891fdc99314e0f7840fbfec971397bb1329eb0bcd29377b9516405ace67",
-  "freshness_sha": "57517d3aa04e9837e7d06b0e43485ab2ca149c51265f30a0c764fb0e1b3818cc",
-  "freshness_utc": "2026-12-15T22:02:32Z",
+  "freshness_sha": "995736364dae7f5a1a90f8c7763efb3f503d1b676558fa14c9bee503e7fcaef4",
+  "freshness_utc": "2026-12-16T17:51:43Z",
   "inventory_manifest_sha": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
   "inventory_merkle": "19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d",
   "inventory_rows": 23460,
   "packaged_rows": 4337,
   "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-  "recorded_utc": "2026-12-15T22:02:32Z",
+  "recorded_utc": "2026-12-16T17:51:45Z",
   "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
   "site": "v16.localhost",
   "site_classification_sha": "143a112d3b3cfc7a9bbf2398a316f0fa3ced9954d0b88eb35be768ee266f87b8"

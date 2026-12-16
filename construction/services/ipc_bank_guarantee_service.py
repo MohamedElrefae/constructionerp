@@ -1800,8 +1800,16 @@ def retire_settled_retention_cover(
     """
     from construction.services import ipc_held_fund_service as hf_service
     from construction.services import ipc_held_funds as hf
+    from construction.services.feature_flags import is_enabled
 
     user = _current_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before retiring settled retention LG cover."
+            ),
+            frappe.ValidationError,
+        )
     _require_finance(user, "retire settled retention LG cover")
     completion_ref = (employer_completion_reference or "").strip()
     bank_ref = (bank_advice_reference or "").strip()

@@ -240,7 +240,7 @@ app_include_js = [
     # Must load last: native Frappe affordances remain available after theme styling
     "/assets/construction/js/native_frappe_controls_compat.js?v=9",
     # Phase 2 Slice 2C Commercial Reconciliation Workbench
-    "/assets/construction/js/ipc_workbench.js?v=4",
+    "/assets/construction/js/ipc_workbench.js?v=5",
     # ─── Vite UI Phase 2: Form Config — auto-attaches to every form. MUST load LAST ───
     "/assets/construction/js/vite_layout_controls.js?v=1.29.1",
     # Phase 2: Generic Layout Engine — re-parents field wrappers per Form Layout Profile.

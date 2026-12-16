@@ -225,6 +225,20 @@ class TestFD11Decision2RetireSettledRetentionLGCover(unittest.TestCase):
                     retirement_date="2026-12-15",
                 )
 
+            self.rt.env.flags["enable_ipc_certification"] = 0
+            try:
+                with self.assertRaisesRegex(frappe_stub.ValidationError, "Enable IPC Certification"):
+                    self.svc.retire_settled_retention_cover(
+                        "CBG-001",
+                        release_names=["CHFR-001"],
+                        employer_completion_reference="TOC-2026-01",
+                        bank_advice_reference="BANK-RET-01",
+                        evidence_reference="DLP-EV-01",
+                        retirement_date="2026-12-15",
+                    )
+            finally:
+                self.rt.env.flags["enable_ipc_certification"] = 1
+
             with self.assertRaises(frappe_stub.PermissionError):
                 self.svc.retire_settled_retention_cover(
                     "CBG-001",

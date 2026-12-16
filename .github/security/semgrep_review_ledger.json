@@ -81,7 +81,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
+          "sha256": "84eac24b529196f2e2ea1553ccdc0595a46c7ad5b4e3f3148b55c7904f332b6d"
         }
       ],
       "permission_record": {
@@ -133,6 +133,9 @@
         },
         "mechanical_reseal_2026_12_15_fd21_f5": {
           "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_16_pr15_workbench_asset": {
+          "scope": "Mechanical digest refresh after the PR #15 IPC Workbench UI cache-buster (ipc_workbench.js v=4->v=5) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -310,7 +313,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "7c59b6e82b383b3e1059abb8c268a187488b77497583b385bc991afe4b17c907"
+        "reviewed_source_manifest_sha256": "59f59aec33faaa60b82c74b09572b583e2f9e93821c65eee0b883b0b383120d6"
       },
       "source_sha256": "c9887ae7b2d6c2db422135dc3f4ef8dba90f7cafedf18b68455cf2714ebf47cf",
       "status": "REVIEWED",
@@ -402,7 +405,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
+          "sha256": "84eac24b529196f2e2ea1553ccdc0595a46c7ad5b4e3f3148b55c7904f332b6d"
         }
       ],
       "permission_record": {
@@ -454,6 +457,9 @@
         },
         "mechanical_reseal_2026_12_15_fd21_f5": {
           "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_16_pr15_workbench_asset": {
+          "scope": "Mechanical digest refresh after the PR #15 IPC Workbench UI cache-buster (ipc_workbench.js v=4->v=5) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -631,7 +637,7 @@
           "reviewed_patch_sha256": "6220b89453d0ebccea6a86d5d77b26b42ba058c958b7dd2ff719cd05bd6807f3",
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "04cf16e4857fcbb38c3a8b6afb576da543782a5dfd3baaf7caa094b605bf4d71"
+        "reviewed_source_manifest_sha256": "00e2e4acc826fb347c0b82315644ca8dfc8844387c0c5124b4cbde3372fff6a6"
       },
       "source_sha256": "090006e01ba4b1e4fad6dea77543263b1507748129237c2f3d63a2d69b0dc023",
       "status": "REVIEWED",
@@ -669,7 +675,7 @@
         },
         {
           "path": "construction/hooks.py",
-          "sha256": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280"
+          "sha256": "84eac24b529196f2e2ea1553ccdc0595a46c7ad5b4e3f3148b55c7904f332b6d"
         },
         {
           "path": "construction/construction/doctype/user_scope_context/user_scope_context.py",
@@ -729,6 +735,9 @@
         },
         "mechanical_reseal_2026_12_15_fd21_f5": {
           "scope": "Mechanical digest refresh after FD-21 F5 added the scoped location progress report/audit/cutover Desk asset registration in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
+        },
+        "mechanical_reseal_2026_12_16_pr15_workbench_asset": {
+          "scope": "Mechanical digest refresh after the PR #15 IPC Workbench UI cache-buster (ipc_workbench.js v=4->v=5) in construction/hooks.py; not an independent security review and no finding, decision or test binding change."
         },
         "native_rest_log_sha256": "bd5160a7af6ea5cc6939c57e8ba0656656a3f22f8d034244b8a09fa0311addd8",
         "native_rest_run_id": "native-rest-userpermission-guest-singlevalue-fix-2026-10-18",
@@ -920,7 +929,7 @@
           },
           "scope": "Three hooks.py guard digests, User Scope Context guard digests, and canonical source manifests only; finding identities, permission records, prior tests, decisions, statuses, history, and strict failure controls unchanged."
         },
-        "reviewed_source_manifest_sha256": "9ddd986ac6d4f093df77d9fed409dffe31962f461e5a4c3f3e3ba8de26fe570d"
+        "reviewed_source_manifest_sha256": "6d9a89a223162fdf94a8941b2f8e8a0c1573b2153e3c31ad15d37e7ae0034338"
       },
       "source_sha256": "054446a3f27f7d5b34cfd542cbc9536f6f6d559246c5888a40dd6bdb510b3b24",
       "status": "REVIEWED",
