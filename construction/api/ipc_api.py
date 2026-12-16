@@ -22,6 +22,18 @@ def _parse_json_arg(value):
 
 
 @frappe.whitelist(methods=["GET"])
+def get_ipc_feature_flags():
+    """Return IPC rollout flags needed by Desk actions for authenticated users."""
+    ipc_service._enforce_authenticated_active_user()
+    from construction.services.feature_flags import is_enabled
+
+    return {
+        "enable_ipc_certification": bool(is_enabled("enable_ipc_certification")),
+        "enable_progress_measurement_ledger": bool(is_enabled("enable_progress_measurement_ledger")),
+    }
+
+
+@frappe.whitelist(methods=["GET"])
 def get_ipc_handoff_snapshot(boq_header: str, period_cutoff_date: str):
     return ipc_handoff.get_ipc_handoff_snapshot(boq_header=boq_header, period_cutoff_date=period_cutoff_date)
 
