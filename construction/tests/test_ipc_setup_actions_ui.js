@@ -517,12 +517,68 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		project: "PROJ-1",
 	});
 
-	// Onchange syncs cash_amount / offset_amount automatically for default Cash Release
+	// Onchange syncs cash_amount / offset_amount automatically for default Cash Release,
+	// and switching from Cash Release to Defect Offset resets stale split amounts cleanly
 	relDlg.set_value("settlement_path", "Cash Release");
 	relDlg.set_value("release_amount", 7500);
 	relDlg.cfg.fields.find((fld) => fld.fieldname === "release_amount").onchange();
 	assert.equal(relDlg.get_value("cash_amount"), 7500);
 	assert.equal(relDlg.get_value("offset_amount"), 0);
+
+	relDlg.set_value("settlement_path", "Defect Offset");
+	relDlg.cfg.fields.find((fld) => fld.fieldname === "settlement_path").onchange();
+	assert.equal(relDlg.get_value("cash_amount"), 0);
+	assert.equal(relDlg.get_value("offset_amount"), 7500);
+
+	// Cash Against Retention LG without retention_guarantee is refused
+	const callsBeforeMissingLg = hPool.calls.length;
+	relDlg.cfg.primary_action({
+		release_reference: "REL-LG-MISS",
+		idempotency_key: "IDEM-LG-MISS",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		settlement_path: "Cash Against Retention LG",
+		release_amount: 5000,
+		cash_amount: 5000,
+		offset_amount: 0,
+		bank_account: "Bank - TC",
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+	});
+	assert.equal(hPool.calls.length, callsBeforeMissingLg);
+	assert.equal(hPool.msgs.at(-1).title, "Retention Guarantee Required");
+
+	// Defect Offset with split mismatch or negative cash is refused
+	for (const badSplit of [
+		{ cash_amount: 1000, offset_amount: 1000 },
+		{ cash_amount: -500, offset_amount: 3500 },
+	]) {
+		const callsBeforeBadSplit = hPool.calls.length;
+		relDlg.cfg.primary_action(
+			Object.assign(
+				{
+					release_reference: "REL-BAD-SPLIT",
+					idempotency_key: "IDEM-BAD-SPLIT",
+					release_trigger: "Initial Handover",
+					tranche_reference: "TR-1",
+					settlement_path: "Defect Offset",
+					release_amount: 3000,
+					offset_expense_account: "Defect Expense - TC",
+					eligibility_date: "2026-12-16",
+					eligibility_reference: "ELIG-01",
+					posting_date: "2026-12-16",
+					evidence_reference: "EV-01",
+					evidence_date: "2026-12-16",
+				},
+				badSplit
+			)
+		);
+		assert.equal(hPool.calls.length, callsBeforeBadSplit);
+		assert.equal(hPool.msgs.at(-1).title, "Invalid Split Amounts");
+	}
 
 	const callsBeforeZero = hPool.calls.length;
 	relDlg.cfg.primary_action({

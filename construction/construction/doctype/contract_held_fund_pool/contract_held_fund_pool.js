@@ -109,10 +109,11 @@
 			}
 			const today = getTodayDate();
 			let dialog = null;
-			const syncReleaseAmounts = function (dlg) {
+			const syncReleaseAmounts = function (dlg, opts) {
 				if (!dlg || typeof dlg.get_value !== "function" || typeof dlg.set_value !== "function") {
 					return;
 				}
+				const pathChanged = Boolean(opts && opts.pathChanged);
 				const pathVal = String(dlg.get_value("settlement_path") || "Cash Release");
 				const releaseNum = Number(dlg.get_value("release_amount") || 0);
 				if (!Number.isFinite(releaseNum) || releaseNum <= 0) {
@@ -121,7 +122,7 @@
 				if (pathVal === "Defect Offset") {
 					const curCash = Number(dlg.get_value("cash_amount") || 0);
 					const curOffset = Number(dlg.get_value("offset_amount") || 0);
-					if (curCash === 0 && curOffset === 0) {
+					if (pathChanged || (curCash === 0 && curOffset === 0) || curOffset === 0) {
 						dlg.set_value("offset_amount", releaseNum);
 						dlg.set_value("cash_amount", 0);
 					}
@@ -178,7 +179,7 @@
 						default: "Cash Release",
 						reqd: 1,
 						onchange: function () {
-							syncReleaseAmounts(dialog);
+							syncReleaseAmounts(dialog, { pathChanged: true });
 						},
 					},
 					{
@@ -187,7 +188,7 @@
 						label: __("Release Amount"),
 						reqd: 1,
 						onchange: function () {
-							syncReleaseAmounts(dialog);
+							syncReleaseAmounts(dialog, { pathChanged: false });
 						},
 					},
 					{

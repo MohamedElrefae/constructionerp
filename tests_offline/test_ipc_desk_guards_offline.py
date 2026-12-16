@@ -86,7 +86,7 @@ class TestPR1DeskServerGuards(unittest.TestCase):
             # Flag OFF rejected before activation
             rt.frappe.session.user = "comm@test.local"
             rt.env.flags["enable_ipc_certification"] = 0
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.activate_commercial_profile("PROF-PR1")
 
             # Administrator without explicit activator Has Role row rejected
@@ -146,7 +146,7 @@ class TestPR1DeskServerGuards(unittest.TestCase):
 
             # Flag OFF rejected
             rt.env.flags["enable_ipc_certification"] = 0
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.refresh_draft_ipc(draft.name)
 
             # Non-preparer roles (Site Engineer, Accountant) rejected

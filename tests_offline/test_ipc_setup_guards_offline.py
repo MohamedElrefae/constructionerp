@@ -109,10 +109,10 @@ class TestPR3SetupServerGuards(unittest.TestCase):
             rt.env.flags["enable_ipc_certification"] = 0
 
             rt.frappe.session.user = "comm@test.local"
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.clone_deduction_template("PROF-HF", "TPL-1")
 
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.record_deduction_cutover(
                     "PROF-HF",
                     cutover_reference="CUT-OFF-1",
@@ -120,21 +120,21 @@ class TestPR3SetupServerGuards(unittest.TestCase):
                     source_mode="Manual",
                 )
 
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.verify_deduction_cutover("CDC-MISSING")
 
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.attempt_assisted_deduction_activation("PROF-HF")
 
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 rt.ipc_service.recover_to_manual_mode("PROF-HF", reason="Disabled test")
 
             rt.frappe.session.user = "mgr@test.local"
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 hf_service.create_held_fund_pools("PROF-HF", cutover_name="CDC-MISSING")
 
             rt.frappe.session.user = "qs@test.local"
-            with self.assertRaises(rt.frappe.ValidationError):
+            with self.assertRaisesRegex(rt.frappe.ValidationError, "Enable IPC Certification"):
                 hf_service.create_held_fund_release(
                     pool="CHFP-1",
                     release_reference="REL-OFF-1",
@@ -211,6 +211,32 @@ class TestPR3SetupServerGuards(unittest.TestCase):
             self.assertEqual(created.status, "Draft")
             self.assertEqual(created.project, "PROJ-NM")
             self.assertEqual(created.boq_header, "BOQ-HF")
+
+    def test_create_held_fund_pools_requires_active_profile(self):
+        with slice2c._slice2c_runtime() as rt:
+            _seed_pool_env(rt)
+            hf_service = _load_3c_module(rt)
+            rt.env.flags["enable_ipc_certification"] = 1
+            rt.env.insert_raw(
+                "Contract Commercial Profile",
+                {
+                    "name": "PROF-DRAFT",
+                    "boq_header": "BOQ-HF",
+                    "project": "PROJ-NM",
+                    "contract_reference": "CTR-DRAFT",
+                    "company": "NM Contracting",
+                    "customer": "NUCA Client",
+                    "currency": "EGP",
+                    "deduction_mode": "weighted",
+                    "deduction_calculation_mode": "Policy Assisted",
+                    "approval_state": "Draft",
+                },
+            )
+            rt.frappe.session.user = "mgr@test.local"
+            with self.assertRaisesRegex(
+                rt.frappe.ValidationError, "Only Active Contract Commercial Profiles"
+            ):
+                hf_service.create_held_fund_pools("PROF-DRAFT", cutover_name="CDC-ANY")
 
 
 if __name__ == "__main__":

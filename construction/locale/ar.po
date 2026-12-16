@@ -12936,10 +12936,6 @@ msgid "Attempt Assisted Activation"
 msgstr "محاولة التفعيل المساعد"
 
 #: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
-msgid "Bank / Cash Account (Optional)"
-msgstr "حساب البنك / النقدية (اختياري)"
-
-#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
 msgid "Cash Amount"
 msgstr "المبلغ النقدي"
 
@@ -13071,10 +13067,6 @@ msgstr "مبلغ الصرف غير صالح"
 msgid "Legacy Total (Optional)"
 msgstr "الإجمالي السابق (اختياري)"
 
-#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
-msgid "Offset Expense Account (Optional)"
-msgstr "حساب مصروف المقاصة (اختياري)"
-
 #: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
 msgid "Opening As-Of Date (Optional)"
 msgstr "تاريخ الرصيد الافتتاحي (اختياري)"
@@ -13178,10 +13170,6 @@ msgstr "موجب الصرف"
 #: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
 msgid "Releases"
 msgstr "الصرفيات"
-
-#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
-msgid "Retention Guarantee (Optional)"
-msgstr "خطاب ضمان الاستقطاع (اختياري)"
 
 #: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
 msgid "Rule Openings JSON (Optional)"
@@ -13314,3 +13302,7 @@ msgstr "خطاب ضمان الاستقطاع مطلوب"
 #: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
 msgid "Retention Guarantee is required for Cash Against Retention LG releases."
 msgstr "خطاب ضمان الاستقطاع مطلوب لصرفيات النقد مقابل خطاب ضمان استقطاع."
+
+#: construction/services/ipc_held_fund_service.py
+msgid "Only Active Contract Commercial Profiles can create held-fund pools."
+msgstr "لا يمكن إنشاء أوعية المبالغ المحتجزة إلا للملفات التجارية النشطة للعقد."

@@ -1234,6 +1234,11 @@ def create_held_fund_pools(
     _require_role(user, POOL_CREATOR_ROLES, "create held-fund pools")
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
     _enforce_ipc_project_access(user, profile.project, profile.boq_header)
+    if (profile.get("approval_state") or "") != "Active":
+        frappe.throw(
+            _("Only Active Contract Commercial Profiles can create held-fund pools."),
+            frappe.ValidationError,
+        )
     if not cutover_name or not frappe.db.exists(CUTOVER_DOCTYPE, cutover_name):
         frappe.throw(_("A Finance-verified deduction cutover is required."))
     cut = frappe.get_doc(CUTOVER_DOCTYPE, cutover_name)
@@ -1243,6 +1248,11 @@ def create_held_fund_pools(
         as_dict=False,
     )
     profile = frappe.get_doc("Contract Commercial Profile", profile_name, for_update=True)
+    if (profile.get("approval_state") or "") != "Active":
+        frappe.throw(
+            _("Only Active Contract Commercial Profiles can create held-fund pools."),
+            frappe.ValidationError,
+        )
     _current_sql(
         f"SELECT `name` FROM `tab{CUTOVER_DOCTYPE}` WHERE `name` = %s FOR UPDATE NOWAIT",
         cutover_name,
