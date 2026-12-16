@@ -516,3 +516,44 @@ test("Refresh from Approved Measurements appears only on saved standalone regula
 	assert.ok(h.alerts.at(-1).message.includes("100000.00 -> 125000.00"));
 	assert.ok(h.alerts.at(-1).message.includes("1 -> 2"));
 });
+
+test("PR 1 fail-closed gating hides actions when flag is off, lookup fails, or role mismatches server semantics", () => {
+	// Administrator without explicit activator role does NOT show Activate Profile
+	const hAdmin = createHarness({ user: "Administrator", roles: ["Administrator"] });
+	const frmAdmin = hAdmin.makeFrm("Contract Commercial Profile", {
+		name: "CCP-1",
+		approval_state: "Draft",
+	});
+	hAdmin.formHandlers["Contract Commercial Profile"].refresh(frmAdmin);
+	assert.equal(frmAdmin._buttons["Activate Profile"], undefined);
+
+	// Flag OFF & Lookup Error hide BOQ Header, List Views, and Refresh Draft IPC actions
+	for (const opts of [
+		{ enable_ipc_certification: false, roles: ["Contracts Manager", "QS Engineer"] },
+		{ flagError: true, roles: ["Contracts Manager", "QS Engineer"] },
+	]) {
+		const h = createHarness(opts);
+		const boqFrm = h.makeFrm("BOQ Header", { name: "BOQ-SA", status: "Locked" });
+		h.formHandlers["BOQ Header"].refresh(boqFrm);
+		assert.equal(boqFrm._buttons["Create Opening IPC-000"], undefined);
+		assert.equal(boqFrm._buttons["Prepare IPC Calculation"], undefined);
+
+		const calcLv = h.makeListview();
+		h.listviewSettings["IPC Calculation"].onload(calcLv);
+		assert.equal(calcLv._buttons["Create Opening IPC-000"], undefined);
+		assert.equal(calcLv._buttons["Prepare IPC Calculation"], undefined);
+
+		const certLv = h.makeListview();
+		h.listviewSettings["IPC Contract Certificate"].onload(certLv);
+		assert.equal(certLv._buttons["Create Contract Opening Certificate"], undefined);
+		assert.equal(certLv._buttons["Prepare Contract Certificate"], undefined);
+
+		const draftCalc = h.makeFrm("IPC Calculation", {
+			name: "IPC-001",
+			status: "Draft",
+			is_opening_baseline: 0,
+		});
+		h.formHandlers["IPC Calculation"].refresh(draftCalc);
+		assert.equal(draftCalc._buttons["Refresh from Approved Measurements"], undefined);
+	}
+});

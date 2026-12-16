@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-16T15:00:00Z",
-    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions",
+    "latest_review_utc": "2026-12-16T18:30:00Z",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions-v2",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -317,6 +317,19 @@
           "missing": 0
         },
         "note": "PR 1 IPC Desk UI entrypoints (feat/desk-ui-entrypoints): added 50 Arabic catalog entries for Activate Profile, Create Opening IPC-000, Prepare IPC Calculation, Create Contract Opening Certificate, Prepare Contract Certificate, and Refresh from Approved Measurements, plus 3 new JS files (contract_commercial_profile.js, ipc_calculation_list.js, ipc_contract_certificate_list.js). Builder offline re-measurement only; freshness_evidence.json not rewritten (site freshness collection pending). Prior frozen block preserved verbatim."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions-v2",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3579,
+          "files": 522,
+          "wrapped": 3215,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "PR 1 remediation (feat/desk-ui-entrypoints): added 4 Arabic catalog entries for server-side enable_ipc_certification, Draft-state activation, and refresh_draft_ipc preparer-role enforcement in construction/services/ipc_service.py. Builder offline re-measurement only; freshness_evidence.json not rewritten. Prior frozen block preserved verbatim."
       }
     ],
     "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L, M1M), 2026-12-11 (M1O-M1T), 2026-12-14 (M1U/M1V) and 2026-12-15 (M1W, M1X, M1Y); no owner/tester review has occurred yet. Additional builder re-measurement M1Z recorded 2026-12-15; owner/tester review remains PENDING."
@@ -1561,11 +1574,11 @@
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions-v2",
     "gate": {
-      "catalog": 3575,
+      "catalog": 3579,
       "files": 522,
-      "wrapped": 3211,
+      "wrapped": 3215,
       "json_labels": 89,
       "missing": 0
     },
@@ -1591,10 +1604,10 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "bdd3527d228dc496f24894ebd5c474c77a0b352d6fe5e64a4a2729acdcd4db82",
+      "construction/locale/ar.po": "15373a309870cb10173c309d62101a29c8f25512b7e35513c820bf856b699801",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
       "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
-      "construction/data/localization/localization_manifest.json": "25d249d7692e679327755ec178c09f3c5ca6b739cf0b717ee8b5499293a345ae",
+      "construction/data/localization/localization_manifest.json": "d19cef6b56cdd5b5e97eaed25eac66d8f861a862e999af9bbbe04f368f8cd740",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
       "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
       "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",

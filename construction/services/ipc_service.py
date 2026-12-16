@@ -4523,6 +4523,13 @@ def _rollup_approved_ipc_to_boq(ipc_doc, *, skip_contract_financial_policies: bo
 def activate_commercial_profile(profile_name: str, *, finance_review: bool = False):
     """Activate a Draft Contract Commercial Profile after SoD & completeness checks."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile."
+            ),
+            frappe.ValidationError,
+        )
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
     _enforce_ipc_project_access(user, profile.project, profile.boq_header)
 
@@ -4537,6 +4544,11 @@ def activate_commercial_profile(profile_name: str, *, finance_review: bool = Fal
         frappe.throw(
             _("Segregation of Duties violation: profile drafter cannot activate the profile."),
             frappe.PermissionError,
+        )
+    if (profile.get("approval_state") or "") != "Draft":
+        frappe.throw(
+            _("Only Draft Contract Commercial Profiles can be activated."),
+            frappe.ValidationError,
         )
     if not (profile.customer or "").strip():
         frappe.throw(_("Customer is required before activating Contract Commercial Profile."))
@@ -5948,6 +5960,15 @@ def refresh_draft_ipc(
 ):
     """Refresh a Draft regular IPC from live caller-session handoff."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _("Enable IPC Certification in Construction Settings before refreshing IPCs."),
+            frappe.ValidationError,
+        )
+    if user != "Administrator" and not _has_explicit_role(
+        user, IPC_PREPARER_ROLES | frozenset({"System Manager"})
+    ):
+        frappe.throw(_("Not permitted to refresh IPC Calculation."), frappe.PermissionError)
     doc = frappe.get_doc("IPC Calculation", ipc_name)
     _enforce_standalone_ipc_not_contract_bound(doc, "refresh_draft_ipc")
     _enforce_ipc_project_access(user, doc.project, doc.boq_header)

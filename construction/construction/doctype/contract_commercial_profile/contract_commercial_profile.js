@@ -10,7 +10,6 @@
 	typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : this,
 	function (root) {
 		const ACTIVATOR_ROLES = [
-			"Administrator",
 			"System Manager",
 			"Contracts Manager",
 			"Accounts Manager",

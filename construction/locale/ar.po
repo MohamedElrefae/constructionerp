@@ -12726,3 +12726,19 @@ msgstr "يجب أن يكون الحقل {0} بصيغة JSON صالحة."
 
 msgid "{0}: {1}"
 msgstr "تم تنفيذ {0}: {1}"
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل تفعيل الملف التجاري للعقد."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before refreshing IPCs."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل تحديث المستخلصات."
+
+#: construction/services/ipc_service.py
+msgid "Not permitted to refresh IPC Calculation."
+msgstr "غير مصرح بتحديث حساب المستخلص."
+
+#: construction/services/ipc_service.py
+msgid "Only Draft Contract Commercial Profiles can be activated."
+msgstr "لا يمكن تفعيل إلا الملفات التجارية للعقد التي في حالة مسودة."
