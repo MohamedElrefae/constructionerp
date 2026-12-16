@@ -793,7 +793,7 @@
 							return {
 								filters: {
 									commercial_profile: frm.doc.name,
-									status: ["in", ["Finance Verified", "Applied"]],
+									status: "Applied",
 								},
 							};
 						},

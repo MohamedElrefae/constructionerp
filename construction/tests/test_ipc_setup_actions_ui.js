@@ -456,6 +456,7 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 	const listDlg = hList.dialogs.at(-1);
 	const cutoverField = listDlg.cfg.fields.find((fld) => fld.fieldname === "cutover_name");
 	assert.deepEqual(cutoverField.get_query().filters.commercial_profile, "CCP-2");
+	assert.equal(cutoverField.get_query().filters.status, "Applied");
 
 	listDlg.cfg.primary_action({
 		profile_name: "CCP-2",
@@ -516,6 +517,13 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		project: "PROJ-1",
 	});
 
+	// Onchange syncs cash_amount / offset_amount automatically for default Cash Release
+	relDlg.set_value("settlement_path", "Cash Release");
+	relDlg.set_value("release_amount", 7500);
+	relDlg.cfg.fields.find((fld) => fld.fieldname === "release_amount").onchange();
+	assert.equal(relDlg.get_value("cash_amount"), 7500);
+	assert.equal(relDlg.get_value("offset_amount"), 0);
+
 	const callsBeforeZero = hPool.calls.length;
 	relDlg.cfg.primary_action({
 		release_reference: "REL-01",
@@ -533,6 +541,113 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 	assert.equal(hPool.calls.length, callsBeforeZero);
 	assert.equal(hPool.msgs.at(-1).title, "Invalid Release Amount");
 
+	// Default Cash Release without bank_account is refused; with bank_account & omitted cash/offset defaults cleanly
+	const callsBeforeMissingBank = hPool.calls.length;
+	relDlg.cfg.primary_action({
+		release_reference: "REL-CASH-1",
+		idempotency_key: "IDEM-CASH-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		settlement_path: "Cash Release",
+		release_amount: 5000,
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+	});
+	assert.equal(hPool.calls.length, callsBeforeMissingBank);
+	assert.equal(hPool.msgs.at(-1).title, "Bank Account Required");
+
+	relDlg.cfg.primary_action({
+		release_reference: "REL-CASH-1",
+		idempotency_key: "IDEM-CASH-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		tranche_number: 1,
+		settlement_path: "Cash Release",
+		release_amount: 5000,
+		bank_account: "Bank - TC",
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+	});
+	assert.deepEqual(Object.assign({}, hPool.calls.at(-1).args), {
+		pool: "CHFP-00001",
+		release_reference: "REL-CASH-1",
+		idempotency_key: "IDEM-CASH-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		tranche_number: 1,
+		settlement_path: "Cash Release",
+		release_amount: "5000",
+		cash_amount: "5000",
+		offset_amount: "0",
+		bank_account: "Bank - TC",
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+		notes: "",
+	});
+
+	// Defect Offset requires offset_expense_account & valid split; supports default offset_amount=release_amount
+	const callsBeforeOffsetAcc = hPool.calls.length;
+	relDlg.cfg.primary_action({
+		release_reference: "REL-OFF-1",
+		idempotency_key: "IDEM-OFF-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		settlement_path: "Defect Offset",
+		release_amount: 3000,
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+	});
+	assert.equal(hPool.calls.length, callsBeforeOffsetAcc);
+	assert.equal(hPool.msgs.at(-1).title, "Offset Expense Account Required");
+
+	relDlg.cfg.primary_action({
+		release_reference: "REL-OFF-1",
+		idempotency_key: "IDEM-OFF-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		tranche_number: 2,
+		settlement_path: "Defect Offset",
+		release_amount: 3000,
+		offset_expense_account: "Defect Expense - TC",
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+	});
+	assert.deepEqual(Object.assign({}, hPool.calls.at(-1).args), {
+		pool: "CHFP-00001",
+		release_reference: "REL-OFF-1",
+		idempotency_key: "IDEM-OFF-1",
+		release_trigger: "Initial Handover",
+		tranche_reference: "TR-1",
+		tranche_number: 2,
+		settlement_path: "Defect Offset",
+		release_amount: "3000",
+		cash_amount: "0",
+		offset_amount: "3000",
+		offset_expense_account: "Defect Expense - TC",
+		eligibility_date: "2026-12-16",
+		eligibility_reference: "ELIG-01",
+		posting_date: "2026-12-16",
+		evidence_reference: "EV-01",
+		evidence_date: "2026-12-16",
+		notes: "",
+	});
+
+	// Cash Against Retention LG requires bank_account and retention_guarantee
 	relDlg.cfg.primary_action({
 		release_reference: "REL-01",
 		idempotency_key: "IDEM-01",
@@ -543,6 +658,7 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		release_amount: 5000,
 		cash_amount: 5000,
 		offset_amount: 0,
+		bank_account: "Bank - TC",
 		eligibility_date: "2026-12-16",
 		eligibility_reference: "ELIG-01",
 		posting_date: "2026-12-16",
@@ -563,6 +679,7 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		release_amount: "5000",
 		cash_amount: "5000",
 		offset_amount: "0",
+		bank_account: "Bank - TC",
 		eligibility_date: "2026-12-16",
 		eligibility_reference: "ELIG-01",
 		posting_date: "2026-12-16",
@@ -576,4 +693,54 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		"Contract Held-Fund Release",
 		"CHFR-00009",
 	]);
+});
+
+test("PR 3 fail-closed gating hides setup actions when flag is off or lookup errors, and restricts pools to Applied cutovers", () => {
+	// Profile form Create Held-Fund Pools filters cutover_name to status: "Applied"
+	const hPools = createHarness({
+		roles: ["Accounts Manager"],
+		responses: { "construction.api.held_fund_api.create_held_fund_pools": [{ name: "CHFP-00010" }] },
+	});
+	const frmPools = hPools.makeFrm("Contract Commercial Profile", {
+		name: "CCP-2",
+		approval_state: "Active",
+		deduction_calculation_mode: "Policy Assisted",
+		deduction_activation_cutover: "CDC-2",
+	});
+	hPools.formHandlers["Contract Commercial Profile"].refresh(frmPools);
+	frmPools._buttons["Create Held-Fund Pools"].fn();
+	const profCutField = hPools.dialogs
+		.at(-1)
+		.cfg.fields.find((fld) => fld.fieldname === "cutover_name");
+	assert.equal(profCutField.get_query().filters.status, "Applied");
+
+	for (const flagOpts of [
+		{ enableIpc: false, roles: ["Accounts Manager", "Contracts Manager"] },
+		{ flagError: true, roles: ["Accounts Manager", "Contracts Manager"] },
+	]) {
+		const h = createHarness(flagOpts);
+		const profFrm = h.makeFrm("Contract Commercial Profile", {
+			name: "CCP-OFF",
+			approval_state: "Active",
+			deduction_calculation_mode: "Policy Assisted",
+			deduction_activation_cutover: "CDC-2",
+		});
+		h.formHandlers["Contract Commercial Profile"].refresh(profFrm);
+		assert.equal(profFrm._buttons["Clone Deduction Template"], undefined);
+		assert.equal(profFrm._buttons["Record Deduction Cutover"], undefined);
+		assert.equal(profFrm._buttons["Attempt Assisted Activation"], undefined);
+		assert.equal(profFrm._buttons["Recover to Manual Mode"], undefined);
+		assert.equal(profFrm._buttons["Create Held-Fund Pools"], undefined);
+
+		const lv = h.makeListview();
+		h.listviewSettings["Contract Held-Fund Pool"].onload(lv);
+		assert.equal(lv._buttons["Create Held-Fund Pools"], undefined);
+
+		const poolFrm = h.makeFrm("Contract Held-Fund Pool", {
+			name: "CHFP-00001",
+			status: "Active",
+		});
+		h.formHandlers["Contract Held-Fund Pool"].refresh(poolFrm);
+		assert.equal(poolFrm._buttons["Create Held-Fund Release"], undefined);
+	}
 });

@@ -58,14 +58,14 @@
   - `Contract Commercial Profile` form (Active, assisted, `deduction_activation_cutover` set) → `Held Funds → Create Held-Fund Pools`.
 - **Whitelisted API:** `POST construction.api.held_fund_api.create_held_fund_pools`
   - Arguments: `profile_name`, `cutover_name`, optional `opening_as_of_date`, optional `openings` (JSON list).
-- **Preconditions:** `Active` profile with parity-passed assisted schedule, `Applied` cutover, contract currency equals company currency, `opening_as_of_date == cutover.cutover_date`.
+- **Preconditions:** `enable_ipc_certification == 1` (enforced server & UI), `Active` profile with parity-passed assisted schedule, `Applied` cutover (dialog filters `status: "Applied"`), contract currency equals company currency, `opening_as_of_date == cutover.cutover_date`.
 - **Verification:** Open each created `Contract Held-Fund Pool`, run `Finance Verify Opening` (`verify_held_fund_pool`), and confirm `status == "Active"` before creating releases.
 
 ## 7. Create Held-Fund Release
 - **Purpose:** Prepare a `Draft` `Contract Held-Fund Release` tranche (Cash Release, Defect Offset, or Cash Against Retention LG) against an `Active` pool using an explicit idempotency key.
-- **Authorized Roles:** `QS Engineer`, `Project Manager`, `Contracts Manager`, `Construction Owner`, `Accountant`, or `Accounts Manager`.
+- **Authorized Roles:** `QS Engineer`, `Project Manager`, `Contracts Manager`, `Construction Owner`, `Accountant`, or `Accounts Manager` (server enforces project & BOQ Header Scope Context access).
 - **Desk Entry Point:** `Contract Held-Fund Pool` form (`Active`) → `Releases → Create Held-Fund Release`.
 - **Whitelisted API:** `POST construction.api.held_fund_api.create_held_fund_release`
-  - Arguments: `pool`, `release_reference`, `idempotency_key`, `release_trigger`, `tranche_reference`, `tranche_number`, `settlement_path`, `release_amount`, `cash_amount`, `offset_amount`, `eligibility_date`, `eligibility_reference`, `posting_date`, `evidence_reference`, `evidence_date`, plus optional `bank_account`, `offset_expense_account`, `retention_guarantee`, `supporting_evidence`, `notes`.
-- **Preconditions:** Pool is `Active`, positive `release_amount`, unique `idempotency_key`.
+  - Arguments: `pool`, `release_reference`, `idempotency_key`, `release_trigger`, `tranche_reference`, `tranche_number`, `settlement_path`, `release_amount`, `cash_amount`, `offset_amount`, `eligibility_date`, `eligibility_reference`, `posting_date`, `evidence_reference`, `evidence_date`, conditional required accounts/guarantee (`bank_account` for Cash Release / Cash Against Retention LG / positive cash split, `offset_expense_account` for Defect Offset, `retention_guarantee` for Cash Against Retention LG), plus optional `supporting_evidence`, `notes`.
+- **Preconditions:** `enable_ipc_certification == 1` (enforced server & UI), pool is `Active`, positive `release_amount`, valid cash/offset split, unique `idempotency_key`.
 - **Verification:** Created `Contract Held-Fund Release` opens in `Draft` ready for Finance verification (`Finance Verify`), separate Commercial approval (`Commercial Approve & Reserve`), settlement (`Post Settlement`), and (where `Cash Against Retention LG` applies) PR #15 cover retirement (`Retire Settled LG Cover`).

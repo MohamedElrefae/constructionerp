@@ -113,7 +113,7 @@
 						reqd: 1,
 						get_query: function () {
 							const filters = {
-								status: ["in", ["Finance Verified", "Applied"]],
+								status: "Applied",
 							};
 							if (dialog && typeof dialog.get_value === "function") {
 								const profileName = String(

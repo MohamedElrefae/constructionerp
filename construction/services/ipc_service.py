@@ -3695,6 +3695,13 @@ def _verify_openings_against_source(profile, cut, rows):
 def clone_deduction_template(profile_name: str, template_name: str):
     """Clone a validated template rule set into a Draft/manual profile schedule."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before cloning a deduction template."
+            ),
+            frappe.ValidationError,
+        )
     frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
     template = frappe.get_doc("Contract Deduction Template", template_name)
@@ -3767,6 +3774,13 @@ def record_deduction_cutover(
 ):
     """Create a Draft Finance cutover from the locked legacy summary or explicit manual split."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before recording a deduction cutover."
+            ),
+            frappe.ValidationError,
+        )
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
     _enforce_ipc_project_access(user, profile.project, profile.boq_header)
     if not _has_explicit_role(
@@ -3847,6 +3861,13 @@ def record_deduction_cutover(
 def verify_deduction_cutover(cutover_name: str, *, reference_shadow: list[dict] | None = None):
     """Finance verifies the per-rule opening split and freezes its signed hash."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before verifying a deduction cutover."
+            ),
+            frappe.ValidationError,
+        )
     # Lock in one order everywhere: profile first, then cutover.  This serializes verification
     # against activation and schedule edits for the same profile/contract.
     probe = frappe.get_doc("Contract Deduction Cutover", cutover_name)
@@ -3945,6 +3966,13 @@ def attempt_assisted_deduction_activation(
 ):
     """Enforce two-period parity, then activate; recover to manual on failure."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before activating an assisted deduction schedule."
+            ),
+            frappe.ValidationError,
+        )
     # Serialize activation against verification and schedule edits for the same profile.
     frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
@@ -4390,6 +4418,13 @@ def record_deduction_exception(
 def recover_to_manual_mode(profile_name: str, *, reason: str):
     """Return a profile to Manual Verified Summary while preserving approved history."""
     user = _enforce_authenticated_active_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _(
+                "Enable IPC Certification in Construction Settings before recovering a deduction schedule."
+            ),
+            frappe.ValidationError,
+        )
     if not (reason or "").strip():
         frappe.throw(_("A recovery reason is required."))
     frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)

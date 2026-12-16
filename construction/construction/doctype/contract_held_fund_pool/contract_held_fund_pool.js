@@ -108,7 +108,30 @@
 				return;
 			}
 			const today = getTodayDate();
-			const dialog = new f.ui.Dialog({
+			let dialog = null;
+			const syncReleaseAmounts = function (dlg) {
+				if (!dlg || typeof dlg.get_value !== "function" || typeof dlg.set_value !== "function") {
+					return;
+				}
+				const pathVal = String(dlg.get_value("settlement_path") || "Cash Release");
+				const releaseNum = Number(dlg.get_value("release_amount") || 0);
+				if (!Number.isFinite(releaseNum) || releaseNum <= 0) {
+					return;
+				}
+				if (pathVal === "Defect Offset") {
+					const curCash = Number(dlg.get_value("cash_amount") || 0);
+					const curOffset = Number(dlg.get_value("offset_amount") || 0);
+					if (curCash === 0 && curOffset === 0) {
+						dlg.set_value("offset_amount", releaseNum);
+						dlg.set_value("cash_amount", 0);
+					}
+				} else {
+					dlg.set_value("cash_amount", releaseNum);
+					dlg.set_value("offset_amount", 0);
+				}
+			};
+
+			dialog = new f.ui.Dialog({
 				title: __("Create Held-Fund Release — {0}", [frm.doc.name]),
 				fields: [
 					{
@@ -154,24 +177,33 @@
 						options: "Cash Release\nDefect Offset\nCash Against Retention LG",
 						default: "Cash Release",
 						reqd: 1,
+						onchange: function () {
+							syncReleaseAmounts(dialog);
+						},
 					},
 					{
 						fieldname: "release_amount",
 						fieldtype: "Currency",
 						label: __("Release Amount"),
 						reqd: 1,
+						onchange: function () {
+							syncReleaseAmounts(dialog);
+						},
 					},
 					{
 						fieldname: "cash_amount",
 						fieldtype: "Currency",
 						label: __("Cash Amount"),
 						default: 0,
+						read_only_depends_on: "eval:doc.settlement_path !== 'Defect Offset'",
 					},
 					{
 						fieldname: "offset_amount",
 						fieldtype: "Currency",
 						label: __("Documented Offset Amount"),
 						default: 0,
+						depends_on: "eval:doc.settlement_path === 'Defect Offset'",
+						mandatory_depends_on: "eval:doc.settlement_path === 'Defect Offset'",
 					},
 					{
 						fieldname: "eligibility_date",
@@ -210,19 +242,28 @@
 						fieldname: "bank_account",
 						fieldtype: "Link",
 						options: "Account",
-						label: __("Bank / Cash Account (Optional)"),
+						label: __("Bank / Cash Account"),
+						depends_on:
+							"eval:doc.settlement_path !== 'Defect Offset' || Number(doc.cash_amount || 0) > 0",
+						mandatory_depends_on:
+							"eval:doc.settlement_path !== 'Defect Offset' || Number(doc.cash_amount || 0) > 0",
 					},
 					{
 						fieldname: "offset_expense_account",
 						fieldtype: "Link",
 						options: "Account",
-						label: __("Offset Expense Account (Optional)"),
+						label: __("Offset Expense Account"),
+						depends_on: "eval:doc.settlement_path === 'Defect Offset'",
+						mandatory_depends_on: "eval:doc.settlement_path === 'Defect Offset'",
 					},
 					{
 						fieldname: "retention_guarantee",
 						fieldtype: "Link",
 						options: "Contract Bank Guarantee",
-						label: __("Retention Guarantee (Optional)"),
+						label: __("Retention Guarantee"),
+						depends_on: "eval:doc.settlement_path === 'Cash Against Retention LG'",
+						mandatory_depends_on:
+							"eval:doc.settlement_path === 'Cash Against Retention LG'",
 						get_query: function () {
 							return {
 								filters: {
@@ -255,6 +296,7 @@
 					const eligibilityDate = String(opts.eligibility_date || "").trim();
 					const postingDate = String(opts.posting_date || "").trim();
 					const evidenceDate = String(opts.evidence_date || "").trim();
+					const settlementPath = String(opts.settlement_path || "Cash Release");
 					const releaseAmountNum = Number(opts.release_amount || 0);
 
 					if (
@@ -290,18 +332,118 @@
 						return;
 					}
 
-					const cashRaw =
+					const hasCashInput =
 						opts.cash_amount !== undefined &&
 						opts.cash_amount !== null &&
-						String(opts.cash_amount).trim() !== ""
-							? String(opts.cash_amount).trim()
-							: "0";
-					const offsetRaw =
+						String(opts.cash_amount).trim() !== "";
+					const hasOffsetInput =
 						opts.offset_amount !== undefined &&
 						opts.offset_amount !== null &&
-						String(opts.offset_amount).trim() !== ""
-							? String(opts.offset_amount).trim()
-							: "0";
+						String(opts.offset_amount).trim() !== "";
+					let cashNum = hasCashInput ? Number(opts.cash_amount) : 0;
+					let offsetNum = hasOffsetInput ? Number(opts.offset_amount) : 0;
+					if (!Number.isFinite(cashNum) || !Number.isFinite(offsetNum)) {
+						if (typeof f.msgprint === "function") {
+							f.msgprint({
+								title: __("Invalid Split Amounts"),
+								message: __("Cash Amount and Documented Offset Amount must be numeric."),
+								indicator: "orange",
+							});
+						}
+						return;
+					}
+
+					const bankAccount = String(opts.bank_account || "").trim();
+					const offsetAccount = String(opts.offset_expense_account || "").trim();
+					const retentionLg = String(opts.retention_guarantee || "").trim();
+
+					if (settlementPath === "Defect Offset") {
+						if (cashNum === 0 && offsetNum === 0) {
+							offsetNum = releaseAmountNum;
+							cashNum = 0;
+						}
+						if (
+							offsetNum <= 0 ||
+							cashNum < 0 ||
+							Math.abs(cashNum + offsetNum - releaseAmountNum) > 0.005
+						) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Invalid Split Amounts"),
+									message: __(
+										"Cash Amount plus Documented Offset Amount must equal Release Amount, with a positive offset."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+						if (!offsetAccount) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Offset Expense Account Required"),
+									message: __(
+										"Offset Expense Account is required for Defect Offset releases."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+						if (cashNum > 0 && !bankAccount) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Bank Account Required"),
+									message: __(
+										"Bank / Cash Account is required when Cash Amount is positive."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+					} else {
+						if (cashNum === 0 && offsetNum === 0) {
+							cashNum = releaseAmountNum;
+							offsetNum = 0;
+						}
+						if (offsetNum !== 0 || Math.abs(cashNum - releaseAmountNum) > 0.005) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Invalid Split Amounts"),
+									message: __(
+										"Cash Amount must equal Release Amount with zero offset for this settlement path."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+						if (!bankAccount) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Bank Account Required"),
+									message: __(
+										"Bank / Cash Account is required when Cash Amount is positive."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+						if (settlementPath === "Cash Against Retention LG" && !retentionLg) {
+							if (typeof f.msgprint === "function") {
+								f.msgprint({
+									title: __("Retention Guarantee Required"),
+									message: __(
+										"Retention Guarantee is required for Cash Against Retention LG releases."
+									),
+									indicator: "orange",
+								});
+							}
+							return;
+						}
+					}
 
 					const executeCreate = function () {
 						const args = {
@@ -311,10 +453,10 @@
 							release_trigger: String(opts.release_trigger || "Initial Handover"),
 							tranche_reference: trancheRef,
 							tranche_number: Number(opts.tranche_number || 0),
-							settlement_path: String(opts.settlement_path || "Cash Release"),
+							settlement_path: settlementPath,
 							release_amount: String(opts.release_amount).trim(),
-							cash_amount: cashRaw,
-							offset_amount: offsetRaw,
+							cash_amount: String(cashNum),
+							offset_amount: String(offsetNum),
 							eligibility_date: eligibilityDate,
 							eligibility_reference: eligibilityRef,
 							posting_date: postingDate,
@@ -322,16 +464,13 @@
 							evidence_date: evidenceDate,
 							notes: String(opts.notes || "").trim(),
 						};
-						const bankAccount = String(opts.bank_account || "").trim();
-						if (bankAccount) {
+						if (bankAccount && (settlementPath !== "Defect Offset" || cashNum > 0)) {
 							args.bank_account = bankAccount;
 						}
-						const offsetAccount = String(opts.offset_expense_account || "").trim();
-						if (offsetAccount) {
+						if (offsetAccount && settlementPath === "Defect Offset") {
 							args.offset_expense_account = offsetAccount;
 						}
-						const retentionLg = String(opts.retention_guarantee || "").trim();
-						if (retentionLg) {
+						if (retentionLg && settlementPath === "Cash Against Retention LG") {
 							args.retention_guarantee = retentionLg;
 						}
 						const attachment = String(opts.supporting_evidence || "").trim();

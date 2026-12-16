@@ -35,6 +35,7 @@ from frappe import _
 from frappe.utils import cint, getdate, now_datetime, nowdate
 
 from construction.services import ipc_held_funds as hf
+from construction.services.feature_flags import is_enabled
 from construction.services.ipc_engine import ZERO, compute_canonical_sha256, dec_str, to_decimal
 from construction.services.ipc_service import (
     COMMERCIAL_APPROVER_ROLES,
@@ -1225,6 +1226,11 @@ def create_held_fund_pools(
     the cutover and are displayed separately, never added to the booked balance.
     """
     user = _current_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _("Enable IPC Certification in Construction Settings before creating held-fund pools."),
+            frappe.ValidationError,
+        )
     _require_role(user, POOL_CREATOR_ROLES, "create held-fund pools")
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
     _enforce_ipc_project_access(user, profile.project, profile.boq_header)
@@ -1817,6 +1823,13 @@ def validate_release_document(release, *, is_new: bool, for_finance: bool = Fals
     user = _current_user()
     if is_new:
         _require_role(user, PREPARER_ROLES, "prepare a held-fund release")
+        if not is_enabled("enable_ipc_certification"):
+            frappe.throw(
+                _(
+                    "Enable IPC Certification in Construction Settings before creating held-fund releases."
+                ),
+                frappe.ValidationError,
+            )
         _normalize_release_money(release)
         release.status = hf.STATUS_DRAFT
         release.docstatus = 0
@@ -1858,6 +1871,7 @@ def validate_release_document(release, *, is_new: bool, for_finance: bool = Fals
                     _("Release status changes require the governed workflow."), frappe.PermissionError
                 )
     _hydrate_release_from_pool(release)
+    _enforce_ipc_project_access(user, release.project, release.boq_header)
     _validate_identity_and_evidence(release, require_evidence=for_finance)
     fingerprint = hf.release_operation_fingerprint(
         pool_key=release.pool_key,
@@ -1881,6 +1895,11 @@ def validate_release_document(release, *, is_new: bool, for_finance: bool = Fals
 def create_held_fund_release(**payload):
     """Create a Draft release through the API; Desk form drafts use the same controller rules."""
     user = _current_user()
+    if not is_enabled("enable_ipc_certification"):
+        frappe.throw(
+            _("Enable IPC Certification in Construction Settings before creating held-fund releases."),
+            frappe.ValidationError,
+        )
     data = dict(payload or {})
     doc = frappe.get_doc({"doctype": RELEASE_DOCTYPE, **data})
     validate_release_document(doc, is_new=True)
