@@ -12742,3 +12742,175 @@ msgstr "غير مصرح بتحديث حساب المستخلص."
 #: construction/services/ipc_service.py
 msgid "Only Draft Contract Commercial Profiles can be activated."
 msgstr "لا يمكن تفعيل إلا الملفات التجارية للعقد التي في حالة مسودة."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Approved {0} (System {1}, Owner {2}). Applied as a settlement deduction and excluded from the taxable invoice base."
+msgstr "المعتمد {0} (النظام {1}، المالك {2}). يُطبَّق كخصم تسوية ويُستبعد من الوعاء الخاضع للضريبة في الفاتورة."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Approved {0} (System {1}, Owner {2}). Enters the Sales Invoice taxable base (expected invoice net before VAT)."
+msgstr "المعتمد {0} (النظام {1}، المالك {2}). يدخل ضمن الوعاء الخاضع للضريبة في فاتورة المبيعات (صافي الفاتورة المتوقع قبل ضريبة القيمة المضافة)."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Approved {0} (System {1}, Owner {2}). No impact on the taxable invoice base or settlement deductions."
+msgstr "المعتمد {0} (النظام {1}، المالك {2}). لا تأثير على الوعاء الخاضع للضريبة أو خصومات التسوية."
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Bank LG Reduction / Return Advice Ref"
+msgstr "مرجع إشعار البنك بتخفيض أو رد خطاب الضمان"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Commercial Approver (Optional)"
+msgstr "المعتمد التجاري (اختياري)"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Employer Completion / DLP Reference"
+msgstr "مرجع شهادة الاستلام أو انتهاء فترة الضمان"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Held-Fund Release"
+msgstr "صرف المبالغ المحتجزة"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Missing Required Fields"
+msgstr "حقول مطلوبة مفقودة"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Negative Commercial Adjustment — Settlement Deduction"
+msgstr "تعديل تجاري سالب — خصم تسوية"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "No Releases Selected"
+msgstr "لم يتم اختيار أي صرفيات"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External AR Balance"
+msgstr "رصيد العملاء الافتتاحي الخارجي"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External Collected Total"
+msgstr "إجمالي المحصّل الافتتاحي الخارجي"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External Invoiced Total"
+msgstr "إجمالي المفوتر الافتتاحي الخارجي"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External Reconciliation (IPC-000)"
+msgstr "مطابقة الأرصدة الافتتاحية الخارجية (IPC-000)"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External Reconciliation Evidence"
+msgstr "مستند إثبات المطابقة الافتتاحية الخارجية"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening External Reconciliation Ref"
+msgstr "مرجع المطابقة الافتتاحية الخارجية"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening external reconciliation is locked with IPC-000."
+msgstr "تم إقفال المطابقة الافتتاحية الخارجية مع المستخلص الافتتاحي IPC-000."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Opening external reconciliation reference is required before locking IPC-000. Save and reload after editing opening fields."
+msgstr "مرجع المطابقة الافتتاحية الخارجية مطلوب قبل إقفال IPC-000. احفظ وأعد التحميل بعد تعديل الحقول الافتتاحية."
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Please enter the employer completion reference, bank advice reference, supporting evidence reference, and retirement date."
+msgstr "يرجى إدخال مرجع الاستلام أو الضمان، ومرجع إشعار البنك، ومرجع المستند المؤيد، وتاريخ الإقفال."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Please save and reload IPC-000 before Finance verification or locking so server-derived opening balances are up to date."
+msgstr "يرجى حفظ وإعادة تحميل IPC-000 قبل التحقق المالي أو الإقفال لتحديث الأرصدة الافتتاحية المحسوبة على الخادم."
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Please save or discard unsaved form changes before retiring settled retention LG cover."
+msgstr "يرجى حفظ التعديلات غير المحفوظة أو تجاهلها قبل إنهاء تغطية خطاب ضمان الاستقطاع المسوّى."
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Please select at least one settled held-fund release backed by this guarantee."
+msgstr "يرجى اختيار صرف واحد مسوّى على الأقل من المبالغ المحتجزة المغطاة بهذا الخطاب."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Positive Commercial Adjustment — Taxable Invoice Base"
+msgstr "تعديل تجاري موجب — ضمن الوعاء الضريبي للفاتورة"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Reason / Notes"
+msgstr "السبب / الملاحظات"
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Reserved LG Cover"
+msgstr "غطاء خطاب الضمان المحجوز"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Reserved cover ({0}) on guarantee {1} does not establish eligibility on its own. Select settled held-fund releases backed by this guarantee; Segregation of Duties is enforced by the server."
+msgstr "الغطاء المحجوز ({0}) على الخطاب {1} لا يكفي وحده لإثبات الاستحقاق. اختر صرفيات المبالغ المحتجزة المسوّاة المغطاة بهذا الخطاب؛ ويُطبَّق فصل الصلاحيات من الخادم."
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Retention Guarantee"
+msgstr "خطاب ضمان الاستقطاع"
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Retention LG"
+msgstr "ضمان الاستقطاع"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retire LG Cover"
+msgstr "إنهاء غطاء خطاب الضمان"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retire Settled LG Cover"
+msgstr "إنهاء غطاء ضمان الاستقطاع المسوّى"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retire Settled Retention LG Cover"
+msgstr "إنهاء غطاء خطاب ضمان الاستقطاع المسوّى"
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Retire reserved retention LG cover on guarantee {0} for release {1}?"
+msgstr "هل تريد إنهاء غطاء ضمان الاستقطاع المحجوز على الخطاب {0} للصرف {1}؟"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retire reserved retention LG cover on guarantee {0} for {1} selected release(s)?"
+msgstr "هل تريد إنهاء غطاء ضمان الاستقطاع المحجوز على الخطاب {0} لعدد {1} من الصرفيات المختارة؟"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retired retention LG cover {0} across {1} release(s); remaining reserved cover: {2}"
+msgstr "تم إنهاء غطاء ضمان الاستقطاع بمبلغ {0} عبر {1} صرف(يات)؛ الغطاء المحجوز المتبقي: {2}"
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Retired retention LG cover {0}; remaining reserved cover: {1}"
+msgstr "تم إنهاء غطاء ضمان الاستقطاع بمبلغ {0}؛ الغطاء المحجوز المتبقي: {1}"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retirement Date"
+msgstr "تاريخ الإنهاء"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Retiring settled retention LG cover..."
+msgstr "جارٍ إنهاء غطاء خطاب ضمان الاستقطاع المسوّى..."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Save and reload IPC-000 after editing opening external totals so the server derives the AR balance before verification or locking."
+msgstr "احفظ وأعد تحميل IPC-000 بعد تعديل الإجماليات الافتتاحية الخارجية ليحسب الخادم رصيد العملاء قبل التحقق أو الإقفال."
+
+#: construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js
+msgid "Segregation of Duties: Finance/Treasury approver must differ from the release preparer and any named commercial approver."
+msgstr "فصل الصلاحيات: يجب أن يختلف المعتمد المالي أو الخزينة عن مُعدّ الصرف وعن أي معتمد تجاري محدد."
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Settled Held-Fund Releases"
+msgstr "صرفيات المبالغ المحتجزة المسوّاة"
+
+#: construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js
+msgid "Supporting Evidence Reference"
+msgstr "مرجع المستند المؤيد"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Zero Commercial Adjustment — Neutral"
+msgstr "تعديل تجاري صفري — محايد"
+
+#: construction/services/ipc_bank_guarantee_service.py
+msgid "Enable IPC Certification in Construction Settings before retiring settled retention LG cover."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل إنهاء تغطية خطاب ضمان الاستقطاع المسوّى."
