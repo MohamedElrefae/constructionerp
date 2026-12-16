@@ -102,9 +102,7 @@
 					method: "construction.api.ipc_api.refresh_draft_ipc",
 					type: "POST",
 					freeze: true,
-					freeze_message: __(
-						"Refreshing draft IPC from approved measurements..."
-					),
+					freeze_message: __("Refreshing draft IPC from approved measurements..."),
 					args: { ipc_name: frm.doc.name },
 					callback: function (r) {
 						if (!r || !r.message) {
@@ -190,7 +188,8 @@
 					if (
 						root &&
 						root.ConstructionIPCWorkbench &&
-						typeof root.ConstructionIPCWorkbench.configureCertificateForm === "function"
+						typeof root.ConstructionIPCWorkbench.configureCertificateForm ===
+							"function"
 					) {
 						root.ConstructionIPCWorkbench.configureCertificateForm(frm);
 					}

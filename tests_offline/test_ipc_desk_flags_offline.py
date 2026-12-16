@@ -11,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _load_ipc_api_with_stubs(flags: dict[str, bool], *, active_user: str = "qs@example.test", allow: bool = True):
+def _load_ipc_api_with_stubs(
+    flags: dict[str, bool], *, active_user: str = "qs@example.test", allow: bool = True
+):
     saved_modules: dict[str, types.ModuleType | None] = {}
     stub_names = (
         "frappe",
@@ -65,7 +67,9 @@ def _load_ipc_api_with_stubs(flags: dict[str, bool], *, active_user: str = "qs@e
     sys.modules["construction.services.ipc_print"] = types.ModuleType("construction.services.ipc_print")
     sys.modules["construction.services.ipc_service"] = ipc_service_mod
 
-    spec = importlib.util.spec_from_file_location("ipc_api_under_test", ROOT / "construction" / "api" / "ipc_api.py")
+    spec = importlib.util.spec_from_file_location(
+        "ipc_api_under_test", ROOT / "construction" / "api" / "ipc_api.py"
+    )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
