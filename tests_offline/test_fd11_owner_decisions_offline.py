@@ -227,7 +227,7 @@ class TestFD11Decision2RetireSettledRetentionLGCover(unittest.TestCase):
 
             self.rt.env.flags["enable_ipc_certification"] = 0
             try:
-                with self.assertRaises(frappe_stub.ValidationError):
+                with self.assertRaisesRegex(frappe_stub.ValidationError, "Enable IPC Certification"):
                     self.svc.retire_settled_retention_cover(
                         "CBG-001",
                         release_names=["CHFR-001"],

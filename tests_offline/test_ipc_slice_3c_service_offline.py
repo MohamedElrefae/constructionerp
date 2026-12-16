@@ -235,6 +235,7 @@ def _seed_mixed_schedule(rt):
             "boq_header": "BOQ-1",
             "contract_reference": "CT-001",
             "currency": "EGP",
+            "approval_state": "Active",
             "deduction_activation_cutover": "CUT-1",
         },
     )
