@@ -171,6 +171,9 @@ function loadWorkbenchHarness({ callHandler } = {}) {
 		prompt(fields, cb, title, label) {
 			calls.push({ prompt: true, fields, cb, title, label });
 		},
+		msgprint(payload) {
+			calls.push({ msgprint: true, payload });
+		},
 		show_alert() {},
 	};
 
@@ -881,5 +884,220 @@ test("Desk Workflow transition buttons dispatch exact IPC Calculation & Contract
 	assert.equal(
 		Object.values(memberFrm._buttons).filter((b) => b.group === "Workflow").length,
 		0
+	);
+});
+
+test("PR #15 Opening External Reconciliation callout renders safely and guards dirty IPC-000 transitions", () => {
+	const { wb, handlers, calls, doc } = loadWorkbenchHarness();
+	const payload = sampleWorkbenchPayload();
+	payload.header.doctype = "IPC Calculation";
+	payload.header.name = "IPC-SA-000";
+
+	// 1. Opening IPC Calculation with positive totals & valid ref + safe PDF evidence
+	const openHtml = wb.renderOpeningExternalReconciliationHtml(
+		{
+			doctype: "IPC Calculation",
+			is_opening_baseline: 1,
+			status: "Draft",
+			currency: "EGP",
+			opening_external_invoiced_total: 100000,
+			opening_external_collected_total: 75000,
+			opening_external_ar_balance: 25000,
+			opening_external_reconciliation_ref: "EXT-REC-001",
+			opening_external_reconciliation_evidence: "/private/files/ext_rec_001.pdf",
+		},
+		"EGP",
+		2,
+		"IPC Calculation"
+	);
+	assert.ok(openHtml.includes("Opening External Reconciliation (IPC-000)"));
+	assert.ok(openHtml.includes("EGP 100,000.00"));
+	assert.ok(openHtml.includes("EGP 75,000.00"));
+	assert.ok(openHtml.includes("EGP 25,000.00"));
+	assert.ok(openHtml.includes("EXT-REC-001"));
+	assert.ok(openHtml.includes('href="/private/files/ext_rec_001.pdf"'));
+
+	// 2. Positive totals without ref triggers pre-lock warning badge & warning card
+	const missingRefHtml = wb.renderOpeningExternalReconciliationHtml(
+		{
+			doctype: "IPC Calculation",
+			is_opening_baseline: 1,
+			status: "Draft",
+			opening_external_invoiced_total: 50000,
+			opening_external_collected_total: 0,
+			opening_external_ar_balance: 50000,
+			opening_external_reconciliation_ref: "",
+			opening_external_reconciliation_evidence: "",
+		},
+		"EGP",
+		2,
+		"IPC Calculation"
+	);
+	assert.ok(
+		missingRefHtml.includes(
+			"Opening external reconciliation reference is required before locking IPC-000."
+		)
+	);
+	assert.ok(missingRefHtml.includes('data-tone="warning"'));
+
+	// 3. XSS & javascript: URL defense
+	const xssHtml = wb.renderOpeningExternalReconciliationHtml(
+		{
+			doctype: "IPC Calculation",
+			is_opening_baseline: 1,
+			status: "Opening Locked",
+			opening_external_invoiced_total: 10,
+			opening_external_collected_total: 5,
+			opening_external_ar_balance: 5,
+			opening_external_reconciliation_ref: "<script>alert(1)</script>",
+			opening_external_reconciliation_evidence: "javascript:alert(2)",
+		},
+		"EGP",
+		2,
+		"IPC Calculation"
+	);
+	assert.ok(!xssHtml.includes("<script>"));
+	assert.ok(xssHtml.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
+	assert.ok(!xssHtml.includes('href="javascript:'));
+	assert.ok(xssHtml.includes("Opening external reconciliation is locked with IPC-000."));
+
+	// 4. Hidden on regular IPC Calculation and on IPC Contract Certificate (even if opening=1)
+	assert.equal(
+		wb.renderOpeningExternalReconciliationHtml(
+			{ doctype: "IPC Calculation", is_opening_baseline: 0 },
+			"EGP",
+			2,
+			"IPC Calculation"
+		),
+		""
+	);
+	assert.equal(
+		wb.renderOpeningExternalReconciliationHtml(
+			{ doctype: "IPC Contract Certificate", is_opening_baseline: 1 },
+			"EGP",
+			2,
+			"IPC Contract Certificate"
+		),
+		""
+	);
+
+	// 5. renderWorkbenchShellHtml includes Opening External Reconciliation when docContext provided
+	const shellHtml = wb.renderWorkbenchShellHtml(
+		payload,
+		{},
+		{
+			doctype: "IPC Calculation",
+			is_opening_baseline: 1,
+			status: "Draft",
+			opening_external_invoiced_total: 1000,
+			opening_external_collected_total: 400,
+			opening_external_ar_balance: 600,
+			opening_external_reconciliation_ref: "REC-SHELL",
+		}
+	);
+	assert.ok(shellHtml.includes("REC-SHELL"));
+
+	// 6. Dirty IPC-000 blocks Verify Finance and Opening Locked calls
+	const makeDirtyOpening = (verifiedBy) => {
+		const buttons = {};
+		const wrapper = new FakeElement("div", doc);
+		return {
+			doctype: "IPC Calculation",
+			doc: {
+				name: "IPC-SA-000",
+				status: "Draft",
+				is_opening_baseline: 1,
+				finance_verified_by: verifiedBy,
+			},
+			is_new: () => false,
+			is_dirty: () => true,
+			layout: { wrapper: [wrapper] },
+			add_custom_button: (label, fn, group) => {
+				buttons[label] = { fn, group };
+			},
+			set_read_only: () => {},
+			reload_doc: () => {},
+			_buttons: buttons,
+		};
+	};
+
+	const dirtyVerifyFrm = makeDirtyOpening("");
+	handlers["IPC Calculation"].refresh(dirtyVerifyFrm);
+	const beforeVerifyCalls = calls.length;
+	dirtyVerifyFrm._buttons["Verify Finance"].fn();
+	assert.equal(calls.length, beforeVerifyCalls + 1);
+	assert.equal(calls.at(-1).msgprint, true);
+	assert.equal(calls.at(-1).payload.title, "Unsaved Changes");
+
+	const dirtyLockFrm = makeDirtyOpening("fin@example.com");
+	handlers["IPC Calculation"].refresh(dirtyLockFrm);
+	const beforeLockCalls = calls.length;
+	dirtyLockFrm._buttons["Opening Locked"].fn();
+	assert.equal(calls.length, beforeLockCalls + 1);
+	assert.equal(calls.at(-1).msgprint, true);
+	assert.equal(calls.at(-1).payload.title, "Unsaved Changes");
+});
+
+test("PR #15 Commercial Adjustment callout distinguishes positive, negative, and zero rows", () => {
+	const { wb } = loadWorkbenchHarness();
+
+	const posHtml = wb.renderFinancialSummaryHtml(
+		[
+			{
+				component_type: "Commercial Adjustment",
+				system_calculated_amount: "0.00",
+				owner_certified_amount: "5000.00",
+				approved_amount: "5000.00",
+				variance_amount: "5000.00",
+				cumulative_previous_amount: "0.00",
+				cumulative_current_amount: "5000.00",
+			},
+		],
+		"EGP",
+		2
+	);
+	assert.ok(posHtml.includes("Positive Commercial Adjustment — Taxable Invoice Base"));
+	assert.ok(posHtml.includes('data-tone="warning"'));
+	assert.ok(posHtml.includes("Sales Invoice taxable base"));
+
+	const negHtml = wb.renderCommercialAdjustmentCalloutHtml(
+		[
+			{
+				component_type: "Commercial Adjustment",
+				system_calculated_amount: "0.00",
+				owner_certified_amount: "-2500.00",
+				approved_amount: "-2500.00",
+			},
+		],
+		"EGP",
+		2
+	);
+	assert.ok(negHtml.includes("Negative Commercial Adjustment — Settlement Deduction"));
+	assert.ok(negHtml.includes('data-tone="danger"'));
+	assert.ok(negHtml.includes("excluded from the taxable invoice base"));
+
+	const zeroHtml = wb.renderCommercialAdjustmentCalloutHtml(
+		[
+			{
+				component_type: "Commercial Adjustment",
+				system_calculated_amount: "0.00",
+				owner_certified_amount: "0.00",
+				approved_amount: "0.00",
+			},
+		],
+		"EGP",
+		2
+	);
+	assert.ok(zeroHtml.includes("Zero Commercial Adjustment — Neutral"));
+	assert.ok(!zeroHtml.includes('data-tone="warning"'));
+	assert.ok(!zeroHtml.includes('data-tone="danger"'));
+
+	assert.equal(
+		wb.renderCommercialAdjustmentCalloutHtml(
+			[{ component_type: "Gross Certified Work", approved_amount: "1000.00" }],
+			"EGP",
+			2
+		),
+		""
 	);
 });

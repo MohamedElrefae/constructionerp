@@ -47,11 +47,10 @@ IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]*$")
 PINNED_HOOK_HASHES = {
     "frappe": "31eaac57b360a2f33d97bdaa2d30134d74d50fd532cab932d5b565d45b35d4fe",
     "erpnext": "28c286e338e7e28cdc8d23cc2168d52251da49c012c21de64d839d484be5c310",
-    # 2026-12-15 FD-21 F5 candidate: scoped location reporting/audit/export
-    # Desk asset registration (location_progress_report.js) plus live-pilot
-    # GET/POST cache-buster refresh (v=2). Mechanical re-pin of the candidate
-    # hook source, not an independent security review.
-    "construction": "20f1c38d2d93020770fd2459a6155af6140286f4766819c04d7b0b1502413280",
+    # 2026-12-16 PR #15 Desk UI candidate: ipc_workbench.js cache-buster
+    # refresh (v=4 -> v=5). Mechanical re-pin of the candidate hook source,
+    # not an independent security review.
+    "construction": "84eac24b529196f2e2ea1553ccdc0595a46c7ad5b4e3f3148b55c7904f332b6d",
 }
 
 # The reader's reconnect behavior was reviewed against the installed mysqlclient

@@ -2095,15 +2095,15 @@ LEGACY_SOURCE_PINS = {}
 # Recorded as measurement M2A in stage2_current_measurements.json. Review
 # status: PENDING (builder evidence refresh only; no owner/tester review).
 #
-# 2026-12-16 — IPC Desk UI freshness refresh (M2E, branch feat/desk-ui-entrypoints). Genuine
+# 2026-12-16 — IPC Desk UI freshness refresh (M2G, branch feat/desk-ui-setup). Genuine
 # read-only construction.localization_freshness.collect() run on v16.localhost bound to
 # this branch's ar.po refreshed freshness_evidence.json and the manifest freshness
 # bindings; the manifest source pin was re-recorded (ar.po, gate counts, thresholds and
 # all other reviewed pins are unchanged). The superseded frozen block is preserved
 # verbatim under previous_frozen_contract_kept_as_history in the measurement record.
-# Recorded as measurement M2E in stage2_current_measurements.json. Review
+# Recorded as measurement M2G in stage2_current_measurements.json. Review
 # status: PENDING (builder evidence refresh only; no owner/tester review).
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-16-ipc-desk-actions-v3"
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-16-ipc-setup-ui-v4"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -2118,9 +2118,9 @@ CURRENT_EXPECTED_MODULES = [
     ("construction.tests.test_stage4_review_bundle", 36),
 ]
 CURRENT_EXPECTED_GATE = {
-    "catalog": 3579,
-    "files": 522,
-    "wrapped": 3215,
+    "catalog": 3720,
+    "files": 524,
+    "wrapped": 3356,
     "json_labels": 89,
     "missing": 0,
 }
@@ -2129,7 +2129,7 @@ CURRENT_EXPECTED_GATE = {
 # trusted and the contract must be re-measured and re-reviewed. The checker
 # enforces this (fail closed) instead of accepting a drifted expectation.
 CURRENT_SOURCE_PINS = {
-    "construction/locale/ar.po": ("15373a309870cb10173c309d62101a29c8f25512b7e35513c820bf856b699801"),
+    "construction/locale/ar.po": ("baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9"),
     "construction/data/translations/approved_ar_overrides.csv": (
         "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
     ),
@@ -2137,7 +2137,7 @@ CURRENT_SOURCE_PINS = {
         "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "242ca54c64029dad2960c673ca8c73728aeea40d46ce33a94059c2a41ae20ec3"
+        "534a680b24bcc6b4d372d5e7602c4e36c5e0235ce0057563e5873a05c06f3948"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit
