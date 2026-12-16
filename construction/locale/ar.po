@@ -12914,3 +12914,403 @@ msgstr "تعديل تجاري صفري — محايد"
 #: construction/services/ipc_bank_guarantee_service.py
 msgid "Enable IPC Certification in Construction Settings before retiring settled retention LG cover."
 msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل إنهاء تغطية خطاب ضمان الاستقطاع المسوّى."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Applied Deduction Cutover"
+msgstr "اعتماد ترحيل الاستقطاعات المطبّق"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Assisted activation parity failed ({0} mismatch(es)); profile reverted to Manual Verified Summary."
+msgstr "فشل التحقق من التطابق للتفعيل المساعد ({0} فرق/فروق)؛ تم إرجاع الملف التجاري إلى الملخص اليدوي المعتمد."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Assisted deduction schedule activated ({0} period(s) checked)."
+msgstr "تم تفعيل جدول الاستقطاعات المساعد (تم فحص {0} فترة/فترات)."
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Assisted deduction schedules require Finance to freeze a two-period Reference Shadow JSON before verification."
+msgstr "تتطلب جداول الاستقطاعات المساعدة تثبيت ظل مرجعي لفترتين بصيغة JSON من المالية قبل التحقق."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Attempt Assisted Activation"
+msgstr "محاولة التفعيل المساعد"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Bank / Cash Account (Optional)"
+msgstr "حساب البنك / النقدية (اختياري)"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Cash Amount"
+msgstr "المبلغ النقدي"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Clone Deduction Template"
+msgstr "نسخ قالب الاستقطاعات"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Clone Template"
+msgstr "نسخ القالب"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Cloning deduction template..."
+msgstr "جارٍ نسخ قالب الاستقطاعات..."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Cloning template {0} replaces the current deduction rules table on {1}. Continue?"
+msgstr "سيؤدي نسخ القالب {0} إلى استبدال جدول قواعد الاستقطاعات الحالي في {1}. هل تريد المتابعة؟"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool_list.js
+msgid "Commercial Profile"
+msgstr "الملف التجاري للعقد"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Create Draft held-fund release {0} against pool {1}?"
+msgstr "هل تريد إنشاء مسودة صرف المبالغ المحتجزة {0} على الوعاء {1}؟"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Create Held-Fund Pools"
+msgstr "إنشاء أوعية المبالغ المحتجزة"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Create Held-Fund Release — {0}"
+msgstr "إنشاء صرف مبالغ محتجزة — {0}"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Create Held-Fund Release"
+msgstr "إنشاء صرف مبالغ محتجزة"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Create Pools"
+msgstr "إنشاء الأوعية"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Create Release"
+msgstr "إنشاء الصرف"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Create held-fund pools from cutover {0} on profile {1}?"
+msgstr "هل تريد إنشاء أوعية المبالغ المحتجزة من الترحيل {0} على الملف التجاري {1}؟"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Created Held-Fund Release: {0}"
+msgstr "تم إنشاء صرف المبالغ المحتجزة: {0}"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Created or loaded {0} held-fund pool(s)."
+msgstr "تم إنشاء أو تحميل عدد {0} من أوعية المبالغ المحتجزة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Creating held-fund pools..."
+msgstr "جارٍ إنشاء أوعية المبالغ المحتجزة..."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Creating held-fund release..."
+msgstr "جارٍ إنشاء صرف المبالغ المحتجزة..."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Cutover Date"
+msgstr "تاريخ الترحيل"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Cutover Reference"
+msgstr "مرجع الترحيل"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Deduction Template"
+msgstr "قالب الاستقطاعات"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Deduction cutover Finance verified."
+msgstr "تم التحقق المالي من ترحيل الاستقطاعات."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Deduction template cloned into schedule."
+msgstr "تم نسخ قالب الاستقطاعات إلى الجدول."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Deductions"
+msgstr "الاستقطاعات"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Documented Offset Amount"
+msgstr "مبلغ المقاصة الموثّق"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Eligibility Date"
+msgstr "تاريخ الاستحقاق"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Eligibility Reference"
+msgstr "مرجع الاستحقاق"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Evidence Date"
+msgstr "تاريخ المستند المؤيد"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Finance verify deduction cutover {0} and freeze its verification hash?"
+msgstr "هل تريد التحقق المالي من ترحيل الاستقطاعات {0} وتثبيت بصمة التحقق؟"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Finance-Verified Cutover (Optional)"
+msgstr "ترحيل متحقق ماليًا (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Held Funds"
+msgstr "المبالغ المحتجزة"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Idempotency Key"
+msgstr "مفتاح منع التكرار"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Invalid Release Amount"
+msgstr "مبلغ الصرف غير صالح"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Legacy Total (Optional)"
+msgstr "الإجمالي السابق (اختياري)"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Offset Expense Account (Optional)"
+msgstr "حساب مصروف المقاصة (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Opening As-Of Date (Optional)"
+msgstr "تاريخ الرصيد الافتتاحي (اختياري)"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Please fill in all required release, tranche, eligibility, posting, and evidence fields."
+msgstr "يرجى استيفاء جميع الحقول المطلوبة للصرف والدفعة والاستحقاق والترحيل والمستند المؤيد."
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Please save or discard unsaved changes before verifying this deduction cutover."
+msgstr "يرجى حفظ التعديلات غير المحفوظة أو تجاهلها قبل التحقق من ترحيل الاستقطاعات."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Please save or discard unsaved form changes before creating a held-fund release."
+msgstr "يرجى حفظ التعديلات غير المحفوظة أو تجاهلها قبل إنشاء صرف مبالغ محتجزة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Please save your draft changes before cloning a deduction template."
+msgstr "يرجى حفظ تعديلات المسودة قبل نسخ قالب الاستقطاعات."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Please save your profile changes before attempting assisted activation."
+msgstr "يرجى حفظ تعديلات الملف التجاري قبل محاولة التفعيل المساعد."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Please save your profile changes before creating held-fund pools."
+msgstr "يرجى حفظ تعديلات الملف التجاري قبل إنشاء أوعية المبالغ المحتجزة."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Please save your profile changes before recording a deduction cutover."
+msgstr "يرجى حفظ تعديلات الملف التجاري قبل تسجيل ترحيل الاستقطاعات."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Please save your profile changes before recovering to manual mode."
+msgstr "يرجى حفظ تعديلات الملف التجاري قبل العودة إلى الوضع اليدوي."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Pool Openings JSON (Optional)"
+msgstr "أرصدة الأوعية الافتتاحية JSON (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Profile switched back to Manual Verified Summary."
+msgstr "تمت إعادة الملف التجاري إلى الملخص اليدوي المعتمد."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Record Cutover"
+msgstr "تسجيل الترحيل"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Record Deduction Cutover"
+msgstr "تسجيل ترحيل الاستقطاعات"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recorded Deduction Cutover"
+msgstr "تم تسجيل ترحيل الاستقطاعات"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recording deduction cutover..."
+msgstr "جارٍ تسجيل ترحيل الاستقطاعات..."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recover to Manual Mode"
+msgstr "العودة إلى الوضع اليدوي"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recover to Manual"
+msgstr "العودة للوضع اليدوي"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recovering profile to manual deduction mode..."
+msgstr "جارٍ إعادة الملف التجاري إلى وضع الاستقطاعات اليدوي..."
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Recovery Reason"
+msgstr "سبب العودة للوضع اليدوي"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Reference Shadow JSON (Optional)"
+msgstr "الظل المرجعي JSON (اختياري)"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Reference Shadow JSON (Required for Assisted Mode)"
+msgstr "الظل المرجعي JSON (مطلوب للوضع المساعد)"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Release Amount must be greater than zero."
+msgstr "يجب أن يكون مبلغ الصرف أكبر من الصفر."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Release Amount"
+msgstr "مبلغ الصرف"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Release Reference"
+msgstr "مرجع الصرف"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Release Trigger"
+msgstr "موجب الصرف"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Releases"
+msgstr "الصرفيات"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Retention Guarantee (Optional)"
+msgstr "خطاب ضمان الاستقطاع (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Rule Openings JSON (Optional)"
+msgstr "افتتاحيات القواعد JSON (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Run Parity & Activate"
+msgstr "فحص التطابق والتفعيل"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Run two-period parity verification and attempt assisted deduction activation for {0}?"
+msgstr "هل تريد تشغيل فحص التطابق لفترتين ومحاولة تفعيل الاستقطاعات المساعدة للملف {0}؟"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Running deduction cutover parity..."
+msgstr "جارٍ فحص تطابق ترحيل الاستقطاعات..."
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Segregation of Duties notice: You are recorded as the cutover preparer, so Finance verification must be completed by a different Accountant or Accounts Manager."
+msgstr "تنبيه فصل الصلاحيات: أنت مسجل كمُعدّ الترحيل، لذا يجب أن يتم التحقق المالي بواسطة محاسب أو مدير حسابات مختلف."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Settlement Path"
+msgstr "مسار التسوية"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Source Mode"
+msgstr "وضع المصدر"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Stable caller key for safe retry without duplicate release creation."
+msgstr "مفتاح ثابت للمرسِل يضمن إعادة المحاولة بأمان دون تكرار إنشاء الصرف."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Supporting Evidence Attachment (Optional)"
+msgstr "مرفق المستند المؤيد (اختياري)"
+
+#: construction/construction/doctype/contract_commercial_profile/contract_commercial_profile.js
+msgid "Switch {0} back to Manual Verified Summary while preserving approved IPC history?"
+msgstr "هل تريد إعادة {0} إلى الملخص اليدوي المعتمد مع الاحتفاظ بسجل المستخلصات المعتمدة؟"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Tranche Number"
+msgstr "رقم الدفعة"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Tranche Reference"
+msgstr "مرجع الدفعة"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Verify Cutover"
+msgstr "التحقق من الترحيل"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Verify Deduction Cutover — {0}"
+msgstr "التحقق من ترحيل الاستقطاعات — {0}"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Verify Deduction Cutover"
+msgstr "التحقق من ترحيل الاستقطاعات"
+
+#: construction/construction/doctype/contract_deduction_cutover/contract_deduction_cutover.js
+msgid "Verifying deduction cutover..."
+msgstr "جارٍ التحقق من ترحيل الاستقطاعات..."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Bank / Cash Account is required when Cash Amount is positive."
+msgstr "حساب البنك / النقدية مطلوب عندما يكون المبلغ النقدي موجبًا."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Bank Account Required"
+msgstr "حساب البنك مطلوب"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Cash Amount and Documented Offset Amount must be numeric."
+msgstr "يجب أن يكون المبلغ النقدي ومبلغ المقاصة الموثق قيمًا رقمية."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Cash Amount must equal Release Amount with zero offset for this settlement path."
+msgstr "يجب أن يساوي المبلغ النقدي مبلغ الصرف مع صفر للمقاصة في مسار التسوية هذا."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Cash Amount plus Documented Offset Amount must equal Release Amount, with a positive offset."
+msgstr "يجب أن يساوي مجموع المبلغ النقدي ومبلغ المقاصة الموثق مبلغ الصرف، مع مبلغ مقاصة موجب."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before activating an assisted deduction schedule."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل تفعيل جدول الاستقطاعات المساعد."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before cloning a deduction template."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل نسخ قالب الاستقطاعات."
+
+#: construction/services/ipc_held_fund_service.py
+msgid "Enable IPC Certification in Construction Settings before creating held-fund pools."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل إنشاء أوعية المبالغ المحتجزة."
+
+#: construction/services/ipc_held_fund_service.py
+msgid "Enable IPC Certification in Construction Settings before creating held-fund releases."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل إنشاء صرفيات المبالغ المحتجزة."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before recording a deduction cutover."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل تسجيل ترحيل الاستقطاعات."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before recovering a deduction schedule."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل إعادة جدول الاستقطاعات للوضع اليدوي."
+
+#: construction/services/ipc_service.py
+msgid "Enable IPC Certification in Construction Settings before verifying a deduction cutover."
+msgstr "فعّل اعتماد المستخلصات في إعدادات المقاولات قبل التحقق من ترحيل الاستقطاعات."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Invalid Split Amounts"
+msgstr "مبالغ التقسيم غير صالحة"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Offset Expense Account Required"
+msgstr "حساب مصروف المقاصة مطلوب"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Offset Expense Account is required for Defect Offset releases."
+msgstr "حساب مصروف المقاصة مطلوب لصرفيات مقاصة العيوب."
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Retention Guarantee Required"
+msgstr "خطاب ضمان الاستقطاع مطلوب"
+
+#: construction/construction/doctype/contract_held_fund_pool/contract_held_fund_pool.js
+msgid "Retention Guarantee is required for Cash Against Retention LG releases."
+msgstr "خطاب ضمان الاستقطاع مطلوب لصرفيات النقد مقابل خطاب ضمان استقطاع."
