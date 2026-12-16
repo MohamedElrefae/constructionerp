@@ -444,7 +444,9 @@
 									dialog.hide();
 									if (typeof f.show_alert === "function") {
 										f.show_alert({
-											message: __("Deduction template cloned into schedule."),
+											message: __(
+												"Deduction template cloned into schedule."
+											),
 											indicator: "green",
 										});
 									}
@@ -858,7 +860,11 @@
 								}
 								if (typeof f.set_route === "function") {
 									if (pools.length === 1 && pools[0] && pools[0].name) {
-										f.set_route("Form", "Contract Held-Fund Pool", pools[0].name);
+										f.set_route(
+											"Form",
+											"Contract Held-Fund Pool",
+											pools[0].name
+										);
 									} else {
 										f.set_route("List", "Contract Held-Fund Pool", {
 											commercial_profile: frm.doc.name,

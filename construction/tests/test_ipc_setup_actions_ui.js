@@ -421,17 +421,26 @@ test("Contract Deduction Cutover: Verify Deduction Cutover visibility, SoD notic
 	assert.equal(frmVerified._buttons["Verify Deduction Cutover"], undefined);
 
 	const hComm = createHarness({ roles: ["Contracts Manager"] });
-	const frmComm = hComm.makeFrm("Contract Deduction Cutover", { name: "CDC-0001", status: "Draft" });
+	const frmComm = hComm.makeFrm("Contract Deduction Cutover", {
+		name: "CDC-0001",
+		status: "Draft",
+	});
 	hComm.formHandlers["Contract Deduction Cutover"].refresh(frmComm);
 	assert.equal(frmComm._buttons["Verify Deduction Cutover"], undefined);
 
 	const hOff = createHarness({ roles: ["Accounts Manager"], enableIpc: false });
-	const frmOff = hOff.makeFrm("Contract Deduction Cutover", { name: "CDC-0001", status: "Draft" });
+	const frmOff = hOff.makeFrm("Contract Deduction Cutover", {
+		name: "CDC-0001",
+		status: "Draft",
+	});
 	hOff.formHandlers["Contract Deduction Cutover"].refresh(frmOff);
 	assert.equal(frmOff._buttons["Verify Deduction Cutover"], undefined);
 
 	const hErr = createHarness({ roles: ["Accounts Manager"], flagError: true });
-	const frmErr = hErr.makeFrm("Contract Deduction Cutover", { name: "CDC-0001", status: "Draft" });
+	const frmErr = hErr.makeFrm("Contract Deduction Cutover", {
+		name: "CDC-0001",
+		status: "Draft",
+	});
 	hErr.formHandlers["Contract Deduction Cutover"].refresh(frmErr);
 	assert.equal(frmErr._buttons["Verify Deduction Cutover"], undefined);
 });
@@ -464,7 +473,10 @@ test("Contract Held-Fund Pool List & Form: Preserve existing actions, Create Poo
 		opening_as_of_date: "2026-12-01",
 		openings: JSON.stringify([{ rule_code: "RET-1", opening_booked_balance: "1000" }]),
 	});
-	assert.equal(hList.calls.at(-1).method, "construction.api.held_fund_api.create_held_fund_pools");
+	assert.equal(
+		hList.calls.at(-1).method,
+		"construction.api.held_fund_api.create_held_fund_pools"
+	);
 	assert.deepEqual(Object.assign({}, hList.calls.at(-1).args), {
 		profile_name: "CCP-2",
 		cutover_name: "CDC-2",
@@ -755,7 +767,9 @@ test("PR 3 fail-closed gating hides setup actions when flag is off or lookup err
 	// Profile form Create Held-Fund Pools filters cutover_name to status: "Applied"
 	const hPools = createHarness({
 		roles: ["Accounts Manager"],
-		responses: { "construction.api.held_fund_api.create_held_fund_pools": [{ name: "CHFP-00010" }] },
+		responses: {
+			"construction.api.held_fund_api.create_held_fund_pools": [{ name: "CHFP-00010" }],
+		},
 	});
 	const frmPools = hPools.makeFrm("Contract Commercial Profile", {
 		name: "CCP-2",

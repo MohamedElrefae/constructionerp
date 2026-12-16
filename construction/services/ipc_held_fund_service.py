@@ -1835,9 +1835,7 @@ def validate_release_document(release, *, is_new: bool, for_finance: bool = Fals
         _require_role(user, PREPARER_ROLES, "prepare a held-fund release")
         if not is_enabled("enable_ipc_certification"):
             frappe.throw(
-                _(
-                    "Enable IPC Certification in Construction Settings before creating held-fund releases."
-                ),
+                _("Enable IPC Certification in Construction Settings before creating held-fund releases."),
                 frappe.ValidationError,
             )
         _normalize_release_money(release)

@@ -1,0 +1,39 @@
+{
+  "audit_timestamps": {
+    "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+    "last_drift_checked_at": "2026-12-16 23:21:42.964838",
+    "last_release_import_at": "2026-12-16 04:00:50.616069"
+  },
+  "collected_utc": "2026-12-16T17:51:43Z",
+  "critical_keys": {
+    "Desktop": "سطح المكتب",
+    "Edit Sidebar": "تحرير الشريط الجانبي",
+    "Toggle Full Width": "تبديل العرض الكامل",
+    "Toggle Theme": "تبديل المظهر",
+    "Typography Settings": "إعدادات الخطوط",
+    "Workspaces": "مساحات العمل"
+  },
+  "critical_pass": true,
+  "db_now_at_collection": "2026-12-16 19:51:43",
+  "health": {
+    "constraint_name": "ct_translation_key_digest",
+    "constraint_present": true,
+    "drift_details": [],
+    "has_drift": false,
+    "has_duplicates": false,
+    "has_null_digests": false,
+    "has_orphan_site_overrides": false,
+    "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+    "last_drift_checked_at": "2026-12-16 23:21:42.964838",
+    "last_release_import_at": "2026-12-16 04:00:50.616069",
+    "loader_installed": true,
+    "using_safe_fallback": false
+  },
+  "inputs": {
+    "construction_po_sha": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
+    "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
+  },
+  "packaged_rows": 4337,
+  "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
+  "site": "v16.localhost"
+}

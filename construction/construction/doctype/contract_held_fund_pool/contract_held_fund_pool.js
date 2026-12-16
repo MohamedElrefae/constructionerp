@@ -110,7 +110,11 @@
 			const today = getTodayDate();
 			let dialog = null;
 			const syncReleaseAmounts = function (dlg, opts) {
-				if (!dlg || typeof dlg.get_value !== "function" || typeof dlg.set_value !== "function") {
+				if (
+					!dlg ||
+					typeof dlg.get_value !== "function" ||
+					typeof dlg.set_value !== "function"
+				) {
 					return;
 				}
 				const pathChanged = Boolean(opts && opts.pathChanged);
@@ -347,7 +351,9 @@
 						if (typeof f.msgprint === "function") {
 							f.msgprint({
 								title: __("Invalid Split Amounts"),
-								message: __("Cash Amount and Documented Offset Amount must be numeric."),
+								message: __(
+									"Cash Amount and Documented Offset Amount must be numeric."
+								),
 								indicator: "orange",
 							});
 						}

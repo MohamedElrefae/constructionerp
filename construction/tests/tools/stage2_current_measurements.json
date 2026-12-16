@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-16T19:35:00Z",
-    "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v3",
+    "latest_review_utc": "2026-12-16T17:51:45Z",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v4",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -369,6 +369,19 @@
           "missing": 0
         },
         "note": "PR 3 final pre-merge cleanup (feat/desk-ui-setup): enforced approval_state == Active in create_held_fund_pools (+1 Arabic error string), removed 3 obsolete '(Optional)' account/LG entries from ar.po (catalog 3722 -> 3720, wrapped 3355 -> 3356). Builder offline re-measurement only; freshness_evidence.json not rewritten. Prior frozen block preserved verbatim."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v4",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3720,
+          "files": 524,
+          "wrapped": 3356,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "IPC Desk UI freshness refresh (feat/desk-ui-setup, measurement M2G): genuine read-only construction.localization_freshness.collect() on v16.localhost bound to this branch's ar.po (po/csv SHAs monkeypatched via frappe.get_app_path for app 'construction' only); freshness_evidence.json, localization_manifest.json freshness bindings and the manifest source pin re-recorded. Gate counts, ar.po and all other reviewed pins unchanged. Prior frozen block preserved verbatim."
       }
     ],
     "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L, M1M), 2026-12-11 (M1O-M1T), 2026-12-14 (M1U/M1V) and 2026-12-15 (M1W, M1X, M1Y); no owner/tester review has occurred yet. Additional builder re-measurement M1Z recorded 2026-12-15; owner/tester review remains PENDING."
@@ -1610,10 +1623,72 @@
           "Historical evidence sets, prior frozen contracts and measurements were preserved verbatim."
         ]
       }
+    },
+    {
+      "id": "M2G",
+      "date_utc": "2026-12-16T17:51:43Z",
+      "kind": "ipc_desk_ui_localization_freshness_refresh",
+      "description": "Ran genuine read-only construction.localization_freshness.collect() against v16.localhost bound to branch feat/desk-ui-setup ar.po via temporary frappe.get_app_path monkeypatch for app 'construction' only (worktree /home/mohamed/frappe-bench/worktrees/construction-desk-ui-setup); refreshed freshness_evidence.json, localization_manifest.json freshness bindings, Stage-2 current contract pins and this record.",
+      "measured": {
+        "gate": {
+          "catalog": 3720,
+          "files": 524,
+          "wrapped": 3356,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "site": "v16.localhost",
+        "collected_utc": "2026-12-16T17:51:43Z",
+        "db_now_at_collection": "2026-12-16 19:51:43",
+        "critical_pass": true,
+        "packaged_rows": 4337,
+        "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
+        "inputs": {
+          "construction_po_sha": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
+          "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318"
+        },
+        "health": {
+          "constraint_name": "ct_translation_key_digest",
+          "constraint_present": true,
+          "drift_details": [],
+          "has_drift": false,
+          "has_duplicates": false,
+          "has_null_digests": false,
+          "has_orphan_site_overrides": false,
+          "last_catalog_sync_at": "2026-12-11 05:15:25.165570",
+          "last_drift_checked_at": "2026-12-16 23:21:42.964838",
+          "last_release_import_at": "2026-12-16 04:00:50.616069",
+          "loader_installed": true,
+          "using_safe_fallback": false
+        }
+      },
+      "artifacts": [
+        {
+          "file": "construction/tests/tools/measurements/2026-12-16-ipc-desk-ui-setup-freshness/localization-freshness-collect.json",
+          "sha256": "995736364dae7f5a1a90f8c7763efb3f503d1b676558fa14c9bee503e7fcaef4"
+        }
+      ],
+      "measurement_environment": {
+        "root": "/home/mohamed/frappe-bench/worktrees/construction-desk-ui-setup",
+        "site": "v16.localhost",
+        "app_head": "081eb15b1d2039eadf122ceaf6c2bc3e743ace26",
+        "working_tree": "branch feat/desk-ui-setup worktree at 081eb15b1d2039eadf122ceaf6c2bc3e743ace26 plus CI formatting/freshness remediation",
+        "vendor_head": {
+          "frappe": "314dec450f578db4f4cd1987b152563648b32010",
+          "erpnext": "316a03a7b660b672b40f23c75c920128a924669e"
+        },
+        "measured_utc": "2026-12-16T17:51:43Z",
+        "notes": [
+          "Read-only site collection: only SELECT queries and in-process health checks; no sync, deployment, import, migration or business-data write was run.",
+          "Temporary frappe.get_app_path monkeypatch for app 'construction' only, bound to worktree /home/mohamed/frappe-bench/worktrees/construction-desk-ui-setup; the shared WP07 checkout was not read for po/csv inputs.",
+          "Temporary bench Redis 13000/11000 was started for the Frappe runtime and shut down nosave afterwards; MariaDB and shared Redis 6379 were unchanged.",
+          "Historical evidence sets, prior frozen contracts and measurements were preserved verbatim."
+        ]
+      }
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v3",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v4",
     "gate": {
       "catalog": 3720,
       "files": 524,
@@ -1646,7 +1721,7 @@
       "construction/locale/ar.po": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
       "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
-      "construction/data/localization/localization_manifest.json": "f45b75c71af03c87a8979ee9bb948902ecbcdc00c99b61d9852ec80dab55244e",
+      "construction/data/localization/localization_manifest.json": "534a680b24bcc6b4d372d5e7602c4e36c5e0235ce0057563e5873a05c06f3948",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
       "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
       "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
@@ -1655,9 +1730,9 @@
       "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
       "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
     },
-    "pin_note": "PR 1 IPC Desk UI entrypoints offline re-measurement: source pins re-recorded for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
-    "reconciled_utc": "2026-12-16T15:00:00Z",
-    "reconciliation_note": "Builder offline worktree re-measurement only (review_status pending; no site freshness collection run)."
+    "pin_note": "IPC Desk UI freshness refresh (M2G): source pin re-recorded for localization_manifest.json only (freshness_evidence.json re-collected genuinely on v16.localhost and bound to this branch's ar.po); ar.po and all other reviewed pins remain unchanged.",
+    "reconciled_utc": "2026-12-16T17:51:45Z",
+    "reconciliation_note": "Builder genuine-collection refresh only (measurement M2G; review_status pending; read-only v16.localhost collection, no sync/import/migration or site-data write)."
   },
   "previous_frozen_contract_kept_as_history": [
     {
@@ -2627,6 +2702,53 @@
       "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
       "reconciled_utc": "2026-12-15T14:51:46Z",
       "reconciliation_note": "Release-readiness evidence refresh (measurement M2A): genuine read-only freshness collection on v16.localhost refreshed freshness_evidence.json and only the manifest freshness bindings; manifest source pin re-recorded. ar.po, gate counts, module counts, dry-run, approved CSV, vendor baseline/profile pins and inventory manifest are unchanged. Prior stage2-current-contract/2026-12-15-fd21f5-followup frozen block preserved verbatim under previous_frozen_contract_kept_as_history. Review status PENDING; no owner/tester review claimed."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-16-ipc-setup-ui-v3",
+      "gate": {
+        "catalog": 3720,
+        "files": 524,
+        "wrapped": 3356,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "f45b75c71af03c87a8979ee9bb948902ecbcdc00c99b61d9852ec80dab55244e",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "PR 1 IPC Desk UI entrypoints offline re-measurement: source pins re-recorded for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+      "reconciled_utc": "2026-12-16T15:00:00Z",
+      "reconciliation_note": "Builder offline worktree re-measurement only (review_status pending; no site freshness collection run)."
     }
   ],
   "historical_expectation_kept_separate": {

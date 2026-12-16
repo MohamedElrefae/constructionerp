@@ -216,7 +216,11 @@
 		}
 
 		function configurePoolListView(listview) {
-			if (!listview || !listview.page || typeof listview.page.add_inner_button !== "function") {
+			if (
+				!listview ||
+				!listview.page ||
+				typeof listview.page.add_inner_button !== "function"
+			) {
 				return;
 			}
 			if (!hasPoolCreatorRole()) {

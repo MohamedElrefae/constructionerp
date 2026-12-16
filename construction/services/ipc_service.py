@@ -3697,9 +3697,7 @@ def clone_deduction_template(profile_name: str, template_name: str):
     user = _enforce_authenticated_active_user()
     if not is_enabled("enable_ipc_certification"):
         frappe.throw(
-            _(
-                "Enable IPC Certification in Construction Settings before cloning a deduction template."
-            ),
+            _("Enable IPC Certification in Construction Settings before cloning a deduction template."),
             frappe.ValidationError,
         )
     frappe.db.get_value("Contract Commercial Profile", profile_name, "name", for_update=True)
@@ -3776,9 +3774,7 @@ def record_deduction_cutover(
     user = _enforce_authenticated_active_user()
     if not is_enabled("enable_ipc_certification"):
         frappe.throw(
-            _(
-                "Enable IPC Certification in Construction Settings before recording a deduction cutover."
-            ),
+            _("Enable IPC Certification in Construction Settings before recording a deduction cutover."),
             frappe.ValidationError,
         )
     profile = frappe.get_doc("Contract Commercial Profile", profile_name)
@@ -3863,9 +3859,7 @@ def verify_deduction_cutover(cutover_name: str, *, reference_shadow: list[dict] 
     user = _enforce_authenticated_active_user()
     if not is_enabled("enable_ipc_certification"):
         frappe.throw(
-            _(
-                "Enable IPC Certification in Construction Settings before verifying a deduction cutover."
-            ),
+            _("Enable IPC Certification in Construction Settings before verifying a deduction cutover."),
             frappe.ValidationError,
         )
     # Lock in one order everywhere: profile first, then cutover.  This serializes verification
@@ -4420,9 +4414,7 @@ def recover_to_manual_mode(profile_name: str, *, reason: str):
     user = _enforce_authenticated_active_user()
     if not is_enabled("enable_ipc_certification"):
         frappe.throw(
-            _(
-                "Enable IPC Certification in Construction Settings before recovering a deduction schedule."
-            ),
+            _("Enable IPC Certification in Construction Settings before recovering a deduction schedule."),
             frappe.ValidationError,
         )
     if not (reason or "").strip():

@@ -2094,7 +2094,16 @@ LEGACY_SOURCE_PINS = {}
 # frozen block is preserved verbatim under previous_frozen_contract_kept_as_history.
 # Recorded as measurement M2A in stage2_current_measurements.json. Review
 # status: PENDING (builder evidence refresh only; no owner/tester review).
-CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-16-ipc-setup-ui-v3"
+#
+# 2026-12-16 — IPC Desk UI freshness refresh (M2G, branch feat/desk-ui-setup). Genuine
+# read-only construction.localization_freshness.collect() run on v16.localhost bound to
+# this branch's ar.po refreshed freshness_evidence.json and the manifest freshness
+# bindings; the manifest source pin was re-recorded (ar.po, gate counts, thresholds and
+# all other reviewed pins are unchanged). The superseded frozen block is preserved
+# verbatim under previous_frozen_contract_kept_as_history in the measurement record.
+# Recorded as measurement M2G in stage2_current_measurements.json. Review
+# status: PENDING (builder evidence refresh only; no owner/tester review).
+CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-16-ipc-setup-ui-v4"
 CURRENT_EXPECTED_MODULES = [
     ("construction.searchable_dropdown.tests.test_search_api", 13),
     ("construction.searchable_dropdown.tests.test_integration", 6),
@@ -2128,7 +2137,7 @@ CURRENT_SOURCE_PINS = {
         "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d"
     ),
     "construction/data/localization/localization_manifest.json": (
-        "f45b75c71af03c87a8979ee9bb948902ecbcdc00c99b61d9852ec80dab55244e"
+        "534a680b24bcc6b4d372d5e7602c4e36c5e0235ce0057563e5873a05c06f3948"
     ),
     "construction/data/localization/vendor_catalog_baseline.json": (
         # 2026-10-21: the reviewed controlled re-record of ONLY apps.frappe.commit
