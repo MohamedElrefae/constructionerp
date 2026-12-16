@@ -448,6 +448,166 @@
 		);
 	}
 
+	function renderOpeningExternalReconciliationHtml(docContext, currency, precision, headerDoctype) {
+		if (!docContext || Number(docContext.is_opening_baseline || 0) !== 1) {
+			return "";
+		}
+		if (headerDoctype === "IPC Contract Certificate") {
+			return "";
+		}
+		if (docContext.doctype && docContext.doctype !== "IPC Calculation") {
+			return "";
+		}
+		const cur = currency || docContext.currency || "EGP";
+		const prec = Number(precision || 2);
+		const invoiced = docContext.opening_external_invoiced_total || 0;
+		const collected = docContext.opening_external_collected_total || 0;
+		const arBalance = docContext.opening_external_ar_balance || 0;
+		const refText = String(docContext.opening_external_reconciliation_ref || "").trim();
+		const evidenceRaw = String(
+			docContext.opening_external_reconciliation_evidence || ""
+		).trim();
+		const hasPositiveTotals = Number(invoiced || 0) > 0 || Number(collected || 0) > 0;
+		const hasRef = refText.length > 0;
+		const isLocked = String(docContext.status || "") === "Opening Locked";
+
+		let evidenceHtml = "—";
+		if (evidenceRaw) {
+			if (isSafeSameOriginUrl(evidenceRaw)) {
+				const safeHref = escapeHtml(evidenceRaw);
+				evidenceHtml =
+					'<a href="' +
+					safeHref +
+					'" target="_blank" rel="noopener">' +
+					safeHref +
+					"</a>";
+			} else {
+				evidenceHtml = escapeHtml(evidenceRaw);
+			}
+		}
+
+		const refTone = hasPositiveTotals ? (hasRef ? "success" : "warning") : "info";
+		const badgeClass =
+			hasPositiveTotals && !hasRef ? "is-vo" : isLocked ? "is-ok" : "is-blocked";
+		const statusMsg =
+			hasPositiveTotals && !hasRef
+				? __(
+						"Opening external reconciliation reference is required before locking IPC-000. Save and reload after editing opening fields."
+				  )
+				: isLocked
+				  ? __("Opening external reconciliation is locked with IPC-000.")
+				  : __(
+							"Save and reload IPC-000 after editing opening external totals so the server derives the AR balance before verification or locking."
+				    );
+
+		return (
+			'<section class="ct-ipc-panel ct-ipc-opening-external-panel">' +
+			"<h3>" +
+			escapeHtml(__("Opening External Reconciliation (IPC-000)")) +
+			"</h3>" +
+			'<div class="ct-ipc-kpi-grid">' +
+			'<div class="ct-ipc-kpi-card" data-tone="info">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(__("Opening External Invoiced Total")) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			formatAmount(invoiced, cur, prec) +
+			"</div></div>" +
+			'<div class="ct-ipc-kpi-card" data-tone="info">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(__("Opening External Collected Total")) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			formatAmount(collected, cur, prec) +
+			"</div></div>" +
+			'<div class="ct-ipc-kpi-card" data-tone="' +
+			(Number(arBalance || 0) > 0 ? "warning" : "info") +
+			'">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(__("Opening External AR Balance")) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			formatAmount(arBalance, cur, prec) +
+			"</div></div>" +
+			'<div class="ct-ipc-kpi-card" data-tone="' +
+			refTone +
+			'">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(__("Opening External Reconciliation Ref")) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			escapeHtml(refText || "—") +
+			"</div></div>" +
+			'<div class="ct-ipc-kpi-card" data-tone="info">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(__("Opening External Reconciliation Evidence")) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			evidenceHtml +
+			"</div></div>" +
+			"</div>" +
+			'<p class="ct-ipc-badge ' +
+			badgeClass +
+			'" role="status">' +
+			escapeHtml(statusMsg) +
+			"</p>" +
+			"</section>"
+		);
+	}
+
+	function renderCommercialAdjustmentCalloutHtml(summaryRows, currency, precision) {
+		const rows = Array.isArray(summaryRows) ? summaryRows : [];
+		const row = rows.find(function (r) {
+			return r && r.component_type === "Commercial Adjustment";
+		});
+		if (!row) {
+			return "";
+		}
+		const cur = currency || "EGP";
+		const prec = Number(precision || 2);
+		const approved = Number(row.approved_amount || 0);
+		const approvedText = formatAmount(row.approved_amount, cur, prec);
+		const systemText = formatAmount(row.system_calculated_amount, cur, prec);
+		const ownerText = formatAmount(row.owner_certified_amount, cur, prec);
+
+		let toneAttr = "";
+		let titleText = "";
+		let detailText = "";
+		if (approved > 0) {
+			toneAttr = ' data-tone="warning"';
+			titleText = __("Positive Commercial Adjustment — Taxable Invoice Base");
+			detailText = __(
+				"Approved {0} (System {1}, Owner {2}). Enters the Sales Invoice taxable base (expected invoice net before VAT).",
+				[approvedText, systemText, ownerText]
+			);
+		} else if (approved < 0) {
+			toneAttr = ' data-tone="danger"';
+			titleText = __("Negative Commercial Adjustment — Settlement Deduction");
+			detailText = __(
+				"Approved {0} (System {1}, Owner {2}). Applied as a settlement deduction and excluded from the taxable invoice base.",
+				[approvedText, systemText, ownerText]
+			);
+		} else {
+			titleText = __("Zero Commercial Adjustment — Neutral");
+			detailText = __(
+				"Approved {0} (System {1}, Owner {2}). No impact on the taxable invoice base or settlement deductions.",
+				[approvedText, systemText, ownerText]
+			);
+		}
+
+		return (
+			'<div class="ct-ipc-kpi-card ct-ipc-commercial-adj-callout"' +
+			toneAttr +
+			' role="status">' +
+			'<div class="ct-ipc-kpi-label">' +
+			escapeHtml(titleText) +
+			"</div>" +
+			'<div class="ct-ipc-kpi-value">' +
+			escapeHtml(detailText) +
+			"</div></div>"
+		);
+	}
+
 	function renderFinancialSummaryHtml(summaryRows, currency, precision) {
 		const rows = Array.isArray(summaryRows) ? summaryRows : [];
 		const cur = currency || "EGP";
@@ -518,7 +678,9 @@
 					);
 				})
 				.join("") +
-			"</tbody></table></div></section>"
+			"</tbody></table></div>" +
+			renderCommercialAdjustmentCalloutHtml(rows, cur, prec) +
+			"</section>"
 		);
 	}
 
@@ -1148,7 +1310,7 @@
 		});
 	}
 
-	function renderWorkbenchShellHtml(data, activeFilters) {
+	function renderWorkbenchShellHtml(data, activeFilters, docContext) {
 		const counts = computeWorkbenchBadgeSummary(data);
 		const filtered = filterWorkbenchItems(data.items, activeFilters);
 		const f = activeFilters || {};
@@ -1183,6 +1345,7 @@
 			"</span>" +
 			"</div>" +
 			renderKpiRibbonHtml(data) +
+			renderOpeningExternalReconciliationHtml(docContext, cur, prec, h.doctype) +
 			'<div class="ct-ipc-wb-toolbar" role="toolbar" aria-label="' +
 			escapeHtml(__("Workbench Item Filters")) +
 			'">' +
@@ -1391,7 +1554,7 @@
 
 		function redraw() {
 			if (!state.data) return;
-			safeSetHtml(host, renderWorkbenchShellHtml(state.data, state.filters));
+			safeSetHtml(host, renderWorkbenchShellHtml(state.data, state.filters, frm.doc));
 		}
 
 		if (!host.dataset.ctBound) {
@@ -1607,6 +1770,21 @@
 		const groupLabel = __("Workflow");
 
 		if (isOpening && status === "Draft") {
+			const guardDirtyOpeningBaseline = function () {
+				if (typeof frm.is_dirty === "function" && frm.is_dirty()) {
+					if (typeof frappe !== "undefined" && typeof frappe.msgprint === "function") {
+						frappe.msgprint({
+							title: __("Unsaved Changes"),
+							message: __(
+								"Please save and reload IPC-000 before Finance verification or locking so server-derived opening balances are up to date."
+							),
+							indicator: "orange",
+						});
+					}
+					return true;
+				}
+				return false;
+			};
 			if (!frm.doc.finance_verified_by) {
 				const verifyMethod = isCert
 					? "construction.api.ipc_api.verify_contract_certificate_finance"
@@ -1614,6 +1792,9 @@
 				frm.add_custom_button(
 					__("Verify Finance"),
 					function () {
+						if (guardDirtyOpeningBaseline()) {
+							return;
+						}
 						callLifecycleAction(frm, verifyMethod);
 					},
 					groupLabel
@@ -1625,6 +1806,9 @@
 				frm.add_custom_button(
 					__("Opening Locked"),
 					function () {
+						if (guardDirtyOpeningBaseline()) {
+							return;
+						}
 						callLifecycleAction(frm, lockMethod);
 					},
 					groupLabel
@@ -1839,6 +2023,8 @@
 		filterWorkbenchItems,
 		computeWorkbenchBadgeSummary,
 		renderKpiRibbonHtml,
+		renderOpeningExternalReconciliationHtml,
+		renderCommercialAdjustmentCalloutHtml,
 		renderItemsTableHtml,
 		renderFinancialSummaryHtml,
 		renderD12StatusPanelHtml,
