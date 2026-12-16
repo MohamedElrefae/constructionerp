@@ -28,18 +28,17 @@
 			"Construction Owner",
 		];
 
-		function translate(text, args) {
-			const fn = root && root.__;
-			if (typeof fn === "function") {
-				return fn(text, args);
-			}
-			if (!Array.isArray(args)) {
-				return text;
-			}
-			return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
-				return String(args[Number(idx)]);
-			});
-		}
+		const __ =
+			root && typeof root.__ === "function"
+				? root.__
+				: function (text, args) {
+						if (!Array.isArray(args)) {
+							return text;
+						}
+						return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
+							return String(args[Number(idx)]);
+						});
+				  };
 
 		function escapeHtml(value) {
 			const utils = root && root.frappe && root.frappe.utils;
@@ -86,8 +85,8 @@
 				const f = root && root.frappe;
 				if (f && typeof f.msgprint === "function") {
 					f.msgprint({
-						title: translate("Invalid JSON"),
-						message: translate("{0} must be valid JSON.", [fieldLabel]),
+						title: __("Invalid JSON"),
+						message: __("{0} must be valid JSON.", [fieldLabel]),
 						indicator: "red",
 					});
 				}
@@ -124,7 +123,7 @@
 				"</a>";
 			if (typeof f.show_alert === "function") {
 				f.show_alert({
-					message: translate("{0}: {1}", [labelText, linkHtml]),
+					message: __("{0}: {1}", [labelText, linkHtml]),
 					indicator: "green",
 				});
 			}
@@ -141,7 +140,7 @@
 			return {
 				fieldname: "boq_headers",
 				fieldtype: "Table",
-				label: translate("Member BOQ Headers"),
+				label: __("Member BOQ Headers"),
 				cannot_add_rows: false,
 				reqd: 1,
 				fields: [
@@ -149,7 +148,7 @@
 						fieldname: "boq_header",
 						fieldtype: "Link",
 						options: "BOQ Header",
-						label: translate("BOQ Header"),
+						label: __("BOQ Header"),
 						in_list_view: 1,
 						reqd: 1,
 						get_query: lockedHeaderQuery,
@@ -168,32 +167,32 @@
 					? f.datetime.get_today()
 					: "";
 			const dialog = new f.ui.Dialog({
-				title: translate("Create Contract Opening Certificate"),
+				title: __("Create Contract Opening Certificate"),
 				fields: [
 					makeHeadersTableField(),
 					{
 						fieldname: "lead_boq_header",
 						fieldtype: "Link",
 						options: "BOQ Header",
-						label: translate("Lead BOQ Header (Optional)"),
+						label: __("Lead BOQ Header (Optional)"),
 						get_query: lockedHeaderQuery,
 					},
 					{
 						fieldname: "contract_reference",
 						fieldtype: "Data",
-						label: translate("Contract Reference (Optional)"),
+						label: __("Contract Reference (Optional)"),
 					},
 					{
 						fieldname: "opening_date",
 						fieldtype: "Date",
-						label: translate("Opening Date"),
+						label: __("Opening Date"),
 						default: today,
 						reqd: 1,
 					},
 					{
 						fieldname: "opening_mode",
 						fieldtype: "Select",
-						label: translate("Opening Mode"),
+						label: __("Opening Mode"),
 						options: "Zero Opening\nHistorical Opening",
 						default: "Zero Opening",
 						reqd: 1,
@@ -201,31 +200,31 @@
 					{
 						fieldname: "opening_reference",
 						fieldtype: "Data",
-						label: translate("Opening Reference"),
+						label: __("Opening Reference"),
 					},
 					{
 						fieldname: "items_payload_by_header",
 						fieldtype: "Code",
 						options: "JSON",
-						label: translate("Opening Items Payload by Header (JSON)"),
+						label: __("Opening Items Payload by Header (JSON)"),
 						depends_on: "eval:doc.opening_mode=='Historical Opening'",
 					},
 					{
 						fieldname: "financial_summary_payload",
 						fieldtype: "Code",
 						options: "JSON",
-						label: translate("Opening Financial Summary Payload (JSON)"),
+						label: __("Opening Financial Summary Payload (JSON)"),
 						depends_on: "eval:doc.opening_mode=='Historical Opening'",
 					},
 				],
-				primary_action_label: translate("Create Contract Opening Certificate"),
+				primary_action_label: __("Create Contract Opening Certificate"),
 				primary_action: function (values) {
 					const opts = values || {};
 					const headers = extractHeaderNames(opts.boq_headers);
 					if (!headers.length) {
 						f.msgprint({
-							title: translate("Missing BOQ Headers"),
-							message: translate("Select at least one BOQ Header."),
+							title: __("Missing BOQ Headers"),
+							message: __("Select at least one BOQ Header."),
 							indicator: "orange",
 						});
 						return;
@@ -235,14 +234,14 @@
 					if (opts.opening_mode === "Historical Opening") {
 						itemsPayload = parseOptionalJson(
 							opts.items_payload_by_header,
-							translate("Opening Items Payload by Header (JSON)")
+							__("Opening Items Payload by Header (JSON)")
 						);
 						if (itemsPayload === undefined) {
 							return;
 						}
 						summaryPayload = parseOptionalJson(
 							opts.financial_summary_payload,
-							translate("Opening Financial Summary Payload (JSON)")
+							__("Opening Financial Summary Payload (JSON)")
 						);
 						if (summaryPayload === undefined) {
 							return;
@@ -265,14 +264,14 @@
 						method: "construction.api.ipc_api.create_contract_opening_certificate",
 						type: "POST",
 						freeze: true,
-						freeze_message: translate("Creating Contract Opening Certificate..."),
+						freeze_message: __("Creating Contract Opening Certificate..."),
 						args: args,
 						callback: function (r) {
 							if (r && r.message && r.message.name) {
 								dialog.hide();
 								routeToCreatedCert(
 									r.message.name,
-									translate("Created Contract Opening Certificate")
+									__("Created Contract Opening Certificate")
 								);
 							}
 						},
@@ -292,54 +291,54 @@
 					? f.datetime.get_today()
 					: "";
 			const dialog = new f.ui.Dialog({
-				title: translate("Prepare Contract Certificate"),
+				title: __("Prepare Contract Certificate"),
 				fields: [
 					makeHeadersTableField(),
 					{
 						fieldname: "lead_boq_header",
 						fieldtype: "Link",
 						options: "BOQ Header",
-						label: translate("Lead BOQ Header (Optional)"),
+						label: __("Lead BOQ Header (Optional)"),
 						get_query: lockedHeaderQuery,
 					},
 					{
 						fieldname: "contract_reference",
 						fieldtype: "Data",
-						label: translate("Contract Reference (Optional)"),
+						label: __("Contract Reference (Optional)"),
 					},
 					{
 						fieldname: "ipc_period_start",
 						fieldtype: "Date",
-						label: translate("IPC Period Start"),
+						label: __("IPC Period Start"),
 						reqd: 1,
 					},
 					{
 						fieldname: "ipc_period_end",
 						fieldtype: "Date",
-						label: translate("IPC Period End"),
+						label: __("IPC Period End"),
 						default: today,
 						reqd: 1,
 					},
 					{
 						fieldname: "cutoff_date",
 						fieldtype: "Date",
-						label: translate("Measurement Cutoff Date"),
+						label: __("Measurement Cutoff Date"),
 					},
 					{
 						fieldname: "cap_at_contract_qty",
 						fieldtype: "Check",
-						label: translate("Cap at Contract Qty"),
+						label: __("Cap at Contract Qty"),
 						default: 0,
 					},
 				],
-				primary_action_label: translate("Prepare Contract Certificate"),
+				primary_action_label: __("Prepare Contract Certificate"),
 				primary_action: function (values) {
 					const opts = values || {};
 					const headers = extractHeaderNames(opts.boq_headers);
 					if (!headers.length) {
 						f.msgprint({
-							title: translate("Missing BOQ Headers"),
-							message: translate("Select at least one BOQ Header."),
+							title: __("Missing BOQ Headers"),
+							message: __("Select at least one BOQ Header."),
 							indicator: "orange",
 						});
 						return;
@@ -348,7 +347,7 @@
 						method: "construction.api.ipc_api.prepare_contract_certificate",
 						type: "POST",
 						freeze: true,
-						freeze_message: translate("Preparing Contract Certificate..."),
+						freeze_message: __("Preparing Contract Certificate..."),
 						args: {
 							boq_headers: JSON.stringify(headers),
 							ipc_period_start: opts.ipc_period_start,
@@ -363,7 +362,7 @@
 								dialog.hide();
 								routeToCreatedCert(
 									r.message.name,
-									translate("Prepared Contract Certificate")
+									__("Prepared Contract Certificate")
 								);
 							}
 						},
@@ -395,7 +394,7 @@
 					if (hasAnyRole(OPENING_ROLES)) {
 						addListButton(
 							listview,
-							translate("Create Contract Opening Certificate"),
+							__("Create Contract Opening Certificate"),
 							function () {
 								openCreateContractOpeningDialog();
 							}
@@ -404,7 +403,7 @@
 					if (hasAnyRole(PREPARER_ROLES)) {
 						addListButton(
 							listview,
-							translate("Prepare Contract Certificate"),
+							__("Prepare Contract Certificate"),
 							function () {
 								openPrepareContractCertificateDialog();
 							}

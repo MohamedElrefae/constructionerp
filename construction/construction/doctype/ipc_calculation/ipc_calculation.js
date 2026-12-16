@@ -18,18 +18,17 @@
 			"Construction Owner",
 		];
 
-		function translate(text, args) {
-			const fn = root && root.__;
-			if (typeof fn === "function") {
-				return fn(text, args);
-			}
-			if (!Array.isArray(args)) {
-				return text;
-			}
-			return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
-				return String(args[Number(idx)]);
-			});
-		}
+		const __ =
+			root && typeof root.__ === "function"
+				? root.__
+				: function (text, args) {
+						if (!Array.isArray(args)) {
+							return text;
+						}
+						return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
+							return String(args[Number(idx)]);
+						});
+				  };
 
 		function getUserRoles() {
 			const f = root && root.frappe;
@@ -84,8 +83,8 @@
 			if (typeof frm.is_dirty === "function" && frm.is_dirty()) {
 				if (typeof f.msgprint === "function") {
 					f.msgprint({
-						title: translate("Unsaved Changes"),
-						message: translate(
+						title: __("Unsaved Changes"),
+						message: __(
 							"Please save or discard unsaved form changes before refreshing from approved measurements."
 						),
 						indicator: "orange",
@@ -103,7 +102,7 @@
 					method: "construction.api.ipc_api.refresh_draft_ipc",
 					type: "POST",
 					freeze: true,
-					freeze_message: translate(
+					freeze_message: __(
 						"Refreshing draft IPC from approved measurements..."
 					),
 					args: { ipc_name: frm.doc.name },
@@ -119,11 +118,11 @@
 						const afterHash = String(doc.evidence_manifest_hash || "");
 						const hashNote =
 							beforeHash !== afterHash
-								? translate("Evidence changed")
-								: translate("Evidence unchanged");
+								? __("Evidence changed")
+								: __("Evidence unchanged");
 						if (typeof f.show_alert === "function") {
 							f.show_alert({
-								message: translate(
+								message: __(
 									"Draft refreshed ({0}): Net Payable {1} -> {2}, Items {3} -> {4}",
 									[hashNote, beforeNet, afterNet, beforeCount, afterCount]
 								),
@@ -139,7 +138,7 @@
 
 			if (typeof f.confirm === "function") {
 				f.confirm(
-					translate(
+					__(
 						"Refreshing from approved measurements will overwrite computed draft quantities and totals as of the cutoff date. Continue?"
 					),
 					executeRefresh
@@ -171,11 +170,11 @@
 						return;
 					}
 					frm.add_custom_button(
-						translate("Refresh from Approved Measurements"),
+						__("Refresh from Approved Measurements"),
 						function () {
 							runRefreshDraftIpc(frm);
 						},
-						translate("Workflow")
+						__("Workflow")
 					);
 				},
 				error: function () {

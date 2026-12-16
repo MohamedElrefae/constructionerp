@@ -1,5 +1,5 @@
 {
-  "construction_po_sha": "3fbff5b80a4cdb732d18ecca0ba72d931074f6f0d04443f5c5f68895b090ee56",
+  "construction_po_sha": "bdd3527d228dc496f24894ebd5c474c77a0b352d6fe5e64a4a2729acdcd4db82",
   "critical": {
     "Desktop": "سطح المكتب",
     "Edit Sidebar": "تحرير الشريط الجانبي",
@@ -17,7 +17,7 @@
   "inventory_rows": 23460,
   "packaged_rows": 4337,
   "payload_csv_sha": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
-  "recorded_utc": "2026-12-15T22:02:32Z",
+  "recorded_utc": "2026-12-16T15:00:00Z",
   "runtime_digest": "73c523938c92644ee301225c163046eeaacc48c675dd97ad058d2db05ea22646",
   "site": "v16.localhost",
   "site_classification_sha": "143a112d3b3cfc7a9bbf2398a316f0fa3ced9954d0b88eb35be768ee266f87b8"

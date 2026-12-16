@@ -7,8 +7,8 @@
   "review": {
     "reviewer": "F44 Qualified Successor <successor@f44.invalid>",
     "reviewed_utc": "2026-10-20T01:55:00Z",
-    "latest_review_utc": "2026-12-15T22:02:32Z",
-    "contract_id": "stage2-current-contract/2026-12-15-fd11-decisions",
+    "latest_review_utc": "2026-12-16T15:00:00Z",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions",
     "contract_constants": "scripts/check_localization_gates.py (CURRENT_EXPECTED_GATE, CURRENT_EXPECTED_MODULES, CURRENT_SOURCE_PINS)",
     "legacy_contract_preserved": "stage2-legacy-contract/2026-09-29 (LEGACY_EXPECTED_GATE, LEGACY_EXPECTED_MODULES)",
     "review_history": [
@@ -304,6 +304,19 @@
           "missing": 0
         },
         "note": "FD-11 owner decisions closure (measurement M2D): added 17 Arabic catalog entries for guarded settled retention-LG cover retirement and IPC-000 opening external baseline validation, ran read-only v16.localhost freshness collection, and updated freshness_evidence.json, localization_manifest.json, and Stage-2 contract pins. Prior frozen block preserved verbatim as history. Builder re-measurement only; owner/tester review remains PENDING."
+      },
+      {
+        "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions",
+        "reviewed_utc": null,
+        "review_status": "pending",
+        "frozen_gate": {
+          "catalog": 3575,
+          "files": 522,
+          "wrapped": 3211,
+          "json_labels": 89,
+          "missing": 0
+        },
+        "note": "PR 1 IPC Desk UI entrypoints (feat/desk-ui-entrypoints): added 50 Arabic catalog entries for Activate Profile, Create Opening IPC-000, Prepare IPC Calculation, Create Contract Opening Certificate, Prepare Contract Certificate, and Refresh from Approved Measurements, plus 3 new JS files (contract_commercial_profile.js, ipc_calculation_list.js, ipc_contract_certificate_list.js). Builder offline re-measurement only; freshness_evidence.json not rewritten (site freshness collection pending). Prior frozen block preserved verbatim."
       }
     ],
     "review_status": "PENDING — builder re-measurements recorded 2026-12-07 (M1K), 2026-12-10 (M1L, M1M), 2026-12-11 (M1O-M1T), 2026-12-14 (M1U/M1V) and 2026-12-15 (M1W, M1X, M1Y); no owner/tester review has occurred yet. Additional builder re-measurement M1Z recorded 2026-12-15; owner/tester review remains PENDING."
@@ -1548,11 +1561,11 @@
     }
   ],
   "frozen_contract_from_these_measurements": {
-    "contract_id": "stage2-current-contract/2026-12-15-fd11-decisions",
+    "contract_id": "stage2-current-contract/2026-12-16-ipc-desk-actions",
     "gate": {
-      "catalog": 3525,
-      "files": 519,
-      "wrapped": 3161,
+      "catalog": 3575,
+      "files": 522,
+      "wrapped": 3211,
       "json_labels": 89,
       "missing": 0
     },
@@ -1578,10 +1591,10 @@
       "drift": 0
     },
     "source_pins": {
-      "construction/locale/ar.po": "3fbff5b80a4cdb732d18ecca0ba72d931074f6f0d04443f5c5f68895b090ee56",
+      "construction/locale/ar.po": "bdd3527d228dc496f24894ebd5c474c77a0b352d6fe5e64a4a2729acdcd4db82",
       "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
       "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
-      "construction/data/localization/localization_manifest.json": "de40d5b3bb3b58d2ef95bd68e97733672c3aba380c405128847c1336643abeac",
+      "construction/data/localization/localization_manifest.json": "25d249d7692e679327755ec178c09f3c5ca6b739cf0b717ee8b5499293a345ae",
       "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
       "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
       "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
@@ -1590,9 +1603,9 @@
       "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
       "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
     },
-    "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
-    "reconciled_utc": "2026-12-15T14:51:46Z",
-    "reconciliation_note": "Release-readiness evidence refresh (measurement M2A): genuine read-only freshness collection on v16.localhost refreshed freshness_evidence.json and only the manifest freshness bindings; manifest source pin re-recorded. ar.po, gate counts, module counts, dry-run, approved CSV, vendor baseline/profile pins and inventory manifest are unchanged. Prior stage2-current-contract/2026-12-15-fd21f5-followup frozen block preserved verbatim under previous_frozen_contract_kept_as_history. Review status PENDING; no owner/tester review claimed."
+    "pin_note": "PR 1 IPC Desk UI entrypoints offline re-measurement: source pins re-recorded for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+    "reconciled_utc": "2026-12-16T15:00:00Z",
+    "reconciliation_note": "Builder offline worktree re-measurement only (review_status pending; no site freshness collection run)."
   },
   "previous_frozen_contract_kept_as_history": [
     {
@@ -2504,6 +2517,53 @@
         "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
         "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
         "construction/data/localization/localization_manifest.json": "9c95d7cae8a65243c1c41d67c2a9a222ab1c82b57a7005035e30130d8e523a4e",
+        "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
+        "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
+        "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",
+        "construction/data/localization/vendor_msgids_frappe_314dec45.txt": "e1358fb7733c1e792835ad8e5852c8b11fda0b57d299c1492f11de46eaf5a4e4",
+        "construction/data/localization/vendor_msgids_erpnext_316a03a7.txt": "ded0207621fe662255f89271e3b2ce4181139611211898c5ed7b3c6161b92c53",
+        "construction/data/localization/vendor_delta_frappe_314dec45_reviewed.json": "0ed9b7a4fb29f0781076d18e78dd5c76260a84c85d121990607860fe99ab042f",
+        "construction/data/localization/vendor_delta_erpnext_316a03a7_reviewed.json": "071a1845904c8f932a4dbfcf95aa004ed12d201a9dd7324f7d4c51026384fed0"
+      },
+      "pin_note": "FD-21 F5 review follow-up re-measurement: source pins re-recorded only for ar.po and localization_manifest.json; all other reviewed pins remain unchanged.",
+      "reconciled_utc": "2026-12-15T14:51:46Z",
+      "reconciliation_note": "Release-readiness evidence refresh (measurement M2A): genuine read-only freshness collection on v16.localhost refreshed freshness_evidence.json and only the manifest freshness bindings; manifest source pin re-recorded. ar.po, gate counts, module counts, dry-run, approved CSV, vendor baseline/profile pins and inventory manifest are unchanged. Prior stage2-current-contract/2026-12-15-fd21f5-followup frozen block preserved verbatim under previous_frozen_contract_kept_as_history. Review status PENDING; no owner/tester review claimed."
+    },
+    {
+      "contract_id": "stage2-current-contract/2026-12-15-fd11-decisions",
+      "gate": {
+        "catalog": 3525,
+        "files": 519,
+        "wrapped": 3161,
+        "json_labels": 89,
+        "missing": 0
+      },
+      "modules": {
+        "construction.searchable_dropdown.tests.test_search_api": 13,
+        "construction.searchable_dropdown.tests.test_integration": 6,
+        "construction.tests.test_bilingual_account_schema": 5,
+        "construction.tests.test_translation_catalog": 3,
+        "construction.tests.test_translation_stabilization_gates": 8,
+        "construction.tests.test_localization_gates": 101,
+        "construction.tests.test_bilingual_service": 38,
+        "construction.tests.test_bilingual_account_pilot": 53,
+        "construction.tests.test_stage4_account_language": 6,
+        "construction.tests.test_stage4_report_extension": 14,
+        "construction.tests.test_stage4_review_bundle": 36
+      },
+      "module_aggregate": 283,
+      "dryrun": {
+        "total": 4337,
+        "created": 0,
+        "updated": 0,
+        "skipped": 4337,
+        "drift": 0
+      },
+      "source_pins": {
+        "construction/locale/ar.po": "3fbff5b80a4cdb732d18ecca0ba72d931074f6f0d04443f5c5f68895b090ee56",
+        "construction/data/translations/approved_ar_overrides.csv": "845ab43ea0bef6d7db9f3875b8ceadafa0c923934c69607e6d6ceda715262318",
+        "construction/data/translations/vendor_covered.txt": "380f8afe268d624a9e66e4d23dc49753333a2e2dc0a08b8b12b35a948e2fd00d",
+        "construction/data/localization/localization_manifest.json": "de40d5b3bb3b58d2ef95bd68e97733672c3aba380c405128847c1336643abeac",
         "construction/data/localization/vendor_catalog_baseline.json": "8407099579b8f99a1ed04258ae2df70021d2c4205aad149c8d43dffec531fd69",
         "construction/data/localization/stage2_inventory_manifest.json": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
         "construction/data/localization/vendor_catalog_additional_profiles.json": "610c1fbad04fb67203c8e96370e2c0db442fab3c32e7a60469e2ae65826b4191",

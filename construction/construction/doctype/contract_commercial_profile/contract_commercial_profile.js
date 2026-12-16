@@ -27,18 +27,17 @@
 			"Accounts Manager",
 		];
 
-		function translate(text, args) {
-			const fn = root && root.__;
-			if (typeof fn === "function") {
-				return fn(text, args);
-			}
-			if (!Array.isArray(args)) {
-				return text;
-			}
-			return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
-				return String(args[Number(idx)]);
-			});
-		}
+		const __ =
+			root && typeof root.__ === "function"
+				? root.__
+				: function (text, args) {
+						if (!Array.isArray(args)) {
+							return text;
+						}
+						return String(text).replace(/\{(\d+)\}/g, function (_m, idx) {
+							return String(args[Number(idx)]);
+						});
+				  };
 
 		function escapeHtml(value) {
 			const utils = root && root.frappe && root.frappe.utils;
@@ -91,10 +90,10 @@
 				return JSON.parse(trimmed);
 			} catch (_err) {
 				const f = root && root.frappe;
-				const msg = translate("{0} must be valid JSON.", [fieldLabel]);
+				const msg = __("{0} must be valid JSON.", [fieldLabel]);
 				if (f && typeof f.msgprint === "function") {
 					f.msgprint({
-						title: translate("Invalid JSON"),
+						title: __("Invalid JSON"),
 						message: msg,
 						indicator: "red",
 					});
@@ -105,14 +104,14 @@
 
 		function buildProfileSummaryHtml(doc) {
 			const rows = [
-				[translate("BOQ Header"), doc.boq_header || "—"],
-				[translate("Contract Type"), doc.contract_type || "—"],
-				[translate("Customer"), doc.customer || "—"],
-				[translate("Currency"), doc.currency || "—"],
-				[translate("VAT Regime"), doc.vat_regime || "—"],
-				[translate("VAT Withholding Regime"), doc.vat_withholding_regime || "—"],
-				[translate("Deduction Mode"), doc.deduction_mode || "—"],
-				[translate("Deduction Calculation Mode"), doc.deduction_calculation_mode || "—"],
+				[__("BOQ Header"), doc.boq_header || "—"],
+				[__("Contract Type"), doc.contract_type || "—"],
+				[__("Customer"), doc.customer || "—"],
+				[__("Currency"), doc.currency || "—"],
+				[__("VAT Regime"), doc.vat_regime || "—"],
+				[__("VAT Withholding Regime"), doc.vat_withholding_regime || "—"],
+				[__("Deduction Mode"), doc.deduction_mode || "—"],
+				[__("Deduction Calculation Mode"), doc.deduction_calculation_mode || "—"],
 			];
 			const bodyRows = rows
 				.map(function (pair) {
@@ -131,7 +130,7 @@
 				warningHtml =
 					'<div class="alert alert-warning" role="alert">' +
 					escapeHtml(
-						translate(
+						__(
 							"Segregation of Duties notice: You are recorded as the drafter of this profile, so server validation may reject self-activation."
 						)
 					) +
@@ -179,7 +178,7 @@
 				"</a>";
 			if (typeof f.show_alert === "function") {
 				f.show_alert({
-					message: translate("{0}: {1}", [labelText, linkHtml]),
+					message: __("{0}: {1}", [labelText, linkHtml]),
 					indicator: "green",
 				});
 			}
@@ -195,14 +194,14 @@
 			}
 			if (typeof frm.is_dirty === "function" && frm.is_dirty()) {
 				f.msgprint({
-					title: translate("Unsaved Changes"),
-					message: translate("Please save your draft changes before activating the profile."),
+					title: __("Unsaved Changes"),
+					message: __("Please save your draft changes before activating the profile."),
 					indicator: "orange",
 				});
 				return;
 			}
 			const dialog = new f.ui.Dialog({
-				title: translate("Activate Commercial Profile — {0}", [frm.doc.name]),
+				title: __("Activate Commercial Profile — {0}", [frm.doc.name]),
 				fields: [
 					{
 						fieldname: "summary_html",
@@ -212,18 +211,18 @@
 					{
 						fieldname: "finance_review",
 						fieldtype: "Check",
-						label: translate("Record Finance Review"),
+						label: __("Record Finance Review"),
 						default: 0,
 					},
 				],
-				primary_action_label: translate("Confirm Activation"),
+				primary_action_label: __("Confirm Activation"),
 				primary_action: function (values) {
 					const opts = values || {};
 					f.call({
 						method: "construction.api.ipc_api.activate_commercial_profile",
 						type: "POST",
 						freeze: true,
-						freeze_message: translate("Activating Commercial Profile..."),
+						freeze_message: __("Activating Commercial Profile..."),
 						args: {
 							profile_name: frm.doc.name,
 							finance_review: opts.finance_review ? 1 : 0,
@@ -233,7 +232,7 @@
 								dialog.hide();
 								if (typeof f.show_alert === "function") {
 									f.show_alert({
-										message: translate("Commercial Profile activated."),
+										message: __("Commercial Profile activated."),
 										indicator: "green",
 									});
 								}
@@ -258,13 +257,13 @@
 					? f.datetime.get_today()
 					: "";
 			const dialog = new f.ui.Dialog({
-				title: translate("Create Opening IPC-000"),
+				title: __("Create Opening IPC-000"),
 				fields: [
 					{
 						fieldname: "boq_header",
 						fieldtype: "Link",
 						options: "BOQ Header",
-						label: translate("BOQ Header"),
+						label: __("BOQ Header"),
 						default: boqHeader || "",
 						read_only: 1,
 						reqd: 1,
@@ -272,14 +271,14 @@
 					{
 						fieldname: "opening_date",
 						fieldtype: "Date",
-						label: translate("Opening Date"),
+						label: __("Opening Date"),
 						default: today,
 						reqd: 1,
 					},
 					{
 						fieldname: "opening_mode",
 						fieldtype: "Select",
-						label: translate("Opening Mode"),
+						label: __("Opening Mode"),
 						options: "Zero Opening\nHistorical Opening",
 						default: "Zero Opening",
 						reqd: 1,
@@ -287,24 +286,24 @@
 					{
 						fieldname: "opening_reference",
 						fieldtype: "Data",
-						label: translate("Opening Reference"),
+						label: __("Opening Reference"),
 					},
 					{
 						fieldname: "items_payload",
 						fieldtype: "Code",
 						options: "JSON",
-						label: translate("Opening Items Payload (JSON)"),
+						label: __("Opening Items Payload (JSON)"),
 						depends_on: "eval:doc.opening_mode=='Historical Opening'",
 					},
 					{
 						fieldname: "financial_summary_payload",
 						fieldtype: "Code",
 						options: "JSON",
-						label: translate("Opening Financial Summary Payload (JSON)"),
+						label: __("Opening Financial Summary Payload (JSON)"),
 						depends_on: "eval:doc.opening_mode=='Historical Opening'",
 					},
 				],
-				primary_action_label: translate("Create Opening IPC-000"),
+				primary_action_label: __("Create Opening IPC-000"),
 				primary_action: function (values) {
 					const opts = values || {};
 					let itemsPayload = null;
@@ -312,14 +311,14 @@
 					if (opts.opening_mode === "Historical Opening") {
 						itemsPayload = parseOptionalJson(
 							opts.items_payload,
-							translate("Opening Items Payload (JSON)")
+							__("Opening Items Payload (JSON)")
 						);
 						if (itemsPayload === undefined) {
 							return;
 						}
 						summaryPayload = parseOptionalJson(
 							opts.financial_summary_payload,
-							translate("Opening Financial Summary Payload (JSON)")
+							__("Opening Financial Summary Payload (JSON)")
 						);
 						if (summaryPayload === undefined) {
 							return;
@@ -340,7 +339,7 @@
 						method: "construction.api.ipc_api.create_opening_baseline_ipc",
 						type: "POST",
 						freeze: true,
-						freeze_message: translate("Creating Opening IPC-000..."),
+						freeze_message: __("Creating Opening IPC-000..."),
 						args: args,
 						callback: function (r) {
 							if (r && r.message && r.message.name) {
@@ -348,7 +347,7 @@
 								showCreatedDocAlert(
 									"IPC Calculation",
 									r.message.name,
-									translate("Created Opening IPC-000")
+									__("Created Opening IPC-000")
 								);
 							}
 						},
@@ -373,7 +372,7 @@
 					return;
 				}
 				if (frm.doc.approval_state === "Draft" && hasAnyRole(ACTIVATOR_ROLES)) {
-					frm.add_custom_button(translate("Activate Profile"), function () {
+					frm.add_custom_button(__("Activate Profile"), function () {
 						openActivateProfileDialog(frm);
 					});
 				}
@@ -383,11 +382,11 @@
 					hasAnyRole(OPENING_ROLES)
 				) {
 					frm.add_custom_button(
-						translate("Create Opening IPC-000"),
+						__("Create Opening IPC-000"),
 						function () {
 							openCreateOpeningDialog(frm.doc.boq_header);
 						},
-						translate("IPC")
+						__("IPC")
 					);
 				}
 			});

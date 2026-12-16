@@ -12576,3 +12576,153 @@ msgstr "مخالفة فصل المهام: لا يمكن لمُعدّ الإفر�
 
 msgid "Supporting retirement evidence reference is required."
 msgstr "مرجع المستند المؤيد لإخلاء تغطية خطاب الضمان مطلوب."
+
+msgid "Activate Commercial Profile — {0}"
+msgstr "تفعيل الملف التجاري — {0}"
+
+msgid "Activate Profile"
+msgstr "تفعيل الملف التجاري"
+
+msgid "Activating Commercial Profile..."
+msgstr "جاري تفعيل الملف التجاري..."
+
+msgid "Cap at Contract Qty"
+msgstr "تطبيق حد الكمية التعاقدية"
+
+msgid "Commercial Profile activated."
+msgstr "تم تفعيل الملف التجاري."
+
+msgid "Confirm Activation"
+msgstr "تأكيد التفعيل"
+
+msgid "Contract Reference (Optional)"
+msgstr "مرجع العقد (اختياري)"
+
+msgid "Create Contract Opening Certificate"
+msgstr "إنشاء شهادة افتتاحية للعقد"
+
+msgid "Create Opening IPC-000"
+msgstr "إنشاء الرصيد الافتتاحي IPC-000"
+
+msgid "Created Contract Opening Certificate"
+msgstr "تم إنشاء الشهادة الافتتاحية للعقد"
+
+msgid "Created Opening IPC-000"
+msgstr "تم إنشاء الرصيد الافتتاحي IPC-000"
+
+msgid "Creating Contract Opening Certificate..."
+msgstr "جاري إنشاء الشهادة الافتتاحية للعقد..."
+
+msgid "Creating Opening IPC-000..."
+msgstr "جاري إنشاء الرصيد الافتتاحي IPC-000..."
+
+msgid "Deduction Calculation Mode"
+msgstr "نمط احتساب الاستقطاعات"
+
+msgid "Deduction Mode"
+msgstr "نمط الاستقطاع"
+
+msgid "Draft refreshed ({0}): Net Payable {1} -> {2}, Items {3} -> {4}"
+msgstr "تم تحديث المسودة ({0}): صافي المستحق {1} ← {2}، البنود {3} ← {4}"
+
+msgid "Evidence changed"
+msgstr "تغيّرت المستندات المؤيدة"
+
+msgid "Evidence unchanged"
+msgstr "لم تتغيّر المستندات المؤيدة"
+
+msgid "IPC Period End"
+msgstr "نهاية فترة المستخلص"
+
+msgid "IPC Period Start"
+msgstr "بداية فترة المستخلص"
+
+msgid "IPC"
+msgstr "المستخلصات (IPC)"
+
+msgid "Invalid JSON"
+msgstr "صيغة JSON غير صالحة"
+
+msgid "Lead BOQ Header (Optional)"
+msgstr "رأس المقايسة الرئيسي (اختياري)"
+
+msgid "Measurement Cutoff Date"
+msgstr "تاريخ قطع الحصر"
+
+msgid "Member BOQ Headers"
+msgstr "رؤوس المقايسات الأعضاء"
+
+msgid "Missing BOQ Headers"
+msgstr "رؤوس المقايسات مفقودة"
+
+msgid "Opening Date"
+msgstr "تاريخ الرصيد الافتتاحي"
+
+msgid "Opening Financial Summary Payload (JSON)"
+msgstr "بيانات الملخص المالي الافتتاحي (JSON)"
+
+msgid "Opening Items Payload (JSON)"
+msgstr "بيانات البنود الافتتاحية (JSON)"
+
+msgid "Opening Items Payload by Header (JSON)"
+msgstr "بيانات البنود الافتتاحية حسب المقايسة (JSON)"
+
+msgid "Opening Mode"
+msgstr "نمط الرصيد الافتتاحي"
+
+msgid "Opening Reference"
+msgstr "مرجع الرصيد الافتتاحي"
+
+msgid "Please save or discard unsaved form changes before refreshing from approved measurements."
+msgstr "يرجى حفظ التعديلات غير المحفوظة أو تجاهلها قبل التحديث من القياسات المعتمدة."
+
+msgid "Please save your draft changes before activating the profile."
+msgstr "يرجى حفظ تعديلات المسودة قبل تفعيل الملف التجاري."
+
+msgid "Prepare Contract Certificate"
+msgstr "إعداد شهادة مستخلص العقد"
+
+msgid "Prepare IPC Calculation"
+msgstr "إعداد شهادة المستخلص"
+
+msgid "Prepared Contract Certificate"
+msgstr "تم إعداد شهادة مستخلص العقد"
+
+msgid "Prepared IPC Calculation"
+msgstr "تم إعداد شهادة المستخلص"
+
+msgid "Preparing Contract Certificate..."
+msgstr "جاري إعداد شهادة مستخلص العقد..."
+
+msgid "Preparing IPC Calculation..."
+msgstr "جاري إعداد شهادة المستخلص..."
+
+msgid "Record Finance Review"
+msgstr "تسجيل المراجعة المالية"
+
+msgid "Refresh from Approved Measurements"
+msgstr "تحديث من القياسات المعتمدة"
+
+msgid "Refreshing draft IPC from approved measurements..."
+msgstr "جاري تحديث مسودة المستخلص من القياسات المعتمدة..."
+
+msgid "Refreshing from approved measurements will overwrite computed draft quantities and totals as of the cutoff date. Continue?"
+msgstr "سيؤدي التحديث من القياسات المعتمدة إلى استبدال الكميات والإجماليات المحسوبة في المسودة حتى تاريخ القطع. هل تريد المتابعة؟"
+
+msgid "Segregation of Duties notice: You are recorded as the drafter of this profile, so server validation may reject self-activation."
+msgstr "تنبيه فصل المهام: أنت مسجل كمُعدّ هذا الملف التجاري، لذا قد يرفض الخادم التفعيل الذاتي."
+
+msgid "Select at least one BOQ Header."
+msgstr "اختر رأس مقايسة واحداً على الأقل."
+
+msgid "VAT Regime"
+msgstr "نظام ضريبة القيمة المضافة"
+
+msgid "VAT Withholding Regime"
+msgstr "نظام استقطاع ضريبة القيمة المضافة"
+
+msgid "{0} must be valid JSON."
+msgstr "يجب أن يكون الحقل {0} بصيغة JSON صالحة."
+
+msgid "{0}: {1}"
+msgstr "تم تنفيذ {0}: {1}"
