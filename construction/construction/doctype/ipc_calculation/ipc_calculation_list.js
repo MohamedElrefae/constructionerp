@@ -309,7 +309,11 @@
 		}
 
 		function addListButton(listview, label, handler) {
-			if (listview && listview.page && typeof listview.page.add_inner_button === "function") {
+			if (
+				listview &&
+				listview.page &&
+				typeof listview.page.add_inner_button === "function"
+			) {
 				listview.page.add_inner_button(label, handler);
 			}
 		}
