@@ -448,7 +448,12 @@
 		);
 	}
 
-	function renderOpeningExternalReconciliationHtml(docContext, currency, precision, headerDoctype) {
+	function renderOpeningExternalReconciliationHtml(
+		docContext,
+		currency,
+		precision,
+		headerDoctype
+	) {
 		if (!docContext || Number(docContext.is_opening_baseline || 0) !== 1) {
 			return "";
 		}
@@ -495,10 +500,10 @@
 						"Opening external reconciliation reference is required before locking IPC-000. Save and reload after editing opening fields."
 				  )
 				: isLocked
-				  ? __("Opening external reconciliation is locked with IPC-000.")
-				  : __(
-							"Save and reload IPC-000 after editing opening external totals so the server derives the AR balance before verification or locking."
-				    );
+				? __("Opening external reconciliation is locked with IPC-000.")
+				: __(
+						"Save and reload IPC-000 after editing opening external totals so the server derives the AR balance before verification or locking."
+				  );
 
 		return (
 			'<section class="ct-ipc-panel ct-ipc-opening-external-panel">' +
