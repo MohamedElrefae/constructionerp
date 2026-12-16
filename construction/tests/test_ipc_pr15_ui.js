@@ -334,6 +334,16 @@ test("Contract Bank Guarantee: Eligibility, release Link query filter, empty che
 	hFlagOff.formHandlers["Contract Bank Guarantee"].refresh(frmOff);
 	assert.equal(frmOff._buttons["Retire Settled LG Cover"], undefined);
 
+	const hFlagErr = createHarness({ roles: ["Accounts Manager"], flagError: true });
+	const frmErr = makeForm("Contract Bank Guarantee", {
+		name: "CBG-RET-001",
+		status: "Issued",
+		lg_type: "Retention Guarantee",
+		reserved_cover_amount: 12000,
+	});
+	hFlagErr.formHandlers["Contract Bank Guarantee"].refresh(frmErr);
+	assert.equal(frmErr._buttons["Retire Settled LG Cover"], undefined);
+
 	// Open dialog -> check Table get_query filters -> reject empty releases -> deduplicate & POST
 	eligibleGuarantee._buttons["Retire Settled LG Cover"].fn();
 	const dlg = h.dialogs.at(-1);
