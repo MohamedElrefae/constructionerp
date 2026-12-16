@@ -782,6 +782,10 @@
 					() => open_revised_boq_dialog(frm),
 					__("Actions")
 				);
+
+				if (frm.doc.status === "Locked") {
+					configure_ipc_header_actions(frm);
+				}
 			}
 			applyProjectGuidance(frm);
 		},
@@ -993,5 +997,299 @@
 				d.show();
 			},
 		});
+	}
+
+	const IPC_OPENING_ROLES = [
+		"Administrator",
+		"System Manager",
+		"QS Engineer",
+		"Project Manager",
+		"Contracts Manager",
+		"Construction Owner",
+		"Accountant",
+		"Accounts Manager",
+	];
+	const IPC_PREPARER_ROLES = [
+		"Administrator",
+		"System Manager",
+		"QS Engineer",
+		"Project Manager",
+		"Contracts Manager",
+		"Construction Owner",
+	];
+
+	function ipcUserHasRole(allowedRoles) {
+		const roles = Array.isArray(frappe.user_roles)
+			? frappe.user_roles
+			: frappe.boot && frappe.boot.user && Array.isArray(frappe.boot.user.roles)
+			? frappe.boot.user.roles
+			: [];
+		return allowedRoles.some((role) => roles.indexOf(role) !== -1);
+	}
+
+	function parseIpcOptionalJson(raw, fieldLabel) {
+		const trimmed = String(raw == null ? "" : raw).trim();
+		if (!trimmed) {
+			return null;
+		}
+		try {
+			return JSON.parse(trimmed);
+		} catch (_err) {
+			frappe.msgprint({
+				title: __("Invalid JSON"),
+				message: __("{0} must be valid JSON.", [fieldLabel]),
+				indicator: "red",
+			});
+			return undefined;
+		}
+	}
+
+	function routeToCreatedIpc(doctype, name, labelText) {
+		const slug = String(doctype).toLowerCase().replace(/\s+/g, "-");
+		const escape =
+			frappe.utils && typeof frappe.utils.escape_html === "function"
+				? frappe.utils.escape_html
+				: (v) => String(v == null ? "" : v);
+		const linkHtml =
+			'<a href="/app/' +
+			encodeURIComponent(slug) +
+			"/" +
+			encodeURIComponent(name) +
+			'">' +
+			escape(name) +
+			"</a>";
+		if (typeof frappe.show_alert === "function") {
+			frappe.show_alert({
+				message: __("{0}: {1}", [labelText, linkHtml]),
+				indicator: "green",
+			});
+		}
+		if (typeof frappe.set_route === "function") {
+			frappe.set_route("Form", doctype, name);
+		}
+	}
+
+	function open_create_opening_ipc_dialog(frm) {
+		const today =
+			frappe.datetime && typeof frappe.datetime.get_today === "function"
+				? frappe.datetime.get_today()
+				: "";
+		const d = new frappe.ui.Dialog({
+			title: __("Create Opening IPC-000"),
+			fields: [
+				{
+					fieldname: "boq_header",
+					fieldtype: "Link",
+					options: "BOQ Header",
+					label: __("BOQ Header"),
+					default: frm.doc.name,
+					read_only: 1,
+					reqd: 1,
+				},
+				{
+					fieldname: "opening_date",
+					fieldtype: "Date",
+					label: __("Opening Date"),
+					default: today,
+					reqd: 1,
+				},
+				{
+					fieldname: "opening_mode",
+					fieldtype: "Select",
+					label: __("Opening Mode"),
+					options: "Zero Opening\nHistorical Opening",
+					default: "Zero Opening",
+					reqd: 1,
+				},
+				{
+					fieldname: "opening_reference",
+					fieldtype: "Data",
+					label: __("Opening Reference"),
+				},
+				{
+					fieldname: "items_payload",
+					fieldtype: "Code",
+					options: "JSON",
+					label: __("Opening Items Payload (JSON)"),
+					depends_on: "eval:doc.opening_mode=='Historical Opening'",
+				},
+				{
+					fieldname: "financial_summary_payload",
+					fieldtype: "Code",
+					options: "JSON",
+					label: __("Opening Financial Summary Payload (JSON)"),
+					depends_on: "eval:doc.opening_mode=='Historical Opening'",
+				},
+			],
+			primary_action_label: __("Create Opening IPC-000"),
+			primary_action(values) {
+				const opts = values || {};
+				let itemsPayload = null;
+				let summaryPayload = null;
+				if (opts.opening_mode === "Historical Opening") {
+					itemsPayload = parseIpcOptionalJson(
+						opts.items_payload,
+						__("Opening Items Payload (JSON)")
+					);
+					if (itemsPayload === undefined) {
+						return;
+					}
+					summaryPayload = parseIpcOptionalJson(
+						opts.financial_summary_payload,
+						__("Opening Financial Summary Payload (JSON)")
+					);
+					if (summaryPayload === undefined) {
+						return;
+					}
+				}
+				const args = {
+					boq_header: opts.boq_header || frm.doc.name,
+					opening_date: opts.opening_date,
+					opening_reference: opts.opening_reference || null,
+				};
+				if (itemsPayload !== null) {
+					args.items_payload = JSON.stringify(itemsPayload);
+				}
+				if (summaryPayload !== null) {
+					args.financial_summary_payload = JSON.stringify(summaryPayload);
+				}
+				frappe.call({
+					method: "construction.api.ipc_api.create_opening_baseline_ipc",
+					type: "POST",
+					freeze: true,
+					freeze_message: __("Creating Opening IPC-000..."),
+					args,
+					callback(r) {
+						if (r && r.message && r.message.name) {
+							d.hide();
+							routeToCreatedIpc(
+								"IPC Calculation",
+								r.message.name,
+								__("Created Opening IPC-000")
+							);
+						}
+					},
+				});
+			},
+		});
+		d.show();
+	}
+
+	function open_prepare_ipc_dialog(frm) {
+		const today =
+			frappe.datetime && typeof frappe.datetime.get_today === "function"
+				? frappe.datetime.get_today()
+				: "";
+		const d = new frappe.ui.Dialog({
+			title: __("Prepare IPC Calculation"),
+			fields: [
+				{
+					fieldname: "boq_header",
+					fieldtype: "Link",
+					options: "BOQ Header",
+					label: __("BOQ Header"),
+					default: frm.doc.name,
+					read_only: 1,
+					reqd: 1,
+				},
+				{
+					fieldname: "ipc_period_start",
+					fieldtype: "Date",
+					label: __("IPC Period Start"),
+					reqd: 1,
+				},
+				{
+					fieldname: "ipc_period_end",
+					fieldtype: "Date",
+					label: __("IPC Period End"),
+					default: today,
+					reqd: 1,
+				},
+				{
+					fieldname: "cutoff_date",
+					fieldtype: "Date",
+					label: __("Measurement Cutoff Date"),
+				},
+				{
+					fieldname: "cap_at_contract_qty",
+					fieldtype: "Check",
+					label: __("Cap at Contract Qty"),
+					default: 0,
+				},
+			],
+			primary_action_label: __("Prepare IPC Calculation"),
+			primary_action(values) {
+				const opts = values || {};
+				frappe.call({
+					method: "construction.api.ipc_api.prepare_ipc_calculation",
+					type: "POST",
+					freeze: true,
+					freeze_message: __("Preparing IPC Calculation..."),
+					args: {
+						boq_header: opts.boq_header || frm.doc.name,
+						ipc_period_start: opts.ipc_period_start,
+						ipc_period_end: opts.ipc_period_end,
+						cutoff_date: opts.cutoff_date || null,
+						cap_at_contract_qty: opts.cap_at_contract_qty ? 1 : 0,
+					},
+					callback(r) {
+						if (r && r.message && r.message.name) {
+							d.hide();
+							routeToCreatedIpc(
+								"IPC Calculation",
+								r.message.name,
+								__("Prepared IPC Calculation")
+							);
+						}
+					},
+				});
+			},
+		});
+		d.show();
+	}
+
+	function configure_ipc_header_actions(frm) {
+		if (!frm || !frm.doc || frm.doc.status !== "Locked") {
+			return;
+		}
+		frappe.call({
+			method: "construction.api.ipc_api.get_ipc_feature_flags",
+			type: "GET",
+			callback(r) {
+				const flags = r && r.message;
+				if (!flags || flags.enable_ipc_certification !== true) {
+					return;
+				}
+				if (ipcUserHasRole(IPC_OPENING_ROLES)) {
+					frm.add_custom_button(
+						__("Create Opening IPC-000"),
+						() => open_create_opening_ipc_dialog(frm),
+						__("IPC")
+					);
+				}
+				if (ipcUserHasRole(IPC_PREPARER_ROLES)) {
+					frm.add_custom_button(
+						__("Prepare IPC Calculation"),
+						() => open_prepare_ipc_dialog(frm),
+						__("IPC")
+					);
+				}
+			},
+			error() {
+				// Fail closed: hide IPC buttons if flag lookup fails.
+			},
+		});
+	}
+
+	const headerIpcExports = {
+		configure_ipc_header_actions,
+		open_create_opening_ipc_dialog,
+		open_prepare_ipc_dialog,
+	};
+	if (typeof window !== "undefined") {
+		window.ConstructionBOQHeaderIPCActions = headerIpcExports;
+	}
+	if (typeof module !== "undefined" && module.exports) {
+		module.exports = headerIpcExports;
 	}
 })();
