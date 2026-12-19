@@ -13,7 +13,7 @@ from decimal import Decimal
 import frappe
 from frappe.desk import query_report
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, now_datetime, nowdate
 
 from construction.api import ipc_api
 from construction.services.execution_mapping import set_item_planned_execution_node
@@ -23,6 +23,7 @@ from construction.services.ipc_service import (
     _verify_approved_snapshot_hash,
     activate_commercial_profile,
     approve_contract_certificate_commercial,
+    compute_vat_review_hash,
     create_contract_opening_certificate,
     lock_contract_opening_certificate,
     prepare_contract_certificate,
@@ -958,6 +959,9 @@ class TestIPCSlice2D(_IPCSlice2DHelpers):
         prof.vat_withholding_applies = 0
         prof.vat_regime = "Exempt / Other"
         prof.vat_withholding_regime = "None"
+        prof.finance_reviewed_by = fin_user
+        prof.finance_reviewed_on = now_datetime()
+        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
 
         d0 = add_days(nowdate(), -15)
@@ -1397,6 +1401,9 @@ class TestIPCSlice2D(_IPCSlice2DHelpers):
         prof.vat_withholding_applies = 0
         prof.vat_regime = "Exempt / Other"
         prof.vat_withholding_regime = "None"
+        prof.finance_reviewed_by = fin_user
+        prof.finance_reviewed_on = now_datetime()
+        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
 
         from construction.services.ipc_service import (
@@ -1589,6 +1596,9 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
         prof.vat_withholding_applies = 0
         prof.vat_regime = "Exempt / Other"
         prof.vat_withholding_regime = "None"
+        prof.finance_reviewed_by = fin_user
+        prof.finance_reviewed_on = now_datetime()
+        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
         adv_pol.reload()
         # Synthetic fixture setup before any approval: the rollup guard owns this field during
@@ -1823,6 +1833,9 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
         prof.vat_withholding_applies = 0
         prof.vat_regime = "Exempt / Other"
         prof.vat_withholding_regime = "None"
+        prof.finance_reviewed_by = fin_user
+        prof.finance_reviewed_on = now_datetime()
+        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
 
         d0 = add_days(nowdate(), -12)

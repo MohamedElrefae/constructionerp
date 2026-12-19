@@ -1165,7 +1165,7 @@ def test_dimension_migration_preflights_all_fields_and_is_idempotent_twice():
 # ---------------------------------------------------------------------------
 
 
-def test_guard_install_requires_checked_mandatory_list_and_init_is_fatal():
+def _load_output_guards():
     policy = _load("wp05_policy_guard_review", "construction/services/wp05_policy.py")
     stub = _frappe_module()
     stub.utils = SimpleNamespace()
@@ -1182,6 +1182,32 @@ def test_guard_install_requires_checked_mandatory_list_and_init_is_fatal():
         }
     ):
         module = _load("wp05_guards_review", "construction/services/wp05_guards.py")
+
+    return module
+
+
+def test_print_context_dispatch_preserves_context_and_authorization():
+    import inspect
+
+    module = _load_output_guards()
+    module.frappe.form_dict = {"doctype": "IPC Calculation", "name": "IPC-001"}
+    original = mock.Mock(return_value="rendered")
+    context = object()
+    guarded = module._print_context(original)
+    # TemplatePage.run_pymodule_method uses this exact introspection API.
+    assert inspect.getfullargspec(guarded).args == ["context"]
+    with mock.patch.object(module, "_deny_output") as check:
+        assert guarded(context) == "rendered"
+        assert check.call_args.kwargs["target_doctype"] == "IPC Calculation"
+        assert check.call_args.kwargs["target_name"] == "IPC-001"
+        check.side_effect = PermissionError
+        with pytest.raises(PermissionError):
+            guarded(context)
+    original.assert_called_once_with(context)
+
+
+def test_guard_install_requires_checked_mandatory_list_and_init_is_fatal():
+    module = _load_output_guards()
 
     assert "frappe.utils.response.download_private_file" in module.MANDATORY_WRAPPERS
     assert "frappe.desk.reportview.export_query" in module.MANDATORY_WRAPPERS

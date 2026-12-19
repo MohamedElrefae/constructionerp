@@ -472,3 +472,24 @@ test("ipc_workbench.css pairs row-header, action-button, and dark banner foregro
 		/html\.ct-enterprise\[data-theme="dark"\]\s+\.ct-ipc-si-banner\.is-variance/
 	);
 });
+
+test("Only drafts request invoiceable IPC data, even when reusing a submitted form", () => {
+	const { handlers, calls } = loadSalesInvoiceHarness({ callHandler() {} });
+	const frm = {
+		doc: {
+			docstatus: 1,
+			is_ipc_invoice: 1,
+			ipc_summary: [{ ipc_calculation: "IPC-001" }],
+		},
+		add_custom_button() {},
+	};
+	const refresh = handlers["Sales Invoice"].refresh;
+	refresh(frm);
+	frm.doc.docstatus = 2;
+	refresh(frm);
+	assert.equal(calls.length, 0);
+	frm.doc.docstatus = 0;
+	refresh(frm);
+	assert.equal(calls.length, 1);
+	assert.equal(calls[0].method, "construction.api.ipc_api.get_ipc_invoice_summary_payload");
+});
