@@ -475,34 +475,45 @@ def _install_native_list_guard():
     _wrap(_QueryEngine, "get_query", _engine_get_query_factory)
 
 
+def _print_deny(original):
+    @functools.wraps(original)
+    def wrapper(*args, **kwargs):
+        doc = kwargs.get("doc")
+        doctype = kwargs.get("doctype") or getattr(doc, "doctype", None)
+        if not doctype:
+            try:
+                doctype = frappe.form_dict.get("doctype")
+            except Exception:
+                doctype = None
+        name = kwargs.get("name")
+        if not name:
+            try:
+                name = frappe.form_dict.get("name")
+            except Exception:
+                name = None
+        _deny_output(
+            event_type="PrintAttempt",
+            reason_code="template_does_not_grant_print",
+            target_doctype=doctype,
+            target_name=name,
+            action="print_document",
+        )
+        return original(*args, **kwargs)
+
+    return wrapper
+
+
+def _print_context(original):
+    guarded = _print_deny(original)
+
+    # TemplatePage uses getfullargspec, which ignores functools.wraps.
+    def wrapper(context):
+        return guarded(context)
+
+    return wrapper
+
+
 def _install_output_guards():
-    def _print_deny(original):
-        @functools.wraps(original)
-        def wrapper(*args, **kwargs):
-            doc = kwargs.get("doc")
-            doctype = kwargs.get("doctype") or getattr(doc, "doctype", None)
-            if not doctype:
-                try:
-                    doctype = frappe.form_dict.get("doctype")
-                except Exception:
-                    doctype = None
-            name = kwargs.get("name")
-            if not name:
-                try:
-                    name = frappe.form_dict.get("name")
-                except Exception:
-                    name = None
-            _deny_output(
-                event_type="PrintAttempt",
-                reason_code="template_does_not_grant_print",
-                target_doctype=doctype,
-                target_name=name,
-                action="print_document",
-            )
-            return original(*args, **kwargs)
-
-        return wrapper
-
     def _report_deny(original):
         @functools.wraps(original)
         def wrapper(*args, **kwargs):
@@ -638,7 +649,8 @@ def _install_output_guards():
     except Exception as exc:
         raise WP05GuardInstallationError(f"frappe.www.printview unavailable: {exc}") from exc
 
-    for attr in ("get_context", "get_html_and_style", "get_rendered_raw_commands"):
+    _wrap(printview, "get_context", _print_context)
+    for attr in ("get_html_and_style", "get_rendered_raw_commands"):
         _wrap(printview, attr, _print_deny)
 
     def _doc_print_deny(original):

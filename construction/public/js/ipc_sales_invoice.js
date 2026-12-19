@@ -309,6 +309,10 @@
 			(frm.$wrapper && frm.$wrapper[0]);
 		if (!anchor) return;
 		let host = anchor.querySelector(".ct-ipc-si-banner-host");
+		if (Number(frm.doc.docstatus || 0) !== 0) {
+			if (host) host.textContent = "";
+			return;
+		}
 		const bannerState = computeLiveTieoutBannerState({
 			doc: frm.doc,
 			tieoutTarget: frm.__ipc_tieout_target,
@@ -519,6 +523,12 @@
 	}
 
 	function hydrateTieoutTargetAndBanner(frm) {
+		// The picker endpoint only accepts certificates eligible for a draft link.
+		if (frm && frm.doc && Number(frm.doc.docstatus || 0) !== 0) {
+			delete frm.__ipc_tieout_target;
+			renderVarianceBannerOnForm(frm);
+			return;
+		}
 		if (!frm || !frm.doc || Number(frm.doc.is_ipc_invoice || 0) !== 1) {
 			renderVarianceBannerOnForm(frm);
 			return;
