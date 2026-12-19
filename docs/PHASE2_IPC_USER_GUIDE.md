@@ -7,6 +7,8 @@
 
 **Related guides:** [Main end-to-end guide](USER_GUIDE.md) · [WBS & Execution Stages](wbs_stages_user_guide.md) · [Progress measurement (Phase 1)](ai/work-items/construction-erp/planning/PHASE1_USER_GUIDE.md) · [Operational runbook](ai/work-items/construction-erp/planning/PHASE2_IPC_OPERATIONAL_RUNBOOK.md)
 
+> **Unified Guide Available (`GAP-DOC-01`) / الدليل الموحد المحدّث:** For the consolidated end-to-end Owner IPC workflow — covering **Slices 3A–3C** (AR Settlement, Deductions Engine, Held Funds & Bank Guarantees), **FD-21** (Physical Locations, 6 entry modes, 2dp precision), **PR #15**, **PRs #16–#18** Desk UI actions, and the **`UI-01`–`UI-26`** test guide — see [OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md](OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md). / *للدليل الشامل المحدّث لدورة مستخلصات المالك (شاملًا الشرائح 3A–3C، وحصر المواقع FD-21، وإجراءات الواجهة في PRs #16–#18، ودليل اختبارات الواجهة `UI-01`–`UI-26`)، راجع [OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md](OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md).*
+
 > **Current qualification status (2026-12-07) / حالة التأهيل الحالية:**
 > - Slices `2A`, `2B`, `2C` and `2D` are **accepted by the owner**. / *تم اعتماد الشرائح 2A–2D من المالك.*
 > - Synthetic browser acceptance across the 6 saved-IPC Desk/report/invoice/print surfaces passed on `v16.localhost` with 0 construction/IPC JS errors. / *تم اجتياز اختبار المتصفح للأسطح الستة على الموقع التجريبي.*
