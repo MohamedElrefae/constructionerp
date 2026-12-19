@@ -514,7 +514,6 @@ def _print_context(original):
 
 
 def _install_output_guards():
-
     def _report_deny(original):
         @functools.wraps(original)
         def wrapper(*args, **kwargs):
