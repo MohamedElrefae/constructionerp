@@ -287,6 +287,155 @@ def _same_numeric(a, b) -> bool:
         return (a or "") == (b or "")
 
 
+def _same_governed_value(previous_value, current_value, *, fieldtype: str | None = None) -> bool:
+    """Compare a DB-loaded value with a Desk/savedocs JSON payload value semantically.
+
+    Frappe converts DATETIME columns to ``datetime`` objects on DB load while
+    ``frappe.desk.form.save.savedocs`` receives JSON strings from the Desk form.
+    Numeric columns can likewise arrive as floats from the DB and strings from
+    JSON.  A raw ``!=`` comparison falsely reports an edit for untouched fields.
+    """
+    from datetime import date, datetime, timedelta
+
+    if previous_value in (None, "") and current_value in (None, ""):
+        return True
+    if isinstance(previous_value, datetime):
+        try:
+            return previous_value == get_datetime(current_value)
+        except Exception:
+            return False
+    if isinstance(previous_value, date):
+        try:
+            return previous_value == getdate(current_value)
+        except Exception:
+            return False
+    if isinstance(previous_value, timedelta):
+        if isinstance(current_value, timedelta):
+            return previous_value == current_value
+        try:
+            from frappe.utils import get_timedelta
+
+            return previous_value == get_timedelta(current_value)
+        except Exception:
+            return False
+    if fieldtype in {"Int", "Check"}:
+        try:
+            return cint(previous_value) == cint(current_value)
+        except Exception:
+            return False
+    if fieldtype in {"Currency", "Float", "Percent"} or (
+        isinstance(previous_value, int | float | Decimal) and not isinstance(previous_value, bool)
+    ):
+        try:
+            prev_dec = ZERO if previous_value in (None, "") else to_decimal(previous_value)
+            curr_dec = ZERO if current_value in (None, "") else to_decimal(current_value)
+            return prev_dec == curr_dec
+        except Exception:
+            return False
+    prev_text = "" if previous_value is None else str(previous_value)
+    curr_text = "" if current_value is None else str(current_value)
+    return prev_text == curr_text
+
+
+def _governed_fieldtype(doc, field: str) -> str | None:
+    try:
+        field_meta = doc.meta.get_field(field)
+    except Exception:
+        return None
+    return getattr(field_meta, "fieldtype", None) if field_meta is not None else None
+
+
+def _finance_stamp_cleared(previous_value, current_value) -> bool:
+    """Return True when a Finance stamp changes from populated to empty/None."""
+    prev_text = str(previous_value).strip() if previous_value not in (None, "") else ""
+    curr_text = str(current_value).strip() if current_value not in (None, "") else ""
+    return bool(prev_text) and not curr_text
+
+
+_FINANCE_INVALIDATION_SKIP_FIELDS = frozenset(
+    {
+        "name",
+        "doctype",
+        "docstatus",
+        "idx",
+        "parent",
+        "parenttype",
+        "parentfield",
+        "owner",
+        "creation",
+        "modified",
+        "modified_by",
+        "localname",
+        "status",
+        "invoicing_status",
+        "finance_verified_by",
+        "finance_verified_on",
+        "finance_verification_hash",
+        "finance_attested_by",
+        "finance_attested_on",
+        "finance_attested_snapshot_sha256",
+        "finance_attestation_reference",
+        "approved_snapshot_sha256",
+        "items",
+        "financial_summary",
+        "measurement_snapshots",
+        "members",
+        "deduction_lines",
+        "invoice_link_audit",
+    }
+)
+
+
+def _doc_mapping(doc) -> dict:
+    as_dict = getattr(doc, "as_dict", None)
+    if callable(as_dict):
+        return as_dict()
+    return dict(doc)
+
+
+def finance_verification_content_changed(doc, prev, *, is_contract_cert: bool = False) -> bool:
+    """Return True when Draft content differs from the Finance-verified snapshot state."""
+    prev_hash = _compute_finance_verification_hash(prev, is_contract_cert=is_contract_cert)
+    curr_hash = _compute_finance_verification_hash(doc, is_contract_cert=is_contract_cert)
+    if prev_hash != curr_hash:
+        return True
+    prev_map = _doc_mapping(prev)
+    curr_map = _doc_mapping(doc)
+    for key in set(prev_map) | set(curr_map):
+        if key in _FINANCE_INVALIDATION_SKIP_FIELDS or str(key).startswith("_"):
+            continue
+        if not _same_governed_value(
+            prev_map.get(key), curr_map.get(key), fieldtype=_governed_fieldtype(doc, key)
+        ):
+            return True
+    return False
+
+
+def invalidate_draft_finance_verification(
+    doc,
+    prev,
+    *,
+    stamp_fields: tuple[str, ...],
+    is_contract_cert: bool = False,
+) -> bool:
+    """Invalidate Finance stamps when a Draft Desk/API edit clears or changes verified content."""
+    if not prev:
+        return False
+    prev_map = _doc_mapping(prev)
+    curr_map = _doc_mapping(doc)
+    if not any(
+        (prev_map.get(f) not in (None, "") and str(prev_map.get(f)).strip() != "") for f in stamp_fields
+    ):
+        return False
+    cleared = any(_finance_stamp_cleared(prev_map.get(f), curr_map.get(f)) for f in stamp_fields)
+    changed = finance_verification_content_changed(doc, prev, is_contract_cert=is_contract_cert)
+    if not cleared and not changed:
+        return False
+    for field in stamp_fields:
+        setattr(doc, field, None)
+    return True
+
+
 DERIVED_TOTAL_FIELDS = (
     "cumulative_gross_before_deductions",
     "cumulative_progress_deductions",

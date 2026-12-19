@@ -413,7 +413,7 @@ class TestFD21ProjectLocations(IntegrationTestCase):
         # The second connection must see the project/header/flag fixture.
         frappe.db.commit()
         self._committed = True
-        self._as("qs")
+        self._as("pm")
         first = api.preview_generate_locations(**args)
         second = api.preview_generate_locations(**args)
         # The preview token is deterministically bound to actor + project +
@@ -1544,6 +1544,7 @@ class TestFD21LocationPlans(IntegrationTestCase):
             "STG-FF-COL": "20.00",
             "STG-FF-SLAB": "30.00",
         }
+        fixture_standard_names = []
         for code, qty in stage_standards.items():
             standard = frappe.db.get_value(
                 "Location Plan Standard",
@@ -1557,6 +1558,7 @@ class TestFD21LocationPlans(IntegrationTestCase):
             )
             self.assertEqual(standard["standard_qty_per_unit"], qty)
             self.assertEqual(standard["roster_mode"], "All Active Units")
+            fixture_standard_names.append(standard["name"])
             self.assertEqual(
                 frappe.db.count(
                     "Location Plan Standard Unit",
@@ -1577,7 +1579,13 @@ class TestFD21LocationPlans(IntegrationTestCase):
                 cells += 1
                 total_by_unit[location] += float(qty)
         self.assertEqual(cells, 360)
-        self.assertEqual(frappe.db.count("Location Plan Standard Unit"), 360)
+        self.assertEqual(
+            frappe.db.count(
+                "Location Plan Standard Unit",
+                {"parent": ["in", fixture_standard_names], "parenttype": "Location Plan Standard"},
+            ),
+            360,
+        )
         self.assertTrue(all(abs(total - 140.00) < 1e-9 for total in total_by_unit.values()))
         self.assertAlmostEqual(
             frappe.db.get_value("BOQ Item", self.item.name, "current_revised_qty"), 10080.0, places=2

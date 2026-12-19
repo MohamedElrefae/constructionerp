@@ -31,6 +31,7 @@ from construction.services.ipc_service import (
     submit_contract_certificate,
     submit_ipc_for_certification,
     verify_contract_certificate_finance,
+    verify_ipc_finance,
     verify_opening_baseline_finance,
 )
 from construction.services.progress_measurement import (
@@ -469,6 +470,8 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(nowdate(), -19), p1_dt, cutoff_date=p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -492,6 +495,8 @@ class TestIPCSlice2C(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Standard advance and retention",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         ipc1 = approve_ipc_commercial(ipc1.name)
         orig_hash = ipc1.approved_snapshot_sha256
@@ -596,6 +601,8 @@ class TestIPCSlice2C(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -19), p1_dt, lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert1.name)
         frappe.set_user(qs_user)
@@ -634,6 +641,8 @@ class TestIPCSlice2C(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Standard deductions",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user(cm_user)
         cert1 = approve_contract_certificate_commercial(cert1.name)
 
@@ -755,6 +764,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(nowdate(), -19), p1_dt, cutoff_date=p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         record_consultant_certification(
             ipc1.name,
@@ -771,6 +783,8 @@ class TestIPCSlice2C(FrappeTestCase):
             net_override_reason_code="Advance Adjustment",
             net_override_reason="Standard advance recovery",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         ipc1 = approve_ipc_commercial(ipc1.name)
 
@@ -816,6 +830,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc2 = prepare_ipc_calculation(hdr.name, add_days(p1_dt, 1), p2_dt, cutoff_date=p2_dt)
         submit_ipc_for_certification(ipc2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
+        frappe.set_user(qs_user)
         pdf2 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc2.name)
         record_consultant_certification(
             ipc2.name,
@@ -893,6 +910,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(open_dt, 1), p1_dt, cutoff_date=p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         record_consultant_certification(
             ipc1.name,
@@ -914,6 +934,8 @@ class TestIPCSlice2C(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Period 1 deductions",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         ipc1 = approve_ipc_commercial(ipc1.name)
 
@@ -923,6 +945,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc2 = prepare_ipc_calculation(hdr.name, add_days(p1_dt, 1), p2_dt, cutoff_date=p2_dt)
         submit_ipc_for_certification(ipc2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
+        frappe.set_user(qs_user)
         pdf2 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc2.name)
         record_consultant_certification(
             ipc2.name,
@@ -944,6 +969,8 @@ class TestIPCSlice2C(FrappeTestCase):
             net_override_reason_code="Other",
             net_override_reason="Period 2 deductions",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
         frappe.set_user(cm_user)
         ipc2 = approve_ipc_commercial(ipc2.name)
 
@@ -1048,6 +1075,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(open_dt, 1), p1_dt, cutoff_date=p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         record_consultant_certification(
             ipc1.name,
@@ -1055,6 +1085,8 @@ class TestIPCSlice2C(FrappeTestCase):
             owner_ipc_document=pdf1.file_url,
             consultant_certified_date=p1_dt,
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         ipc1 = approve_ipc_commercial(ipc1.name)
         self.assertEqual(Decimal(str(ipc1.cumulative_net_certified_work)), Decimal("1000"))
@@ -1179,6 +1211,9 @@ class TestIPCSlice2C(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(open_dt, 1), p1_dt, cutoff_date=p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         record_consultant_certification(
             ipc1.name,
@@ -1186,6 +1221,8 @@ class TestIPCSlice2C(FrappeTestCase):
             owner_ipc_document=pdf1.file_url,
             consultant_certified_date=p1_dt,
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         ipc1 = approve_ipc_commercial(ipc1.name)
         self.assertEqual(Decimal(str(ipc1.approved_net_payable)), Decimal("1000"))

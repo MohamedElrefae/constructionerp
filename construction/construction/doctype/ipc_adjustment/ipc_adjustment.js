@@ -37,6 +37,190 @@
 		}
 	}
 
+	const ADJUSTMENT_CONTEXT_FIELDS = [
+		"boq_header",
+		"project",
+		"company",
+		"customer",
+		"currency",
+		"contract_reference",
+	];
+
+	function hasMissingAdjustmentContext(doc) {
+		return ADJUSTMENT_CONTEXT_FIELDS.some(function (field) {
+			return !String((doc && doc[field]) || "").trim();
+		});
+	}
+
+	function resultValue(result, field) {
+		if (result === null || result === undefined) return "";
+		if (typeof result === "string") return result;
+		if (Object.prototype.hasOwnProperty.call(result, field)) return result[field] || "";
+		if (result.message !== undefined) return resultValue(result.message, field);
+		return "";
+	}
+
+	function applyAdjustmentContext(frm, context) {
+		if (!frm || !frm.doc || !context) return;
+		const updates = {};
+		ADJUSTMENT_CONTEXT_FIELDS.forEach(function (field) {
+			const value = context[field];
+			if (value !== undefined && value !== null && String(value).trim() !== "") {
+				updates[field] = value;
+			}
+		});
+		if (!Object.keys(updates).length) return;
+		if (typeof frm.set_value === "function") {
+			Object.keys(updates).forEach(function (field) {
+				if (String(frm.doc[field] || "") !== String(updates[field])) {
+					frm.set_value(field, updates[field]);
+				}
+			});
+		} else {
+			Object.assign(frm.doc, updates);
+		}
+	}
+
+	function fetchContextValue(f, doctype, name, fields, callback) {
+		let done = false;
+		function finish(result) {
+			if (done) return;
+			done = true;
+			callback(result || null);
+		}
+		try {
+			const request = f.db.get_value(doctype, name, fields, function (result) {
+				finish(result);
+			});
+			if (request && typeof request.then === "function") {
+				request.then(
+					function (result) {
+						finish(result && result.message !== undefined ? result.message : result);
+					},
+					function () {
+						finish(null);
+					}
+				);
+			}
+		} catch (err) {
+			finish(null);
+		}
+	}
+
+	function prefillAdjustmentContext(frm) {
+		const f = typeof frappe !== "undefined" ? frappe : null;
+		if (!f || !frm || !frm.doc) return;
+		if (typeof frm.is_new === "function" && !frm.is_new()) return;
+		const srcType = String(frm.doc.source_certificate_type || "").trim();
+		const targetName =
+			srcType === "IPC Contract Certificate"
+				? String(frm.doc.original_contract_certificate || "").trim()
+				: srcType === "IPC Calculation"
+				? String(frm.doc.original_ipc_calculation || "").trim()
+				: "";
+		if (!targetName) {
+			frm._adjustmentContextPrefillKey = null;
+			return;
+		}
+		if (!hasMissingAdjustmentContext(frm.doc)) return;
+		if (!f.db || typeof f.db.get_value !== "function") return;
+		const requestKey = srcType + "::" + targetName;
+		if (frm._adjustmentContextPrefillKey === requestKey) return;
+		frm._adjustmentContextPrefillKey = requestKey;
+
+		if (srcType === "IPC Contract Certificate") {
+			fetchContextValue(
+				f,
+				"IPC Contract Certificate",
+				targetName,
+				[
+					"lead_boq_header",
+					"project",
+					"company",
+					"customer",
+					"currency",
+					"contract_reference",
+				],
+				function (data) {
+					if (!data) {
+						frm._adjustmentContextPrefillKey = null;
+						return;
+					}
+					applyAdjustmentContext(frm, {
+						boq_header: resultValue(data, "lead_boq_header"),
+						project: resultValue(data, "project"),
+						company: resultValue(data, "company"),
+						customer: resultValue(data, "customer"),
+						currency: resultValue(data, "currency"),
+						contract_reference: resultValue(data, "contract_reference"),
+					});
+				}
+			);
+			return;
+		}
+
+		fetchContextValue(
+			f,
+			"IPC Calculation",
+			targetName,
+			["boq_header", "project", "company", "customer", "currency", "commercial_profile"],
+			function (data) {
+				if (!data) {
+					frm._adjustmentContextPrefillKey = null;
+					return;
+				}
+				const context = {
+					boq_header: resultValue(data, "boq_header"),
+					project: resultValue(data, "project"),
+					company: resultValue(data, "company"),
+					customer: resultValue(data, "customer"),
+					currency: resultValue(data, "currency"),
+					contract_reference: "",
+				};
+				function resolveContractReferenceFromBoqHeader() {
+					const boqHeader = context.boq_header;
+					if (!boqHeader) {
+						applyAdjustmentContext(frm, context);
+						return;
+					}
+					fetchContextValue(
+						f,
+						"BOQ Header",
+						boqHeader,
+						["contract_ref"],
+						function (boqData) {
+							context.contract_reference =
+								resultValue(boqData, "contract_ref") || boqHeader;
+							applyAdjustmentContext(frm, context);
+						}
+					);
+				}
+				const profile = resultValue(data, "commercial_profile");
+				if (profile) {
+					fetchContextValue(
+						f,
+						"Contract Commercial Profile",
+						profile,
+						["contract_reference"],
+						function (profileData) {
+							context.contract_reference = resultValue(
+								profileData,
+								"contract_reference"
+							);
+							if (context.contract_reference) {
+								applyAdjustmentContext(frm, context);
+								return;
+							}
+							resolveContractReferenceFromBoqHeader();
+						}
+					);
+					return;
+				}
+				resolveContractReferenceFromBoqHeader();
+			}
+		);
+	}
+
 	function callAdjustmentAction(frm, method, extraArgs) {
 		const args = Object.assign({ adjustment_name: frm.doc.name }, extraArgs || {});
 		frappe.call({
@@ -49,12 +233,16 @@
 	}
 
 	frappe.ui.form.on("IPC Adjustment", {
+		onload: function (frm) {
+			prefillAdjustmentContext(frm);
+		},
 		refresh: function (frm) {
 			if (isTerminal(frm.doc.status) && typeof frm.set_read_only === "function") {
 				frm.set_read_only();
 			}
 			updateAdjustmentFormGuidance(frm);
 			if (typeof frm.is_new === "function" && frm.is_new()) {
+				prefillAdjustmentContext(frm);
 				return;
 			}
 			if (!isTerminal(frm.doc.status) && typeof frm.add_custom_button === "function") {
@@ -100,7 +288,15 @@
 			} else {
 				frm.set_value("original_ipc_calculation", "");
 			}
+			frm._adjustmentContextPrefillKey = null;
 			updateAdjustmentFormGuidance(frm);
+			prefillAdjustmentContext(frm);
+		},
+		original_ipc_calculation: function (frm) {
+			prefillAdjustmentContext(frm);
+		},
+		original_contract_certificate: function (frm) {
+			prefillAdjustmentContext(frm);
 		},
 		financial_effect: function (frm) {
 			updateAdjustmentFormGuidance(frm);

@@ -195,12 +195,21 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
             [{"title": "3C live work", "qty": 100, "rate": 100}],
         )
         users = self._setup_roles()
-        profile, _adv, _init, _final = self._setup_contract_profile(
+        profile, adv_policy, init_ret, final_ret = self._setup_contract_profile(
             header,
             drafter=users["qs_user"],
             activator=users["cm_user"],
             contract_reference=f"3C-LIVE-{frappe.generate_hash(length=6)}",
         )
+        created_policies = []
+        for doctype, name in (
+            ("Contract Quantity Tolerance Policy", profile.quantity_tolerance_policy),
+            ("Advance Recovery Policy", adv_policy.name if adv_policy else None),
+            ("Retention Policy", init_ret.name if init_ret else None),
+            ("Retention Policy", final_ret.name if final_ret else None),
+        ):
+            if name:
+                created_policies.append((doctype, name))
         customer = profile.customer
         currency = profile.currency
         pool_key = hf.canonical_pool_key(
@@ -259,6 +268,8 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
             "created_accounts": accounts["created"]["accounts"],
             "created_mapping_profile": accounts["created"]["profile"],
             "created_cost_centers": [cost_center],
+            "created_users": list(users.values()),
+            "created_policies": created_policies,
         }
 
     def _make_release(self, ctx, *, amount, path=None, cash=None, offset=None, suffix="1"):
@@ -371,6 +382,14 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                     lambda: frappe.delete_doc("Customer", customer, force=1, ignore_permissions=True),
                 )
 
+        for doctype, policy_name in ctx.get("created_policies", ()):
+            if frappe.db.exists(doctype, policy_name):
+                attempt(
+                    f"{doctype} {policy_name}",
+                    lambda doctype=doctype, policy_name=policy_name: frappe.delete_doc(
+                        doctype, policy_name, force=1, ignore_permissions=True
+                    ),
+                )
         header_name = ctx["header"].name
         if frappe.db.exists("BOQ Header", header_name):
             attempt(
@@ -426,6 +445,15 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
                         "Account", account, force=1, ignore_permissions=True
                     ),
                 )
+        for user in ctx.get("created_users", ()):
+            if frappe.db.exists("User", user):
+
+                def drop_user(user=user):
+                    frappe.db.delete("User Scope Context", {"user": user})
+                    frappe.db.delete("User Permission", {"user": user})
+                    frappe.delete_doc("User", user, force=1, ignore_permissions=True)
+
+                attempt(f"user {user}", drop_user)
 
         residue = {
             "release": [
@@ -447,6 +475,12 @@ class _HeldFundLiveHelpers(_IPCSlice2DHelpers):
             "cost_center": [
                 c for c in ctx.get("created_cost_centers", ()) if frappe.db.exists("Cost Center", c)
             ],
+            "policy": [
+                policy_name
+                for doctype, policy_name in ctx.get("created_policies", ())
+                if frappe.db.exists(doctype, policy_name)
+            ],
+            "user": [u for u in ctx.get("created_users", ()) if frappe.db.exists("User", u)],
         }
         if errors or any(bool(value) for value in residue.values()):
             raise AssertionError(f"Slice 3C fixture cleanup failed: errors={errors} residue={residue}")

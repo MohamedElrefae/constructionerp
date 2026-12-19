@@ -13306,3 +13306,35 @@ msgstr "خطاب ضمان الاستقطاع مطلوب لصرفيات النق�
 #: construction/services/ipc_held_fund_service.py
 msgid "Only Active Contract Commercial Profiles can create held-fund pools."
 msgstr "لا يمكن إنشاء أوعية المبالغ المحتجزة إلا للملفات التجارية النشطة للعقد."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Required when increasing above accepted measured quantity or tolerance ceiling."
+msgstr "مطلوب عند الزيادة فوق الكمية المقاسة المقبولة أو حد التفاوت."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Supporting evidence is required when certifying above accepted measured quantity or tolerance ceiling."
+msgstr "المستند الداعم مطلوب عند الاعتماد فوق الكمية المقاسة المقبولة أو حد التفاوت."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Edit Financial Summary Overrides"
+msgstr "تعديل تجاوزات الملخص المالي"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Financial Summary overrides set both Owner and Approved amounts. System-computed rows and Approved Net Payable are derived automatically."
+msgstr "تضبط تجاوزات الملخص المالي مبلغي المالك والمعتمد معًا. تُحتسب الصفوف المحسوبة بالنظام وصافي المستحق المعتمد تلقائيًا."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Positive values enter the taxable invoice base; negative values are applied as settlement deductions. Enter 0 to reset."
+msgstr "تُضاف القيم الموجبة إلى الوعاء الضريبي للفاتورة؛ وتُطبّق القيم السالبة كاستقطاعات تسوية. أدخل 0 لإعادة الضبط."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Approved Override Amount"
+msgstr "مبلغ التجاوز المعتمد"
+
+#: construction/public/js/ipc_workbench.js
+msgid "Enter at least one changed Financial Summary amount."
+msgstr "أدخل مبلغًا معدّلًا واحدًا على الأقل في الملخص المالي."
+
+#: construction/public/js/ipc_workbench.js
+msgid "Override reason code and override reason are required for Financial Summary overrides."
+msgstr "رمز سبب التجاوز وسبب التجاوز مطلوبان لتجاوزات الملخص المالي."

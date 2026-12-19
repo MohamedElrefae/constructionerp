@@ -33,8 +33,18 @@ SERVER_CONTROLLED_FIELDS = (
     "approved_snapshot_sha256",
 )
 
+FINANCE_VERIFICATION_STAMP_FIELDS = (
+    "finance_verified_by",
+    "finance_verified_on",
+    "finance_verified_snapshot_sha256",
+)
+
 
 class IPCAdjustment(Document):
+    def before_validate(self):
+        if self.is_new():
+            self._populate_context_from_source()
+
     def validate(self):
         from construction.services.ipc_adjustment_service import (
             is_ipc_adjustment_transition_guard,
@@ -46,12 +56,24 @@ class IPCAdjustment(Document):
         guard_active = is_ipc_adjustment_transition_guard(self.name) or (
             was_new and is_ipc_adjustment_transition_guard("__NEW_IPC_ADJUSTMENT__")
         )
+        repeat_validation = bool(
+            not was_new
+            and prev_doc is not None
+            and getattr(self, "_ipc_adjustment_synced_prev_id", None) == id(prev_doc)
+        )
+        prior_synced_state = getattr(self, "_ipc_adjustment_synced_state", None)
         self._enforce_terminal_immutability()
-        self._enforce_server_controlled_fields(guard_active)
+        if not repeat_validation:
+            self._enforce_server_controlled_fields(guard_active, prior_synced_state=prior_synced_state)
         self._validate_target_and_context()
         self._validate_unique_items()
         if not guard_active:
             sync_ipc_adjustment_doc_on_validate(self, is_new=was_new, prev_doc=prev_doc)
+            if not was_new and prev_doc is not None:
+                self._ipc_adjustment_synced_prev_id = id(prev_doc)
+                self._ipc_adjustment_synced_state = {
+                    field: self.get(field) for field in SERVER_CONTROLLED_FIELDS
+                }
 
     def on_trash(self):
         if self.status in TERMINAL_STATUSES:
@@ -74,10 +96,65 @@ class IPCAdjustment(Document):
                 frappe.ValidationError,
             )
 
-    def _enforce_server_controlled_fields(self, guard_active: bool):
+    def _populate_context_from_source(self) -> bool:
+        src_type = (self.get("source_certificate_type") or "").strip()
+        if src_type == "IPC Calculation":
+            target_name = (self.get("original_ipc_calculation") or "").strip()
+            if not target_name:
+                return False
+            target = frappe.db.get_value(
+                "IPC Calculation",
+                target_name,
+                ["boq_header", "project", "company", "customer", "currency", "commercial_profile"],
+                as_dict=True,
+            )
+            if not target:
+                return False
+            prof_ref = ""
+            if target.commercial_profile:
+                prof_ref = (
+                    frappe.db.get_value(
+                        "Contract Commercial Profile", target.commercial_profile, "contract_reference"
+                    )
+                    or ""
+                )
+            self.boq_header = target.boq_header
+            self.project = target.project
+            self.company = target.company
+            self.customer = target.customer
+            self.currency = target.currency
+            self.contract_reference = (prof_ref or "").strip() or target.boq_header
+            return True
+        if src_type == "IPC Contract Certificate":
+            target_name = (self.get("original_contract_certificate") or "").strip()
+            if not target_name:
+                return False
+            target = frappe.db.get_value(
+                "IPC Contract Certificate",
+                target_name,
+                ["lead_boq_header", "project", "company", "customer", "currency", "contract_reference"],
+                as_dict=True,
+            )
+            if not target:
+                return False
+            self.boq_header = target.lead_boq_header
+            self.project = target.project
+            self.company = target.company
+            self.customer = target.customer
+            self.currency = target.currency
+            self.contract_reference = target.contract_reference
+            return True
+        return False
+
+    def _enforce_server_controlled_fields(self, guard_active: bool, *, prior_synced_state=None):
         if guard_active:
             return
         from construction.services.ipc_engine import ZERO, to_decimal
+        from construction.services.ipc_service import (
+            _finance_stamp_cleared,
+            _governed_fieldtype,
+            _same_governed_value,
+        )
 
         currency_fields = (
             "prior_approved_gross",
@@ -128,10 +205,34 @@ class IPCAdjustment(Document):
         if not prev:
             return
         for field in SERVER_CONTROLLED_FIELDS:
+            prev_value = prev.get(field)
+            curr_value = self.get(field)
             if field in currency_fields:
-                changed = to_decimal(prev.get(field) or 0) != to_decimal(self.get(field) or 0)
+                changed = to_decimal(prev_value or 0) != to_decimal(curr_value or 0)
+            elif field in FINANCE_VERIFICATION_STAMP_FIELDS and _finance_stamp_cleared(
+                prev_value, curr_value
+            ):
+                # Clearing a Finance stamp on a Draft edit is a safe invalidation, not a spoof.
+                for stamp_field in FINANCE_VERIFICATION_STAMP_FIELDS:
+                    setattr(self, stamp_field, None)
+                continue
             else:
-                changed = (prev.get(field) or "") != (self.get(field) or "")
+                changed = not _same_governed_value(
+                    prev_value, curr_value, fieldtype=_governed_fieldtype(self, field)
+                )
+            if (
+                changed
+                and isinstance(prior_synced_state, dict)
+                and field in prior_synced_state
+                and _same_governed_value(
+                    prior_synced_state.get(field),
+                    curr_value,
+                    fieldtype=_governed_fieldtype(self, field),
+                )
+            ):
+                # Re-validation of a document whose server-controlled values were
+                # already computed by this instance's governed Desk sync.
+                continue
             if changed:
                 frappe.throw(
                     _("Field '{0}' can only be updated by governed IPC Adjustment workflows.").format(field),

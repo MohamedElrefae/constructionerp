@@ -33,6 +33,7 @@ from construction.services.ipc_service import (
     submit_contract_certificate,
     submit_ipc_for_certification,
     verify_contract_certificate_finance,
+    verify_ipc_finance,
     verify_opening_baseline_finance,
 )
 from construction.services.progress_measurement import (
@@ -492,6 +493,8 @@ class TestIPCSlice2B(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -14), p1_dt, lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert1.name)
         frappe.set_user(qs_user)
@@ -502,6 +505,8 @@ class TestIPCSlice2B(FrappeTestCase):
             consultant_certified_date=p1_dt,
             summary_overrides=overrides,
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert1.name)
         cert1.reload()
@@ -791,6 +796,8 @@ class TestIPCSlice2B(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(hdr.name, add_days(nowdate(), -14), p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -804,6 +811,8 @@ class TestIPCSlice2B(FrappeTestCase):
                 {"component_type": "Advance Recovery", "owner_certified_amount": "10500.00"},
             ],
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(dual_cm)
         approve_ipc_commercial(ipc1.name)
         ipc1.reload()
@@ -893,6 +902,8 @@ class TestIPCSlice2B(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc2 = prepare_ipc_calculation(hdr.name, add_days(nowdate(), -4), p2_dt)
         submit_ipc_for_certification(ipc2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
         frappe.set_user("Administrator")
         pdf2 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc2.name)
         frappe.set_user(qs_user)
@@ -902,6 +913,8 @@ class TestIPCSlice2B(FrappeTestCase):
             owner_ipc_document=pdf2.name,
             consultant_certified_date=p2_dt,
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
         frappe.set_user(dual_cm)
         approve_ipc_commercial(ipc2.name)
         ipc2.reload()
@@ -939,6 +952,8 @@ class TestIPCSlice2B(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc3 = prepare_ipc_calculation(hdr.name, add_days(nowdate(), -2), p3_dt)
         submit_ipc_for_certification(ipc3.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc3.name)
         frappe.set_user("Administrator")
         pdf3 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc3.name)
         frappe.set_user(qs_user)
@@ -1069,6 +1084,8 @@ class TestIPCSlice2B(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -19), p1_dt, lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert1.name)
         frappe.set_user(qs_user)
@@ -1084,6 +1101,8 @@ class TestIPCSlice2B(FrappeTestCase):
                 {"component_type": "Advance Recovery", "owner_certified_amount": "12825.00"},
             ],
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert1.name)
 
@@ -1098,6 +1117,8 @@ class TestIPCSlice2B(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -9), p2_dt, lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert2.name)
         frappe.set_user("Administrator")
         pdf2 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert2.name)
         frappe.set_user(qs_user)
@@ -1113,6 +1134,8 @@ class TestIPCSlice2B(FrappeTestCase):
                 {"component_type": "Advance Recovery", "owner_certified_amount": "6843.75"},
             ],
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert2.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert2.name)
 
@@ -1239,6 +1262,10 @@ class TestIPCSlice2B(FrappeTestCase):
                     "closing_advance_balance_snapshot": 0,
                     "closing_initial_retention_balance_snapshot": 0,
                     "closing_final_retention_balance_snapshot": 0,
+                    "certification_basis": None,
+                    "finance_verified_by": None,
+                    "finance_verified_on": None,
+                    "finance_verification_hash": None,
                     "approved_snapshot_sha256": _literal_v1_ipc_hash(m_doc),
                 },
                 update_modified=False,
@@ -1256,6 +1283,10 @@ class TestIPCSlice2B(FrappeTestCase):
                 "closing_advance_balance_snapshot": 0,
                 "closing_initial_retention_balance_snapshot": 0,
                 "closing_final_retention_balance_snapshot": 0,
+                "certification_basis": None,
+                "finance_verified_by": None,
+                "finance_verified_on": None,
+                "finance_verification_hash": None,
                 "approved_snapshot_sha256": v1_cert_hash,
             },
             update_modified=False,
@@ -1355,6 +1386,8 @@ class TestIPCSlice2B(FrappeTestCase):
         frappe.set_user(qs_s)
         ipc1 = prepare_ipc_calculation(hdr_s.name, add_days(nowdate(), -14), p1_dt)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_s)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_s)
@@ -1370,6 +1403,8 @@ class TestIPCSlice2B(FrappeTestCase):
                 {"component_type": "Advance Recovery", "owner_certified_amount": "1500.00"},
             ],
         )
+        frappe.set_user(fin_s)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_s)
         approve_ipc_commercial(ipc1.name)
         ipc1.reload()
@@ -1387,6 +1422,10 @@ class TestIPCSlice2B(FrappeTestCase):
                 "closing_advance_balance_snapshot": 0,
                 "closing_initial_retention_balance_snapshot": 0,
                 "closing_final_retention_balance_snapshot": 0,
+                "certification_basis": None,
+                "finance_verified_by": None,
+                "finance_verified_on": None,
+                "finance_verification_hash": None,
                 "approved_snapshot_sha256": v1_std_hash,
             },
             update_modified=False,

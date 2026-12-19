@@ -446,11 +446,12 @@ def _install_native_list_guard():
             doctype = table if isinstance(table, str) else None
             if (
                 doctype
-                and _restricted(user)
                 and not kwargs.get("ignore_permissions", True)
                 and (
                     doctype in policy.NATIVE_STRIP_FIELDS or doctype in policy.PROJECTION_ONLY_NATIVE_DOCTYPES
                 )
+                # Role and mandate resolution use the query engine themselves.
+                and _restricted(user)
             ):
                 if doctype in policy.PROJECTION_ONLY_NATIVE_DOCTYPES:
                     _audit(

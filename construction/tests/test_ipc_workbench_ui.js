@@ -32,6 +32,104 @@ const IPC_ADJ_JS = path.resolve(
 	"ipc_adjustment.js"
 );
 
+function decodeHtmlEntities(value) {
+	return String(value || "")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&amp;/g, "&");
+}
+
+function extractInputValue(html, id) {
+	const match = String(html || "").match(new RegExp('<input[^>]*id="' + id + '"[^>]*>'));
+	if (!match) return "";
+	const valueMatch = match[0].match(/value="([^"]*)"/);
+	return valueMatch ? decodeHtmlEntities(valueMatch[1]) : "";
+}
+
+function extractTextareaValue(html, id) {
+	const match = String(html || "").match(
+		new RegExp('<textarea[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</textarea>')
+	);
+	return match ? decodeHtmlEntities(match[1]) : "";
+}
+
+function extractSelectValue(html, id) {
+	const match = String(html || "").match(
+		new RegExp('<select[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</select>')
+	);
+	if (!match) return "";
+	const options = [...match[1].matchAll(/<option value="([^"]*)"([^>]*)>/g)];
+	const selected = options.find((opt) => /\bselected\b/.test(opt[2])) || options[0];
+	return selected ? decodeHtmlEntities(selected[1]) : "";
+}
+
+function buildFakeOverrideForm(html, doc) {
+	const form = new FakeElement("form", doc);
+	form.className = "ct-ipc-override-form";
+	const fields = {
+		"ct-ov-qty": { value: extractInputValue(html, "ct-ov-qty") },
+		"ct-ov-cap": { value: extractInputValue(html, "ct-ov-cap") },
+		"ct-ov-val": { value: extractInputValue(html, "ct-ov-val") },
+		"ct-ov-evidence": { value: extractInputValue(html, "ct-ov-evidence") },
+		"ct-ov-code": { value: extractSelectValue(html, "ct-ov-code") },
+		"ct-ov-reason": { value: extractTextareaValue(html, "ct-ov-reason") },
+		"ct-ov-neg": { value: extractSelectValue(html, "ct-ov-neg") },
+	};
+	form._fields = fields;
+	form.querySelector = function (sel) {
+		if (sel && sel.startsWith("#")) {
+			return fields[sel.slice(1)] || null;
+		}
+		return null;
+	};
+	return form;
+}
+
+function buildFakeSummaryForm(html, doc) {
+	const form = new FakeElement("form", doc);
+	form.className = "ct-ipc-summary-override-form";
+	const rowRegex =
+		/<fieldset[^>]*class="ct-ipc-summary-row"[^>]*data-component-type="([^"]*)"[^>]*>([\s\S]*?)<\/fieldset>/g;
+	const summaryRows = [];
+	for (const match of String(html || "").matchAll(rowRegex)) {
+		const componentType = decodeHtmlEntities(match[1]);
+		const amountMatch = match[2].match(/<input[^>]*data-field="amount"[^>]*>/);
+		const valueMatch = amountMatch ? amountMatch[0].match(/value="([^"]*)"/) : null;
+		const amountField = {
+			value: valueMatch ? decodeHtmlEntities(valueMatch[1]) : "",
+		};
+		summaryRows.push({
+			componentType,
+			amountField,
+			getAttribute(name) {
+				return name === "data-component-type" ? componentType : null;
+			},
+			querySelector(sel) {
+				return sel && sel.includes('data-field="amount"') ? amountField : null;
+			},
+		});
+	}
+	const fields = {
+		"ct-sum-reason-code": { value: extractInputValue(html, "ct-sum-reason-code") },
+		"ct-sum-reason": { value: extractTextareaValue(html, "ct-sum-reason") },
+		"ct-sum-evidence": { value: extractInputValue(html, "ct-sum-evidence") },
+	};
+	form._summaryRows = summaryRows;
+	form._fields = fields;
+	form.querySelector = function (sel) {
+		if (sel && sel.startsWith("#")) {
+			return fields[sel.slice(1)] || null;
+		}
+		return null;
+	};
+	form.querySelectorAll = function (sel) {
+		return sel === ".ct-ipc-summary-row" ? summaryRows : [];
+	};
+	return form;
+}
+
 class FakeElement {
 	constructor(tagName, ownerDocument) {
 		this.tagName = String(tagName || "div").toUpperCase();
@@ -57,6 +155,12 @@ class FakeElement {
 			const slot = new FakeElement("div", this.ownerDocument);
 			slot.className = "ct-ipc-pdf-slot";
 			this.appendChild(slot);
+		}
+		if (this._innerHTML.includes('class="ct-ipc-override-form"')) {
+			this.appendChild(buildFakeOverrideForm(this._innerHTML, this.ownerDocument));
+		}
+		if (this._innerHTML.includes('class="ct-ipc-summary-override-form"')) {
+			this.appendChild(buildFakeSummaryForm(this._innerHTML, this.ownerDocument));
 		}
 	}
 	get innerHTML() {
@@ -626,6 +730,12 @@ test("IPC Calculation, IPC Contract Certificate, and IPC Adjustment form scripts
 		status: "Commercial Approved",
 		is_opening_baseline: 0,
 		owner_ipc_document: "/private/files/cert.pdf",
+		lead_boq_header: "BOQ-SA",
+		project: "PROJ-NM",
+		company: "NM Contracting",
+		customer: "NUCA Client",
+		currency: "EGP",
+		contract_reference: "CTR-NM",
 	});
 	handlers["IPC Contract Certificate"].refresh(certFrm);
 	assert.ok(typeof certFrm._buttons["Refresh Workbench"] === "function");
@@ -638,6 +748,34 @@ test("IPC Calculation, IPC Contract Certificate, and IPC Adjustment form scripts
 	certFrm._buttons["Create IPC Adjustment"]();
 	assert.equal(newDocs[0].dt, "IPC Adjustment");
 	assert.equal(newDocs[0].defaults.original_contract_certificate, "IPCC-001");
+	assert.equal(newDocs[0].defaults.boq_header, "BOQ-SA");
+	assert.equal(newDocs[0].defaults.project, "PROJ-NM");
+	assert.equal(newDocs[0].defaults.company, "NM Contracting");
+	assert.equal(newDocs[0].defaults.customer, "NUCA Client");
+	assert.equal(newDocs[0].defaults.currency, "EGP");
+	assert.equal(newDocs[0].defaults.contract_reference, "CTR-NM");
+
+	const standaloneCalcFrm = makeFrm("IPC Calculation", {
+		name: "IPC-SA-001",
+		status: "Commercial Approved",
+		is_opening_baseline: 0,
+		boq_header: "BOQ-SA",
+		project: "PROJ-NM",
+		company: "NM Contracting",
+		customer: "NUCA Client",
+		currency: "EGP",
+		contract_reference: "CTR-NM",
+	});
+	handlers["IPC Calculation"].refresh(standaloneCalcFrm);
+	standaloneCalcFrm._buttons["Create IPC Adjustment"]();
+	assert.equal(newDocs[1].dt, "IPC Adjustment");
+	assert.equal(newDocs[1].defaults.original_ipc_calculation, "IPC-SA-001");
+	assert.equal(newDocs[1].defaults.boq_header, "BOQ-SA");
+	assert.equal(newDocs[1].defaults.project, "PROJ-NM");
+	assert.equal(newDocs[1].defaults.company, "NM Contracting");
+	assert.equal(newDocs[1].defaults.customer, "NUCA Client");
+	assert.equal(newDocs[1].defaults.currency, "EGP");
+	assert.equal(newDocs[1].defaults.contract_reference, "CTR-NM");
 
 	// Contract-bound IPC Calculation cannot create standalone adjustment button
 	const memberCalcFrm = makeFrm("IPC Calculation", {
@@ -1100,4 +1238,570 @@ test("PR #15 Commercial Adjustment callout distinguishes positive, negative, and
 		),
 		""
 	);
+});
+
+test("Create IPC Adjustment pre-fills context from the source certificate when opening a new form", async () => {
+	const handlers = {};
+	const newDocs = [];
+	const doc = createFakeDocument();
+	const dbCalls = [];
+
+	const frappeStub = {
+		ui: {
+			form: {
+				on(doctype, cfg) {
+					handlers[doctype] = cfg;
+				},
+			},
+		},
+		call() {},
+		new_doc(dt, defaults) {
+			newDocs.push({ dt, defaults });
+		},
+		prompt() {},
+		msgprint() {},
+		show_alert() {},
+		db: {
+			get_value(doctype, name, fields, callback) {
+				dbCalls.push({ doctype, name, fields });
+				if (doctype === "IPC Calculation") {
+					callback({
+						boq_header: "BOQ-SA",
+						project: "PROJ-NM",
+						company: "NM Contracting",
+						customer: "NUCA Client",
+						currency: "EGP",
+						commercial_profile: "PROF-SA",
+					});
+				} else if (doctype === "Contract Commercial Profile") {
+					callback({ contract_reference: "CTR-NM" });
+				} else if (doctype === "IPC Contract Certificate") {
+					callback({
+						lead_boq_header: "BOQ-SA",
+						project: "PROJ-NM",
+						company: "NM Contracting",
+						customer: "NUCA Client",
+						currency: "EGP",
+						contract_reference: "CTR-CERT",
+					});
+				}
+			},
+		},
+	};
+	const __ = (text, args) =>
+		!Array.isArray(args)
+			? text
+			: String(text).replace(/\{(\d+)\}/g, (_m, idx) =>
+					args[Number(idx)] !== undefined ? String(args[Number(idx)]) : ""
+			  );
+	const windowObj = {
+		document: doc,
+		__,
+		frappe: frappeStub,
+		Element: function () {},
+		HTMLDialogElement: function () {},
+		console,
+	};
+	windowObj.window = windowObj;
+	windowObj.globalThis = windowObj;
+	const ctx = vm.createContext(windowObj);
+	for (const file of [WORKBENCH_JS, IPC_CALC_JS, IPC_CERT_JS, IPC_ADJ_JS]) {
+		vm.runInContext(fs.readFileSync(file, "utf8"), ctx, { filename: file });
+	}
+
+	const makeNewFrm = (docData) => {
+		const wrapper = doc.createElement("div");
+		return {
+			doctype: "IPC Adjustment",
+			doc: docData,
+			$wrapper: [wrapper],
+			is_new: () => !docData.name,
+			add_custom_button() {},
+			set_df_property() {},
+			set_value(field, value) {
+				docData[field] = value;
+			},
+			set_read_only() {},
+			reload_doc() {},
+			dashboard: { set_headline() {} },
+		};
+	};
+
+	const calcFrm = makeNewFrm({
+		source_certificate_type: "IPC Calculation",
+		original_ipc_calculation: "IPC-SA-001",
+		status: "Draft",
+	});
+	handlers["IPC Adjustment"].onload(calcFrm);
+	assert.equal(calcFrm.doc.boq_header, "BOQ-SA");
+	assert.equal(calcFrm.doc.project, "PROJ-NM");
+	assert.equal(calcFrm.doc.company, "NM Contracting");
+	assert.equal(calcFrm.doc.customer, "NUCA Client");
+	assert.equal(calcFrm.doc.currency, "EGP");
+	assert.equal(calcFrm.doc.contract_reference, "CTR-NM");
+	const calcCall = dbCalls.find((c) => c.doctype === "IPC Calculation");
+	assert.ok(calcCall);
+	assert.ok(!calcCall.fields.includes("contract_reference"));
+	assert.deepEqual(Array.from(calcCall.fields), [
+		"boq_header",
+		"project",
+		"company",
+		"customer",
+		"currency",
+		"commercial_profile",
+	]);
+	assert.ok(
+		dbCalls.some((c) => c.doctype === "Contract Commercial Profile" && c.name === "PROF-SA")
+	);
+
+	const certFrm = makeNewFrm({
+		source_certificate_type: "IPC Contract Certificate",
+		original_contract_certificate: "IPCC-001",
+		status: "Draft",
+	});
+	handlers["IPC Adjustment"].refresh(certFrm);
+	assert.equal(certFrm.doc.boq_header, "BOQ-SA");
+	assert.equal(certFrm.doc.project, "PROJ-NM");
+	assert.equal(certFrm.doc.company, "NM Contracting");
+	assert.equal(certFrm.doc.customer, "NUCA Client");
+	assert.equal(certFrm.doc.currency, "EGP");
+	assert.equal(certFrm.doc.contract_reference, "CTR-CERT");
+
+	const selectFrm = makeNewFrm({ source_certificate_type: "IPC Calculation", status: "Draft" });
+	selectFrm.doc.original_ipc_calculation = "IPC-SA-001";
+	handlers["IPC Adjustment"].original_ipc_calculation(selectFrm);
+	assert.equal(selectFrm.doc.boq_header, "BOQ-SA");
+	assert.equal(selectFrm.doc.contract_reference, "CTR-NM");
+});
+
+test("IPC Adjustment prefill resolves contract_reference from BOQ Header when profile reference is blank", () => {
+	const handlers = {};
+	const dbCalls = [];
+	const doc = createFakeDocument();
+	const frappeStub = {
+		ui: {
+			form: {
+				on(doctype, cfg) {
+					handlers[doctype] = cfg;
+				},
+			},
+		},
+		call() {},
+		new_doc() {},
+		prompt() {},
+		msgprint() {},
+		show_alert() {},
+		db: {
+			get_value(doctype, name, fields, callback) {
+				dbCalls.push({ doctype, name, fields });
+				if (doctype === "IPC Calculation") {
+					callback({
+						boq_header: "BOQ-FB",
+						project: "PROJ-FB",
+						company: "FB Contracting",
+						customer: "FB Client",
+						currency: "EGP",
+						commercial_profile: "PROF-FB",
+					});
+				} else if (doctype === "Contract Commercial Profile") {
+					callback({ contract_reference: "" });
+				} else if (doctype === "BOQ Header") {
+					callback({ contract_ref: "BOQ-CONTRACT-REF" });
+				}
+			},
+		},
+	};
+	const __ = (text) => text;
+	const windowObj = {
+		document: doc,
+		__,
+		frappe: frappeStub,
+		Element: function () {},
+		HTMLDialogElement: function () {},
+		console,
+	};
+	windowObj.window = windowObj;
+	windowObj.globalThis = windowObj;
+	const ctx = vm.createContext(windowObj);
+	vm.runInContext(fs.readFileSync(IPC_ADJ_JS, "utf8"), ctx, { filename: IPC_ADJ_JS });
+
+	const docData = {
+		source_certificate_type: "IPC Calculation",
+		original_ipc_calculation: "IPC-FB-001",
+		status: "Draft",
+	};
+	const wrapper = doc.createElement("div");
+	const frm = {
+		doctype: "IPC Adjustment",
+		doc: docData,
+		$wrapper: [wrapper],
+		is_new: () => !docData.name,
+		add_custom_button() {},
+		set_df_property() {},
+		set_value(field, value) {
+			docData[field] = value;
+		},
+		set_read_only() {},
+		reload_doc() {},
+		dashboard: { set_headline() {} },
+	};
+	handlers["IPC Adjustment"].onload(frm);
+
+	const calcCall = dbCalls.find((c) => c.doctype === "IPC Calculation");
+	assert.ok(calcCall);
+	assert.deepEqual(Array.from(calcCall.fields), [
+		"boq_header",
+		"project",
+		"company",
+		"customer",
+		"currency",
+		"commercial_profile",
+	]);
+	assert.ok(
+		dbCalls.some(
+			(c) =>
+				c.doctype === "Contract Commercial Profile" &&
+				c.name === "PROF-FB" &&
+				c.fields.includes("contract_reference")
+		)
+	);
+	assert.ok(
+		dbCalls.some(
+			(c) =>
+				c.doctype === "BOQ Header" &&
+				c.name === "BOQ-FB" &&
+				c.fields.includes("contract_ref")
+		)
+	);
+	assert.equal(docData.boq_header, "BOQ-FB");
+	assert.equal(docData.project, "PROJ-FB");
+	assert.equal(docData.company, "FB Contracting");
+	assert.equal(docData.customer, "FB Client");
+	assert.equal(docData.currency, "EGP");
+	assert.equal(docData.contract_reference, "BOQ-CONTRACT-REF");
+});
+
+test("Item override modal includes supporting_evidence and submits it in the payload", () => {
+	const { wb, calls, doc } = loadWorkbenchHarness();
+	const row = {
+		boq_item: "BOQI-BOQ-2026-0257-0258",
+		boq_header: "BOQ-2026-0257",
+		accepted_measured_cum_qty: "35",
+		tolerance_ceiling_qty: "125",
+		current_certified_cum_qty: "35",
+		committee_cap_qty: null,
+		owner_certified_value: "35000",
+		override_reason_code: "",
+		override_reason: "",
+		supporting_evidence: "OLD-EVIDENCE-REF",
+		negative_classification: "None",
+	};
+	const frm = { doc: { name: "IPC-BOQ-2026-0257-00298" }, reload_doc() {} };
+	wb.openInlineOverrideModal(frm, "IPC Calculation", row, () => {});
+
+	const dialog = doc.getElementById("ct-ipc-override-dialog");
+	assert.ok(dialog);
+	const body = dialog.children[1];
+	assert.ok(body.innerHTML.includes('id="ct-ov-evidence"'));
+	assert.ok(body.innerHTML.includes('name="supporting_evidence"'));
+	assert.ok(body.innerHTML.includes('data-field="supporting_evidence"'));
+	assert.ok(
+		body.innerHTML.includes(
+			"Required when increasing above accepted measured quantity or tolerance ceiling."
+		)
+	);
+
+	const form = body.querySelector(".ct-ipc-override-form");
+	assert.ok(form);
+	assert.equal(form.querySelector("#ct-ov-evidence").value, "OLD-EVIDENCE-REF");
+	assert.equal(form.querySelector("#ct-ov-qty").value, "35");
+	assert.equal(form.querySelector("#ct-ov-val").value, "35000");
+
+	form.querySelector("#ct-ov-qty").value = "130";
+	form.querySelector("#ct-ov-cap").value = "";
+	form.querySelector("#ct-ov-val").value = "130000";
+	form.querySelector("#ct-ov-code").value = "Committee Cap";
+	form.querySelector("#ct-ov-reason").value = "Certify above tolerance ceiling";
+	form.querySelector("#ct-ov-evidence").value = "EVID-UI15-001";
+	form.querySelector("#ct-ov-neg").value = "None";
+	form.dispatchEvent("submit", { preventDefault() {} });
+
+	const call = calls.at(-1);
+	assert.equal(call.method, "construction.api.ipc_api.save_ipc_workbench_overrides");
+	assert.equal(call.args.doctype, "IPC Calculation");
+	assert.equal(call.args.docname, "IPC-BOQ-2026-0257-00298");
+	const payload = JSON.parse(call.args.item_overrides);
+	assert.equal(payload.length, 1);
+	assert.equal(payload[0].boq_item, row.boq_item);
+	assert.equal(payload[0].current_certified_cum_qty, "130");
+	assert.equal(payload[0].supporting_evidence, "EVID-UI15-001");
+	assert.equal(payload[0].override_reason_code, "Committee Cap");
+	assert.equal(payload[0].override_reason, "Certify above tolerance ceiling");
+
+	// Missing evidence above accepted/tolerance is blocked before the API call.
+	const callCount = calls.length;
+	form.querySelector("#ct-ov-evidence").value = "   ";
+	form.dispatchEvent("submit", { preventDefault() {} });
+	assert.equal(calls.length, callCount + 1);
+	assert.equal(calls.at(-1).msgprint, true);
+	assert.ok(
+		calls
+			.at(-1)
+			.payload.includes(
+				"Supporting evidence is required when certifying above accepted measured quantity or tolerance ceiling."
+			)
+	);
+
+	// Contract Certificate payload keeps the per-header grouping and evidence field.
+	const certPayload = wb.buildItemOverridePayload(
+		true,
+		{ ...row, boq_header: "BOQ-CERT-SA" },
+		{
+			current_certified_cum_qty: "40",
+			committee_cap_qty: "",
+			owner_certified_value: "40000",
+			override_reason_code: "Other",
+			override_reason: "Certified evidence",
+			supporting_evidence: "EVID-CERT-002",
+			negative_classification: "None",
+		}
+	);
+	assert.equal(certPayload["BOQ-CERT-SA"][0].supporting_evidence, "EVID-CERT-002");
+	assert.equal(certPayload["BOQ-CERT-SA"][0].committee_cap_qty, null);
+});
+
+test("Financial Summary / Commercial Adjustment override UI builds summary_overrides and respects frozen/read-only states", () => {
+	const { wb, calls, doc } = loadWorkbenchHarness();
+	const makeRows = (commercialAmount) => [
+		{
+			component_type: "Gross Certified Work (Original)",
+			approved_amount: "140571.43",
+			owner_certified_amount: "140571.43",
+			system_calculated_amount: "140571.43",
+		},
+		{
+			component_type: "Commercial Adjustment",
+			approved_amount: commercialAmount,
+			owner_certified_amount: commercialAmount,
+			system_calculated_amount: "0.00",
+			variance_reason_code: "",
+			variance_reason: "",
+		},
+		{
+			component_type: "Approved Net Payable",
+			approved_amount: "140571.43",
+			owner_certified_amount: "140571.43",
+			system_calculated_amount: "140571.43",
+		},
+	];
+	const rows = makeRows("0.00");
+
+	assert.equal(wb.isEditableSummaryComponent("Commercial Adjustment"), true);
+	assert.equal(wb.isEditableSummaryComponent("VAT Added"), true);
+	assert.equal(wb.isEditableSummaryComponent("Gross Certified Work (Original)"), false);
+	assert.equal(wb.isEditableSummaryComponent("Approved Net Payable"), false);
+
+	const positive = wb.buildSummaryOverridesPayload(rows, {
+		amounts: { "Commercial Adjustment": "10000" },
+		initialAmounts: { "Commercial Adjustment": "0.00" },
+		reasonCode: "Commercial Settlement",
+		reason: "Agreed positive commercial uplift",
+		supportingEvidence: "LETTER-001",
+	});
+	assert.deepEqual(JSON.parse(JSON.stringify(positive.summary_overrides)), [
+		{
+			component_type: "Commercial Adjustment",
+			owner_certified_amount: "10000",
+			approved_amount: "10000",
+			variance_reason_code: "Commercial Settlement",
+			variance_reason: "Agreed positive commercial uplift",
+			supporting_evidence: "LETTER-001",
+		},
+	]);
+	assert.equal(positive.net_override_reason_code, "Commercial Settlement");
+	assert.equal(positive.net_override_reason, "Agreed positive commercial uplift");
+
+	const negative = wb.buildSummaryOverridesPayload(rows, {
+		amounts: { "Commercial Adjustment": "-2500.50" },
+		initialAmounts: { "Commercial Adjustment": "0.00" },
+		reasonCode: "Commercial Settlement",
+		reason: "Agreed settlement deduction",
+	});
+	assert.equal(negative.summary_overrides.length, 1);
+	assert.equal(negative.summary_overrides[0].approved_amount, "-2500.50");
+	assert.equal(negative.summary_overrides[0].owner_certified_amount, "-2500.50");
+
+	const reset = wb.buildSummaryOverridesPayload(makeRows("10000.00"), {
+		amounts: { "Commercial Adjustment": "0" },
+		initialAmounts: { "Commercial Adjustment": "10000.00" },
+		reasonCode: "",
+		reason: "",
+	});
+	assert.equal(reset.summary_overrides.length, 1);
+	assert.equal(reset.summary_overrides[0].approved_amount, "0");
+	assert.equal(reset.summary_overrides[0].owner_certified_amount, "0");
+
+	const unchanged = wb.buildSummaryOverridesPayload(rows, {
+		amounts: { "Commercial Adjustment": "0.00" },
+		initialAmounts: { "Commercial Adjustment": "0.00" },
+		reasonCode: "Commercial Settlement",
+		reason: "No change",
+	});
+	assert.equal(unchanged.summary_overrides.length, 0);
+
+	const invalid = wb.buildSummaryOverridesPayload(rows, {
+		amounts: { "Commercial Adjustment": "not-a-number" },
+		initialAmounts: { "Commercial Adjustment": "0.00" },
+	});
+	assert.equal(invalid.summary_overrides.length, 0);
+
+	const makeEditableData = (overrides = {}) => ({
+		header: {
+			doctype: "IPC Calculation",
+			name: "IPC-BOQ-2026-0257-00298",
+			currency: "EGP",
+			status: "Consultant Signed — Pending Commercial Approval",
+			can_edit_overrides: true,
+		},
+		kpis: { currency: "EGP", rounding_precision: 2 },
+		deduction_mode: "Manual Verified Summary",
+		financial_summary: makeRows("0.00"),
+		items: [],
+		...overrides,
+	});
+
+	const editableData = makeEditableData();
+	const frozenData = makeEditableData({
+		header: { ...editableData.header, status: "Commercial Approved" },
+	});
+	const readOnlyData = makeEditableData({
+		header: { ...editableData.header, can_edit_overrides: false },
+	});
+	const openingData = makeEditableData({
+		header: { ...editableData.header, is_opening_baseline: 1 },
+	});
+	const assistedData = makeEditableData({ deduction_mode: "Policy Assisted" });
+
+	assert.equal(wb.canEditFinancialSummary(editableData), true);
+	assert.equal(wb.canEditFinancialSummary(frozenData), false);
+	assert.equal(wb.canEditFinancialSummary(readOnlyData), false);
+	assert.equal(wb.canEditFinancialSummary(openingData), false);
+	assert.equal(wb.canEditFinancialSummary(assistedData), false);
+
+	const editHtml = wb.renderFinancialSummaryHtml(rows, "EGP", 2, { canEdit: true });
+	assert.ok(editHtml.includes('data-action="edit-summary-overrides"'));
+	assert.ok(editHtml.includes("Edit Financial Summary Overrides"));
+	const readOnlyHtml = wb.renderFinancialSummaryHtml(rows, "EGP", 2, { canEdit: false });
+	assert.ok(!readOnlyHtml.includes('data-action="edit-summary-overrides"'));
+	const defaultHtml = wb.renderFinancialSummaryHtml(rows, "EGP", 2);
+	assert.ok(!defaultHtml.includes('data-action="edit-summary-overrides"'));
+
+	assert.ok(
+		wb
+			.renderWorkbenchShellHtml(editableData, {})
+			.includes('data-action="edit-summary-overrides"')
+	);
+	assert.ok(
+		!wb
+			.renderWorkbenchShellHtml(frozenData, {})
+			.includes('data-action="edit-summary-overrides"')
+	);
+	assert.ok(
+		!wb
+			.renderWorkbenchShellHtml(readOnlyData, {})
+			.includes('data-action="edit-summary-overrides"')
+	);
+	assert.ok(
+		!wb
+			.renderWorkbenchShellHtml(assistedData, {})
+			.includes('data-action="edit-summary-overrides"')
+	);
+
+	const frm = { doc: { name: "IPC-BOQ-2026-0257-00298" }, reload_doc() {} };
+
+	// Editable modal submits a negative Commercial Adjustment with shared reason/evidence.
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", editableData, () => {});
+	let dialog = doc.getElementById("ct-ipc-summary-override-dialog");
+	assert.ok(dialog);
+	assert.equal(dialog.children[0].children[0].textContent, "Edit Financial Summary Overrides");
+	const body = dialog.children[1];
+	assert.ok(body.innerHTML.includes("Commercial Adjustment"));
+	assert.ok(
+		body.innerHTML.includes(
+			"Positive values enter the taxable invoice base; negative values are applied as settlement deductions. Enter 0 to reset."
+		)
+	);
+	const form = body.querySelector(".ct-ipc-summary-override-form");
+	assert.ok(form);
+	assert.equal(form._summaryRows.length, 1);
+	assert.equal(form._summaryRows[0].componentType, "Commercial Adjustment");
+	form._summaryRows[0].amountField.value = "-2500.50";
+	form.querySelector("#ct-sum-reason-code").value = "Commercial Settlement";
+	form.querySelector("#ct-sum-reason").value = "Agreed settlement deduction";
+	form.querySelector("#ct-sum-evidence").value = "LETTER-002";
+	form.dispatchEvent("submit", { preventDefault() {} });
+
+	let call = calls.at(-1);
+	assert.equal(call.method, "construction.api.ipc_api.save_ipc_workbench_overrides");
+	assert.equal(call.args.doctype, "IPC Calculation");
+	assert.equal(call.args.docname, "IPC-BOQ-2026-0257-00298");
+	let payload = JSON.parse(call.args.summary_overrides);
+	assert.equal(payload.length, 1);
+	assert.equal(payload[0].component_type, "Commercial Adjustment");
+	assert.equal(payload[0].approved_amount, "-2500.50");
+	assert.equal(payload[0].owner_certified_amount, "-2500.50");
+	assert.equal(payload[0].variance_reason_code, "Commercial Settlement");
+	assert.equal(payload[0].variance_reason, "Agreed settlement deduction");
+	assert.equal(payload[0].supporting_evidence, "LETTER-002");
+	assert.equal(call.args.net_override_reason_code, "Commercial Settlement");
+	assert.equal(call.args.net_override_reason, "Agreed settlement deduction");
+	dialog.close("saved");
+	assert.equal(doc.getElementById("ct-ipc-summary-override-dialog"), null);
+
+	// Non-zero change without reason is blocked before calling the API.
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", editableData, () => {});
+	dialog = doc.getElementById("ct-ipc-summary-override-dialog");
+	const blockedForm = dialog.children[1].querySelector(".ct-ipc-summary-override-form");
+	blockedForm._summaryRows[0].amountField.value = "5000";
+	blockedForm.querySelector("#ct-sum-reason-code").value = "";
+	blockedForm.querySelector("#ct-sum-reason").value = "";
+	const beforeBlocked = calls.length;
+	blockedForm.dispatchEvent("submit", { preventDefault() {} });
+	assert.equal(calls.length, beforeBlocked + 1);
+	assert.equal(calls.at(-1).msgprint, true);
+	assert.ok(
+		calls
+			.at(-1)
+			.payload.includes(
+				"Override reason code and override reason are required for Financial Summary overrides."
+			)
+	);
+	dialog.close("saved");
+
+	// Reset to 0 from an existing +10000 adjustment is permitted without a new reason.
+	const resetData = makeEditableData({ financial_summary: makeRows("10000.00") });
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", resetData, () => {});
+	dialog = doc.getElementById("ct-ipc-summary-override-dialog");
+	const resetForm = dialog.children[1].querySelector(".ct-ipc-summary-override-form");
+	assert.equal(resetForm._summaryRows[0].amountField.value, "10000.00");
+	resetForm._summaryRows[0].amountField.value = "0";
+	resetForm.querySelector("#ct-sum-reason-code").value = "";
+	resetForm.querySelector("#ct-sum-reason").value = "";
+	resetForm.dispatchEvent("submit", { preventDefault() {} });
+	call = calls.at(-1);
+	assert.equal(call.method, "construction.api.ipc_api.save_ipc_workbench_overrides");
+	payload = JSON.parse(call.args.summary_overrides);
+	assert.equal(payload[0].component_type, "Commercial Adjustment");
+	assert.equal(payload[0].approved_amount, "0");
+	assert.equal(payload[0].owner_certified_amount, "0");
+	assert.equal("net_override_reason_code" in call.args, false);
+	dialog.close("saved");
+
+	// Frozen/read-only states cannot open the summary override modal at all.
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", frozenData, () => {});
+	assert.equal(doc.getElementById("ct-ipc-summary-override-dialog"), null);
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", readOnlyData, () => {});
+	assert.equal(doc.getElementById("ct-ipc-summary-override-dialog"), null);
+	wb.openSummaryOverrideModal(frm, "IPC Calculation", assistedData, () => {});
+	assert.equal(doc.getElementById("ct-ipc-summary-override-dialog"), null);
 });
