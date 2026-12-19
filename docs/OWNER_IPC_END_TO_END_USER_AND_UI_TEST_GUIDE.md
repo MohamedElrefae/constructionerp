@@ -1,7 +1,7 @@
 # Owner IPC End-to-End User Guide, Full UI Test Guide & Gap Analysis
 # دليل المستخدم الشامل لدورة مستخلصات المالك واختبارات الواجهة وتحليل الفجوات
 
-**Version:** 1.1 · **Date:** 2026-12-16 · **Baseline Repo HEAD:** `construction` `a81a4dd8` (`develop`, including merged PRs `#16`, `#17`, `#18`)  
+**Version:** 1.2 · **Date:** 2026-12-17 · **Baseline Repo HEAD:** `construction` `a81a4dd8` (`develop`, including merged PRs `#16`, `#17`, `#18`)<br>
 **Supersedes / Consolidates:** [PHASE2_IPC_USER_GUIDE.md](PHASE2_IPC_USER_GUIDE.md) (`2026-12-07`) · [wbs_stages_user_guide.md](wbs_stages_user_guide.md) (`2026-12-07`)  
 **Audience / الفئة المستهدفة:** Construction Owners, Project Managers, Site Engineers, QS Engineers, Contracts & Commercial Managers, Accountants, Accounts Managers, and System Administrators.
 
@@ -279,6 +279,7 @@ Use FD-21 whenever a contract repeats the same BOQ model across multiple physica
 
 ### Pre-Flight Setup Before Running UI Tests on `v16.localhost`
 
+0. **Check the deployed build and record initial settings.** Confirm the Desk actions from PRs #16–18 are installed. With certification and the ledger disabled, verify that preparation is refused and no record is created. Preserve the starting flags and scope for restoration after the run.
 1. **Enable Settings (`Administrator`):** In **Construction Settings**, check **`Enable Progress Measurement Ledger`** (`1`), **`Enable IPC Certification`** (`1`), **`Enable Project Locations`** (`1`), and **`Enable Stage Plan Revisions`** (`1`), then Save.
 2. **Prepare Clean Unified E2E Test Dataset (under `ZZ-FD11-REH Contracting (SYNTHETIC)`):**
    - Create a dedicated Project (e.g. `ZZ-E2E-IPC-UNIFIED`, `percent_complete_method = "Manual"`) or add a new Locked `BOQ Header` pair (`BOQ-E2E-SA` + `BOQ-E2E-TA`, same `Contract Reference`) containing:
@@ -286,7 +287,16 @@ Use FD-21 whenever a contract repeats the same BOQ model across multiple physica
      - **Item 2 (Un-Staged / Direct, Aggregate):** e.g., Site Road `100.00 m` with **0 stages**.
      - **Item 3 (Staged + FD-21 Repeated Villas):** e.g., Villa Concrete `140.00 m³ × 5 villas = 700.00 m³` (`SA-001..SA-005`) across 2 shared stages.
      - **Item 4 (Un-Staged + FD-21 Repeated Villas):** e.g., Boundary Fence `20.00 m × 5 villas = 100.00 m` with **0 stages**.
-   - Ensure 4 distinct enabled users hold `Site Engineer`, `QS Engineer`, `Contracts Manager`/`Construction Owner`, and `Accountant`/`Accounts Manager` roles with valid `User Scope Context` (`zz-fd11-reh.{site,qs,commercial,finance}@example.test`).
+   - Assign separate scoped accounts for Project Manager, Site A (SA-001 and SA-002 only), Site B (all five units for UI-11), QS, Commercial preparer, Commercial approver and Finance. Record the acting user per step. Keep the preparer, verifier and approver independent.
+   - Use separate fixtures for standalone and combined SA/TA certificates. Reserve an unbilled certificate for supersession and a separate positive invoice for cancellation and reissue. Preserve historical rehearsal documents as read-only comparisons.
+
+### Execution order and evidence
+
+- Run the scope check in UI-05 immediately. Repeat the move and deactivation checks on a referenced unit after UI-11. Defer the UI-06 reduction below accepted quantity until then.
+- Before UI-11, have Site B enter and QS accept 20.00 on the same SA-003 target. Enter 18.00 as the next cumulative reading and check the −2.00 delta. Use a separate target for Evidence Only in UI-07.
+- After the last adjustment in UI-16, repeat Finance verification before the independent approval in UI-17. Use separate positive and negative trials with the same starting values.
+- Complete the carry-forward portion of UI-21 before preparing IPC-002 in UI-18. Verify it appears once. Run the supersession case separately. Use a new negative-net test certificate for UI-19 and compare it with the existing historical example.
+- For each row, record build, locale, theme, role, document IDs, expected and observed values, and evidence. Mark a row passed only after all required variants run. Retain separate results for automated checks and Desk acceptance.
 
 ### Executable UI Test Matrix (`UI-01` – `UI-26`)
 
@@ -310,7 +320,7 @@ Use FD-21 whenever a contract repeats the same BOQ model across multiple physica
 | **UI-16** | L3 Positive vs Negative `Commercial Adjustment` (PR #15) | `Commercial` / `Finance` → `IPC Calculation` | Add `+10,000.00` `Commercial Adjustment` in bridge; verify `Expected Invoice Net Before VAT` increases by `+10,000.00` (and test `-10,000.00` stays in settlement deductions) | Positive adj included in taxable invoice base (`Grand Total` includes VAT on it); settlement closable to `0.00` | `[ ]` |
 | **UI-17** | L3 Commercial Approval, Freeze & Tamper Refusal | `Commercial` → `IPC Calculation` | Different Commercial user clicks **`Workflow → Commercial Approved`**; try editing item qty/net via Desk/REST | Form becomes read-only; `approved_snapshot_sha256` frozen (with location digest); direct edits refused | `[ ]` |
 | **UI-18** | L3 Consecutive `IPC-002` + 3B `Policy Assisted` | `Commercial` & `Finance` → `IPC Calculation` | Prepare `IPC-002` from approved `IPC-001` (verify opening = `IPC-001` approved qty/value, not system estimate); on 3B profile verify automated Advance/Retention/Social Ins/WHT rules & caps | Opening variance `0.00`; 3B `100,580.00` / `92,488.00` parity intact | `[ ]` |
-| **UI-19** | L3 Negative-Net Certificate (`Pending Reconciliation`) | `QS`, `Commercial`, `Finance` → `IPC Calculation` | Prepare certificate with net `< 0` (`BOQ-2026-11947` `IPC-001` `-94,000.00`); verify status = `Pending Reconciliation`; record **`Record QS Stamp`**, **`Record Commercial Stamp`**, **`Record Finance Stamp`** by 3 distinct users; approve; check `Sales Invoice` picker | Same-user 2nd stamp blocked; `FD-06 Blocked` badge blocks invoicing while `negative_ipc_invoicing_enabled = 0` | `[ ]` |
+| **UI-19** | L3 Negative-Net Certificate (`Pending Reconciliation`) | `QS`, `Commercial`, `Finance` → `IPC Calculation` | Prepare a new certificate with net `< 0` (read-only comparison with `BOQ-2026-11947` `IPC-001` `-94,000.00`); verify status = `Pending Reconciliation`; record **`Record QS Stamp`**, **`Record Commercial Stamp`**, **`Record Finance Stamp`** by 3 distinct users; approve; check `Sales Invoice` picker | Same-user 2nd stamp blocked; `FD-06 Blocked` badge blocks invoicing while `negative_ipc_invoicing_enabled = 0` | `[ ]` |
 | **UI-20** | Multi-Header `IPC Contract Certificate` | `Commercial` & `Finance` → `IPC Contract Certificate` | Prepare combined certificate across `BOQ-E2E-SA` + `BOQ-E2E-TA`; run full Workbench lifecycle & approve; inspect member `IPC Calculation`s | Member IPCs read-only without duplicate `Workflow` buttons; contract deductions applied once at contract level | `[ ]` |
 | **UI-21** | Post-Approval `IPC Adjustment` & Supersession | `Commercial` & `Finance` → `IPC Adjustment` | On approved `IPC-001`, click **`Create IPC Adjustment`**; attach Private PDF + Reason; **`Verify Finance`** → edit delta (confirm hash invalidated) → re-verify → **`Approve Adjustment`**; test `Full Certificate Supersession` on un-invoiced cert | Prior cert unchanged; adjustment carries into `IPC-002` once; supersession flips old cert to `Superseded` & creates `-R1` | `[ ]` |
 | **UI-22** | Bilingual Print & Internal Audit Appendix | Any permitted user → `IPC Calculation` / `Contract Certificate` | Click **`Print Bilingual Certificate`** (EN & AR UI modes); append `&include_audit_appendix=1` to `/printview` URL | Clean A4 landscape RTL/LTR columns `A–R`, Amount in Words, Evidence Index; appendix shows SHA-256 & Engine B/C variance | `[ ]` |
