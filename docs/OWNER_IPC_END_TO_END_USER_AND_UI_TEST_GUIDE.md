@@ -1,357 +1,335 @@
-# Owner IPC End-to-End User Guide, Full UI Test Guide & Gap Analysis
-# دليل المستخدم الشامل لدورة مستخلصات المالك واختبارات الواجهة وتحليل الفجوات
+# Owner IPC End-to-End User Guide & Full UAT / UI Test Guide
+# دليل المستخدم الشامل لدورة مستخلصات المالك واختبارات الواجهة وقبول المستخدم
 
-**Version:** 1.2 · **Date:** 2026-12-17 · **Baseline Repo HEAD:** `construction` `a81a4dd8` (`develop`, including merged PRs `#16`, `#17`, `#18`)<br>
-**Supersedes / Consolidates:** [PHASE2_IPC_USER_GUIDE.md](PHASE2_IPC_USER_GUIDE.md) (`2026-12-07`) · [wbs_stages_user_guide.md](wbs_stages_user_guide.md) (`2026-12-07`)  
+**Version:** 2.0 · **Date:** 2026-12-20 · **Baseline:** `develop` `217f078c6e49e211ba874bf821587d5811a6e1fd` (PRs `#16`–`#22`)
+**Status:** **Single Source of Truth (SSOT)** for **End-Users and UAT / UI Testing** of the Owner IPC lifecycle.
+**Technical cross-reference:** Architecture, schema, governance decisions, security, multi-app deployment, and CI/developer commands live in [OWNER_IPC_TECHNICAL_REFERENCE.md](OWNER_IPC_TECHNICAL_REFERENCE.md).
 **Audience / الفئة المستهدفة:** Construction Owners, Project Managers, Site Engineers, QS Engineers, Contracts & Commercial Managers, Accountants, Accounts Managers, and System Administrators.
+**Confidentiality:** Use synthetic/disposable data for UAT; never commit credentials, session tokens, customer records, or raw signed customer certificates to the repository ([OWNER_CONFIDENTIALITY_POLICY.md](ai/OWNER_CONFIDENTIALITY_POLICY.md)).
+
+> **v2.0 qualification summary:** All code and Desk UI gaps tracked in v1.2 are **closed in PRs `#16`–`#22`** on `origin/develop` (`217f078c`): Desk entry points (`GAP-UI-01`), PR #15 callouts and settled retention-LG retirement (`GAP-UI-02`), Slice 3B/3C setup actions (`GAP-UI-03`), docs consolidation (`GAP-DOC-01`), print/invoice fixes (PR #20), unique-index / WP05 / Draft-save / Workbench UI-15 & UI-16 fixes (PR #21), and five-app deployment profile support (PR #22). All **26/26** Desk UAT scenarios below are verified in English and Arabic/RTL (with the noted smoke-level/Increment-4 fixture exceptions). The remaining live release gate is the **real-contract `FD-11` pilot replay** on `v16.localhost` (Part A.3 and Part C.3).
 
 ---
 
-## Current Qualification Baseline (`2026-12-16`, `HEAD a81a4dd8`)
+## Part A — Roles, SoD Matrix & Pre-Flight Readiness
 
-This guide unifies the complete **Company → Owner IPC** lifecycle implemented across four capability layers in `apps/construction`:
+### A.1 The Four SoD Roles / الأدوار الأربعة المفصولة
 
-1. **Phase 1 + Phase 2 Slices `2A`–`2D` (WBS/EBS, Stages, Progress Measurement, IPC & Invoicing):**
-   - `BOQ Header` → `BOQ Structure` → `BOQ Item` → `BOQ Item Stage` + `Execution Breakdown Node` (Strict Exclusivity `D-A1 Option 3`).
-   - `Progress Measurement` (`Regular Period` / `Dated Adjustment / Correction` / `Opening Measurement`) with independent QS acceptance.
-   - `IPC Calculation` (single `BOQ Header`) & `IPC Contract Certificate` (multi-header combined contract certificate), Commercial Reconciliation Workbench, Bilingual EN/AR Print (`Columns A–R` + Audit Appendix), Summary `Sales Invoice` (`DEC-01`/`DEC-03`/`DEC-04`), `IPC Adjustment` & Governed Supersession (`-R{n}`), and `IPC Register and Contract Financial Status`.
-2. **Slices `3A`–`3C` (`826d92ab` — AR Settlement, Deductions Engine & Treasury):**
-   - **Slice `3A`:** `Payment Entry` & settlement `Journal Entry` guards, native advance allocation, partial/final caps, FX conversion, and reconciliation reversal.
-   - **Slice `3B`:** `Contract Commercial Profile` deduction modes (`Manual Verified Summary`, `Policy Assisted`, `Policy Enforced`), `Contract Deduction Rule` / `Opening` / `Cutover` (2-period `0.00` parity), thresholds/caps/events, and `IPC Negative Supply Carry`.
-   - **Slice `3C`:** `Contract Held-Fund Pool`, `Contract Held-Fund Release` (Cash, Defect Offset, Retention-LG Substitution), `Bank Credit Facility`, `Contract Bank Guarantee`, `Contract LG Amendment`, and `Contract LG Reduction Request`.
-3. **FD-21 (`13180182` — Physical Locations, Inheritance, 6 Entry Modes & 2dp Matrix):**
-   - `Project Location`, `Location Plan Standard`, `Location Unit Exception`, `Location Measurement Policy` (`Location Based`, `Aggregate`, `Evidence Only`).
-   - Strict 2dp `Decimal` (`ROUND_HALF_UP`), ordinary negative cumulative remeasurement (`≥ 0.00`) without attachment, all 6 explicit entry modes, unit-keyed `_opening_target_key` & `resolve_reference_line`, bilingual Site Matrix (`location_progress_matrix.js`), dual-reader cutoff reconciliation, conditional snapshot digest in `_compute_approved_snapshot_hash`, `Location Progress Report`, `Location Quantity Audit`, and `Legacy Cutover Dry Run`.
-4. **PR #15 (`15bab759` — Three Owner Commercial/Finance Decisions):**
-   - **Positive `Commercial Adjustment` (`ipc_engine.py:1069-1117`):** Positive `Commercial Adjustment` enters `expected_invoice_net_before_vat` (taxable invoice base); negative `Commercial Adjustment` remains a settlement deduction (`other_deductions_net`).
-   - **`IPC-000` External Opening Tie (`ipc_calculation.py:300-348`, `ipc_service.py:1192-1202`):** Stores `opening_external_invoiced_total`, `opening_external_collected_total`, computed `opening_external_ar_balance`, mandatory `opening_external_reconciliation_ref` before `Opening Locked`, and `opening_external_reconciliation_evidence`, included in `approved_snapshot_sha256`.
-   - **Settled Retention-LG Cover Retirement (`bank_guarantee_api.py:317-340`, `ipc_bank_guarantee_service.py`):** New `retire_settled_retention_cover` service/API retiring reserved retention cover against settled `Contract Held-Fund Release` records with employer completion ref, bank advice ref, evidence ref, and independent commercial approval.
-5. **Desk UI Entry Points & Setup Actions (PRs `#16`, `#17`, `#18` — Closing `GAP-UI-01`, `GAP-UI-02`, `GAP-UI-03`):**
-   - **PR `#16` (merge `a81a4dd8`, head `fe873c12` — `GAP-UI-01`):** Fail-closed feature-flag query (`get_ipc_feature_flags`) plus core Desk buttons/dialogs for `Activate Profile`, `Create Opening IPC-000`, `Create Contract Opening Certificate`, `Prepare IPC Calculation`, `Prepare Contract Certificate`, and `Refresh from Approved Measurements`.
-   - **PR `#17` (merge `86fdb59d`, head `31d46cf2` — `GAP-UI-02`):** Commercial Reconciliation Workbench callouts in `ipc_workbench.js` for `IPC-000` external opening reconciliation (`opening_external_*`) and positive vs. negative `Commercial Adjustment` invoice-base treatment, plus **`Retire Settled LG Cover`** dialogs on `Contract Held-Fund Release` and `Contract Bank Guarantee`.
-   - **PR `#18` (merge `1f18a933`, head `697fd27a` — `GAP-UI-03`):** Slice `3B`/`3C` setup & cutover Desk buttons/dialogs (`Clone Deduction Template`, `Record Deduction Cutover`, `Verify Deduction Cutover`, `Attempt Assisted Activation`, `Recover to Manual Mode`, `Create Held-Fund Pools`, `Create Held-Fund Release`) documented in [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md) and [SUPPORT_ASSISTED_PROCEDURES.md](release_test/SUPPORT_ASSISTED_PROCEDURES.md).
+Server-side Segregation of Duties (SoD) is **non-bypass** — it applies to `Administrator` and `System Manager` too. Provision four distinct enabled users (plus a separate Commercial preparer where required by local policy):
 
-> **Important Qualification Status:** Synthetic/offline test suites pass for each slice, while **live real-contract `FD-11` two-consecutive-certificate replay** and **end-to-end Desk UI execution (`UI-01`–`UI-26`)** covering staged + un-staged + FD-21 + Treasury remain required before declaring full UI readiness.
+| Persona | Explicit role(s) | Primary Desk responsibilities | Must never perform |
+|---|---|---|---|
+| **A · Site Engineer / Project Manager** | `Site Engineer`, `Project Manager`, `Projects User` | Create/submit `Progress Measurement` (staged, direct, site matrix), enter planned work quantities, initiate BOQ/plan setup as permitted. | Accept own measurement as QS; grant Commercial approval; verify Finance; be the sole Finance user. |
+| **B · QS Engineer** | `QS Engineer` (explicit `Has Role`), `Projects User` | Independently review and **Accept / Reject** progress measurements; record **`Record QS Stamp`** on negative-net certificates. | Accept a sheet they submitted (`qs_accepted_by != submitted_by`); grant Commercial approval; verify Finance. |
+| **C · Contracts Manager / Construction Owner** | `Contracts Manager` (and/or designated `Construction Owner`) | Activate `Contract Commercial Profile` (if not drafter); **`Opening Locked`**; commercial approval **`Commercial Approved`**; **`Record Commercial Stamp`**; **`Approve Adjustment`**; commercial approval on releases/guarantees; endorse commercial side of SG/LG. | Be preparer/submitter/consultant-evidence recorder, Finance verifier, QS reconciler, or the Finance approver on the same record. |
+| **D · Finance / Accountant** | `Accountant`, `Accounts Manager`, `Accounts User`, `Projects User` | **`Verify Finance`** (opening, certificate, adjustment, cutover, release/guarantee); **`Record Finance Stamp`** on negative-net; create/link/submit/cancel summary `Sales Invoice`; post `Payment Entry`/settlement; bank/LG retirement; report tie-out. | Modify IPC quantities/values or commercial approval; share the same user as Commercial approver/reconciler. |
 
----
+**Scope requirement:** Whole-BOQ visibility is required for IPCs, adjustments, register rows, and QS acceptance (`enable_scope_context = 1`). Site Engineers may be restricted to assigned `Project Location` villas; QS/Commercial/Finance must have **full `BOQ Header` read scope** so whole-item exposure and cutoff reconciliation cannot miss hidden locations.
 
-## §1 · Live Test IPC Company Baseline (`v16.localhost`, Observed `2026-12-16`)
+### A.2 Required Feature Flags (`Construction Settings`)
 
-The following baseline was observed directly on `v16.localhost` via read-only `erpnext-construction` MCP inspection:
+Enable only after recording a disabled-flag negative check (with flags off, IPC preparation/activation must be refused and create no record):
 
-### 1.1 Existing Test Company, Projects, Contracts & Certificates
-
-| Entity | Live Record / Value | Status & Observations |
+| Setting field | Recommended UAT/production value | Purpose |
 |---|---|---|
-| **Company** | `ZZ-FD11-REH Contracting (SYNTHETIC)` (`abbr: ZZFH`, currency `EGP`) | Active synthetic E2E test company |
-| **Project 1** | `PROJ-0063` — `ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)` | Customer: `ZZ-FD11-REH Employer Authority (SYNTHETIC)`; `percent_complete_method = "Task Completion"` *(recommend `"Manual"`)* |
-| **BOQ Header 1A** | `BOQ-2026-11911` (`Locked`, `Government Direct`) | **10 items, 0 staged** (`CCP-BOQ-2026-11911` Active, `Manual Verified Summary`, 14% VAT, 20% VAT WHT); `IPC-000` (`4,140,000`), `IPC-001` (`1,991,200` / `ACC-SINV-2026-00001`), `IPC-002` (`1,447,160` / `ACC-SINV-2026-00005`), `IPC-003` (`562,035` / `ACC-SINV-2026-00006`) — all settled `0.00` AR (`ACC-PAY-2026-00001..00012`) |
-| **BOQ Header 1B** | `BOQ-2026-11947` (`Locked`, `Government Direct`) | **2 items, 0 staged** (`CCP-BOQ-2026-11947` Active, `Manual Verified Summary`); `IPC-000` (`91,900`), `IPC-001` (`-94,000.00`, `Pending Reconciliation`) |
-| **Project 2** | `PROJ-0064` — `ZZ-FD11-3B Deduction Pilot (SYNTHETIC)` | Customer: `ZZ-FD11-3B Employer Authority (SYNTHETIC)`; `percent_complete_method = "Task Completion"` *(recommend `"Manual"`)* |
-| **BOQ Header 2A** | `BOQ-2026-11956` (`Locked`, `Government Direct`) | **1 item, 0 staged** (`CCP-BOQ-2026-11956` Active, `Policy Assisted`, 7 deduction rules, 2-period parity `Passed`); `IPC-000` (`296,000`), `IPC-001` (`100,580.00` / `ACC-SINV-2026-00007` `131,100.00`), `IPC-002` (`92,488.00` / `ACC-SINV-2026-00008` `129,960.00`) — settled `0.00` AR (`ACC-PAY-2026-00013..00016`) |
-| **BOQ Headers 2B/2C** | `BOQ-2026-11972` (`Locked`), `BOQ-2026-11974` (`Draft`) | Deduction zero-presence & principal-binding fixtures (`CCP` in `Draft`) |
-| **Test Users** | `zz-fd11-reh.{site,qs,commercial,finance}@example.test` (`enabled = 1`) | Ready for SoD role testing; `zz-fd11-3b.*@example.test` are currently disabled (`enabled = 0`) |
+| `enable_stage_plan_revisions` | `1` | Stage plan revisions and stage-based planning. |
+| `enable_progress_measurement_ledger` | `1` | L2 `Progress Measurement` entry/acceptance and workflows. |
+| `enable_ipc_certification` | `1` | L3 IPC preparation, lifecycle, 3B/3C setup, and Desk actions (fail-closed when `0`). |
+| `enable_project_locations` | `1` when using FD-21 repeated units/villas | Physical locations, plans, exceptions, policies, site matrix. Ordinary IPC does not require it. |
+| `enable_scope_context` | `1` for scoped testing/production | Whole-BOQ / project scope enforcement. |
+| `enable_option_b_report_access_bypass` | `0` | Do not enable report access bypass. |
 
-### 1.2 Immediate Live Pre-Flight Blockers Observed
+Also set **`Project.percent_complete_method = "Manual"`** on construction projects so task completion never prematurely marks the Project 100% `Completed`. Confirm `Project.customer` and `Project.company` are populated.
 
-1. **`Construction Settings` flags disabled on `v16.localhost`:**
-   - `enable_progress_measurement_ledger = 0` *(blocks Progress Measurement acceptance & workflows)*
-   - `enable_ipc_certification = 0` *(blocks IPC preparation & lifecycle)*
-   - `enable_project_locations = 1` *(enabled)*
-2. **Missing live test fixtures under `ZZ-FD11-REH Contracting (SYNTHETIC)`:**
-   - **0 staged items** (`BOQ Item Stage`) on `BOQ-2026-11911`, `BOQ-2026-11947`, and `BOQ-2026-11956` (only `BOQ-2026-10396` Draft and `BOQ-2026-0006` Frozen under other projects have stages).
-   - **0 FD-21 location records** (`Project Location`, `Location Plan Standard`, `Location Unit Exception`, `Location Measurement Policy`).
-   - **0 multi-header `IPC Contract Certificate`** and **0 `IPC Adjustment`** records.
-   - **0 Slice 3C Treasury records** (`Contract Held-Fund Pool`, `Contract Held-Fund Release`, `Bank Credit Facility`, `Contract Bank Guarantee`).
+### A.3 Five-Item `FD-11` Real-Contract Pilot Readiness Checklist (Before Go-Live)
 
----
+All five items are **OPEN** on `v16.localhost` until replaced with real inputs (synthetic data cannot close `FD-11`):
 
-## §2 · End-to-End Architecture, Roles & Governance Controls
-
-### 2.1 Complete End-to-End Lifecycle (`L1/L2 → L3 → L4 → Treasury`)
-
-```mermaid
-flowchart TD
-    S0["1. Setup: Construction Settings + Locked BOQ + EBS Mapping + Commercial Profile + Policies"] --> LOC["2. Optional FD-21: Project Locations + Plan Standard / Exceptions + Measurement Policy"]
-    LOC --> O["3. Opening Baseline IPC-000 (+ Optional External Invoiced/Collected Tie) -> Verify Finance -> Opening Locked"]
-    O --> L2["4. L2 Progress Measurement (Staged, Un-Staged, or Location Matrix) -> Submit -> Independent QS Accept"]
-    L2 --> L3A["5. L3 Prepare & Submit: IPC Calculation (Single BOQ) or IPC Contract Certificate (Multi-Header)"]
-    L3A --> L3B["6. Workbench: Verify Finance -> Owner Signed PDF + Overrides (+ Positive Adj / Deductions Engine)"]
-    L3B --> NEG{"Approved Net Payable < 0?"}
-    NEG -- "Yes (DEC-09)" --> STAMP["7a. Pending Reconciliation: 3 Distinct Stamps (QS + Commercial + Finance)"]
-    STAMP --> L3C["7b. Commercial Approved (Frozen Snapshot SHA-256 + Location Digest)"]
-    NEG -- "No" --> L3C
-    L3C --> PRINT["8. Bilingual EN/AR Print Package (Cols A-R) + Audit Appendix"]
-    L3C --> INV["9. L4 Finance Sales Invoice (Is IPC Invoice -> Link Approved IPC -> Green Reconciled -> Submit)"]
-    INV --> PAY["10. Payment Entry (Receipts, Advance Allocation, Partial/Final Settlement -> 0.00 AR)"]
-    L3C --> ADJ["Optional: IPC Adjustment or Governed Supersession (-R{n})"]
-    L3C --> TR["11. Treasury: Held-Fund Pool & Release + Bank Guarantee + Settled LG Cover Retirement"]
-    PAY --> REG["12. IPC Register, Location Progress Report & Location Quantity Audit"]
-    TR --> REG
-```
-
-### 2.2 Non-Bypass Segregation of Duties (`SoD`) & Scope Rules
-
-All SoD rules execute server-side and **cannot be bypassed even by `Administrator`**:
-
-| Workflow Step | Required Explicit Role | Hard Conflict / SoD Prohibition |
+| # | Prerequisite | Acceptance evidence |
 |---|---|---|
-| `Contract Commercial Profile` Activation | `Contracts Manager`, `Accounts Manager`, or `Construction Owner` | Activator ≠ profile drafter (`drafted_by`) |
-| `Progress Measurement` QS Acceptance / Rejection | `QS Engineer` (with full `BOQ Header` read scope) | QS acceptor ≠ sheet `submitted_by` (even if submitted on recorder's behalf) |
-| `IPC-000` Opening Lock | Finance: `Accountant`/`Accounts Manager` · Lock: `Contracts Manager`/`Construction Owner` | Commercial locker ≠ Finance verifier; for non-zero opening, locker ≠ preparer |
-| Certificate Commercial Approval | `Contracts Manager` or `Construction Owner` | Approver ≠ preparer, submitter, or consultant-evidence recorder; Finance hash must be valid |
-| Negative-Net 3-Party Stamps (`DEC-09`) | `QS Engineer` + `Contracts Manager`/`Construction Owner` + `Accountant`/`Accounts Manager` | Three **distinct** users required |
-| `IPC Adjustment` | Finance: `Accountant`/`Accounts Manager` · Approve: `Contracts Manager`/`Construction Owner` | Preparer ≠ Finance Verifier ≠ Commercial Approver |
-| `Sales Invoice` Cancellation | `Accountant` or `Accounts Manager` | Mandatory `ipc_cancellation_reason` |
-| `Held-Fund Release` & `LG` Reduction/Retirement | Finance verify vs Commercial approve/endorse | Independent Finance & Commercial actors |
+| **1** | **Real Employer/Owner `Customer`** under the operating company (`Elrefae`) | Real non-synthetic customer linked to the receivable control account (or dedicated EGP receivable account), with Arabic/English legal name. |
+| **2** | **Real pilot `Project`** under `Elrefae` | Project has the real `Customer`, contract dates, clean scope assignment, and `percent_complete_method = "Manual"`. |
+| **3** | **Real Locked `BOQ Header`(s) + `Original Lock` baseline + Active `Contract Commercial Profile`** | Signed contract/tender BOQ loaded; header(s) `Locked`; `orig_lock_items = contract_items`; policies created (tolerance, advance, separate initial & final retention); profile `Active`, `negative_ipc_invoicing_enabled = 0`; confirmed VAT regime and contract reference. |
+| **4** | **Four distinct Elrefae-scoped SoD users** (A/B/C/D above) | Enabled users with explicit roles, active `User Scope Context` covering the pilot project/company, whole-BOQ scope, and no partial-WBS restriction. |
+| **5** | **Official Egyptian VAT template + settlement CoA accounts + clean summary billing `Item`** | Replace/disable placeholder `Egypt Tax - E` (`10% GST`); create official `VAT 14% - Regime C` and/or `VAT 5.04% (36% x 14%) - Regime B` template; add output VAT payable, direct-remittance receivable, WHT receivable, customer advance liability, initial/final retention receivable accounts; provide non-stock sales item `IPC-CONTRACT-WORKS` (no synthetic naming). |
 
-**Scope isolation (`User Scope Context` + `Project Location`):**
-- **Site Engineers** may be restricted to assigned `Project Location`s (`SA-001..SA-020` vs `SA-021..SA-072`); Desk, Link searches, APIs, reports, and exports never leak hidden villas (`F1-R02`).
-- **QS Engineers, Commercial, and Finance** acting on IPC certificates or accepting measurements require **full `BOQ Header` read scope** so whole-item exposure (`exceeds_approved_scope`) and cutoff reconciliation cannot miss hidden villas (`FD21-REV-03`).
+Before entering `IPC-000`, enable `enable_progress_measurement_ledger = 1` and `enable_ipc_certification = 1`; confirm `enable_stage_plan_revisions = 1`, `enable_scope_context = 1`, `enable_option_b_report_access_bypass = 0`, and `enable_project_locations = 1` if FD-21 applies. Complete the 6-check `0.00`-tolerance replay in **Part C.3**.
 
 ---
 
-## §3 · Step-by-Step User Guide — All IPC Cases (Staged, Un-Staged, Locations & Full Payment Cycle)
+## Part B — Step-by-Step End-User Operational Guide (EN + Arabic UI Labels)
 
-### Stage 1 — Contract Setup & Prerequisites
+### B.1 BOQ Setup, Execution Locations & Atomic Lock
 
-1. **System Flags (`Construction Settings`):** Enable `enable_stage_plan_revisions`, `enable_progress_measurement_ledger`, `enable_ipc_certification`, and (when using repeated units/villas) `enable_project_locations`. Keep `enable_scope_context = 1` for scoped testing.
-2. **Project Settings:** Confirm `Project.customer` and `Project.company` are populated, and keep `Project.percent_complete_method = "Manual"` on construction projects (`Q04` / `FD21-REV-07`) so completing a Task never prematurely marks the Project 100% `Completed`.
-3. **Locked BOQ Headers:** Lock each `BOQ Header` (`status = "Locked"`). For multi-header combined billing (`IPC Contract Certificate`), confirm all member `BOQ Header`s share the same `Project`, `Company`, and `Contract Reference`.
-4. **Policies & Profiles:**
-   - Create and link `Contract Quantity Tolerance Policy`, `Advance Recovery Policy`, and separate Initial & Final `Retention Policy` records.
-   - Create `IPC Financial Account Profile` + `IPC Financial Account Mapping` (receivable, revenue, VAT, advance, initial/final retention, WHT, social insurance, penalty, commercial adjustment accounts).
-   - Create `Contract Commercial Profile` (VAT Regime `Law 157/2025 General (14%)` or `Law 157/2025 Existing (36% x 14%)` = `5.04%`, VAT Withholding `None` / `Full Employer Withholding (100%)` / `Government Direct Remittance (20% of VAT)`, `deduction_mode = none | weighted`, `deduction_calculation_mode = Manual Verified Summary | Policy Assisted | Policy Enforced`, `negative_ipc_invoicing_enabled = 0`).
-   - *Desk UI Status (`GAP-UI-01` / `GAP-UI-03` — **Closed** in PRs `#16` & `#18`):* Activating `Contract Commercial Profile` (`Activate Profile`) and running Slice 3B cutover actions (`Clone Deduction Template`, `Record Deduction Cutover`, `Verify Deduction Cutover`, `Attempt Assisted Activation`, `Recover to Manual Mode`) are implemented directly in Desk via `contract_commercial_profile.js` and `contract_deduction_cutover.js` (subject to `enable_ipc_certification = 1`, server role, and SoD checks; see [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md) and [SUPPORT_ASSISTED_PROCEDURES.md](release_test/SUPPORT_ASSISTED_PROCEDURES.md)).
+1. **Create/lock BOQ Header(s)** (`BOQ Header` / رأس جدول الكميات): set `company` via `Project`, `boq_type` (`Contract` for billing; `Tender`/`Variation` as applicable), `contract_mode`, `contract_ref`, employer authority, and items/structures within the same `BOQ Header`.
+2. **Enter BOQ Items** (`BOQ Item` / بند جدول الكميات): `original_qty`, unit, `contract_unit_price`, rate bands if any, and `cost_item` description. Follow **Strict Exclusivity (`D-A1 Option 3`)**:
+   - **Staged item:** add 1+ `BOQ Item Stage` (`مراحل تنفيذ البنود`) rows whose `planned_qty` sum equals the item effective qty. The first stage inherits any item-level `planned_execution_node` and clears the item link; set `execution_node` on each stage. Editing the item-level link while stages exist is blocked.
+   - **Un-staged/direct item:** keep **0 stages**; set `planned_execution_node` directly on the `BOQ Item`.
+3. **Lock the header** (`status`: `Draft → Pricing → Frozen → Locked`): locking is atomic and creates the `Original Lock` `BOQ Quantity Revision` baseline for non-variation items. Confirm before certification.
+4. **Configure commercial policies:** `Contract Quantity Tolerance Policy`, `Advance Recovery Policy` (`سياسة استرداد الدفعة المقدمة`), and two separate `Retention Policy` records (Initial and Final). Create `IPC Financial Account Profile` + mapping if using deduction/treasury postings.
+5. **Create and activate `Contract Commercial Profile`** (`CCP-{boq_header}`): set `contract_reference` (must match across member headers for a multi-header certificate), company, customer, currency, contract type, VAT regime/rate (`Law 157/2025 General (14%)` default, or `Law 157/2025 Existing (36% x 14%)` = `5.04%` for eligible contracts), `prices_include_vat`, withholding regime, `deduction_mode` (`none`/`weighted`), rounding precision/mode/tolerance, and confirm `negative_ipc_invoicing_enabled = 0`. Save as `Draft`, then a **different** authorized user clicks **`Activate Profile` / `تفعيل الملف التجاري`** (with `finance_review = 1` when Finance has confirmed tax/account rules). Activation requires `enable_ipc_certification = 1`, locked header, customer, tolerance policy, and `activator != drafted_by`.
+
+### B.2 Project Locations Roster, Scope Isolation & Deactivation (FD-21)
+
+Use when a contract repeats the same BOQ model across physical units (villas/buildings/areas):
+
+1. Open **`Project Location` (`الموقع الفعلي`)** list and click **`Generate Roster` / `إنشاء سجل الوحدات`** to preview and commit prefix + sequence codes (e.g., `SA-001`..`SA-072`), or **`Import Roster` / `استيراد سجل الوحدات`** for CSV/JSON. Previews are fingerprinted; repeating an identical run is idempotent (`+0`). Duplicate codes and cross-project codes are rejected.
+2. Edit labels anytime with **`Correct Identity` / `تصحيح الهوية`** (`title_en`, `title_ar`, `actual_villa_no`, `plot_no`, `zone`). The immutable `PLOC-.#####` ID and previously frozen IPC print labels never drift; identity changes are audited.
+3. **Scope isolation:** restrict Site Engineer users via `User Permission` rows on `Project Location` (e.g., `SA-001..SA-020` vs `SA-021..SA-072`). Restricted users see only assigned units across Desk, Link searches, APIs, reports, and exports; hidden villas never leak IDs, counts, or totals. Full-header roles (QS, Commercial, Finance, PM, Owner) require access to **all** units of the header or are denied (`location_scope_conflict`).
+4. **Moving/deactivation:** `project` is immutable from creation. Moving a unit with accepted/certified work across BOQ Headers is prohibited; use **`Deactivate Unit` / `إيقاف الوحدة`** and create a new unit if needed. History stays readable.
+5. Keep `BOQ Header.physical_unit_roster_enabled` + `expected_physical_unit_count` separate from `Contract Commercial Profile.unit_count` (e.g., unit count `1` for aggregate-priced contracts).
+
+### B.3 Shared Plan Standards, Unit Exceptions & Location Measurement Policies
+
+1. **`Location Plan Standard` (`معيار خطة الموقع`):** create per `(boq_header, boq_item, boq_item_stage or DIRECT)` with `standard_qty_per_unit`, `standard_qty`, `is_explicit_zero`, and `roster_mode` (`All Active Units` or `Explicit Roster`). Staged items require stage-scoped plans; direct claims on staged items are rejected. Click **`Approve Plan` / `اعتماد الخطة`** (or **`Revise Plan` / `مراجعة الخطة`** to create a superseding Draft).
+2. **`Location Unit Exception` (`استثناء وحدة الموقع`):** for unit-specific changes create a Draft with lines:
+   - **`Zero-Net Redistribution`:** unit deltas sum to zero; aggregate unchanged.
+   - **`Contractual Scope Change`:** total delta changes; `Approve Exception` → `Apply Exception` atomically creates the linked `BOQ Quantity Revision` + `Stage Plan Revision` and updates plan/scope.
+   - Click **`Approve Exception` / `اعتماد الاستثناء`** then **`Apply Exception` / `تطبيق الاستثناء`**. Deductive exceptions that would leave a unit below `max(accepted_qty, certified_qty)` are blocked (`Deductive exception stops below accepted/certified work ... Reconcile first.`).
+3. **`Location Measurement Policy` (`سياسة قياس الموقع`):** create one active policy per `(boq_header, boq_item, boq_item_stage or DIRECT)`:
+   - **`Location Based` (`قائم على الموقع`):** villa/unit matrix entry.
+   - **`Aggregate` (`إجمالي`):** common scope without per-villa allocation (e.g., roads).
+   - **`Evidence Only` (`دليل فقط`):** evidence tracked but contributes `0.00` payable.
+   - Click **`Approve Policy` / `اعتماد السياسة`** (or **`Withdraw Policy` / `سحب السياسة`**). Operational state displays as `Enabled`, `Disabled` (legacy aggregate without location history), or `Suspended` (flag off after history exists: blocks new location writes, keeps historical balances/reports readable).
+
+### B.4 Progress Measurements (Staged, Direct 2dp, Location Matrix, Dated Reversal & SoD)
+
+**Actor: Site Engineer/PM creates and submits; a different QS Engineer accepts/rejects.**
+
+1. Create **`Progress Measurement` (`حصر الأعمال`)**: select `measurement_type` (`Regular Period`, `Dated Adjustment / Correction`, or `Opening Measurement`), `Project`, locked `BOQ Header`, `Measurement Date` (`<= Period Cutoff Date`), and `Period Cutoff Date`. Add `supporting_evidence` and notes as needed.
+2. **Entry paths (three Desk paths):**
+   - **Staged aggregate:** click **`Select Execution Location` / `اختيار موقع التنفيذ`** → **`Load Stages for Location` / `تحميل مراحل الموقع`**.
+   - **Precise raw entry (staged or un-staged, aggregate or location):** click **`Add Raw Measurement Entry` / `إضافة إدخال قياس خام`** to enter exact decimal text (`entered_value_raw`) up to **2 decimal places** (`40.005` rejected; blank is distinguished from explicit `0.00`), `percent_retention` (`تعلية %`), and `retention_note_ref`. Staged items require a stage; direct items leave stage blank.
+   - **Repeated units/villas:** click **`Open Site Matrix` / `فتح مصفوفة الموقع`** (`location_progress_matrix.js`). Use the **separate** `Execution breakdown` (EBS) and `Villa / unit` (`Project Location`) selectors. `Visible subtotal` reflects visible rows only; inspect cell details (prior accepted, entered, delta, effective plan, exception badge, QS note) and save/confirm. Subtotal updates after save/accept (a live subtotal while typing is not guaranteed).
+3. **Six supported entry modes (`Q01`):**
+   - `Cumulative`: allowed in `Location Based` or `Aggregate`, staged or direct. Ordinary negative cumulative remeasurement is allowed without attachment as long as resulting cumulative qty is `>= 0.00` (e.g., `20.00 → 18.00 = -2.00`).
+   - `Incremental`: positive delta on `Regular Period`; negative deltas require a **`Dated Adjustment / Correction`**.
+   - Percent modes (all compute `ROUND_HALF_UP` 2dp against `basis_qty_snapshot`; stale plans rejected at QS acceptance): `Percent of Item Planned` (Aggregate + Direct only), `Percent of Stage Planned` (Aggregate + Staged only), `Percent of Unit Item Plan` (Location Based + Direct only), `Percent of Unit Stage Plan` (Location Based + Staged only).
+4. **Submit & independent QS acceptance:** Site clicks **`Submit for QS Review` / `إرسال لمراجعة حصر الكميات`**. A **different** `QS Engineer` reviews evidence and clicks **`Accept Measurement` / `قبول القياس`** (or **`Reject Measurement` / `رفض القياس`** with mandatory reason). Only `Accepted` lines roll up to `BOQ Item Stage.measured_executed_qty` / `BOQ Item.quantity_executed` and enter IPC cutoffs.
+5. **Dated reversal (`-1`):** create `Dated Adjustment / Correction` linking the prior accepted line with the same location/unit; reversal quantity cannot exceed the referenced accepted quantity and must match the referenced target/location. Self-acceptance is blocked by non-bypass SoD.
+
+### B.5 Opening Baseline `IPC-000` & External Reconciliation Lock
+
+1. **Create opening certificate** from the locked header/profile: on `BOQ Header` or `IPC Calculation` list click **`Create Opening IPC-000` / `إنشاء الرصيد الافتتاحي IPC-000`** (single header), or on `IPC Contract Certificate` list click **`Create Contract Opening Certificate` / `إنشاء شهادة افتتاحية للعقد`** (multi-header). Result is `IPC Calculation`/`IPC Contract Certificate` with `is_opening_baseline = 1`, `sequence_no = 0`.
+2. **Zero vs mid-contract opening:**
+   - New contract: leave prior certified quantities/financial balances at `0.00` (or initial advance received).
+   - Mid-contract cutover: enter prior signed cumulative certified qty/value per `BOQ Item`, opening financial summary balances (`Gross Certified Work`, `Advance Recovery`, `Initial Retention`, `Final Retention`, `Approved Net Payable`), and legacy external AR tie fields on `IPC Calculation`:
+     - `opening_external_invoiced_total`
+     - `opening_external_collected_total`
+     - `opening_external_ar_balance` (auto-computed `invoiced − collected` after save/reload)
+     - `opening_external_reconciliation_ref` (mandatory before locking when external totals > 0) and `opening_external_reconciliation_evidence`
+   - If pre-cutover measurement ledger history is unavailable, complete `Pre-Opening History Unavailable` + `Pre-Opening Exception Note` when required by the profile.
+3. **Verify & lock (two distinct users):**
+   - Finance (`Accountant`/`Accounts Manager`) clicks **`Workflow` (`سير العمل`) → `Verify Finance` (`تحقق المالية`)**.
+   - A different Commercial user (`Contracts Manager`/`Construction Owner`) clicks **`Workflow` → `Opening Locked` (`رصيد افتتاحي مقفل`)**. For non-zero opening, the locker cannot be the preparer.
+   - Status freezes at **`Opening Locked`**; `Invoicing Status = "Not Applicable (Opening)"` (`لا ينطبق (رصيد افتتاحي)`). `IPC-000` can **never** be linked to a `Sales Invoice`; it appears as Opening Baseline in the register.
+4. **Draft edit after Finance verification:** the Workbench panel shows the external tie and lock state. If the Draft is edited after verification, the Finance stamp clears automatically (semantic `finance_verified_on` fix in PR #21); Finance must re-verify before `Opening Locked`.
+
+### B.6 Preparing `IPC-001` / Multi-Header Contract Certificates
+
+1. **Prepare from Desk:**
+   - Single header: on `BOQ Header` (`Locked`) or `IPC Calculation` list click **`Prepare IPC Calculation` / `إعداد شهادة المستخلص`**. Enter period start/end, optional cutoff date (default period end), and optional committee cap settings.
+   - Multi-header (`FD-17`): on `IPC Contract Certificate` list click **`Prepare Contract Certificate` / `إعداد شهادة مستخلص العقد`**. Select member headers sharing the same `Project`, `Company`, and `Contract Reference` (e.g., `SA` + `TA` + `TB`), all locked with active profiles and a locked opening Contract Certificate. Contract-level deductions apply **once** at certificate level; member `IPC Calculation`s remain linked and read-only.
+   - Draft refresh: on a saved standalone non-opening Draft click **`Refresh from Approved Measurements` / `تحديث من القياسات المعتمدة`** (dirty-form confirmation + overwrite guard).
+   - Activating/preparing requires `enable_ipc_certification = 1`; disabled-flag attempts fail closed.
+2. **Cutoff & reconciliation gates:** preparation and submission reconcile accepted measurements at `23:59:59.999999` on `Cutoff Date` (site timezone thread-safe), including late acceptances only in the next eligible period. Any location-ledger-to-item mismatch (e.g., `113.01` vs `113.00`) hard-blocks prepare/submit. `progress_retention_pct` (`M`) uses unrounded **FD-20 quantity weighting** (`Σ(qty × note%) / Σ(qty)`).
+3. **Draft contents inspected:** `items` schedule (one line per eligible `BOQ Item`, including carried-forward/omitted items with prior certified balance), three-value fields (`system_calculated`, `owner_certified`, `approved`), tolerance/`VO Attention Required`, `financial_summary` (17 components), `measurement_snapshots`, `deduction_lines` (when 3B assisted/enforced), `Uncertified WIP`, and Engine B/C diagnostics.
+4. **Submit for certification:** click **`Workflow` → `Submitted for Certification` (`مقدم للاعتماد`)**. This freezes source snapshot/evidence manifest and records `submitted_by`/`submitted_on`; Finance verification is cleared if previously set. **`Returned` (`مرتجع للتعديل`)** returns a submitted/consultant-signed/pending-reconciliation IPC to `Draft` with a mandatory return reason (actor ≠ submitter on reject; return allowed to Commercial/QS roles).
+5. **Slice 3B deduction setup (when using `Policy Assisted` / `Policy Enforced`):** on `Contract Commercial Profile` (`Deductions` group) use **`Clone Deduction Template` / `نسخ قالب الاستقطاعات`**, **`Record Deduction Cutover` / `تسجيل ترحيل الاستقطاعات`**, `Contract Deduction Cutover` → **`Verify Deduction Cutover` / `التحقق من ترحيل الاستقطاعات`** (independent Finance user, costs two-period reference shadow), then **`Attempt Assisted Activation` / `محاولة التفعيل المساعد`** (independent Commercial/Finance user; parity `Passed` activates, failure reverts) or **`Recover to Manual Mode` / `العودة إلى الوضع اليدوي`** with reason. The manual `Manual Verified Summary` baseline remains fully usable.
+
+### B.7 Workbench Review: Item Overrides, Financial Summary / Commercial Adjustment Editor, Owner-Signed PDF
+
+On any saved certificate, the **Commercial Reconciliation Workbench (`منصة المطابقة التجارية`)** mounts at the top.
+
+1. **Review dashboard:**
+   - **11 KPI cards:** `Contract Revised Value`, `Cumulative Accepted Measured Value`, `System Calculated Gross`, `Owner Certified Gross`, `Approved Gross`, `Total Override Variance`, `Approved Net Payable`, `Total Uncertified WIP Value`, `Remaining Advance Balance`, `Initial Retention Held`, `Final Retention Held`.
+   - **4 filters:** `Show Only Items With Variance`, `Show Only Uncertified WIP > 0`, `Show Only VO Attention Required` (`يتطلب مراجعة أمر تغيير`), `Show Only Negative / D12 Lines`; plus search.
+   - **Row actions:** **`Evidence` (`الأدلة`)** drill-down (frozen measurements, locations/WBS, retention %, linked PMs/revisions, signed PDF preview), **`Rate Bands` (`شرائح الأسعار`)**, and **`Override` (`تجاوز`)** when editable.
+   - Click **`Refresh Workbench` / `تحديث منصة المطابقة`** to reload KPIs/items/bridge/D12 after external changes.
+2. **Item override (UI-15):** click **`Override`** to edit `Certified Cum Qty`, `Committee Cap Qty (leave blank to clear)`, `Owner Certified Value`, `Override Reason Code` (`Consultant Disputed Qty`, `Rate Pending`, `Owner Deduction Format`, `Retention Adjustment`, `Rounding`, `Committee Cap`, `Advance Adjustment`, `Other`), `Override Reason`, **`Supporting Evidence` / `المستند الداعم`**, and `D12 Negative Classification` (`None`, `Quantity Movement`, `Value Movement`, `Commercial Adjustment`). Click **`Save Override` / `حفظ التجاوز`**.
+   - If approved/certified qty/value diverges from system/un-capped measured qty, reason code + narrative are mandatory. **If qty exceeds accepted measured qty or tolerance ceiling, `Supporting Evidence` is mandatory**; the client blocks blank evidence with `Supporting evidence is required when certifying above accepted measured quantity or tolerance ceiling.` and the server enforces it.
+   - `VO Attention Required` appears for beyond-tolerance exposure; it never auto-creates a Variation Order. Reducing certified qty leaves `Uncertified WIP` visible; next IPC opens from prior **approved** values.
+3. **Financial Summary / Commercial Adjustment editor (UI-16):** button **`Edit Financial Summary Overrides` / `تعديل تجاوزات الملخص المالي`** opens a modal listing editable summary components with **`Commercial Adjustment`** first, amount, reason code, reason, and **`Supporting Evidence` / `المستند الداعم`**; click **`Save Override`**.
+   - **Positive `Commercial Adjustment` (`> 0`)**: enters `expected_invoice_net_before_vat` (taxable `Sales Invoice` base) — increases both net payable and expected invoice total; callout **`Positive Commercial Adjustment — Taxable Invoice Base`**.
+   - **Negative `Commercial Adjustment` (`< 0`)**: remains a settlement deduction in `other_deductions_net` — reduces net payable while expected invoice total stays unchanged; callout **`Negative Commercial Adjustment — Settlement Deduction`**.
+   - **Zero (`0`)**: neutral; callout **`Zero Commercial Adjustment — Neutral`**. Entering `0` resets.
+4. **Owner/Consultant signed PDF evidence (optional):** click **`Workflow` → `Owner Signed IPC Document` (`مستند مستخلص المالك الموقّع`)**, attach a private `%PDF-` file, record **`Owner IPC Reference`** and **`Consultant Certified Date`**. The system validates `%PDF-` and records SHA-256 (`Owner IPC Document SHA-256`). Click **`Preview Owner Signed PDF` / `معاينة ملف PDF الموقع`** to view the modal with reference, SHA-256, and embedded private viewer. Certification basis can be `Internal Only`, `External Recorded`, or `External Signed Document`.
+   - **Important:** the PDF is evidence only and **never auto-approves** the certificate; independent Commercial approval is still mandatory.
+   - Recording consultant certification sets status to **`Consultant Signed — Pending Commercial Approval`** (`موقّع من الاستشاري — بانتظار الاعتماد التجاري`) or **`Pending Reconciliation`** if the computed net payable is negative.
+5. **Stale Finance verification:** any override/summary edit that changes effective content after Finance verification clears `finance_verification_hash`; Finance must click **`Verify Finance`** again before Commercial approval (`Finance verification is out of date after a financial edit; re-verify before approval or settlement.`).
+
+### B.8 Finance Verification, Commercial Approval & Immutable Freeze
+
+1. **Finance verification:** an independent `Accountant`/`Accounts Manager` clicks **`Workflow` → `Verify Finance` (`تحقق المالية`)**. The service recomputes the canonical hash (`finance_verification_hash`), stamps verifier/time, and refuses if the verifier is not independent or if the certificate is not in a verifiable state (`Submitted for Certification`, `Consultant Signed — Pending Commercial Approval`, `Pending Reconciliation`). `IPC-000` uses its dedicated opening verification path; it cannot use regular submission.
+2. **Commercial approval:** a different `Contracts Manager`/`Construction Owner` clicks **`Workflow` → `Commercial Approved` (`معتمد تجارياً`)**. Server checks: explicit role, whole BOQ scope, valid current Finance hash, no SoD collision with preparer/submitter/consultant recorder/Finance verifier/QS reconciler, balanced 17-component financial bridge, and all negative-reconciliation stamps when net < 0 (or QS/Finance stamps as required).
+3. **Freeze & rollups:** on approval the certificate becomes permanently read-only, stamps **`approved_snapshot_sha256`** (including conditional FD-21 location digest when location snapshots exist), snapshots closing advance/initial retention/final retention balances, marks rows approved, rolls up `BOQ Item.quantity_certified` and `BOQ Header.total_certified_value`, consumes any negative supply carry, and sets `Invoicing Status`:
+   - **`Pending Invoice` (`بانتظار الفاتورة`)** when an invoice is required, or
+   - **`Zero-Net Closed` (`مغلق بصافي صفري`)** only when both expected invoice gross due and approved cash due are `0.00` (`FD-12`).
+4. **After approval:** direct Desk/REST edits to frozen certificate fields are refused (`... frozen in 'Commercial Approved' state ...`). Corrections go through `IPC Adjustment` or governed supersession. Terminal states (`Commercial Approved`, `Opening Locked`, `Rejected`, `Superseded`) render read-only in Desk.
+5. **Reject:** an independent Commercial user may reject an unapproved certificate via **`Workflow` → `Reject`** with mandatory reason (`Rejected` is terminal, adds `0`; submitter cannot reject own IPC).
+
+### B.9 Negative-Net Certificates & 3-Party Reconciliation Stamps (`FD-06`)
+
+1. When computed `Approved Net Payable < 0`, the certificate routes to **`Pending Reconciliation` (`بانتظار المطابقة`)** instead of direct approval.
+2. In the Workbench **D12 Negative & Adjustment Governance Panel**, three **distinct** users record stamps via **`Record QS Stamp` / `تسجيل ختم حصر الكميات`** (`QS Engineer`), **`Record Commercial Stamp` / `تسجيل ختم العقود`** (`Contracts Manager`/`Construction Owner`), and **`Record Finance Stamp` / `تسجيل ختم المالية`** (`Accountant`/`Accounts Manager`). A same user cannot record two stamps; stamps cannot collide with existing Commercial approver/Finance verifier; Finance stamp also writes the verification hash.
+3. After all three stamps, an independent Commercial approver approves (`Commercial Approved`). The certificate's negative net is routed **`Carry Into Next IPC`** per `FD-06` (`Contract Commercial Profile.negative_ipc_invoicing_enabled` remains hard-locked **`0`** in Phase 2).
+4. **Invoicing block:** in the `Sales Invoice` **`Link Approved IPC`** picker, a negative-net certificate carries the **`FD-06 Blocked`** badge and cannot be linked while `negative_ipc_invoicing_enabled = 0`. Tax-advisor/Finance-confirmed Credit Notes (`is_return = 1`) and ETA Credit Note mapping are deferred to Increment 4. Contractual delay penalties (`غرامة تأخير`) are cash deductions and **not** VAT-reducing Credit Notes.
+
+### B.10 `IPC Adjustment` (Auto-Prefilled Context, Carry-Forward, Full Supersession)
+
+1. On a `Commercial Approved` or `Opening Locked` non-opening top-level certificate, click **`Create IPC Adjustment` / `إنشاء تسوية مستخلص`** (or create a new `IPC Adjustment` and choose `source_certificate_type` + target).
+   - On new forms, mandatory context (`boq_header`, `project`, `company`, `customer`, `currency`) auto-populates **before Save**; `contract_reference` resolves from the `Contract Commercial Profile` or falls back to `BOQ Header.contract_ref` / BOQ name (PR #21). `IPC Contract Certificate` context reads `lead_boq_header` and `contract_reference` directly.
+2. Select **`Adjustment Type`** (`Item Qty/Value Correction`, `Financial Deduction/Retention Adjustment`, `Item Reversal`, `Full Certificate Supersession`) and **`Financial Effect`** (`Carry Into Next IPC`, `Issue Supplementary/Credit Invoice`, `Supersede Prior Unsettled Invoice`). Add `affected_boq_items` and/or `advance_recovery_delta`, `initial_retention_delta`, `final_retention_delta`.
+3. Attach **`Supporting Evidence (Private PDF)`** (`%PDF-`, SHA-256 recorded) and mandatory **`Reason`**.
+4. **Manual vs auto net payable:** `adjusted_net_payable` entry sets `adjusted_net_payable_is_manual = 1`; clearing the manual flag clears the manual value and recalculates from the effective baseline plus deltas. Unchecking a manual value recalculates automatically.
+5. **Workflow (SoD enforced):**
+   - Finance (`Accountant`/`Accounts Manager`, distinct from preparer/commercial approver) clicks **`Verify Finance` / `تحقق المالية`**, which seals `finance_verified_snapshot_sha256` against the PDF and figures. Adjustment status is `Pending Finance Review` when verification is required, otherwise `Draft`.
+   - Editing affected items, policy deltas, adjusted net, or the PDF after verification **invalidates** the stamp and requires fresh `Verify Finance` (Desk Save now succeeds after semantic `finance_verified_on` fix, clearing the stamp).
+   - Independent Commercial (`Contracts Manager`/`Construction Owner`, distinct from preparer and Finance verifier) clicks **`Approve Adjustment` / `اعتماد التسوية`** — freezes snapshots, applies policy deltas/effective baseline for `Carry Into Next IPC`, or atomically executes supersession — or **`Reject Adjustment` / `رفض التسوية`** with mandatory reason. Terminal `Approved`/`Rejected` records are read-only.
+6. **Carry-forward:** `Carry Into Next IPC` adjustments stack on the effective baseline of the next prepared certificate once (e.g., `100 → 90 → 80` chains cleanly); verify in `IPC-002` that the carry appears once and prior certificates remain unchanged.
+7. **Full Certificate Supersession:** allowed only for a non-opening `Commercial Approved` certificate with **no active submitted/draft invoice** (`Pending Invoice` or `Invoice Cancelled — Re-issue Required`). Approval atomically creates the replacement (`-R{n}`), sets `Supersedes` / `Superseded By` links, moves the old certificate to **`Superseded` (`مُستبدل بالإحلال`)** with history/hashes intact, and updates BOQ rollups without double counting.
+8. **Supplementary/Credit Invoice negative effect:** displays the orange **`FD-06 notice`** and remains blocked while `negative_ipc_invoicing_enabled = 0`.
+
+### B.11 Summary `Sales Invoice` Linking, Cancel & Re-Issue + `Payment Entry` Settlement
+
+**Actor: Finance (`Accountant`/`Accounts Manager`). No automatic invoice generation (`DEC-10`).**
+
+1. Open **Accounting → Sales Invoice → New** (`فاتورة مبيعات`). Set `Company`, `Project`, `Customer`, `Currency` to match the approved certificate. Check **`Is IPC Invoice` (`فاتورة مستخلص`)**; the system auto-checks **`Disable Rounded Total`** (`disable_rounded_total = 1`, `DEC-03`).
+2. Click **`Link Approved IPC` / `ربط مستخلص معتمد`** → select the certificate (picker lists only `Commercial Approved` certificates matching company/project/customer/currency and not actively linked; negative-net certificates show **`FD-06 Blocked`**) → click **`Link Certificate` / `ربط الشهادة`**. This populates the 1-row **`IPC Summary`** child table and refreshes the live tie-out banner.
+3. Add **one summary income row** in `Items` (e.g., `IPC-CONTRACT-WORKS`, amount = ex-VAT certified work / expected invoice net before VAT, including `تشوينات`, `فروق أسعار`, and positive `Commercial Adjustment`) and apply the matching Egyptian VAT `Taxes and Charges` template for `VAT Added`. Never add BOQ/stage/location detail rows — `DEC-04` clears them automatically with an alert.
+4. **Live tie-out banner:**
+   - **Green (`role="status"`):** `Reconciled — IPC <number> ties to Sales Invoice`, confirming `Disable Rounded Total = 1`, `Grand Total == Gross Due incl. VAT`, `Net Total == Ex-VAT Certified Work`, `Taxes Total == VAT Added`, and `Reconciled Cash Due == Approved Net Payable` (within profile tolerance). Includes **`Inspect IPC Evidence & Signed PDF`**.
+   - **Red (`role="alert"`):** `Variance Detected — Server Submit Will Block Until Reconciled` with exact field variances; server submit fails closed until fixed.
+5. **Save Draft → Submit:** Draft link shows `Draft Invoice Linked` (`0.00` in register invoicing KPIs) and enforces 1:1 lock. Submit transitions certificate `Invoicing Status` → **`Invoiced` (`تمت الفوترة`)** and writes `IPC Invoice Link Audit` (Draft Linked / Submitted / Cancelled / Unlinked).
+6. **Cancel & re-issue:** only `Accountant`/`Accounts Manager`. Enter mandatory **`IPC Cancellation Reason`** (`سبب إلغاء المستخلص`) before clicking **Cancel** → confirm. Certificate remains `Commercial Approved`, transitions to **`Invoice Cancelled — Re-issue Required` (`الفاتورة ملغاة — يلزم إعادة الإصدار`)**, releases the unique lock, and re-appears in the picker for a replacement invoice.
+7. **Special cases:** `FD-12` zero-cash invoice (`Expected Invoice Gross Due > 0` while `Approved Cash Due = 0.00`) still issues and settles against non-cash components. `Zero-Net Closed` requires both gross and cash due `0.00`. Duplicate active invoice attempts are blocked by app guard (`DEC-01 violation ...`) and DB unique index `uq_si_active_ipc_lock`.
+8. **Owner settlement (`Payment Entry` / governed `Journal Entry`):**
+   - Posting date must be `>=` final Commercial approval date (prior-day entry rejected).
+   - Allocate native Advance `Payment Entry` receipts (original advance date retained; plain cash receipts cannot masquerade as advances).
+   - Record partial/final customer receipts (`Payment Entry` against the Sales Invoice) and non-cash settlement components (retention, 1% WHT, 20% direct VAT, social insurance, penalties) through governed allocations. Over-allocation beyond component caps or invoice grand total is blocked.
+   - `outstanding_amount` reaching `0.00` updates the register to `Invoiced — Paid (Reconciled)`; multi-currency FX conversion and cancellation/unreconciliation reversals are validated.
+
+### B.12 Treasury (`Contract Held-Fund Pool`, `Release`, `Bank Guarantee`)
+
+1. **`Contract Held-Fund Pool` (`CHFP-.#####`):** from list or Active Assisted profile use **`Create Held-Fund Pools` / `إنشاء أوعية المبالغ المحتجزة`** (requires `enable_ipc_certification = 1`, Active parity-passed profile + `Applied` `Contract Deduction Cutover`, company-currency contract). Open a `Draft Opening` pool → **`Finance Verify Opening` / `تحقق المالية من الافتتاح`** (independent Finance; hash-seals opening evidence) → **`Reconcile to GL` / `التسوية مع الأستاذ العام`** and **`Pool Ledger` / `دفتر المجمع`** to tie booked withholdings, releases, reservations, available amount, and GL balance (`0.00` difference). Status becomes `Active`.
+2. **`Contract Held-Fund Release` (`CHFR-.#####`):** on an Active pool click **`Create Held-Fund Release` / `إنشاء صرف مبالغ محتجزة`**: choose `release_trigger` (`Initial Handover`, `Final Handover + DLP`, `Social Insurance Clearance`, `Custom Multi-Tranche`), `settlement_path` (`Cash Release`, `Defect Offset`, `Cash Against Retention LG`), amount, split (`cash_amount`/`offset_amount`), accounts (bank account for cash paths; offset expense account for Defect Offset; `retention_guarantee` for Retention LG cover), evidence, and unique `idempotency_key`. Then:
+   - **`Finance Verify` / `تحقق المالية`** (independent Finance),
+   - **`Commercial Approve & Reserve` / `اعتماد تجاري وحجز`** (independent Commercial; reserves LG cover when Retention LG path),
+   - **`Post Settlement` / `ترحيل التسوية`** (opens/posts settlement voucher **`Open Settlement Voucher`**; `Cancel Approval` / `إلغاء الاعتماد` with reason allowed before settlement) → `Settled`.
+3. **`Contract Bank Guarantee` (`CBG-.#####`):** link native `Bank Guarantee`, issuing bank, `Bank Credit Facility`, LG type, project/BOQ/profile, values/dates/margin. Governed events on the guarantee form: **`Finance Verify & Classify Margin` / `تحقق المالية وتصنيف الهامش`** → **`Record Issuance` / `تسجيل الإصدار`** → **`Bank-Endorsed Reduction` / `تخفيض مؤيد من البنك`**, **`Confirmed Margin Refund` / `رد الهامش المؤكد`**, **`Full Return` / `إعادة كاملة`**, **`Employer Call` / `استدعاء صاحب العمل`**, **`Expiry Reminder (No Release)` / `تذكير الانتهاء (دون إفراج)`**, **`Exposure Disclosure` / `إفصاح المخاطر`**; facility exposure refresh via **`Refresh Exposure`**. Use **`Contract LG Reduction Request`** / **`Contract LG Amendment`** for planned reductions awaiting Finance/bank endorsement. Voluntary reductions that leave stranded reserved cover are blocked.
+4. **Settled Retention-LG cover retirement (PR #15 / PR #17):** once a `Cash Against Retention LG` release is `Settled`, Finance clicks **`Retire Settled LG Cover` / `إنهاء غطاء ضمان الاستقطاع المسوّى`** on the `Contract Held-Fund Release` or `Contract Bank Guarantee` form; supply `employer_completion_reference`, `bank_advice_reference`, `evidence_reference`, retirement date, and independent `commercial_approver`. The system verifies Finance ≠ release preparer and ≠ commercial approver, that the release is settled and cover reserved/unretired, and frees the guarantee cover.
+5. *Prerequisite note:* full Desk creation requires seeded `IPC Financial Account Profile`, applied `Contract Deduction Cutover`/`Contract Deduction Type`, and Bank/Bank Account/Facility/native Bank Guarantee masters — tracked as an Increment 4 setup item.
+
+### B.13 Bilingual Print (`EN`/`AR`) & `IPC Register and Contract Financial Status`
+
+1. **Bilingual certificate print:** on a saved certificate click **`Print Bilingual Certificate` / `طباعة الشهادة ثنائية اللغة`**:
+   - `IPC Calculation` uses **`Construction Bilingual IPC Calculation`**; `IPC Contract Certificate` uses **`Construction Bilingual IPC Contract Certificate`**.
+   - Output (A4 landscape, EN/AR with `dir="auto"` / `.ar-rtl`) includes cover sheet + 5 KPI boxes, financial summary bridge + Amount in Words (`المبلغ كتابةً (فقط لا غير)`), multi-party signatures, Columns `A–R` schedule, and measurement evidence index.
+   - Append `&include_audit_appendix=1` to the `/printview?...` URL to add System vs Owner vs Approved comparisons, SHA-256 digests (`Evidence`, `Approved Snapshot`, `Owner Signed PDF`), Engine B/C (`Uncapped B`, `Capped B`, `Cap Artifact`, `Rate Mix`), and `Sales Invoice Link Audit`. (PR #20 fixed the `/printview` context-argument wrapper.)
+2. **`IPC Register and Contract Financial Status` (`سجل المستخلصات والحالة المالية للعقود`):** live Script Report (not prepared report), whole-IPC fail-closed scope:
+   - **10 filters:** `Company`, `Project`, `Customer`, `BOQ Header`, `Contract Type`, `IPC Status`, `Invoicing Status`, `From Cutoff Date`, `To Cutoff Date`, and **`Certificate Scope`** (default **`Top-Level Certificates` / `الشهادات الرئيسية فقط`** avoids member double-counting; alternatives: `Contract Certificates Only`, `Standalone IPCs Only`, `Include Member IPCs`).
+   - **7 KPI cards:** `Certificates Shown`, `Active Approved Certificates`, `Reconciliation Mismatches` (0 = healthy), `Total Period Approved Gross`, `Total Approved Net Payable`, `Total Invoiced Gross` (submitted `Sales Invoice`s only; Draft = `0.00`), `Total Open AR Outstanding`.
+   - **44 columns** across identity, lifecycle, cumulative valuation/diagnostics, period bridge + running policy balances (`Unavailable (not snapshotted)` on legacy records), linked invoice tie-out, and common-currency AR (`AR Currency`, `Invoice Total (AR Currency)`, `Paid Amount (AR Currency)`, `ERPNext AR Outstanding (AR Currency)`, `AR Reconciliation Status`, `Reconciliation Notes`).
+   - **Reconciliation statuses:** Green `Draft Linked (Reconciled)`, `Invoiced — Unpaid / Partially Paid / Paid (Reconciled)`, `Zero-Net Closed (Reconciled)`; Amber `Invoice Cancelled — Re-issue Required`; Default `Pending Invoice`, `Opening Baseline (Not Invoiced)`, `Pending Commercial Approval`, `Superseded (Historical)`, `Rejected (No Invoice)`, `Permission Required`; Red `Mismatch — Invoice / AR Discrepancy`, `Mismatch — Missing Linked Sales Invoice`, `Mismatch — Unexpected Invoice Lock`, `Mismatch — Opening IPC Linked`, `Active Invoice on Non-Approved IPC`, `Zero-Net Closed Conflict`, `Invalid Invoicing Status`.
+   - Draft invoices stay visible (`Draft Linked (Reconciled)`) but contribute `0.00` to invoiced/AR totals until submitted; if multiple currencies are present, totals show `Mixed Currencies — Filter by Company or Currency` until filtered.
+3. **FD-21 location reports (on `Project Location` list):**
+   - **`Location Progress Report` / `تقرير تقدم المواقع`:** bilingual unit progress/variance matrix with PDF/Excel export.
+   - **`Location Quantity Audit` / `تدقيق كميات المواقع`:** scoped `boq_rollup_audit` discrepancy check for QS/Finance.
+   - **`Legacy Location Cutover Dry Run`:** read-only `location_ref` inventory, signed split check, 3dp precision audit, and two-period parity check.
+4. **Arabic RTL & bilingual verification:** switch user language to Arabic; report and Workbench render `dir="rtl"`/`lang="ar"`, with Arabic labels (`تعديل تجاوزات الملخص المالي`, `المستند الداعم`, statuses, buttons) and zero console errors. Also verify dark theme readability of banners/matrix and zero unauthorized villa data.
 
 ---
 
-### Stage 2 — Working with Items WITH Stages vs Items WITHOUT Stages (Direct Items)
+## Part C — Complete `UI-01`–`UI-26` UAT Test Matrix & Sign-Off Table
 
-Every BOQ Item follows **Strict Exclusivity (`D-A1 Option 3`)** and preserves separate handling from BOQ setup through IPC snapshotting:
+### C.1 Pre-Flight Setup, Execution Order & Evidence Rules
 
-| Dimension | Items **WITH Stages** (Staged Items) | Items **WITHOUT Stages** (Direct / Un-Staged Items) |
-|---|---|---|
-| **BOQ Structure & Stages** | `BOQ Item` has 1+ `BOQ Item Stage` rows (`planned_qty` sum = `BOQ Item` effective qty). | `BOQ Item` has **0** `BOQ Item Stage` rows. |
-| **Execution Breakdown (EBS)** | `execution_node` lives **only on each `BOQ Item Stage`**. Adding the 1st stage inherits an eligible `BOQ Item.planned_execution_node` and clears the item-level link (`execution_mapping.py`). | `planned_execution_node` lives directly on `BOQ Item`. Setting it while stages exist is blocked. |
-| **Scope & Plan Revisions** | `Stage Plan Revision` redistributes or updates stage `planned_qty` (reconciled to `BOQ Item` total). | `BOQ Quantity Revision` updates `BOQ Item.current_revised_qty` directly. |
-| **FD-21 Location Plan & Policy** | `Location Plan Standard` and `Location Measurement Policy` specify `boq_item_stage`. **Direct (blank-stage) payable claims on staged items are rejected (`T08`).** | `Location Plan Standard` and `Location Measurement Policy` leave `boq_item_stage` blank (`DIRECT`). |
-| **Valid Percentage Entry Modes (`Q01`)** | `Percent of Stage Planned` (`Aggregate` only) or `Percent of Unit Stage Plan` (`Location Based` only). | `Percent of Item Planned` (`Aggregate` only) or `Percent of Unit Item Plan` (`Location Based` only). |
-| **Desk Entry Workflow (`Progress Measurement`)** | Use **`Select Execution Location` → `Load Stages for Location`** (or **`Open Site Matrix`** / **`Add Raw Measurement Entry`** with Stage selected). | Use **`Add Raw Measurement Entry`** (leave Stage blank) or **`Open Site Matrix`** / grid row with Stage blank. |
-| **`IPC Measurement Snapshot`** | `node_type = "Stage"`, `boq_item_stage` populated. | `node_type = "BOQ Item"`, `boq_item_stage` blank. |
+1. **Record initial state:** deployment baseline (`217f078c`, PRs #16–#22 installed), `Construction Settings` flags, `Project.percent_complete_method`, locale, theme, and acting users. Run a disabled-flag negative check first (with `enable_ipc_certification = 0`, preparation/activation must be refused and create nothing). Restore flags after testing.
+2. **Prepare a clean disposable synthetic dataset** (do not alter historical rehearsal records): a dedicated Project (`percent_complete_method = "Manual"`), a Locked BOQ header pair (`SA` + `TA` sharing `Contract Reference` for multi-header tests) with:
+   - Item 1 staged aggregate (e.g., 140.00 m³ across 2 stages),
+   - Item 2 un-staged/direct aggregate (e.g., 100.00 m),
+   - Item 3 staged + FD-21 repeated villas (e.g., 5 units × 140.00 m³),
+   - Item 4 un-staged + FD-21 repeated villas (e.g., 5 units × 20.00 m).
+3. **Use separate users** for Site A (limited villas), Site B (all units), QS, Commercial preparer, Commercial approver, and Finance. Never share a user across an SoD pair.
+4. **Execution order:** run scope check UI-05 immediately and repeat move/deactivation after UI-11; defer deductive UI-06 below-accepted check until after accepted work exists; before UI-11 accept `20.00` on `SA-003`, then enter `18.00` (`-2.00`); use a separate target for `Evidence Only`; re-run Finance verification after the last UI-16 edit before UI-17 approval; complete UI-21 carry-forward before preparing UI-18's `IPC-002`; use separate fixtures for supersession, positive invoice cancel/re-issue, and negative-net stamps.
+5. **Record evidence per row:** build/SHA, locale, theme, role/user, document IDs, expected vs observed numbers, screenshot/JSON proof (redact any credentials/session data). Mark a row passed only after all required variants run.
 
----
+### C.2 Executable UAT Matrix (`UI-01` – `UI-26`, verified v2.0)
 
-### Stage 3 — Physical Locations (FD-21 Repeated Units — Villas / Buildings)
-
-Use FD-21 whenever a contract repeats the same BOQ model across multiple physical units (e.g., `SA = 72`, `TA = 9`, `TB = 10` villas):
-
-1. **Create / Import Roster (`Project Location` List View):**
-   - Click **`Generate Roster`** (`project_location_list.js`) to preview and commit prefix + sequence codes (e.g., `SA-001`..`SA-072`), or **`Import Roster`** for CSV/JSON import. Previews carry a concurrency fingerprint; repeat runs are idempotent (`+0`).
-   - Edit labels anytime via **`Correct Identity`** (`title_en`, `title_ar`, `actual_villa_no`, `plot_no`, `zone`); immutable ID (`PLOC-.#####`) and prior frozen IPC print labels never drift.
-   - `project` is immutable from creation; moving a unit with accepted work across `BOQ Header`s is prohibited — use **`Deactivate Unit`** and create a new unit instead.
-   - *Multiplier Separation:* Keep `BOQ Header.physical_unit_roster_enabled` & `expected_physical_unit_count` (`72`) strictly separate from `Contract Commercial Profile.unit_count` (`1` for aggregate-priced contracts).
-2. **Model Standards & Unit Exceptions:**
-   - Create **`Location Plan Standard`** (per item or stage, specifying `standard_qty_per_unit`, `is_explicit_zero`, and `All Active Units` or `Explicit Roster`) → **`Approve Plan`** (or **`Revise Plan`**).
-   - For unit-specific changes, create **`Location Unit Exception`** (`Zero-Net Redistribution` or `Contractual Scope Change`) → **`Approve Exception`** → **`Apply Exception`**. Scope changes atomically update `Location Unit Exception` + `Stage Plan Revision` + `BOQ Quantity Revision`, and block cuts below `max(accepted_qty, certified_qty)`.
-3. **Measurement Policy (`Location Measurement Policy`):**
-   - Set per `(boq_header, boq_item, boq_item_stage or DIRECT)`: `Location Based` (villa matrix), `Aggregate` (common scope like roads), or `Evidence Only` (`0.00` payable contribution) → **`Approve Policy`** (or **`Withdraw Policy`**).
-   - *Operational States (`F1-R04`):* `Enabled` (flag on, active policy), `Disabled` (legacy aggregate without location history), or `Suspended` (flag turned off after location history exists — blocks new location writes while keeping historical balances/reports readable).
-
----
-
-### Stage 4 — Opening Baseline (`IPC-000`) & Mid-Contract External Tie (PR #15)
-
-1. **Create `IPC-000`:** Create an opening `IPC Calculation` (`is_opening_baseline = 1`, `sequence_no = 0`) via `create_opening_baseline_ipc` or `IPC Contract Certificate` via `create_contract_opening_certificate`.
-2. **Zero vs. Mid-Contract Opening:**
-   - **New contract:** Leave prior certified quantities and financial balances at `0.00`.
-   - **Mid-contract cutover:** Populate prior cumulative certified quantities per `BOQ Item`, prior financial summary balances (`Gross Certified Work`, `Advance Recovery`, `Initial Retention`, `Final Retention`, `Approved Net Payable`), and (per **PR #15**) the legacy external AR reconciliation fields on `IPC Calculation`:
-     - `opening_external_invoiced_total` (e.g., `5,400,000.00`)
-     - `opening_external_collected_total` (e.g., `5,000,000.00`)
-     - `opening_external_ar_balance` *(auto-computed `invoiced - collected`, e.g., `400,000.00`)*
-     - `opening_external_reconciliation_ref` *(mandatory before locking when external totals > 0)* & `opening_external_reconciliation_evidence`
-3. **Verify & Lock:**
-   - Finance user (`Accountant` / `Accounts Manager`) opens **`Workflow` → `Verify Finance`**.
-   - Different Commercial user (`Contracts Manager` / `Construction Owner`) opens **`Workflow` → `Opening Locked`**.
-   - Status freezes at **`Opening Locked` (`رصيد افتتاحي مقفل`)** with `Invoicing Status = "Not Applicable (Opening)"` — `IPC-000` can **never** be linked to a `Sales Invoice`.
-
----
-
-### Stage 5 — L2 Progress Measurement & Independent QS Acceptance
-
-1. **Create `Progress Measurement` (`Regular Period`):** Select `Project`, Locked `BOQ Header`, `Measurement Date` (`<= Period Cutoff Date`), and `Period Cutoff Date`.
-2. **Enter Quantities (Three Desk Paths):**
-   - **Staged Aggregate:** Click **`Select Execution Location`** → **`Load Stages for Location`**.
-   - **Precise Raw Entry (Staged or Un-Staged, Aggregate or Location):** Click **`Add Raw Measurement Entry`** (`progress_measurement.js:344`) to input exact raw decimal text (`entered_value_raw`) up to 2 decimal places (`40.005` is rejected; blank vs explicit `0.00` distinguished), `percent_retention` (`تعلية %`), and `retention_note_ref`.
-   - **Repeated Units / Villas Matrix:** Click **`Open Site Matrix`** (`location_progress_matrix.js`). Use the **separate** `Execution breakdown` (EBS) and `Villa / unit` (`Project Location`) selectors, inspect `Visible subtotal` (explicitly labeled as visible rows only), and verify cell details (prior accepted, entered, delta, effective plan, exception badge, QS note).
-3. **Six Supported Entry Modes (`Q01`):**
-   - `Cumulative`: Allowed in `Location Based` or `Aggregate` (Staged or Direct). **Ordinary negative remeasurement (`resulting_cumulative_qty >= 0.00`) is allowed without attachment** (e.g., `20.00 → 18.00 = -2.00`).
-   - `Incremental`: Positive delta on Regular sheets; negative deltas require `Dated Adjustment / Correction`.
-   - `Percent of Item Planned` (`Aggregate` + Direct Item only) · `Percent of Stage Planned` (`Aggregate` + Staged only) · `Percent of Unit Item Plan` (`Location Based` + Direct Item only) · `Percent of Unit Stage Plan` (`Location Based` + Staged only). All 4 compute `ROUND_HALF_UP` 2dp against `basis_qty_snapshot` and reject stale plans at QS acceptance.
-4. **Submit & Independent QS Accept:**
-   - Site Engineer saves and clicks **`Submit for QS Review`**.
-   - A **different** `QS Engineer` (holding full `BOQ Header` read scope) inspects evidence/`percent_retention` and clicks **`Accept Measurement`** (or **`Reject Measurement`** with reason). Only `Accepted` lines update `BOQ Item Stage` / `BOQ Item` rollups and enter IPC cutoffs.
-
----
-
-### Stage 6 — Monthly Certification (`L3`) & Commercial Reconciliation Workbench
-
-1. **Prepare Certificate (`Draft`):**
-   - Standalone single header: `prepare_ipc_calculation` (`IPC Calculation`).
-   - Multi-header contract certificate (`FD-17`): `prepare_contract_certificate` (`IPC Contract Certificate`) aggregating member headers (`SA` + `TA` + `TB`) once so contractual deductions apply once at contract level.
-   - **Cutoff & FD-20 Gates:** Both `ipc_handoff.py` and `get_accepted_progress_as_of` reconcile at `23:59:59.999999` on `Cutoff Date`. Any location-ledger-to-item mismatch (`113.01` vs `113.00`) hard-blocks prepare and submit (`T12`). `progress_retention_pct` (`M`) uses unrounded FD-20 quantity weighting (`Σ(qty × note%) / Σ(qty)`).
-2. **Submit & Finance Verify (`Submitted for Certification`):**
-   - Click **`Workflow` → `Submitted for Certification`** (or **`Returned`** with reason if rework is required).
-   - Finance (`Accountant` / `Accounts Manager`) clicks **`Workflow` → `Verify Finance`** to stamp `finance_verification_hash`.
-3. **Record Consultant Signed PDF & Reconcile Overrides:**
-   - Click **`Workflow` → `Owner Signed IPC Document`**, attach the signed PDF (`%PDF-`, SHA-256 recorded), enter `Owner IPC Reference` and `Consultant Certified Date`.
-   - In the **Commercial Reconciliation Workbench**:
-     - Inspect the **11 KPI Cards**, **4 Toggle Filters** (`Variance`, `Uncertified WIP > 0`, `VO Attention Required`, `Negative / D12 Lines`), **`Evidence`** drill-down, and **`Rate Bands`**.
-     - Click **`Override`** on any editable item to enter `Certified Cum Qty`, `Committee Cap Qty`, `Owner Certified Value`, `Override Reason Code`, `Override Reason`, and `D12 Negative Classification`.
-     - **Important:** Any edit changing effective quantities/values after Finance verification **invalidates `finance_verification_hash`** — Finance must click **`Workflow` → `Verify Finance`** again before Commercial Approval.
-4. **Special L3 Commercial & Deduction Cases:**
-   - **Uncertified WIP vs Excess Certification (`E05`):** Owner certifying `100.00` against `113.00` measured leaves `13.00` visible as `Uncertified WIP`; certifying `120.00` requires Reason Code + Narrative + Evidence + independent Commercial Approval. Next IPC always opens from prior **approved** balances.
-   - **Positive vs Negative `Commercial Adjustment` (PR #15):**
-     - **Positive `Commercial Adjustment` (`> 0`):** Enters `expected_invoice_net_before_vat` (taxable `Sales Invoice` base) so `VAT`/`WHT`, `Grand Total`, and settlement caps remain 100% closable.
-     - **Negative `Commercial Adjustment` (`< 0`):** Remains a settlement deduction inside `other_deductions_net`.
-   - **Slice 3B Deductions (`Manual Verified Summary` vs `Policy Assisted` vs `Policy Enforced`):** Evaluates cumulative-to-date rules (advance recovery cap, initial/final retention, social insurance, 1% WHT, stockpiled materials `تشوينات`, price differences `فروق أسعار`), blank vs explicit-zero caps, thresholds, one-time events, and wholly negative supply routing (`IPC Negative Supply Carry`).
-   - **Negative Net Payable (`DEC-09` / `FD-06`):** When `Approved Net Payable < 0` and `negative_ipc_invoicing_enabled = 0`, status transitions to **`Pending Reconciliation` (`بانتظار المطابقة`)**. Three distinct users click **`Record QS Stamp`**, **`Record Commercial Stamp`**, and **`Record Finance Stamp`** in the D12 panel before Commercial Approval (`Carry Into Next IPC`).
-5. **Final Commercial Approval & Freeze (`Commercial Approved`):**
-   - Independent `Contracts Manager` or `Construction Owner` clicks **`Workflow` → `Commercial Approved`**.
-   - Certificate locks permanently, stamps `approved_snapshot_sha256` (including conditional FD-21 `location_measurement_snapshots` digest when present), and sets `Invoicing Status = "Pending Invoice"` (or `"Zero-Net Closed"` when both expected invoice gross and cash due are `0.00`).
-6. **Post-Approval `IPC Adjustment` & Governed Supersession (`-R{n}`):**
-   - Click **`Create IPC Adjustment`** on a `Commercial Approved` non-opening top-level certificate (`Carry Into Next IPC`, `Issue Supplementary/Credit Invoice`, or `Full Certificate Supersession` when no active invoice exists). Attach Private PDF + Reason → **`Verify Finance`** (by Finance) → **`Approve Adjustment`** (by independent Commercial) or **`Reject Adjustment`**.
-
----
-
-### Stage 7 — Bilingual EN/AR Print Package & Audit Appendix
-
-- Click **`Print Bilingual Certificate`** (`Construction Bilingual IPC Calculation` or `Construction Bilingual IPC Contract Certificate`):
-  - Renders Cover Sheet + 5 KPI Boxes, Financial Summary Bridge + Amount in Words (EN/AR), Multi-Party Signatures, Columns **`A–R`** Schedule, and Measurement Evidence Index.
-- For internal reconciliation, append **`&include_audit_appendix=1`** to `/printview?...` to attach System vs Owner vs Approved comparisons, SHA-256 digests (`Evidence`, `Approved Snapshot`, `Owner Signed PDF`), Engine B/C `Uncapped B` / `Capped B` / `Cap Artifact` / `Rate Mix`, and `Sales Invoice Link Audit`.
-
----
-
-### Stage 8 — Finance Summary `Sales Invoice` & Full AR Settlement (`L4`, Slice 3A)
-
-1. **Create Summary `Sales Invoice` (`Accountant` / `Accounts Manager`):**
-   - Open **Accounting → Sales Invoice → New**. Set `Company`, `Project`, `Customer`, `Currency` matching the approved certificate.
-   - Check **`Is IPC Invoice`** (`Disable Rounded Total = 1` auto-enforces `DEC-03`).
-   - Click **`Link Approved IPC`** → **`Link Certificate`**.
-   - Add **one summary income row** in `Items` (never add BOQ/stage/location breakdown lines — `DEC-04` clears them automatically) matching `Expected Invoice Net Before VAT` (including any `Stockpiled Materials`, `Price Differences`, and positive `Commercial Adjustment`), and select the matching `Taxes and Charges` template for `VAT Added`.
-   - Verify the top **Live Tie-Out Banner** turns **Green (`Reconciled — IPC ... ties to Sales Invoice`)**; a **Red Banner** blocks submission on any field mismatch.
-   - **Save Draft** (`Draft Invoice Linked`, `0.00` AR in Register) → **Submit** (`Invoiced`, `1:1` lock enforced).
-   - **Cancel & Re-Issue:** Enter mandatory **`IPC Cancellation Reason`** before clicking **Cancel** → certificate transitions to `Invoice Cancelled — Re-issue Required` for clean replacement.
-   - **`FD-12` Zero-Cash Invoice:** If `Expected Invoice Gross Due > 0` while `Approved Cash Due = 0.00`, still issue and settle the `Sales Invoice` against non-cash components.
-2. **Record Owner Receipts & Settlement Entries (`Payment Entry` / `Journal Entry`):**
-   - **Posting Date Gate:** Must be `>=` final Commercial Approval date (prior-day `Payment Entry` is rejected).
-   - **Advance Allocation:** Link existing native Advance `Payment Entry` (retaining original advance receipt date; plain cash receipts cannot masquerade as advances).
-   - **Partial & Final Receipts:** Record partial cash receipts (`Payment Entry` referencing the `Sales Invoice`), non-cash settlement allocations (Retention, 1% WHT, 20% Direct VAT, Social Insurance, Penalties) via governed `Journal Entry` / deductions, and final cash clearing (`outstanding_amount = 0.00`). Over-allocation beyond component caps or invoice grand total is blocked.
-   - **FX & Reversal:** Multi-currency certificates validate receivable vs invoice/company currency conversion; cancelling/unreconciling a voucher cleanly restores open AR and evidence.
-
----
-
-### Stage 9 — Treasury: Held-Fund Pools, Releases & Bank Guarantees (Slice 3C + PR #15)
-
-1. **`Contract Held-Fund Pool` & `Contract Held-Fund Release`:**
-   - Pools reconcile booked retention held against GL (`Reconcile to GL`, `Finance Verify Opening`, `Pool Ledger`).
-   - Create `Contract Held-Fund Release` (Cash Release, Defect Offset `EGP 0` bank, or Retention-LG Substitution) → **`Finance Verify`** → **`Commercial Approve & Reserve`** → **`Post Settlement`** (`Open Settlement Voucher`, or **`Cancel Approval`**).
-2. **`Bank Credit Facility` & `Contract Bank Guarantee`:**
-   - Track facility exposure (`Refresh Exposure`) and guarantee lifecycle: **`Finance Verify & Classify Margin`** → **`Record Issuance`** → **`Renew / Extend`**, **`Bank-Endorsed Reduction`**, **`Confirmed Margin Refund`**, **`Full Return`**, **`Employer Call`**, **`Expiry Reminder (No Release)`**, and **`Exposure Disclosure`**.
-   - Use `Contract LG Reduction Request` for planned reductions awaiting Finance endorsement.
-3. **Settled Retention-LG Cover Retirement (PR #15):**
-   - Once a retention-LG-covered `Contract Held-Fund Release` is settled, retire its reserved LG cover via `construction.api.bank_guarantee_api.retire_settled_retention_cover` supplying `guarantee_name`, `release_names`, `employer_completion_reference`, `bank_advice_reference`, `evidence_reference`, `retirement_date`, and independent `commercial_approver`.
-   - *Desk UI Status (`GAP-UI-02` — **Closed** in PR `#17`):* **`Retire Settled LG Cover`** Desk dialogs are implemented on `Contract Held-Fund Release` (`contract_held_fund_release.js`) and `Contract Bank Guarantee` (`contract_bank_guarantee.js`) calling `retire_settled_retention_cover` with server-enforced feature-flag, role, and SoD checks (see [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md)).
-
----
-
-### Stage 10 — Reports & Location Audit Tools
-
-1. **`IPC Register and Contract Financial Status`:** 10 filters (default `Certificate Scope = Top-Level Certificates` to avoid double-counting Contract Certificate members), 7 KPI cards (`Total Invoiced Gross` counts submitted `Sales Invoice`s only; Draft = `0.00`), 44 columns including common-currency AR and color-coded `AR Reconciliation Status`.
-2. **FD-21 Location Reports (`Project Location` List View):**
-   - **`Location Progress Report`** (`location_progress_report.js`): Bilingual progress & variance matrix across units.
-   - **`Location Quantity Audit`**: Scoped `boq_rollup_audit` quantity/location discrepancy check for QS/Finance.
-   - **`Legacy Location Cutover Dry Run`**: Read-only `location_ref` inventory, signed split check, 3dp precision audit, and two-period parallel parity check (`Q06`).
-
----
-
-## §4 · Full End-to-End User UI Test Guide (`UI-01` through `UI-26`)
-
-### Pre-Flight Setup Before Running UI Tests on `v16.localhost`
-
-0. **Check the deployed build and record initial settings.** Confirm the Desk actions from PRs #16–18 are installed. With certification and the ledger disabled, verify that preparation is refused and no record is created. Preserve the starting flags and scope for restoration after the run.
-1. **Enable Settings (`Administrator`):** In **Construction Settings**, check **`Enable Progress Measurement Ledger`** (`1`), **`Enable IPC Certification`** (`1`), **`Enable Project Locations`** (`1`), and **`Enable Stage Plan Revisions`** (`1`), then Save.
-2. **Prepare Clean Unified E2E Test Dataset (under `ZZ-FD11-REH Contracting (SYNTHETIC)`):**
-   - Create a dedicated Project (e.g. `ZZ-E2E-IPC-UNIFIED`, `percent_complete_method = "Manual"`) or add a new Locked `BOQ Header` pair (`BOQ-E2E-SA` + `BOQ-E2E-TA`, same `Contract Reference`) containing:
-     - **Item 1 (Staged, Aggregate):** e.g., Concrete `140.00 m³` split into 2 `BOQ Item Stage`s (`Foundations 60.00`, `Slab 80.00`).
-     - **Item 2 (Un-Staged / Direct, Aggregate):** e.g., Site Road `100.00 m` with **0 stages**.
-     - **Item 3 (Staged + FD-21 Repeated Villas):** e.g., Villa Concrete `140.00 m³ × 5 villas = 700.00 m³` (`SA-001..SA-005`) across 2 shared stages.
-     - **Item 4 (Un-Staged + FD-21 Repeated Villas):** e.g., Boundary Fence `20.00 m × 5 villas = 100.00 m` with **0 stages**.
-   - Assign separate scoped accounts for Project Manager, Site A (SA-001 and SA-002 only), Site B (all five units for UI-11), QS, Commercial preparer, Commercial approver and Finance. Record the acting user per step. Keep the preparer, verifier and approver independent.
-   - Use separate fixtures for standalone and combined SA/TA certificates. Reserve an unbilled certificate for supersession and a separate positive invoice for cancellation and reissue. Preserve historical rehearsal documents as read-only comparisons.
-
-### Execution order and evidence
-
-- Run the scope check in UI-05 immediately. Repeat the move and deactivation checks on a referenced unit after UI-11. Defer the UI-06 reduction below accepted quantity until then.
-- Before UI-11, have Site B enter and QS accept 20.00 on the same SA-003 target. Enter 18.00 as the next cumulative reading and check the −2.00 delta. Use a separate target for Evidence Only in UI-07.
-- After the last adjustment in UI-16, repeat Finance verification before the independent approval in UI-17. Use separate positive and negative trials with the same starting values.
-- Complete the carry-forward portion of UI-21 before preparing IPC-002 in UI-18. Verify it appears once. Run the supersession case separately. Use a new negative-net test certificate for UI-19 and compare it with the existing historical example.
-- For each row, record build, locale, theme, role, document IDs, expected and observed values, and evidence. Mark a row passed only after all required variants run. Retain separate results for automated checks and Desk acceptance.
-
-### Executable UI Test Matrix (`UI-01` – `UI-26`)
-
-| ID | Scope / Case | Actor & Desk Screen | Exact UI Steps / Buttons | Expected UI & Data Result | Status |
+| ID | Scope / Case | Actor & Desk Screen | Exact UI Steps / Buttons | Expected UI & Data Result | Verified Status (v2.0) |
 |---|---|---|---|---|---|
-| **UI-01** | Settings & Scope Pre-Flight | `Administrator` → `Construction Settings`, `Project` | Verify flags `= 1`; set `Project.percent_complete_method = "Manual"`; verify top-bar Working Context selector | Flags saved cleanly; no console errors | `[ ]` |
-| **UI-02** | Staged BOQ Item + EBS (`D-A1 Option 3`) | `Project Manager` → `BOQ Header` / `BOQ Item` / `Execution Breakdown` | Create Item 1 with `planned_execution_node`, then add 2 `BOQ Item Stage`s; assign `execution_node` on stages | 1st stage inherits & clears Item default; editing Item link while stages exist is blocked | `[ ]` |
-| **UI-03** | Un-Staged (Direct) BOQ Item + EBS | `Project Manager` → `BOQ Item` | Create Item 2 (0 stages) and assign `planned_execution_node` | Link saved on Item; Lock `BOQ Header` succeeds | `[ ]` |
-| **UI-04** | FD-21 Location Roster & Rename | `Project Manager` → `Project Location List` | **`Generate Roster`** (`SA-001..005`, preview → confirm); repeat identical run; open `SA-003` → **`Correct Identity`** (edit EN/AR title & villa no) | 5 units created; 2nd run adds `0`; immutable `PLOC` ID preserved; duplicate/cross-project code rejected | `[ ]` |
-| **UI-05** | Villa Scope Isolation & Move Block | `Site Engineer A` (`SA-001..002` only) & `PM` | Open `Project Location List` as Site A; attempt API/URL open of `SA-003`; as PM attempt changing `boq_header` on referenced unit | Site A sees only 2 units; `SA-003` denied; cross-header move blocked after work; **`Deactivate Unit`** preserves history | `[ ]` |
-| **UI-06** | Shared Plan Standard & Unit Exceptions | `Commercial` → `Location Plan Standard`, `Location Unit Exception` | Create & **`Approve Plan`** on Item 3 stages; create `Zero-Net Redistribution` (`+10` / `-10`) & `Contractual Scope Change` (`+15`) → **`Approve Exception`** → **`Apply Exception`** | Zero-net leaves aggregate unchanged; scope change updates `Stage Plan Revision` + `BOQ Quantity Revision` atomically; cut below accepted qty blocks | `[ ]` |
-| **UI-07** | Measurement Policies (`Location` / `Aggregate` / `Evidence Only`) | `QS` → `Commercial` → `Location Measurement Policy` | Create policies for Items 1–4 + an `Evidence Only` policy → **`Approve Policy`** | At most 1 active policy per target; `Evidence Only` contributes `0.00` later | `[ ]` |
-| **UI-08** | `IPC-000` Opening + PR #15 External Tie | `Finance` & `Commercial` → `IPC Calculation` (`IPC-000`) | Open `IPC-000`; test mid-contract fields `opening_external_invoiced_total`, `collected`, `ref` (`AR` auto-computes); **`Workflow → Verify Finance`** → **`Opening Locked`**; try linking in `Sales Invoice` | Status becomes `Opening Locked`; `Invoicing Status = Not Applicable (Opening)`; missing ref before lock blocked; cannot link to `Sales Invoice` | `[ ]` |
-| **UI-09** | L2 Measurement — Staged Aggregate | `Site` → `QS` → `Progress Measurement` | Click **`Select Execution Location`** → **`Load Stages for Location`** on Item 1 (`Percent of Stage Planned` + `Incremental`); **`Submit for QS Review`** → switch to QS → **`Accept Measurement`** | Stage `measured_executed_qty` & `percent_complete` update; direct claim on staged item blocked | `[ ]` |
-| **UI-10** | L2 Measurement — Un-Staged Direct & 2dp | `Site` → `QS` → `Progress Measurement` | Click **`Add Raw Measurement Entry`** on Item 2 (Stage blank): try `40.005` (expect reject), then `Percent of Item Planned = 50` + `percent_retention = 10`; submit & QS accept | `40.005` rejected; `50.00 m` accepted at 2dp; `BOQ Item.quantity_executed` updates | `[ ]` |
-| **UI-11** | L2 Measurement — Repeated Villas Matrix (`E03`/`E04`) | `Site` → `QS` → `Progress Measurement` | Click **`Open Site Matrix`** on Item 3/4: verify separate `Execution breakdown` & `Villa / unit` selectors; enter `SA-001: 40`, `SA-002: 55`, `SA-003: 18` (`-2.00` from `20.00`), leave `SA-004` blank, enter explicit `0.00` on `SA-005`; test `Percent of Unit Stage Plan`; submit & accept | `Visible subtotal` updates accurately; `-2.00` accepted without attachment; blank unchanged vs `0.00` distinguished; duplicate unit row rejected | `[ ]` |
-| **UI-12** | L2 Formal Reversal (`-1`) & SoD Block | `Site` → `QS` → `Progress Measurement` | Try accepting own submitted sheet (expect SoD error); create `Dated Adjustment / Correction` linking prior `SA-001` line (`-10.00`); try exceeding referenced qty or mismatched location | Self-accept blocked; matching-location reversal accepted; excess reversal or wrong villa blocked | `[ ]` |
-| **UI-13** | L3 Prepare `IPC-001`, Cutoff Tie & FD-20 `تعلية` | `QS` / `Commercial` → `IPC Calculation` | Prepare `IPC-001` covering Items 1–4; open Workbench **`Evidence`** & **`Rate Bands`**; check `progress_retention_pct` (`M`) on weighted notes | Staged (`Stage` rows), Direct (`BOQ Item` rows), and Location rows appear; FD-20 exact unrounded weighting matches; any mismatch (`113.01` vs `113.00`) blocks | `[ ]` |
-| **UI-14** | L3 Workbench Lifecycle & Owner PDF | `Commercial` & `Finance` → `IPC Calculation` | **`Workflow → Submitted for Certification`** → Finance **`Workflow → Verify Finance`** → **`Workflow → Owner Signed IPC Document`** (attach `%PDF-`, Ref, Date) → **`Preview Owner Signed PDF`** | PDF modal shows Ref, SHA-256, and embedded viewer | `[ ]` |
-| **UI-15** | L3 Owner Qty & Value Overrides + Re-Verify | `Commercial` & `Finance` → `IPC Calculation` | Click **`Override`** on Item 1 (reduce qty → check `Uncertified WIP > 0`; increase > tolerance → check `VO Attention Required`); try **`Commercial Approved`** immediately (expect blocked for stale Finance hash) → Finance **`Verify Finance`** again | Override requires Reason Code + Reason (+ evidence on qty); approval blocked until Finance re-verifies | `[ ]` |
-| **UI-16** | L3 Positive vs Negative `Commercial Adjustment` (PR #15) | `Commercial` / `Finance` → `IPC Calculation` | Add `+10,000.00` `Commercial Adjustment` in bridge; verify `Expected Invoice Net Before VAT` increases by `+10,000.00` (and test `-10,000.00` stays in settlement deductions) | Positive adj included in taxable invoice base (`Grand Total` includes VAT on it); settlement closable to `0.00` | `[ ]` |
-| **UI-17** | L3 Commercial Approval, Freeze & Tamper Refusal | `Commercial` → `IPC Calculation` | Different Commercial user clicks **`Workflow → Commercial Approved`**; try editing item qty/net via Desk/REST | Form becomes read-only; `approved_snapshot_sha256` frozen (with location digest); direct edits refused | `[ ]` |
-| **UI-18** | L3 Consecutive `IPC-002` + 3B `Policy Assisted` | `Commercial` & `Finance` → `IPC Calculation` | Prepare `IPC-002` from approved `IPC-001` (verify opening = `IPC-001` approved qty/value, not system estimate); on 3B profile verify automated Advance/Retention/Social Ins/WHT rules & caps | Opening variance `0.00`; 3B `100,580.00` / `92,488.00` parity intact | `[ ]` |
-| **UI-19** | L3 Negative-Net Certificate (`Pending Reconciliation`) | `QS`, `Commercial`, `Finance` → `IPC Calculation` | Prepare a new certificate with net `< 0` (read-only comparison with `BOQ-2026-11947` `IPC-001` `-94,000.00`); verify status = `Pending Reconciliation`; record **`Record QS Stamp`**, **`Record Commercial Stamp`**, **`Record Finance Stamp`** by 3 distinct users; approve; check `Sales Invoice` picker | Same-user 2nd stamp blocked; `FD-06 Blocked` badge blocks invoicing while `negative_ipc_invoicing_enabled = 0` | `[ ]` |
-| **UI-20** | Multi-Header `IPC Contract Certificate` | `Commercial` & `Finance` → `IPC Contract Certificate` | Prepare combined certificate across `BOQ-E2E-SA` + `BOQ-E2E-TA`; run full Workbench lifecycle & approve; inspect member `IPC Calculation`s | Member IPCs read-only without duplicate `Workflow` buttons; contract deductions applied once at contract level | `[ ]` |
-| **UI-21** | Post-Approval `IPC Adjustment` & Supersession | `Commercial` & `Finance` → `IPC Adjustment` | On approved `IPC-001`, click **`Create IPC Adjustment`**; attach Private PDF + Reason; **`Verify Finance`** → edit delta (confirm hash invalidated) → re-verify → **`Approve Adjustment`**; test `Full Certificate Supersession` on un-invoiced cert | Prior cert unchanged; adjustment carries into `IPC-002` once; supersession flips old cert to `Superseded` & creates `-R1` | `[ ]` |
-| **UI-22** | Bilingual Print & Internal Audit Appendix | Any permitted user → `IPC Calculation` / `Contract Certificate` | Click **`Print Bilingual Certificate`** (EN & AR UI modes); append `&include_audit_appendix=1` to `/printview` URL | Clean A4 landscape RTL/LTR columns `A–R`, Amount in Words, Evidence Index; appendix shows SHA-256 & Engine B/C variance | `[ ]` |
-| **UI-23** | Finance Summary `Sales Invoice` (`DEC-03`/`DEC-04`) | `Finance` → `Sales Invoice` | New SI → check `Is IPC Invoice` (`Disable Rounded Total` auto-checked) → **`Link Approved IPC`** → try adding BOQ item link (blocked by `DEC-04`) → enter wrong total (Red banner blocks submit) → match total (Green banner) → Submit → enter `IPC Cancellation Reason` & Cancel → Re-issue | 1:1 lock enforced; Red banner blocks; Green banner submits; cancel sets `Invoice Cancelled — Re-issue Required`; replacement SI links cleanly | `[ ]` |
-| **UI-24** | Full Owner AR Settlement (`Payment Entry` & `FD-12`) | `Finance` → `Payment Entry` | Attempt `Payment Entry` dated before approval date (rejected); allocate native Advance receipt; post partial receipt then final receipt to `0.00` AR; test `FD-12` zero-cash invoice (`gross > 0`, `cash = 0`) | Prior-date rejected; over-allocation blocked; `outstanding_amount` reaches `0.00`; `IPC Register` flips `Unpaid → Partially Paid → Paid` | `[ ]` |
-| **UI-25** | Treasury (`Held-Fund Pool/Release` & `Bank Guarantee`) | `Finance` & `Commercial` → Treasury DocTypes | Open `Contract Held-Fund Pool` (`Finance Verify Opening`, `Reconcile to GL`, `Pool Ledger`); `Contract Held-Fund Release` (`Finance Verify` → `Commercial Approve & Reserve` → `Post Settlement`); `Contract Bank Guarantee` (`Finance Verify & Classify Margin` → `Record Issuance` → `Bank-Endorsed Reduction` / `Confirmed Margin Refund`); test `retire_settled_retention_cover` | GL ties `0.00`; bank-confirmed reduction/refund updates face & margin; voluntary reduction leaving stranded cover blocked; `retire_settled_retention_cover` frees cover | `[ ]` |
-| **UI-26** | Reports, Bilingual RTL & Dark-Mode Audit | All roles → `IPC Register`, `Location Progress Report` | Open `IPC Register and Contract Financial Status` (test `Top-Level Certificates` vs `Include Member IPCs`, check `0` mismatches); open `Location Progress Report` & `Location Quantity Audit` & `Legacy Cutover Dry Run`; toggle Arabic RTL + Dark Theme | All figures tie `0.00`; zero JS console errors; dark-mode banners/matrix readable; zero unauthorized villa data | `[ ]` |
+| **UI-01** | Settings & scope pre-flight | `Administrator` → `Construction Settings`, `Project` | Verify flags; set `Project.percent_complete_method = "Manual"`; verify Working Context selector; test disabled-flag refusal | Flags saved/reloaded; no console errors; disabled flag blocks IPC preparation | **PASS** — settings save/reload verified (temporary System Manager disabled afterward). |
+| **UI-02** | Staged BOQ Item + EBS (`D-A1 Option 3`) | `Project Manager` → `BOQ Header` / `BOQ Item` / `BOQ Item Stage` | Create Item 1 with `planned_execution_node`, add 2 stages, assign `execution_node` on stages; try editing item link | 1st stage inherits & clears item default; editing item link while stages exist blocked | **PASS** — Desk verified. |
+| **UI-03** | Un-staged direct BOQ Item + EBS | `Project Manager` → `BOQ Item` | Create Item 2 (0 stages), assign `planned_execution_node`; lock header | Link saved on item; `BOQ Header` locks cleanly | **PASS** — Desk verified. |
+| **UI-04** | FD-21 roster & rename | `Project Manager` → `Project Location` list | **`Generate Roster`** (`SA-001..005`, preview→confirm); repeat identical run; open `SA-003` → **`Correct Identity`** (EN/AR title & villa no) | 5 units created; repeat adds 0; immutable `PLOC` ID preserved; duplicate/cross-project code rejected | **PASS** — Desk verified (5 created, repeat 0, labels updated, duplicate refused). |
+| **UI-05** | Villa scope isolation & move block | `Site Engineer A` (`SA-001..002`) & `PM` | Open list as Site A; attempt URL/API open of `SA-003`; attempt changing `boq_header` on referenced unit; **`Deactivate Unit`** | Site A sees only 2 units; `SA-003` denied; cross-header move blocked after work; deactivate preserves history | **PASS** — Desk verified. |
+| **UI-06** | Shared plans & unit exceptions | `Commercial` → `Location Plan Standard`, `Location Unit Exception` | **`Approve Plan`** on Item 3 stages; create `Zero-Net Redistribution` (+10/−10) and `Contractual Scope Change` (+15) → **`Approve Exception`** → **`Apply Exception`**; try cut below accepted qty | Zero-net leaves aggregate unchanged; scope change atomically updates `Stage Plan Revision` + `BOQ Quantity Revision`; deductive floor blocks | **PASS** — Desk verified (including blocked deductive exception). |
+| **UI-07** | Measurement policies (`Location`/`Aggregate`/`Evidence Only`) | `QS` → `Commercial` → `Location Measurement Policy` | Create policies for Items 1–4 + an `Evidence Only` target → **`Approve Policy`**; verify single active policy | One active policy per target; `Evidence Only` contributes `0.00` later | **PASS** — Desk verified (Evidence Only zero delta). |
+| **UI-08** | `IPC-000` opening + PR #15 external tie | `Finance` & `Commercial` → `IPC Calculation` (`IPC-000`) | Enter `opening_external_invoiced_total`/`collected`; save/reload (AR auto-computes); **`Verify Finance`**; edit ref via Desk (**Save** must succeed and clear stamp); re-verify; **`Opening Locked`**; try linking in SI | Status `Opening Locked`; `Invoicing Status = Not Applicable (Opening)`; missing ref blocked; Draft save after verify succeeds; stamp clears/re-verifies; cannot link SI | **PASS** — PR #21 Desk Save fix verified; lock/snapshot/no-invoice confirmed. |
+| **UI-09** | L2 measurement — staged aggregate | `Site` → `QS` → `Progress Measurement` | **`Select Execution Location`** → **`Load Stages for Location`** on Item 1 (`Percent of Stage Planned` + `Incremental`); **`Submit for QS Review`**; switch user → **`Accept Measurement`** | Stage `measured_executed_qty`/`percent_complete` update; direct claim on staged item blocked | **PASS** — Desk verified. |
+| **UI-10** | L2 measurement — direct & 2dp | `Site` → `QS` → `Progress Measurement` | **`Add Raw Measurement Entry`** on Item 2 (stage blank): try `40.005` (expect reject), then `Percent of Item Planned = 50` + `percent_retention = 10`; submit & accept | `40.005` rejected; `50.00` accepted at 2dp; `BOQ Item.quantity_executed` updates | **PASS** — Desk verified. |
+| **UI-11** | L2 repeated-villas matrix (`E03`/`E04`) | `Site` → `QS` → `Progress Measurement` | **`Open Site Matrix`** on Items 3/4: separate `Execution breakdown` & `Villa / unit`; accept `20.00` on `SA-003`, then enter `SA-001:40`, `SA-002:55`, `SA-003:18` (−2.00), leave `SA-004` blank, explicit `0.00` on `SA-005`; test `Percent of Unit Stage Plan`; submit & accept | Visible subtotal accurate after accept/refresh; `−2.00` accepted without attachment; blank vs explicit `0.00` distinguished; duplicate unit row rejected | **PASS** — Desk verified (113 of 500 accepted, second accept 123/500 = 24.60%; subtotal after accept verified; live typing subtotal not observed). |
+| **UI-12** | L2 dated reversal & SoD | `Site` → `QS` → `Progress Measurement` | Try accepting own submitted sheet (expect SoD error); create `Dated Adjustment / Correction` linking prior accepted line (−10.00); try exceeding referenced qty or mismatched location | Self-accept blocked; matching-location reversal accepted; excess/wrong-villa blocked | **PASS** — Desk verified. |
+| **UI-13** | L3 prepare `IPC-001`, cutoff tie & FD-20 | `QS` / `Commercial` → `IPC Calculation` | **`Prepare IPC Calculation`** for Items 1–4; open Workbench **`Evidence`** & **`Rate Bands`**; verify weighted `progress_retention_pct` (`M`) and cutoff reconciliation | Staged (`Stage`), direct (`BOQ Item`), and location rows appear; unrounded FD-20 weighting matches; mismatch (e.g., `113.01` vs `113.00`) blocks | **PASS** — Desk verified (FD-20 weighted retention `15.714%`). |
+| **UI-14** | L3 lifecycle & owner PDF | `Commercial` & `Finance` → `IPC Calculation` | **`Workflow → Submitted for Certification`** → Finance **`Verify Finance`** → **`Workflow → Owner Signed IPC Document`** (attach `%PDF-`, Ref, Date) → **`Preview Owner Signed PDF`** | PDF modal shows Ref, SHA-256, embedded viewer; PDF does not auto-approve | **PASS** — Desk verified. |
+| **UI-15** | L3 item overrides + Supporting Evidence + re-verify | `Commercial` & `Finance` → `IPC Calculation` | Click **`Override`**; reduce qty → confirm `Uncertified WIP > 0`; increase above accepted/tolerance with blank **`Supporting Evidence`** (blocked) then fill `المستند الداعم` and save; verify `VO Attention Required`; try **`Commercial Approved`** before Finance re-verify (blocked); Finance **`Verify Finance`** again | Blank evidence blocked client-side & server; evidence persisted; VO filter shows row; stale Finance hash blocks approval until re-verify | **PASS** — PR #21 verified: `#ct-ov-evidence` rendered, blank blocked, qty 130 saved with evidence, VO badge/filter shown. |
+| **UI-16** | L3 Financial Summary / Commercial Adjustment editor | `Commercial` / `Finance` → `IPC Calculation` | Click **`Edit Financial Summary Overrides` / `تعديل تجاوزات الملخص المالي`**; set `Commercial Adjustment = +10,000` → save; then `−10,000` → save; then reset `0` | `+10,000`: approved net & expected invoice total both +10,000, positive callout; `−10,000`: net reduced, invoice total unchanged, negative callout; `0`: neutral reset; reason/evidence captured | **PASS** — PR #21 Desk verified (`40,000 → 50,000 → 30,000`, invoice base unchanged on negative, reset `0`). |
+| **UI-17** | L3 commercial approval, freeze & tamper refusal | `Commercial` → `IPC Calculation` | Different Commercial user clicks **`Workflow → Commercial Approved`**; try editing item qty/net via Desk/REST | Form read-only; `approved_snapshot_sha256` frozen (with location digest when present); edits refused | **PASS** — Desk verified. |
+| **UI-18** | L3 consecutive `IPC-002` + 3B `Policy Assisted` | `Commercial` & `Finance` → `IPC Calculation` | Prepare `IPC-002` from approved `IPC-001`; verify opening = prior approved qty/value (including override/adjustment carry); on 3B profile check automated Advance/Retention/Social Ins/WHT rules & caps | Opening variance `0.00`; carry appears once; 3B parity holds (`100,580.00` / `92,488.00` reference) | **PASS (carry-forward)** — Desk verified consecutive `IPC-002` carry-forward; 3B `Policy Assisted` Desk parity fixture tracked for Increment 4. |
+| **UI-19** | L3 negative-net & 3-party stamps (`FD-06`) | `QS`, `Commercial`, `Finance` → `IPC Calculation` | Prepare a new negative-net cert; verify `Pending Reconciliation`; record **`Record QS Stamp`**, **`Record Commercial Stamp`**, **`Record Finance Stamp`** by 3 distinct users (try same user twice); approve; inspect SI picker | Same-user stamp blocked; 3 distinct stamps persist; approval succeeds; **`FD-06 Blocked`** badge blocks invoicing while `negative_ipc_invoicing_enabled = 0` | **PASS** — Desk verified (including FD-06 picker block). |
+| **UI-20** | Multi-header `IPC Contract Certificate` | `Commercial` & `Finance` → `IPC Contract Certificate` | Prepare combined certificate across `BOQ-E2E-SA` + `BOQ-E2E-TA`; run full Workbench lifecycle & approve; inspect member `IPC Calculation`s | Member IPCs read-only with no duplicate workflow buttons; contract deductions applied once; members cannot be invoiced standalone | **PASS** — Desk verified prepare/approve/member read-only (contract-level deduction arithmetic covered by DB/API suites). |
+| **UI-21** | Post-approval `IPC Adjustment` & supersession | `Commercial` & `Finance` → `IPC Adjustment` | On approved `IPC-001` click **`Create IPC Adjustment`**; verify mandatory context pre-filled before Save; attach Private PDF + Reason; **`Verify Finance`**; edit delta via Desk (**Save** succeeds and clears stamp); re-verify; **`Approve Adjustment`**; test `Full Certificate Supersession` on un-invoiced cert | Prior cert unchanged; adjustment carries into `IPC-002` once; supersession flips old cert to `Superseded` and creates `-R1` | **PASS** — PR #21 verified prefill (5 mandatory fields before Save; `contract_reference` populated on Save/fallback), Desk save clears stamp, re-verify & approve. |
+| **UI-22** | Bilingual print & audit appendix | Any permitted user → `IPC Calculation` / `IPC Contract Certificate` | Click **`Print Bilingual Certificate`** (EN & AR modes); append `&include_audit_appendix=1` to `/printview` URL | A4 landscape RTL/LTR columns `A–R`, Amount in Words, Evidence Index; appendix shows SHA-256 & Engine B/C diagnostics; no HTTP 500 | **PASS** — PR #20 printview context fix + print/format checks verified. |
+| **UI-23** | Summary `Sales Invoice` (`DEC-03`/`DEC-04`) | `Finance` → `Sales Invoice` | New SI → check **`Is IPC Invoice`** (`Disable Rounded Total` auto-checked) → **`Link Approved IPC`** → try adding BOQ detail (blocked) → wrong total (red banner blocks submit) → match total (green banner) → Save → Submit → enter **`IPC Cancellation Reason`** & Cancel → re-link/re-submit | 1:1 lock; red banner blocks; green banner submits; cancel sets `Invoice Cancelled — Re-issue Required` and cert re-offered; replacement submits | **PASS** — PR #21 Desk verified link/submit/cancel/re-link (`ACC-SINV-...00004` → cancelled → `...00005` submitted), no non-draft banner warnings. |
+| **UI-24** | Full AR settlement (`Payment Entry` & `FD-12`) | `Finance` → `Payment Entry` | Try Payment Entry dated before approval (rejected); allocate native advance; post partial receipt then final receipt to `0.00` AR; test `FD-12` zero-cash invoice (`gross > 0`, `cash = 0`) | Prior-date rejected; over-allocation blocked; `outstanding_amount` reaches `0.00`; register flips `Unpaid → Partially Paid → Paid` | **PASS** — final settlement Desk verified (`ACC-PAY-...00002`, 50,000 → Paid, mismatch 0); advance allocation & FD-12 zero-cash covered by synthetic rehearsal/automated suites. |
+| **UI-25** | Treasury (`Held-Fund Pool/Release` & `Bank Guarantee`) | `Finance` & `Commercial` → Treasury DocTypes | Open lists/new forms as Finance & Commercial; **`Create Held-Fund Pools`** dialog; check new release/guarantee mandatory validation; with seeded masters run **`Finance Verify Opening`** → **`Reconcile to GL`** → **`Pool Ledger`**; Release **`Finance Verify`** → **`Commercial Approve & Reserve`** → **`Post Settlement`**; Guarantee **`Finance Verify & Classify Margin`** → **`Record Issuance`** → **`Bank-Endorsed Reduction`** / **`Confirmed Margin Refund`**; **`Retire Settled LG Cover`** | Lists/forms/dialogs render with 0 JS errors; GL ties `0.00`; bank-confirmed reduction/refund updates face & margin; stranded cover blocked; retirement frees reserved cover | **PASS (Desk smoke)** — PR #21 verified UI rendering/dialogs/validation; full creation requires Treasury/Bank masters seeded (Increment 4 setup item). |
+| **UI-26** | Reports, bilingual RTL & dark-mode audit | All roles → `IPC Register and Contract Financial Status` | Open report (EN): default `Top-Level Certificates` vs `Include Member IPCs`, check `0` mismatches; open `Location Progress Report`, `Location Quantity Audit`, `Legacy Cutover Dry Run`; switch to Arabic user and re-open Workbench + report; toggle Dark Theme | Figures tie `0.00`; 0 console errors; Arabic `dir=rtl`/`lang=ar` with Arabic Workbench/report labels; dark-mode banners/matrix readable; zero unauthorized villa data | **PASS (EN + Arabic RTL)** — PR #21 verified 24 top-level/36 member rows, 0 mismatches, Arabic Workbench (`تعديل تجاوزات الملخص المالي`, `المستند الداعم`) and RTL report 24 rows, 0 console errors. |
+
+### C.3 `FD-11` Real-Contract Pilot UAT Acceptance Checklist (`0.00` Tolerance)
+
+Execute on `v16.localhost` after clearing **Part A.3** (all five prerequisites) and enabling the flags, using the four distinct users. Prepare `IPC-000` opening balances, then two consecutive periods `IPC-001` and `IPC-002`; external signed PDFs are optional private evidence only.
+
+**Sequence:** `IPC-000` (opening balances → Verify Finance → Opening Locked) → `IPC-001` (Site measurement → QS accept → prepare/submit → Finance verify → Owner/Consultant records/edits certified qty/value per BOQ Item → independent Commercial approve → Finance summary SI → Payment Entry after final approval) → `IPC-002` (opens strictly from `IPC-001` final approved cumulative qty/value; repeat full sequence; post-approval `Payment Entry`) → `IPC Register` tie-out → immutability check.
+
+| # | Acceptance check | Rule / verification | Observed Variance (`EGP`/Qty) | Pass (`0.00` diff) | Sign-off |
+|---|---|---|---|---|---|
+| **1** | **Mid-contract Opening Baseline (`IPC-000`)** | Opening certified qty/value, remaining advance, initial retention, final retention, other deductions, prior invoiced/collected baseline tie to the selected legacy certificate/ledger at `0.00`; `IPC-000` is `Opening Locked` and non-invoiceable. | | `[ ] Pass` | Commercial + Finance |
+| **2** | **Internal approval chain** | Each IPC passes Site Engineer measurement, independent QS verification, PM/Contracts Manager issue, Finance verification, Owner/Consultant certification, and final Commercial approval using separated users (no SoD bypass). | | `[ ] Pass` | HoE + Owner |
+| **3** | **Owner-certified item reconciliation** | For every BOQ Item, system retains `system_calculated_qty/value`, `owner_certified_qty/value`, variance, reason/evidence, and final `approved_qty/value`; final approved values drive invoicing and next-IPC carry-forward. | | `[ ] Pass` | QS + Commercial |
+| **4** | **Inter-period continuity** | `IPC-001` final approved cumulative qty/value = `IPC-002` opening cumulative qty/value for every BOQ Item at `0.00`; any Owner adjustment carries through the approved cumulative balance (never by editing `IPC-001`). | | `[ ] Pass` | QS + Commercial |
+| **5** | **Financial bridge, invoice, payment** | Final approved net payable reconciles to the linked summary `Sales Invoice`; VAT, VAT withholding, advance recovery, initial/final retention, insurance, tax withholding, penalties, and other adjustments reconcile at certificate precision and `0.00` cash tie-out. `Payment Entry` is posted only after final Commercial approval. | | `[ ] Pass` | Finance |
+| **6** | **Register tie-out & immutability** | `IPC Register and Contract Financial Status` shows `Reconciliation Mismatches = 0`; approved IPC values and `approved_snapshot_sha256` remain unchanged after later measurement, dated `-1` correction, repricing/revision, WBS move, and forward `IPC Adjustment`. | | `[ ] Pass` | HoE + Owner |
+
+**Archival rule:** keep raw signed Owner/Consultant PDF scans, unredacted contract pages, and live site dumps **out of the public repository**; commit only the anonymized/redacted completed scorecard, verification hashes, and register/test summary when closing `FD-11`.
 
 ---
 
-## §5 · Code-Grounded Gaps & Prioritized Recommendations
+## Part D — Troubleshooting & Common Guard Messages
 
-Before starting the next feature, the following verified gaps were tracked across the codebase (`503e5779` baseline → `a81a4dd8` after PRs `#16`–`#18`) and live `v16.localhost` database against the full UI journey:
-
-### 5.1 Priority Gap Register
-
-| Priority | Gap ID | Verified Finding (Code / Live Site) | Impact on End-to-End Owner Testing | Status & Resolution / Next Action |
-|---|---|---|---|---|
-| **P0** | **`GAP-SITE-01`** | Live `Construction Settings` on `v16.localhost` currently has `enable_progress_measurement_ledger = 0` and `enable_ipc_certification = 0` | Progress measurement acceptance and IPC workflows are blocked out-of-the-box | **Open** — Enable both flags (`1`) in `Construction Settings` (after disabled-flag negative checks) before running `UI-01`–`UI-26` |
-| **P1** | **`GAP-UI-01`** | Core IPC Desk entry-point buttons/dialogs for `activate_commercial_profile`, `create_opening_baseline_ipc`, `create_contract_opening_certificate`, `prepare_ipc_calculation`, `prepare_contract_certificate`, and `refresh_draft_ipc` (`Contract Commercial Profile`, `BOQ Header`, `IPC Calculation`, `IPC Contract Certificate`) + fail-closed `get_ipc_feature_flags` | Closed — Operators can initiate `IPC-000`, `IPC-001`, multi-header Contract Certificates, profile activation, and draft refresh directly from Desk UI | **Closed** — PR `#16` (merge `a81a4dd8`, head `fe873c12`); see [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md) |
-| **P1** | **`GAP-UI-02`** | PR #15 Desk UI surface: **`Retire Settled LG Cover`** dialog buttons in [contract_bank_guarantee.js](../construction/construction/doctype/contract_bank_guarantee/contract_bank_guarantee.js) and [contract_held_fund_release.js](../construction/construction/doctype/contract_held_fund_release/contract_held_fund_release.js), plus `IPC-000` external AR tie (`opening_external_*`) and positive/negative `Commercial Adjustment` callouts in [ipc_workbench.js](../construction/public/js/ipc_workbench.js) | Closed — Testers can inspect opening external AR tie-outs, invoice-base adjustment classification, and retire settled LG retention cover from Desk UI | **Closed** — PR `#17` (merge `86fdb59d`, head `31d46cf2`); see [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md) |
-| **P1** | **`GAP-UI-03`** | Slice 3B / 3C Setup & Cutover Desk UI on `Contract Deduction Cutover`, `Contract Commercial Profile`, `Contract Held-Fund Pool`, and `Contract Held-Fund Release` for `clone_deduction_template`, `record_deduction_cutover`, `verify_deduction_cutover`, `attempt_assisted_deduction_activation`, `recover_to_manual_mode`, `create_held_fund_pools`, and `create_held_fund_release` | Closed — 3B deduction parity activation and 3C pool/release creation are operable from Desk UI with operational support procedures documented | **Closed** — PR `#18` (merge `1f18a933`, head `697fd27a`); see [UI_WIRING_PLAN.md](release_test/UI_WIRING_PLAN.md) and [SUPPORT_ASSISTED_PROCEDURES.md](release_test/SUPPORT_ASSISTED_PROCEDURES.md) |
-| **P1** | **`GAP-DATA-01`** | **`ZZ-FD11-REH` live dataset is incomplete for full coverage:** `0` staged BOQ items (`BOQ Item Stage`), `0` FD-21 `Project Location` / `Plan Standard` / `Policy` rows, `0` `IPC Contract Certificate`, `0` `IPC Adjustment`, `0` Slice 3C Treasury records, `zz-fd11-3b.*` users disabled, and `PROJ-0063`/`PROJ-0064` use `percent_complete_method = "Task Completion"` | Cannot verify staged vs un-staged + FD-21 + multi-header + Treasury end-to-end in UI against one realistic project | **Open** — Seed one dedicated unified synthetic test project/header pair under `ZZ-FD11-REH` (preserving `PROJ-0063`/`PROJ-0064`) with `percent_complete_method = "Manual"` |
-| **P2** | **`GAP-DOC-01`** | [PHASE2_IPC_USER_GUIDE.md](PHASE2_IPC_USER_GUIDE.md) (`2026-12-07`) predates Slice 3A/3B/3C, FD-21, PR #15, and PRs `#16`–`#18` | Closed — Pointer banner in `PHASE2_IPC_USER_GUIDE.md` now directs operators to this unified guide | **Closed** — `docs/owner-ipc-guide-and-gap-closure` PR (`PHASE2_IPC_USER_GUIDE.md` pointer banner added) |
-| **P2** | **`GAP-CODE-01`** | Open hardening items noted in prior code audit (`FD11_LOCAL_AGENT_CODE_AUDIT_REPORT_2026-12-13.md (owner review dossier)`): same-day `Payment Entry` check uses `getdate` (date-only, not timestamp); `IPC Calculation` new-Draft `is_new` bypasses protected-child check until first save; held-fund vs guarantee `NOWAIT` lock-order divergence; manual-mode VAT stale warning after Owner overrides; real-contract `FD-11` replay still open | Edge-case race/tamper hygiene & real-contract sign-off | **Open** — Schedule as a focused hardening pass and record dispositions alongside real-contract `FD-11` replay |
+| What you see / system block | Cause | What the user should do |
+|---|---|---|
+| `Segregation of Duties violation: ...` (approval, verify, stamp, lock, activate) | Same user attempted two SoD roles, or missing explicit role; `Administrator` cannot bypass. | Use a different enabled user holding the required explicit role (Part A.1). Assign roles/scope via Administrator only where authorized. |
+| `Finance verification is out of date after a financial edit; re-verify before approval or settlement.` | Quantities, values, summary, PDF, or other governed content changed after Finance verification. | Independent Finance user re-opens the certificate/adjustment and clicks **`Verify Finance` (`تحقق المالية`)**. |
+| `Field 'finance_verified_on' can only be updated...` or `... frozen in 'Commercial Approved' state ...` | Direct form/REST edit of a server-controlled/frozen field, or edit of a terminal certificate. | Do not edit frozen certificates; use workflow buttons. For Drafts, Desk Save now succeeds and automatically clears the Finance stamp — re-verify Finance. For approved certificates, create an **`IPC Adjustment`** or governed supersession. |
+| `Finance verification is required before approval or settlement.` / `Finance verification is required before locking IPC-000.` | Finance verification was not completed (or was invalidated). | Finance user runs **`Verify Finance`** (or opening verification for `IPC-000`) before Commercial approval/lock. |
+| `Opening external reconciliation reference is required before locking IPC-000.` | Mid-contract external invoiced/collected totals > 0 but `opening_external_reconciliation_ref` is blank. | Enter the reference and evidence, Save/reload, re-verify Finance if stamp cleared, then **`Opening Locked`**. |
+| `Supporting evidence is required when certifying above accepted measured quantity or tolerance ceiling.` | Override qty exceeds accepted measured qty or tolerance ceiling without evidence. | Fill **`Supporting Evidence` / `المستند الداعم`** in the Override modal, then save; expect `VO Attention Required` if beyond tolerance. |
+| `This certificate already carries current Finance verification.` | Finance verification already current; no edit invalidated it. | No action; proceed to independent Commercial approval (or edit content if correction is needed, then re-verify). |
+| `DEC-01 violation: ... already linked to another active Sales Invoice.` / `IntegrityError (1062): Duplicate entry ... uq_si_active_ipc_lock` | Another Draft/Submitted IPC invoice is actively linked to the same certificate, or a duplicate active lock was attempted. | Open the certificate to inspect `linked_sales_invoice`; cancel the existing invoice with mandatory **`IPC Cancellation Reason`** if replacing it, then re-link a new summary invoice. Never create two active IPC invoices. |
+| **`FD-06 Blocked`** badge / **`FD-06 notice`** on `IPC Adjustment` / negative net | Negative-net certificate or negative supplementary/credit effect while `negative_ipc_invoicing_enabled = 0`. | Route the certificate through **`Pending Reconciliation`** with three distinct stamps and **`Carry Into Next IPC`**; do not enable negative invoicing. Credit Notes (`is_return = 1`) are Increment 4. |
+| `Segregation of Duties violation across negative reconciliation stamps.` / `Pending Reconciliation` block | Same user tried two stamps, or stamps missing before approval. | Record QS, Commercial, and Finance stamps by three distinct authorized users; then independent Commercial approves. |
+| `Deductive exception stops below accepted/certified work (...). Reconcile first.` / `Accepted work could not be verified per unit...` | Proposed unit exception would cut a unit below already accepted/certified qty, or ledger/plan cannot be reconciled per unit. | Reconcile measurements/plans first (QS/Commercial); use a non-deductive redistribution or dated correction where valid; do not force-apply the exception. |
+| `DEC-04: Construction BOQ/Progress Billing detail cannot be entered...` | BOQ/stage/location or `is_progress_billing` rows were added on an IPC `Sales Invoice Item`. | Remove detail rows; use one summary income row + `Link Approved IPC` summary only. |
+| `Disable Rounded Total must be checked on an IPC Sales Invoice...` / Red `Variance Detected` banner | `disable_rounded_total` unchecked or `Grand Total`/`Net Total`/`Taxes Total`/cash tie-out mismatched. | Keep **`Is IPC Invoice`** checked (auto-enables `Disable Rounded Total = 1`), match the summary net and VAT template to the approved expected invoice amounts; wait for Green `Reconciled` banner before Submit. |
+| `IPC Cancellation Reason is required when cancelling an IPC Sales Invoice.` | Attempted cancel of submitted IPC invoice without reason. | Enter **`IPC Cancellation Reason` (`سبب إلغاء المستخلص`)**, click Update/Save, then Cancel; re-issue via the picker (certificate shows `Invoice Cancelled — Re-issue Required`). |
+| Early/prior-date `Payment Entry` rejected | Posting date is before final Commercial approval date. | Post settlement only on/after the final approval date; allocate native Advance receipts before recording new receipts. |
+| `Not permitted` / empty register / missing villas | Active `User Scope Context` missing or partial-WBS/partial-villa scope; whole-BOQ scope is required for IPCs, QS acceptance, and Register; Site users need assigned `Project Location` rows. | Verify Working Context / `User Scope Context` and `User Project Location` permissions with your Administrator; full-header roles must be assigned all units of the header. |
+| `Mixed Currencies — Filter by Company or Currency` in Register KPIs | Rows span multiple invoice/AR currencies. | Filter by a single `Company` or `Customer` to display currency totals. |
+| `Unavailable (not snapshotted)` in Register | Legacy terminal certificate predating closing-balance snapshots. | Expected historical display; the register never substitutes live mutable balances onto frozen history. |
+| `Retention LG cover is insufficient.` / stranded cover blocked / retirement refused | Guarantee has insufficient active/reserved cover, or caller conflicts with release preparer/commercial approver, or release not settled/reserved. | Confirm the guarantee is `Retention Guarantee` with enough unretired cover, the release is `Settled` and `lg_cover_reserved = 1`, and use an independent Finance user with a distinct `commercial_approver` for **`Retire Settled LG Cover`**. |
+| `Enable IPC Certification in Construction Settings...` / `Progress Measurement Ledger is disabled...` / Desk actions hidden | Required feature flag is `0` or lookup failed (fail-closed). | Ask Administrator to enable the flag after pre-flight checks; reload Desk. |
+| `Only Draft ...` / `... can only be updated by governed ... transitions` | Action attempted in the wrong lifecycle state or via direct field edit instead of workflow. | Reload the document, check current status, and use the matching **`Workflow`** button or list action. |
 
 ---
 
-### 5.2 Recommended Action Plan Before Moving to the Next Feature
-
-1. **Desk UI Entry-Point & Documentation Gaps (`GAP-UI-01`, `GAP-UI-02`, `GAP-UI-03`, `GAP-DOC-01` — Closed):** PRs `#16` (`a81a4dd8`), `#17` (`86fdb59d`), and `#18` (`1f18a933`) delivered the missing core, PR #15, and Slice 3B/3C Desk UI actions (`UI_WIRING_PLAN.md`, `SUPPORT_ASSISTED_PROCEDURES.md`), and `PHASE2_IPC_USER_GUIDE.md` now points to this unified guide (`GAP-DOC-01`).
-2. **Enable Live Flags & Seed Unified E2E Test Data (`GAP-SITE-01`, `GAP-DATA-01` — Open):** Run disabled-flag negative checks first, then turn on `enable_progress_measurement_ledger` and `enable_ipc_certification` in the `v16.localhost` test environment and create a dedicated `ZZ-FD11-REH` test contract (`percent_complete_method = "Manual"`, preserving `PROJ-0063`/`PROJ-0064`) covering **staged + un-staged + FD-21 villas + combined SA/TA + Treasury**.
-3. **Execute Full UI Acceptance (`UI-01`–`UI-26` — Open):** Walk through every row of §4 using the distinct non-admin role users (`Site`, `QS`, `Commercial`, `Finance`) in both English LTR and Arabic RTL + Dark Theme, recording pass/fail/blocked status, document IDs, and screenshot evidence under `docs/release_test/ui_wiring_evidence/`.
-4. **Complete Real-Contract `FD-11` Replay & Hardening Disposition (`GAP-CODE-01` — Open):** Verify or dispose the open hardening items and, once real contract exhibits (`SA`/`TA`/`TB` plots, signed consecutive certificates, and opening reconciliation references) are confirmed, execute the real-contract replay before opening the next feature (`Planning & Task Integration`).
+**Related references:** [Technical Reference](OWNER_IPC_TECHNICAL_REFERENCE.md) · [Desk UI Wiring Plan](release_test/UI_WIRING_PLAN.md) · [Slice 3B/3C Support Procedures](release_test/SUPPORT_ASSISTED_PROCEDURES.md) · [Legacy Phase 2 Guide](PHASE2_IPC_USER_GUIDE.md) · [FD-11 Preparation Kit](ai/work-items/construction-erp/planning/FD11_PILOT_REPLAY_PREPARATION_KIT.md) · [Owner Confidentiality Policy](ai/OWNER_CONFIDENTIALITY_POLICY.md)
