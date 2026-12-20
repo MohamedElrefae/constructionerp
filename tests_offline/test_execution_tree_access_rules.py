@@ -503,15 +503,30 @@ def test_scope_boundary_missing_scope_or_blank_project_cost_center():
     )
 
 
-def test_installed_app_registry_requires_exact_order_and_no_duplicates():
-    rows = [{"defvalue": '["frappe", "erpnext", "construction"]'}]
-    reader = FakeReader(query=lambda sql, params=None: rows if "installed_apps" in sql else [])
-    assert access._read_installed_apps(reader) == ("frappe", "erpnext", "construction")
+INSTALLED_APP_PROFILES = (
+    ("frappe", "erpnext", "construction"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "construction"),
+    ("frappe", "erpnext", "construction", "erpnext_egypt_compliance"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "eta_simulator", "construction"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator"),
+    ("frappe", "erpnext", "construction", "erpnext_egypt_compliance", "eta_simulator"),
+)
+
+
+def test_installed_app_registry_requires_exact_supported_profile():
+    for profile in INSTALLED_APP_PROFILES:
+        rows = [{"defvalue": json.dumps(list(profile))}]
+        reader = FakeReader(query=lambda sql, params=None: rows if "installed_apps" in sql else [])
+        assert access._read_installed_apps(reader) == profile
     for payload in (
         [],
         ["frappe", "construction", "erpnext"],
         ["frappe", "erpnext", "construction", "construction"],
         ["frappe", "erpnext"],
+        ["frappe", "erpnext", "construction", "other"],
+        ["frappe", "erpnext", "eta_simulator", "construction"],
+        ["frappe", "erpnext", "erpnext_egypt_compliance", "eta_simulator"],
+        ["erpnext", "frappe", "erpnext_egypt_compliance", "construction", "eta_simulator"],
         "not json",
     ):
         bad = FakeReader(
@@ -521,6 +536,72 @@ def test_installed_app_registry_requires_exact_order_and_no_duplicates():
         )
         with pytest.raises(access.UnsupportedProfile):
             access._read_installed_apps(bad)
+
+
+def test_project_profile_source_accepts_approved_additive_apps_with_strict_hooks(tmp_path, monkeypatch):
+    roots = {}
+    for app in ("construction", "erpnext_egypt_compliance", "eta_simulator"):
+        root = tmp_path / app
+        root.mkdir()
+        hooks = root / "hooks.py"
+        if app == "construction":
+            hooks.write_bytes((ROOT / "construction" / "hooks.py").read_bytes())
+        else:
+            hooks.write_text(
+                'doc_events = {"Sales Invoice": {"before_submit": "vendor.hook"}}\n', encoding="utf-8"
+            )
+        roots[app] = root
+    monkeypatch.setattr(access, "_app_root", lambda app: roots[app])
+    installed = ("construction", "erpnext_egypt_compliance", "eta_simulator")
+    _, sources, projections, dispatch = access._project_profile_source(installed)
+    assert set(sources) == set(installed)
+    assert set(projections) == set(installed)
+    assert dispatch == {
+        "construction": dispatch["construction"],
+        "erpnext_egypt_compliance": {},
+        "eta_simulator": {},
+    }
+
+
+@pytest.mark.parametrize(
+    "app, hooks_source, message",
+    (
+        ("other_app", "has_permission = {}\n", "outside the reviewed profiles"),
+        (
+            "erpnext_egypt_compliance",
+            'has_permission = {"Project": "vendor.hook"}\n',
+            "Project has_permission hook installed",
+        ),
+        (
+            "eta_simulator",
+            'override_doctype_class = {"Project": "vendor.hook"}\n',
+            "Unsupported override for authority DocType",
+        ),
+        (
+            "eta_simulator",
+            'permission_query_conditions = {"*": "vendor.hook"}\n',
+            "A vendor wildcard permission query hook is outside the reviewed profile",
+        ),
+    ),
+)
+def test_project_profile_source_rejects_unapproved_or_authority_hooks_on_additive_apps(
+    tmp_path, monkeypatch, app, hooks_source, message
+):
+    roots = {}
+    for name in ("construction", "erpnext_egypt_compliance", "eta_simulator", "other_app"):
+        root = tmp_path / name
+        root.mkdir()
+        hooks = root / "hooks.py"
+        if name == "construction":
+            hooks.write_bytes((ROOT / "construction" / "hooks.py").read_bytes())
+        elif name == app:
+            hooks.write_text(hooks_source, encoding="utf-8")
+        else:
+            hooks.write_text("has_permission = {}\n", encoding="utf-8")
+        roots[name] = root
+    monkeypatch.setattr(access, "_app_root", lambda name: roots[name])
+    with pytest.raises(access.UnsupportedProfile, match=message):
+        access._project_profile_source(("construction", app))
 
 
 def test_empty_or_ambiguous_registry_denies():

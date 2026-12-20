@@ -29,7 +29,25 @@ MIN_CODE_DIGITS = 4
 MAX_COUNTER_VALUE = 9223372036854775807
 
 EXPECTED_APP_ORDER = ("frappe", "erpnext", "construction")
-SUPPORTED_APP_NAMES = frozenset(EXPECTED_APP_ORDER)
+
+# Explicit, reviewed deployment profiles. The base three-app stack plus the
+# additive Egypt compliance and ETA simulator apps in their known deployment
+# orders. The order is still pinned exactly: ``frappe`` first, ``erpnext``
+# second, ``construction`` present, and only these approved additive apps.
+SUPPORTED_APP_PROFILES = frozenset(
+    {
+        EXPECTED_APP_ORDER,
+        ("frappe", "erpnext", "erpnext_egypt_compliance", "construction"),
+        ("frappe", "erpnext", "construction", "erpnext_egypt_compliance"),
+        ("frappe", "erpnext", "erpnext_egypt_compliance", "eta_simulator", "construction"),
+        ("frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator"),
+        ("frappe", "erpnext", "construction", "erpnext_egypt_compliance", "eta_simulator"),
+    }
+)
+# Additive apps are approved by exact name, but their hook sources are not
+# part of the pinned Frappe/ERPNext/Construction vendor profiles.
+ADDITIVE_APP_NAMES = frozenset({"erpnext_egypt_compliance", "eta_simulator"})
+SUPPORTED_APP_NAMES = frozenset(app for profile in SUPPORTED_APP_PROFILES for app in profile)
 EXPECTED_WILDCARD_QUERY_HOOK = "construction.overrides.scope_query.add_scope_conditions"
 
 STOCK_SCHEMA_ERP_NEXT_16_50 = "erpnext-16.50.0"
@@ -1049,8 +1067,8 @@ def parse_scope_enabled(raw):
 def parse_installed_apps(payload):
     """Validate the raw ``installed_apps`` registry value.
 
-    The registry must be one JSON list containing exactly the supported app
-    order with no duplicates.
+    The registry must be one JSON list matching an explicitly supported
+    deployment profile with no duplicates.
     """
 
     value = payload
@@ -1066,7 +1084,7 @@ def parse_installed_apps(payload):
         raise RuleViolation("invalid_apps", "Installed-app registry has invalid entries.")
     if len(items) != len(set(items)):
         raise RuleViolation("invalid_apps", "Installed-app registry contains duplicates.")
-    if tuple(items) != EXPECTED_APP_ORDER:
+    if tuple(items) not in SUPPORTED_APP_PROFILES:
         raise RuleViolation("invalid_apps", "Installed-app order is outside the supported profile.")
     return tuple(items)
 
