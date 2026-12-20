@@ -1,0 +1,810 @@
+{
+  "bench": "/tmp/opencode/verify23-bench",
+  "boq_headers": {
+    "e2e_sa": {
+      "baseline_result": {
+        "created": 0,
+        "message": "Baseline already exists.",
+        "success": true
+      },
+      "contract_items": [
+        "BOQI-BOQ-E2E-SA-0002",
+        "BOQI-BOQ-E2E-SA-0005",
+        "BOQI-BOQ-E2E-SA-0006",
+        "BOQI-BOQ-E2E-SA-0009"
+      ],
+      "contract_ref": "CTR-E2E-IPC-001",
+      "header": "BOQ-E2E-SA",
+      "items": [
+        {
+          "contract_unit_price": 1000.0,
+          "has_stages": 1,
+          "name": "BOQI-BOQ-E2E-SA-0002",
+          "quantity": 140.0,
+          "stages": [
+            {
+              "name": "BOQ-STG-00003",
+              "planned_qty": 70.0,
+              "stage_code": "STG-1",
+              "stage_name": "Stage 1 - 70 m3"
+            },
+            {
+              "name": "BOQ-STG-00004",
+              "planned_qty": 70.0,
+              "stage_code": "STG-2",
+              "stage_name": "Stage 2 - 70 m3"
+            }
+          ],
+          "structure": "ljf6ke9d3h",
+          "title": "Item 1 - Staged Aggregate Concrete (140 m3 / 2 stages)",
+          "unit": "Cubic Meter"
+        },
+        {
+          "contract_unit_price": 500.0,
+          "has_stages": 0,
+          "name": "BOQI-BOQ-E2E-SA-0005",
+          "quantity": 100.0,
+          "stages": [],
+          "structure": "ljh81u69se",
+          "title": "Item 2 - Direct Aggregate Linear (100 m)",
+          "unit": "Meter"
+        },
+        {
+          "contract_unit_price": 1000.0,
+          "has_stages": 1,
+          "name": "BOQI-BOQ-E2E-SA-0006",
+          "quantity": 700.0,
+          "stages": [
+            {
+              "name": "BOQ-STG-00007",
+              "planned_qty": 350.0,
+              "stage_code": "STG-1",
+              "stage_name": "Villas Stage 1 - 350 m3"
+            },
+            {
+              "name": "BOQ-STG-00008",
+              "planned_qty": 350.0,
+              "stage_code": "STG-2",
+              "stage_name": "Villas Stage 2 - 350 m3"
+            }
+          ],
+          "structure": "ljhplndp27",
+          "title": "Item 3 - Staged FD-21 Villas (5 units x 140 m3)",
+          "unit": "Cubic Meter"
+        },
+        {
+          "contract_unit_price": 500.0,
+          "has_stages": 0,
+          "name": "BOQI-BOQ-E2E-SA-0009",
+          "quantity": 100.0,
+          "stages": [],
+          "structure": "ljhthetaid",
+          "title": "Item 4 - Direct FD-21 Villas (5 units x 20 m)",
+          "unit": "Meter"
+        }
+      ],
+      "orig_lock_items": [
+        "BOQI-BOQ-E2E-SA-0002",
+        "BOQI-BOQ-E2E-SA-0005",
+        "BOQI-BOQ-E2E-SA-0006",
+        "BOQI-BOQ-E2E-SA-0009"
+      ],
+      "original_lock_revisions": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0002",
+          "name": "ljihp2ioaq",
+          "revised_qty": 140.0,
+          "status": "Approved"
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0005",
+          "name": "ljilfp2448",
+          "revised_qty": 100.0,
+          "status": "Approved"
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "name": "ljjcm3idjf",
+          "revised_qty": 700.0,
+          "status": "Approved"
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0009",
+          "name": "ljjd897ahd",
+          "revised_qty": 100.0,
+          "status": "Approved"
+        }
+      ],
+      "project": "PROJ-0001",
+      "status": "Locked",
+      "total_contract_value": 940000.0
+    },
+    "e2e_ta": {
+      "baseline_result": {
+        "created": 0,
+        "message": "Baseline already exists.",
+        "success": true
+      },
+      "contract_items": [
+        "BOQI-BOQ-E2E-TA-0011"
+      ],
+      "contract_ref": "CTR-E2E-IPC-001",
+      "header": "BOQ-E2E-TA",
+      "items": [
+        {
+          "contract_unit_price": 1000.0,
+          "has_stages": 0,
+          "name": "BOQI-BOQ-E2E-TA-0011",
+          "quantity": 100.0,
+          "stages": [],
+          "structure": "ljonsi0qm3",
+          "title": "TA Item 1 - Additional Finishes (100 m2)",
+          "unit": "Square Meter"
+        }
+      ],
+      "orig_lock_items": [
+        "BOQI-BOQ-E2E-TA-0011"
+      ],
+      "original_lock_revisions": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-TA-0011",
+          "name": "ljqe1tqa3h",
+          "revised_qty": 100.0,
+          "status": "Approved"
+        }
+      ],
+      "project": "PROJ-0001",
+      "status": "Locked",
+      "total_contract_value": 100000.0
+    }
+  },
+  "companies": {
+    "e2e": {
+      "abbr": "ZFR",
+      "accounts": {
+        "Advance Recovery Asset": "Advance Recovery Asset - ZFR",
+        "Customer Advance Liability": "Customer Advance Liability - ZFR",
+        "Final Retention Asset": "Final Retention Asset - ZFR",
+        "Initial Retention Asset": "Initial Retention Asset - ZFR",
+        "Other Deductions Expense": "Other Deductions Expense - ZFR",
+        "Output VAT Payable": "Output VAT Payable - ZFR",
+        "Penalty / Liquidated Damages Expense": "Penalty / Liquidated Damages Expense - ZFR",
+        "Social Insurance Receivable": "Social Insurance Receivable - ZFR",
+        "VAT Direct Remittance Receivable": "VAT Direct Remittance Receivable - ZFR",
+        "WHT Receivable": "WHT Receivable - ZFR"
+      },
+      "cost_center": "Main - ZFR",
+      "country": "Egypt",
+      "default_currency": "EGP",
+      "name": "ZZ-FD11-REH Contracting (SYNTHETIC)"
+    },
+    "test_fixture": {
+      "abbr": "_TC",
+      "accounts": {
+        "Advance Recovery Asset": "Advance Recovery Asset - _TC",
+        "Customer Advance Liability": "Customer Advance Liability - _TC",
+        "Final Retention Asset": "Final Retention Asset - _TC",
+        "Initial Retention Asset": "Initial Retention Asset - _TC",
+        "Other Deductions Expense": "Other Deductions Expense - _TC",
+        "Output VAT Payable": "Output VAT Payable - _TC",
+        "Penalty / Liquidated Damages Expense": "Penalty / Liquidated Damages Expense - _TC",
+        "Social Insurance Receivable": "Social Insurance Receivable - _TC",
+        "VAT Direct Remittance Receivable": "VAT Direct Remittance Receivable - _TC",
+        "WHT Receivable": "WHT Receivable - _TC"
+      },
+      "cost_center": "Main - _TC",
+      "country": "India",
+      "default_currency": "INR",
+      "name": "_Test Company"
+    }
+  },
+  "customers": {
+    "e2e": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+    "held_fund": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+    "test_fixture": "Verify23 Stage2 Fixture Customer (SYNTHETIC)"
+  },
+  "flags": {
+    "after": {
+      "enable_ipc_certification": 1,
+      "enable_option_b_report_access_bypass": 0,
+      "enable_progress_measurement_ledger": 1,
+      "enable_project_locations": 1,
+      "enable_scope_company": 1,
+      "enable_scope_context": 1,
+      "enable_scope_cost_center": 1,
+      "enable_scope_project": 1,
+      "enable_stage_plan_revisions": 1
+    },
+    "before": {
+      "enable_ipc_certification": 0,
+      "enable_option_b_report_access_bypass": 0,
+      "enable_progress_measurement_ledger": 0,
+      "enable_project_locations": 0,
+      "enable_scope_company": 1,
+      "enable_scope_context": 0,
+      "enable_scope_cost_center": 1,
+      "enable_scope_project": 1,
+      "enable_stage_plan_revisions": 0
+    }
+  },
+  "generated_at_utc": "2026-12-20T12:22:54Z",
+  "held_fund_seed": {
+    "activation_result": {
+      "activated": true,
+      "checked": 2,
+      "cutover": "CDC-00026",
+      "cutover_status": "Applied",
+      "parity_hash": "20a15355ca716cbd0a39631c97e2e9f4559c01f259ffe430eb80bc35c7e3d332",
+      "parity_status": "Passed",
+      "profile": "CCP-BOQ-HF-CUTOVER"
+    },
+    "boq": {
+      "baseline_result": {
+        "created": 0,
+        "message": "Baseline already exists.",
+        "success": true
+      },
+      "contract_items": [
+        "BOQI-BOQ-HF-CUTOVER-0021"
+      ],
+      "contract_ref": "CTR-HF-CUTOVER-001",
+      "header": "BOQ-HF-CUTOVER",
+      "items": [
+        {
+          "contract_unit_price": 1000.0,
+          "has_stages": 0,
+          "name": "BOQI-BOQ-HF-CUTOVER-0021",
+          "quantity": 1000.0,
+          "stages": [],
+          "structure": "lk355do5si",
+          "title": "HF-1 Cutover Fixture Works (1000 m3)",
+          "unit": "Cubic Meter"
+        }
+      ],
+      "orig_lock_items": [
+        "BOQI-BOQ-HF-CUTOVER-0021"
+      ],
+      "original_lock_revisions": [
+        {
+          "boq_item": "BOQI-BOQ-HF-CUTOVER-0021",
+          "name": "lk4ark5ghv",
+          "revised_qty": 1000.0,
+          "status": "Approved"
+        }
+      ],
+      "project": "PROJ-0001",
+      "status": "Locked",
+      "total_contract_value": 1000000.0
+    },
+    "boq_header": "BOQ-HF-CUTOVER",
+    "cutover": "CDC-00026",
+    "cutover_date": "2026-11-01",
+    "cutover_status": "Applied",
+    "deduction_activation_cutover": "CDC-00026",
+    "deduction_calculation_mode": "Policy Assisted",
+    "openings": [
+      {
+        "deduction_type": "INIT-RET",
+        "note": "Zero opening for synthetic fresh-site cutover fixture.",
+        "opening_cum_amount": "0",
+        "rule_code": "40",
+        "source": "Manual",
+        "summary_bucket": "Initial Retention"
+      }
+    ],
+    "parity_detail": "Checked 2 certificate(s) at 0.00 difference on every row.",
+    "parity_status": "Passed",
+    "profile": "CCP-BOQ-HF-CUTOVER",
+    "project": "PROJ-0001",
+    "reference_shadow_hash": "afd07b199f2aceb3cd8bb51156c60576ebd2835550843c18b477ceb7352606bc",
+    "rule_codes": [
+      "40"
+    ],
+    "sod_self_activation_refusal": {
+      "actor_role": "profile drafter",
+      "attempted_by": "cm_prep_e2e@example.com",
+      "exception_type": "PermissionError",
+      "message": "Segregation of Duties violation: profile drafter cannot activate the profile.",
+      "refused": true
+    }
+  },
+  "installed_apps": [
+    "frappe",
+    "erpnext",
+    "construction"
+  ],
+  "ipc_financial_account_profiles": {
+    "e2e": {
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "company_currency": "EGP",
+      "mapped_components": [
+        "Advance Recovery",
+        "Commercial Adjustment",
+        "Final Retention",
+        "Initial Retention",
+        "Insurance / Social Insurance",
+        "Other Deductions / Additions",
+        "Penalty / Liquidated Damages",
+        "Tax Withholding",
+        "VAT Added",
+        "VAT Withheld"
+      ],
+      "name": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "status": "Approved"
+    },
+    "test_fixture": {
+      "company": "_Test Company",
+      "company_currency": "INR",
+      "mapped_components": [
+        "Initial Retention"
+      ],
+      "name": "_Test Company",
+      "status": "Approved"
+    }
+  },
+  "negative_flag_check": {
+    "attempts": {
+      "activate_commercial_profile": {
+        "exception_type": "ValidationError",
+        "message": "Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile.",
+        "refused": true
+      },
+      "attempt_assisted_deduction_activation": {
+        "exception_type": "ValidationError",
+        "message": "Enable IPC Certification in Construction Settings before activating an assisted deduction schedule.",
+        "refused": true
+      },
+      "prepare_ipc_calculation": {
+        "exception_type": "ValidationError",
+        "message": "Enable IPC Certification in Construction Settings before preparing IPCs.",
+        "refused": true
+      },
+      "record_deduction_cutover": {
+        "exception_type": "ValidationError",
+        "message": "Enable IPC Certification in Construction Settings before recording a deduction cutover.",
+        "refused": true
+      },
+      "verify_deduction_cutover": {
+        "exception_type": "ValidationError",
+        "message": "Enable IPC Certification in Construction Settings before verifying a deduction cutover.",
+        "refused": true
+      }
+    },
+    "counts_after": {
+      "Contract Commercial Profile": 0,
+      "IPC Adjustment": 0,
+      "IPC Calculation": 0,
+      "IPC Contract Certificate": 0,
+      "Progress Measurement": 0
+    },
+    "counts_before": {
+      "Contract Commercial Profile": 0,
+      "IPC Adjustment": 0,
+      "IPC Calculation": 0,
+      "IPC Contract Certificate": 0,
+      "Progress Measurement": 0
+    },
+    "created_nothing": true,
+    "flags": {
+      "enable_ipc_certification": 0,
+      "enable_option_b_report_access_bypass": 0,
+      "enable_progress_measurement_ledger": 0,
+      "enable_project_locations": 0,
+      "enable_scope_company": 1,
+      "enable_scope_context": 0,
+      "enable_scope_cost_center": 1,
+      "enable_scope_project": 1,
+      "enable_stage_plan_revisions": 0
+    }
+  },
+  "password_source": "OWNER_IPC_SEED_PASSWORD env var (value never logged or stored here)",
+  "passwords_logged": false,
+  "pilot_role_read_permission_probe": {
+    "commercial_approver": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    },
+    "commercial_preparer": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    },
+    "finance": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    },
+    "qs": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    },
+    "site_a": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    },
+    "site_b": {
+      "BOQ-E2E-SA": true,
+      "BOQ-E2E-TA": true
+    }
+  },
+  "post_seed_counts": {
+    "Contract Commercial Profile": 4,
+    "IPC Adjustment": 0,
+    "IPC Calculation": 0,
+    "IPC Contract Certificate": 0,
+    "Progress Measurement": 0
+  },
+  "profiles": {
+    "e2e_sa": {
+      "activated_by": "cm_approve_e2e@example.com",
+      "activated_on": "2026-12-20 17:53:02.146940",
+      "activator": "cm_approve_e2e@example.com",
+      "approval_state": "Active",
+      "boq_header": "BOQ-E2E-SA",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "contract_reference": "CTR-E2E-IPC-001",
+      "deduction_calculation_mode": "Manual Verified Summary",
+      "deduction_mode": "none",
+      "drafter": "cm_prep_e2e@example.com",
+      "negative_ipc_invoicing_enabled": 0,
+      "policies": {
+        "advance_recovery": "ARP-00015",
+        "final_retention": "RETP-00014",
+        "initial_retention": "RETP-00013",
+        "tolerance": "CQTP-00012"
+      },
+      "profile": "CCP-BOQ-E2E-SA",
+      "project": "PROJ-0001",
+      "self_activation_refusal": {
+        "actor_role": "profile drafter",
+        "attempted_by": "cm_prep_e2e@example.com",
+        "exception_type": "PermissionError",
+        "message": "Segregation of Duties violation: profile drafter cannot activate the profile.",
+        "refused": true
+      }
+    },
+    "e2e_ta": {
+      "activated_by": "cm_approve_e2e@example.com",
+      "activated_on": "2026-12-20 17:53:02.183912",
+      "activator": "cm_approve_e2e@example.com",
+      "approval_state": "Active",
+      "boq_header": "BOQ-E2E-TA",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "contract_reference": "CTR-E2E-IPC-001",
+      "deduction_calculation_mode": "Manual Verified Summary",
+      "deduction_mode": "none",
+      "drafter": "cm_prep_e2e@example.com",
+      "negative_ipc_invoicing_enabled": 0,
+      "policies": {
+        "advance_recovery": "ARP-00019",
+        "final_retention": "RETP-00018",
+        "initial_retention": "RETP-00017",
+        "tolerance": "CQTP-00016"
+      },
+      "profile": "CCP-BOQ-E2E-TA",
+      "project": "PROJ-0001"
+    }
+  },
+  "project_locations": {
+    "boq_header": "BOQ-E2E-SA",
+    "created": {
+      "already_applied": false,
+      "created": 5,
+      "headers": [
+        "BOQ-E2E-SA"
+      ],
+      "ids": [
+        "PLOC-00001",
+        "PLOC-00002",
+        "PLOC-00003",
+        "PLOC-00004",
+        "PLOC-00005"
+      ],
+      "preview_token": "8a67bb0a9ae727fe110600a052c2183f5533b0fe2719e42eca52a6b5df5602b1",
+      "roster_fingerprint": "eed06f00d2e2dede5ea35cc240afb046c77e3072abad1524c1024060fdd21880"
+    },
+    "project": "PROJ-0001",
+    "rows": [
+      {
+        "location_code": "SA-001",
+        "name": "PLOC-00001",
+        "status": "Active",
+        "title_ar": "SA-001",
+        "title_en": "SA-001"
+      },
+      {
+        "location_code": "SA-002",
+        "name": "PLOC-00002",
+        "status": "Active",
+        "title_ar": "SA-002",
+        "title_en": "SA-002"
+      },
+      {
+        "location_code": "SA-003",
+        "name": "PLOC-00003",
+        "status": "Active",
+        "title_ar": "SA-003",
+        "title_en": "SA-003"
+      },
+      {
+        "location_code": "SA-004",
+        "name": "PLOC-00004",
+        "status": "Active",
+        "title_ar": "SA-004",
+        "title_en": "SA-004"
+      },
+      {
+        "location_code": "SA-005",
+        "name": "PLOC-00005",
+        "status": "Active",
+        "title_ar": "SA-005",
+        "title_en": "SA-005"
+      }
+    ]
+  },
+  "projects": {
+    "e2e": {
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+      "name": "PROJ-0001",
+      "percent_complete_method": "Manual"
+    },
+    "held_fund": {
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+      "name": "PROJ-0001",
+      "percent_complete_method": "Manual"
+    },
+    "test_fixture": {
+      "company": "_Test Company",
+      "customer": null,
+      "name": "PROJ-0002",
+      "percent_complete_method": "Manual",
+      "profile_customer": "Verify23 Stage2 Fixture Customer (SYNTHETIC)"
+    }
+  },
+  "seed_script": "scripts/seed_owner_ipc_verification.py",
+  "site": "verify3app.localhost",
+  "site_config_public": {
+    "allow_tests": true,
+    "developer_mode": true,
+    "installed_apps": [
+      "frappe",
+      "erpnext",
+      "construction"
+    ]
+  },
+  "sod_proofs": {
+    "same_user_profile_activation": {
+      "actor_role": "profile drafter",
+      "attempted_by": "cm_prep_e2e@example.com",
+      "exception_type": "PermissionError",
+      "message": "Segregation of Duties violation: profile drafter cannot activate the profile.",
+      "refused": true
+    },
+    "self_accept": {
+      "action": "accept own submitted Progress Measurement",
+      "attempted": true,
+      "attempted_by": "qs_e2e@example.com",
+      "exception_type": "PermissionError",
+      "message": "Segregation of Duties: the submitter (qs_e2e@example.com) cannot accept their own Progress Measurement.",
+      "refused": true,
+      "submitted_document": "PM-BOQ-E2E-SA-00033"
+    }
+  },
+  "summary_billing_item": "IPC-CONTRACT-WORKS",
+  "test_fixture_boq_and_profile": {
+    "boq": {
+      "baseline_result": {
+        "created": 0,
+        "message": "Baseline already exists.",
+        "success": true
+      },
+      "contract_items": [
+        "BOQI-BOQ-VERIFY23-STAGE2-0028"
+      ],
+      "contract_ref": "CTR-VERIFY23-STAGE2",
+      "header": "BOQ-VERIFY23-STAGE2",
+      "items": [
+        {
+          "contract_unit_price": 100.0,
+          "has_stages": 0,
+          "name": "BOQI-BOQ-VERIFY23-STAGE2-0028",
+          "quantity": 100.0,
+          "stages": [],
+          "structure": "lkbnb016u5",
+          "title": "Stage2 Fixture Works (100 Nos)",
+          "unit": "Nos"
+        }
+      ],
+      "orig_lock_items": [
+        "BOQI-BOQ-VERIFY23-STAGE2-0028"
+      ],
+      "original_lock_revisions": [
+        {
+          "boq_item": "BOQI-BOQ-VERIFY23-STAGE2-0028",
+          "name": "lkcvmqqqc5",
+          "revised_qty": 100.0,
+          "status": "Approved"
+        }
+      ],
+      "project": "PROJ-0002",
+      "status": "Locked",
+      "total_contract_value": 10000.0
+    },
+    "profile": {
+      "activated_by": "verify23.fixture.approve@example.test",
+      "activated_on": "2026-12-20 17:53:03.834074",
+      "activator": "verify23.fixture.approve@example.test",
+      "approval_state": "Active",
+      "boq_header": "BOQ-VERIFY23-STAGE2",
+      "company": "_Test Company",
+      "contract_reference": "CTR-VERIFY23-STAGE2",
+      "deduction_calculation_mode": "Manual Verified Summary",
+      "deduction_mode": "none",
+      "drafter": "verify23.fixture.prep@example.test",
+      "negative_ipc_invoicing_enabled": 0,
+      "policies": {
+        "advance_recovery": "ARP-00032",
+        "final_retention": "RETP-00031",
+        "initial_retention": "RETP-00030",
+        "tolerance": "CQTP-00029"
+      },
+      "profile": "CCP-BOQ-VERIFY23-STAGE2",
+      "project": "PROJ-0002"
+    }
+  },
+  "users": {
+    "commercial_approver": {
+      "enabled": 1,
+      "roles": [
+        "Construction Owner",
+        "Contracts Manager",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "cm_approve_e2e@example.com"
+    },
+    "commercial_preparer": {
+      "enabled": 1,
+      "roles": [
+        "Contracts Manager",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "cm_prep_e2e@example.com"
+    },
+    "finance": {
+      "enabled": 1,
+      "roles": [
+        "Accountant",
+        "Accounts Manager",
+        "Accounts User",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "fin_e2e@example.com"
+    },
+    "fixture_approver": {
+      "enabled": 1,
+      "roles": [
+        "Construction Owner",
+        "Contracts Manager",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "_Test Company",
+        "kind": "test_project",
+        "project": "PROJ-0002"
+      },
+      "username": "verify23.fixture.approve@example.test"
+    },
+    "fixture_finance": {
+      "enabled": 1,
+      "roles": [
+        "Accountant",
+        "Accounts Manager",
+        "Accounts User",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "_Test Company",
+        "kind": "test_project",
+        "project": "PROJ-0002"
+      },
+      "username": "verify23.fixture.finance@example.test"
+    },
+    "fixture_preparer": {
+      "enabled": 1,
+      "roles": [
+        "Contracts Manager",
+        "Projects User"
+      ],
+      "scope": {
+        "company": "_Test Company",
+        "kind": "test_project",
+        "project": "PROJ-0002"
+      },
+      "username": "verify23.fixture.prep@example.test"
+    },
+    "qs": {
+      "enabled": 1,
+      "roles": [
+        "Projects User",
+        "QS Engineer"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "qs_e2e@example.com"
+    },
+    "site_a": {
+      "enabled": 1,
+      "project_location_permissions": [
+        {
+          "for_value": "PLOC-00001",
+          "location_code": "SA-001"
+        },
+        {
+          "for_value": "PLOC-00002",
+          "location_code": "SA-002"
+        }
+      ],
+      "roles": [
+        "Projects User",
+        "Site Engineer"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "site_a_e2e@example.com"
+    },
+    "site_b": {
+      "enabled": 1,
+      "roles": [
+        "Project Manager",
+        "Projects User",
+        "Site Engineer"
+      ],
+      "scope": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "kind": "e2e_project",
+        "project": "PROJ-0001"
+      },
+      "username": "site_b_e2e@example.com"
+    }
+  },
+  "vat_templates": [
+    {
+      "disabled": 0,
+      "name": "VAT 14% - Regime C",
+      "rate": 14.0,
+      "title": "VAT 14% - Regime C"
+    },
+    {
+      "disabled": 0,
+      "name": "VAT 5.04% (36% x 14%) - Regime B",
+      "rate": 5.04,
+      "title": "VAT 5.04% (36% x 14%) - Regime B"
+    },
+    {
+      "disabled_placeholders": [
+        "Egypt Tax - ZFR"
+      ]
+    }
+  ]
+}

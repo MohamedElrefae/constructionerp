@@ -1,0 +1,92 @@
+{
+  "row": "UI-12",
+  "acting_users": [
+    "site_b_e2e@example.com (Site Engineer/PM)",
+    "qs_e2e@example.com (QS Engineer)"
+  ],
+  "expected": {
+    "self_accept_refused_server": true,
+    "self_accept_refused_ui": true,
+    "mismatched_location_refused": true,
+    "excess_negative_refused": true,
+    "dated_reversal_accepted": true,
+    "reversal_minus10_delta_and_cum_30": true,
+    "stage1_now_103": true
+  },
+  "reference_line": {
+    "name": "ch2kk5s9aj",
+    "boq_item": "BOQI-BOQ-E2E-SA-0006",
+    "boq_item_stage": "BOQ-STG-00007",
+    "project_location": "PLOC-00001",
+    "entry_mode": "Cumulative",
+    "period_qty_delta": 40.0,
+    "resulting_cumulative_qty": 40.0
+  },
+  "self_accept": {
+    "pm": "PM-BOQ-E2E-SA-00138",
+    "submit_ok": true,
+    "submit_error": "",
+    "server_refused": true,
+    "server_error": "Segregation of Duties: the submitter (qs_e2e@example.com) cannot accept their own Progress Measurement. | frappe.exceptions.PermissionError: Segregation of Duties: the submitter (qs_e2e@example.com) cannot accept their own Progress Measurement.",
+    "ui_error": "Message\nSegregation of Duties: the submitter (qs_e2e@example.com) cannot accept their own Progress Measurement."
+  },
+  "mismatched_location": {
+    "refused": true,
+    "error": "Row 1: Project Location does not match the referenced Accepted line. | frappe.exceptions.ValidationError: Row 1: Project Location does not match the referenced Accepted line."
+  },
+  "excess_negative": {
+    "refused": true,
+    "error": "Row 1: Resulting cumulative quantity (-5.00) cannot be negative. | frappe.exceptions.ValidationError: Row 1: Resulting cumulative quantity (-5.00) cannot be negative.",
+    "note": "-45.00 against referenced 40.00 line was refused (resulting cumulative -5.00 negative gate before reversal cap)."
+  },
+  "dated_reversal": {
+    "name": "PM-BOQ-E2E-SA-00139",
+    "status": "Accepted",
+    "measurement_type": "Dated Adjustment / Correction",
+    "qs_accepted_by": "qs_e2e@example.com",
+    "lines": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "boq_item_stage": "BOQ-STG-00007",
+        "project_location": "PLOC-00001",
+        "entry_mode": "Incremental",
+        "entered_value_raw": "-10.00",
+        "previous_accepted_qty": 40.0,
+        "period_qty_delta": -10.0,
+        "resulting_cumulative_qty": 30.0,
+        "reference_measurement": "PM-BOQ-E2E-SA-00135",
+        "reference_measurement_line": "ch2kk5s9aj",
+        "adjustment_reason": "UI-12 dated reversal -10.00 SA-001",
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1
+      }
+    ],
+    "stage1_measured_after": 103.0,
+    "item3_quantity_executed_after": 110.0
+  },
+  "console": {
+    "raw_error_count": 78,
+    "app_error_count": 3,
+    "environmental_count": 75,
+    "app_errors": [
+      {
+        "context": "qs",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 403 (FORBIDDEN)",
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.progress_measurement_api.accept_progress_measurement"
+      },
+      {
+        "context": "qs",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "qs",
+        "type": "http",
+        "status": 403,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.progress_measurement_api.accept_progress_measurement"
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "row": "UI-04",
+  "acting_user": "site_b_e2e@example.com (Project Manager)",
+  "idempotent_roster": {
+    "ui_preview_message": "Roster Preview\n\nTo create: 0   Unchanged: 5   Conflicts: 0\n\nNo additions to create.",
+    "api_preview_ok": true,
+    "counts": {
+      "requested": 5,
+      "to_create": 0,
+      "unchanged": 5,
+      "conflicts": 0
+    },
+    "conflicts": [],
+    "api_commit_ok": true,
+    "api_commit_result": {
+      "created": 0,
+      "already_applied": false,
+      "preview_token": "899baeaa34f616f258860dce5ea805ef32f9e7d277370763e3cfac557d996769",
+      "roster_fingerprint": "e80fa1ba1a3227e5dfc70bbe3d98bc5e47056468794d7aa08a6216f553c32d15",
+      "ids": [],
+      "headers": [
+        "BOQ-E2E-SA"
+      ]
+    }
+  },
+  "label_rename": {
+    "name": "PLOC-00003",
+    "location_code": "SA-003",
+    "normalized_location_code": "sa-003",
+    "title_en": "Villa SA-003 — Owner Model",
+    "title_ar": "فيلا SA-003 — نموذج المالك",
+    "actual_villa_no": "V-003",
+    "identity_version": 1,
+    "audit_actions": [
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Label Updated",
+      "Created"
+    ]
+  },
+  "duplicate_code": {
+    "ui_message": "Roster Preview\n\nTo create: 0   Unchanged: 1   Conflicts: 1\n\nROW\tLOCATION CODE\tREASON\n2\tsa-001\tduplicate_input\n\nConflicts must be resolved before confirming.",
+    "api_counts": {
+      "requested": 2,
+      "to_create": 0,
+      "unchanged": 1,
+      "conflicts": 1
+    },
+    "api_conflicts": [
+      {
+        "row": 2,
+        "location_code": "sa-001",
+        "reason": "duplicate_input"
+      }
+    ],
+    "api_commit_refused": true,
+    "api_commit_error": "The roster changed after this preview. Take a fresh preview before confirming. | frappe.exceptions.ValidationError: The roster changed after this preview. Take a fresh preview before confirming.",
+    "project_location_total_after": 5
+  },
+  "initial_list_row_count": 5,
+  "label_rename_expected": {
+    "id_preserved": true,
+    "normalized_code_preserved": true,
+    "title_en": "Villa SA-003 — Owner Model",
+    "title_ar": "فيلا SA-003 — نموذج المالك"
+  },
+  "console": {
+    "raw_error_count": 54,
+    "app_error_count": 0,
+    "environmental_count": 54,
+    "app_errors": []
+  },
+  "expected_vs_observed": {
+    "idempotent_preview_0_create_5_unchanged": true,
+    "label_renamed_id_preserved": true,
+    "duplicate_code_refused_no_new_units": true,
+    "total_project_locations": 5
+  }
+}

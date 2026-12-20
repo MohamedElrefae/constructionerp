@@ -1,0 +1,30 @@
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo0pc1r3"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo1rouwi"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo3ahar3"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo4qhv8f"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo5gkesg"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo6umu93"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo9k487q"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xod4di1k"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xoedecgg"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "console", "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)", "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xofmshf9"}
+{"context": "cm_approve", "type": "console", "text": "Error connecting to socket.io: xhr poll error", "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo0pc1r3"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo1rouwi"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo3ahar3"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo4qhv8f"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo5gkesg"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo6umu93"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xo9k487q"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xod4di1k"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xoedecgg"}
+{"context": "cm_approve", "type": "http", "status": 404, "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=xofmshf9"}

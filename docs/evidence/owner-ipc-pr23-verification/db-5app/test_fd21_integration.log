@@ -1,0 +1,103 @@
+site: verify5app.localhost
+module: construction.tests.test_fd21_integration
+started_at_utc: 2026-12-20T12:39:10Z
+command_env: FD21_RUN_INTEGRATION=1
+--- raw output ---
+Starting test run with parameters: site=verify5app.localhost, module=construction.tests.test_fd21_integration, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 51 integration tests for construction
+
+construction.tests.test_fd21_integration.TestFD21LocationMeasurements
+   [32m ✔ [0m test_acceptance_post_rollup_failure_is_atomic_and_retry_is_idempotent
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_f3_matrix_api_scoped_bilingual_visible_subtotal_and_uom_guard
+   [32m ✔ [0m test_f4_governed_ipc_villa_scope_surfaces_gated [31m (2.2s)[0m
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:163: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'limit_page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/db_query.py:77: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   frappe.model.db_query.DatabaseQuery is deprecated. Use frappe.get_list / frappe.get_all, or frappe.model.qb_query.DatabaseQuery.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_f4_override_cannot_bypass_measurement_mismatch_rollback_safe
+   [32m ✔ [0m test_f4_t12_prepare_submit_mismatch_omission_gates_gated [31m (2.21s)[0m
+   [32m ✔ [0m test_f4_t12_t14_t16_t19_ipc_cutoff_reconcile_hash_and_immutability [31m (2.29s)[0m
+   [32m ✔ [0m test_f4_t14_e05_three_branches_live_gated [31m (6.93s)[0m
+   [32m ✔ [0m test_f4_t15_e06_weighted_qs_deduction_live_gated [31m (2.46s)[0m
+   [32m ✔ [0m test_f4_t17_combined_certificate_single_invoice_and_trace_gated [31m (5.11s)[0m
+   [32m ✔ [0m test_f4_t18_e07_settlement_and_denials_gated [31m (3.41s)[0m
+   [32m ✔ [0m test_f5_t20_report_export_audit_cutover_dry_run_gated
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_stale_aggregate_stage_percent_basis_after_governed_f2_scope_change
+   [32m ✔ [0m test_stale_unit_stage_percent_basis_after_governed_f2_redistribution
+   [32m ✔ [0m test_t08_aggregate_policy_without_units_and_staged_direct_rejection
+   [32m ✔ [0m test_t09_evidence_only_zero_blank_duplicate_unit_and_six_modes
+   [32m ✔ [0m test_t10_e04_unit_openings_deltas_113_and_replay
+   [32m ✔ [0m test_t11_precision_negative_reversal_self_review_suspension_and_visibility
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:163: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'limit_page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_t13_integration_late_acceptance_preserves_cutoff_snapshot
+
+construction.tests.test_fd21_integration.TestFD21LocationPlans
+   [32m ✔ [0m test_f2_changed_payload_exact_retry_and_forced_native_rollback
+   [32m ✔ [0m test_f2_history_as_of_superseded_and_frozen_roster
+   [32m ✔ [0m test_f2_plan_and_exception_documents_require_full_header_scope
+   [32m ✔ [0m test_f2_pm_and_owner_direct_item_native_revision_authority
+   [32m ✔ [0m test_f2_roles_scope_and_native_authority_boundaries
+   [32m ✔ [0m test_f2_scoped_owner_staged_scope_change_succeeds_native_links_and_retry [31m (2.27s)[0m
+   [32m ✔ [0m test_f2_scoped_pm_staged_scope_change_succeeds_native_links_retry_and_denial [31m (2.94s)[0m
+   [32m ✔ [0m test_f2_suspension_blocks_writes_and_keeps_reads
+   [32m ✔ [0m test_t04_e01_five_stages_360_cells_and_10080 [31m (2.35s)[0m
+   [32m ✔ [0m test_t05_e02_signed_exception_updates_aggregate_atomically
+   [32m ✔ [0m test_t06_zero_net_idempotent_retry_and_below_floor_stop
+
+construction.tests.test_fd21_integration.TestFD21ProjectLocations
+   [32m ✔ [0m test_direct_insert_cannot_bypass_preview
+   [32m ✔ [0m test_direct_status_and_identity_changes_require_governance
+   [32m ✔ [0m test_expected_count_change_after_preview_refuses_confirmation
+   [32m ✔ [0m test_governed_identity_and_deactivation_require_reason
+   [32m ✔ [0m test_t01_a_b_generate_91_and_retry_adds_zero
+   [32m ✔ [0m test_t01_c_synchronized_two_sessions_only_one_batch [31m (3.7s)[0m
+   [32m ✔ [0m test_t01_d_mid_batch_failure_rolls_back_whole_batch
+   [32m ✔ [0m test_t01_e_stale_preview_is_refused
+   [32m ✔ [0m test_t02_a_cross_project_unit_is_rejected
+   [32m ✔ [0m test_t02_a_duplicate_normalized_codes_are_rejected
+   [32m ✔ [0m test_t02_b_labels_keep_name_and_write_history
+   [32m ✔ [0m test_t02_c_cross_project_and_referenced_moves_are_rejected
+   [32m ✔ [0m test_t02_d_physical_count_is_independent_of_commercial_multiplier
+   [32m ✔ [0m test_t03_a_sa_only_qs_unfiltered_boundary_and_denials
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/db_query.py:77: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   frappe.model.db_query.DatabaseQuery is deprecated. Use frappe.get_list / frappe.get_all, or frappe.model.qb_query.DatabaseQuery.
+       ▸
+       ▸    deprecation_warning(
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:177: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_t03_a_scoped_visibility_counts_search_and_native_permissions
+   [32m ✔ [0m test_t03_b_hidden_unit_direct_api_is_denied_without_leak
+   [32m ✔ [0m test_t03_c_deactivate_referenced_unit_preserves_history
+   [32m ✔ [0m test_t03_d_wrong_model_selection_is_rejected
+   [32m ✔ [0m test_t03_e_disable_flag_on_legacy_header_keeps_aggregate_behavior
+   [32m ✔ [0m test_t03_f_restricted_villa_never_appears_in_counts_or_errors
+   [32m ✔ [0m test_t03_f_suspend_after_use_blocks_writes_but_not_reads
+   [32m ✔ [0m test_t20_f5_native_reportview_scope_91_20_52_and_revocation_gated
+
+
+----------------------------------------------------------------------
+Ran 51 tests in 72.631s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:40:24Z
+exit_code: 0

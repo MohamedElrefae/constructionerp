@@ -1,0 +1,71 @@
+COMMAND: NODE_PATH=/home/mohamed/frappe-bench/apps/construction/construction/tests/node_modules node --test test_print_settings_properties.js
+CWD: /tmp/opencode/verify23-gates/apps/construction/construction/tests
+NODE: v24.15.0
+NODE_PATH: /home/mohamed/frappe-bench/apps/construction/construction/tests/node_modules
+FAST_CHECK_VERSION:   "version": "3.23.2",
+START_UTC: 2026-12-20T11:40:28Z
+--- RAW OUTPUT ---
+▶ Property 1: Default Initialization Preserves Descriptors
+  ✔ config length equals descriptors length and defaults are preserved (28.467019ms)
+  ✔ config field_keys are exactly the descriptor field_keys (no extras, no missing) (18.124722ms)
+  ✔ config is sorted by sort_order ascending (10.731146ms)
+✔ Property 1: Default Initialization Preserves Descriptors (58.575854ms)
+▶ Property 2: Saved Settings Override Defaults
+  ✔ matching saved settings override descriptor defaults (20.636499ms)
+  ✔ extra keys in saved settings are ignored — config contains only descriptor field_keys (54.983368ms)
+  ✔ descriptors without matching saved settings fall back to defaults (9.099847ms)
+✔ Property 2: Saved Settings Override Defaults (85.073571ms)
+▶ Property 3: Visibility Toggle Correctness
+  ✔ toggling visibility changes only the targeted column (7.983235ms)
+  ✔ setting visibility to false makes the column hidden (11.450803ms)
+  ✔ setting visibility to true makes the column visible (9.544714ms)
+✔ Property 3: Visibility Toggle Correctness (29.781733ms)
+▶ Property 4: Width Validation
+  ✔ set_width with value in [1, 100] updates the width and returns true (6.968295ms)
+  ✔ set_width with value outside [1, 100] is rejected and width unchanged (9.417287ms)
+  ✔ set_width with non-number types is rejected and width unchanged (11.812185ms)
+  ✔ set_width with valid value does not affect other columns (9.85879ms)
+✔ Property 4: Width Validation (38.334579ms)
+▶ Property 5: Width Total Invariant
+  ✔ get_width_total() equals sum of visible column widths after random mutations (8.939199ms)
+  ✔ get_width_total() equals 0 when all columns are hidden (6.150554ms)
+  ✔ get_width_total() matches fresh initialization without mutations (5.451263ms)
+✔ Property 5: Width Total Invariant (20.73721ms)
+▶ Property 6: Reorder Preserves Columns
+  ✔ reorder preserves same set of field_keys with consecutive sort_order (8.031005ms)
+  ✔ reorder to same position is a no-op (8.56416ms)
+  ✔ reorder preserves column count and all non-order properties (9.434135ms)
+✔ Property 6: Reorder Preserves Columns (26.257655ms)
+▶ Property 7: Reset Restores Defaults
+  ✔ reset(descriptors) after arbitrary modifications produces config identical to fresh init (11.718722ms)
+  ✔ reset(descriptors) restores get_width_total() to fresh initialization value (10.721871ms)
+  ✔ reset(descriptors) restores to_json() to fresh initialization value (9.908157ms)
+✔ Property 7: Reset Restores Defaults (32.608115ms)
+▶ Property 9: Serialization Round-Trip
+  ✔ to_json() then JSON.parse produces config equivalent to get_config() (11.622332ms)
+  ✔ to_json() output is valid JSON (12.172114ms)
+  ✔ parsed JSON can be used as saved_settings to reconstruct equivalent config (13.707069ms)
+✔ Property 9: Serialization Round-Trip (37.692485ms)
+▶ PreviewPanel Rendering
+  ✔ renders correct number of <th> elements matching visible columns (0.357352ms)
+  ✔ renders correct number of <th> for a single visible column (0.08761ms)
+  ✔ renders no <th> elements when visible_columns is empty (0.116885ms)
+  ✔ renders column widths in <th> style attributes (0.116115ms)
+  ✔ renders at most 5 <tr> in tbody when more than 5 sample rows provided (0.220232ms)
+  ✔ renders exactly 3 <tr> in tbody when 3 sample rows provided (0.12995ms)
+  ✔ renders placeholder row with column labels when no sample data provided (0.10934ms)
+  ✔ renders placeholder row when sample_data is undefined (0.090957ms)
+  ✔ renders empty <td> for columns whose field_key is not in sample data rows (0.138658ms)
+  ✔ renders all empty <td> when sample data row has no matching field_keys (0.110046ms)
+✔ PreviewPanel Rendering (1.71612ms)
+ℹ tests 35
+ℹ suites 9
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 535.187074
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+END_UTC: 2026-12-20T11:40:29Z

@@ -2,6 +2,7 @@
 # المرجع الفني لمستخلصات المالك — المصدر الموحد
 
 **Version:** 1.0 · **Date:** 2026-12-20 · **Baseline:** `develop` `217f078c6e49e211ba874bf821587d5811a6e1fd` (PRs `#16`–`#22`)
+**Independent verification note:** The original documentation baseline `217f078c` predates PR #23's own merge (`9cb721acf1385030eb003f195c2eced1b07ca183`); this independent verification pass ran against `9cb721ac` (plus PR #24 `d1a5087076fcf6d5f5e7e341cfe387c756baaee8` for `UI-19`/`UI-23`/`UI-25`).
 **Status:** **Single Source of Truth (SSOT)** for Owner IPC technical architecture, governance, schema, security, multi-app deployment, CI/testing, and next-feature development.
 **Cross-reference:** End-user workflow, UAT/UI testing, and FD-11 pilot acceptance live in [OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md](OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md).
 **Confidentiality:** Follow [OWNER_CONFIDENTIALITY_POLICY.md](ai/OWNER_CONFIDENTIALITY_POLICY.md) — never commit credentials, session data, private customer records, or raw signed customer evidence.
@@ -226,7 +227,7 @@ Loaded from `hooks.py` (`/assets/construction/js/ipc_workbench.js?v=5`) on saved
 
 ### 7.3 Arabic localization & Stage-2 contract pins
 
-- **Catalog:** `construction/locale/ar.po` contains **3,728** translation entries (excluding header); UI strings for the Workbench, forms, statuses, and dialogs are wrapped with `__()` and translated (including the PR #21 additions `تعديل تجاوزات الملخص المالي`, `المستند الداعم`, positive/negative/zero Commercial Adjustment callout titles).
+- **Catalog:** `construction/locale/ar.po` contains **3,728** translation entries (excluding header); UI strings for the Workbench, forms, statuses, and dialogs are wrapped with `__()` and translated (including the PR #21 additions `تعديل تجاوزات الملخص المالي`, `المستند الداعم`, positive/negative/zero Commercial Adjustment callout titles). **Footnote:** `3,728` is `parse_po_file()`'s catalog counter; raw `^msgid ` lines in `ar.po` = **3,729** because `parse_po_file()` filters out the empty PO header `msgid ""` at line 6 (see [gates/ar-po-msgid-count.log](evidence/owner-ipc-pr23-verification/gates/ar-po-msgid-count.log) and [gates/SUMMARY.md](evidence/owner-ipc-pr23-verification/gates/SUMMARY.md)).
 - **Gate script:** `scripts/check_localization_gates.py` enforces the Stage-2 current contract (`CURRENT_CONTRACT_ID = "stage2-current-contract/2026-12-20-owner-ipc-v2-integrity"`, constants `CURRENT_EXPECTED_GATE`, `CURRENT_EXPECTED_MODULES`, `CURRENT_SOURCE_PINS`). Current expected gate: `catalog = 3728`, `files = 524`, `wrapped = 3365`, `json_labels = 89`, `missing = 0`; dry-run `total = 4337`, `created = 0`, `updated = 0`, `skipped = 4337`, `drift = 0`; 11 localized test modules totaling 283 tests. `CURRENT_SOURCE_PINS` pins SHA-256 digests of `ar.po`, `localization_manifest.json`, vendor catalogs/deltas, approved overrides CSV, and covered lists; a changed source artifact invalidates the frozen counts (fail closed).
 - **Measurement record:** `construction/tests/tools/stage2_current_measurements.json` records the current measurement contract and review history (`latest_review_utc` 2026-12-19; builder re-measurement M2G status pending owner/tester review). `construction/data/localization/localization_manifest.json` and `freshness_evidence.json` carry the corresponding `construction_po_sha` / `freshness_sha` bindings and packaged row counts (4,337). `scripts/lint_translation_writes.py` guards translation write atomicity.
 
@@ -248,14 +249,14 @@ Columns `A–R`: `A #`, `B Ref`, `C Description (EN+AR)`, `D UOM`, `E Unit Qty`,
 | Gate | Exact result |
 |---|---|
 | **Offline Python suite** (`tests_offline`) | **977 passed, 107 subtests passed, 0 failed** (PR #22; PR #21 recorded 952 passed + 107 subtests). |
-| **Non-browser JS suite** (19 files, excludes browser-only `test_browser_scope.js` and property test) | **226 passed, 5 skipped, 0 failed** (231 tests; skips are environment-conditional Frappe dispatcher probes). |
-| **Print property tests** (`test_print_settings_properties.js`, fast-check) | **35 passed, 0 failed, 0 skipped** (9 suites). |
+| **Non-browser JS suite** (19 files on `9cb721ac`, excludes browser-only `test_browser_scope.js` and property test) | **231 passed, 0 skipped, 0 failed** on the `apps/` layout with sibling `frappe@314dec450f` + `erpnext@316a03a7b6` (231 tests, 13 suites); separate `test_print_settings_properties.js` **35 passed, 0 skipped, 0 failed** with exact `NODE_PATH`; on PR #24 (`d1a50870`) the JS suite including new regression tests + print properties totals **270 passed**. Earlier isolated runs reported **226 passed, 5 skipped** because 5 `skipWithoutVendor(t)` dispatcher-probe tests in `test_timesheet_designation_client.js` skip when the pinned sibling `frappe` `script_manager.js` (SHA-256 `e7204be9...`) is absent. Evidence: [gates/SUMMARY.md](evidence/owner-ipc-pr23-verification/gates/SUMMARY.md), [gates/js-skip-analysis.md](evidence/owner-ipc-pr23-verification/gates/js-skip-analysis.md), [gates/js-non-browser.log](evidence/owner-ipc-pr23-verification/gates/js-non-browser.log), [gates/js-print-properties.log](evidence/owner-ipc-pr23-verification/gates/js-print-properties.log). |
+| **Print property tests** (`test_print_settings_properties.js`, fast-check) | **35 passed, 0 failed, 0 skipped** (9 suites; exact `NODE_PATH` command in [gates/js-print-properties.log](evidence/owner-ipc-pr23-verification/gates/js-print-properties.log)). |
 | **Database integration — 3-app stack** | **96 passed, 0 errors, 0 failures**: 92 integrated cases (IPC 2A+2B+2C 20/20 [9+5+6], IPC 2D 7/7, FD-21 integration 51/51, FD-21 concurrency 5/5, Treasury live 4/4 + Stage-2 live 5/5 = 9/9) plus 4 separate active-lock unique-index DB regressions = **96**. |
 | **Database integration — 5-app stack** (`frappe`, `erpnext`, `erpnext_egypt_compliance`, `construction`, `eta_simulator`) | **96/96**: initial qualification 89/96 (7 errors from `parse_installed_apps`), fixed by PR #22; affected rerun **87/87** (2A 9/9, 2B 5/5, 2C 6/6, 2D 7/7, FD-21 integration 51/51, FD-21 concurrency 5/5, active-lock index 4/4) + Treasury **9/9** (live 4 + Stage-2 live 5, passed in initial run) = **96/96**. |
-| **Desk UI UAT (`UI-01`–`UI-26`, EN + Arabic RTL)** | **26/26 verified** across baseline Desk walkthrough + v2 live re-verification (`UI-08`, `UI-21`, `UI-15`, `UI-16`, `UI-23`, `UI-24`, `UI-25` smoke, `UI-26` EN + RTL; 64 screenshots, 9 JSON proofs, 0 credential leaks; see user guide). |
+| **Desk UI UAT (`UI-01`–`UI-26`, EN + Arabic RTL)** | **26/26 rows PASS live on the 5-app stack** (`verify5app.localhost`, disposable bench; each row under [ui/](evidence/owner-ipc-pr23-verification/ui/) has screenshot(s), redacted `evidence.json`, `console.log`, and `record.md`). **`UI-19`, `UI-23`, and `UI-25` initially hit 2 real code defects on `9cb721ac` and pass after PR #24 (`d1a50870`)** (5-app `doctype_js` concatenation error on Sales Invoice; GET-only Treasury read endpoint called without `type: "GET"`). Observations: `UI-11` direct-item matrix exposes no editable stage columns (`stages=[]`/`cells={}`; Item 4 location rows completed via Desk `Add Raw Measurement Entry`); `UI-15` Override modal prefills uncapped `Committee Cap Qty` as `0` (cleared to blank before save because `0` caps qty to `min(qty, 0)`). Evidence summaries: [ui/SUMMARY_01_17.md](evidence/owner-ipc-pr23-verification/ui/SUMMARY_01_17.md), [ui/SUMMARY_18_26.md](evidence/owner-ipc-pr23-verification/ui/SUMMARY_18_26.md). |
 | **GitHub CI jobs** | **4/4 green** on PR #21/#22: `Frappe Linter`, `Vulnerable Dependency Check`, `Server` (CI), `Stage-2 evidence protocol (round trip + CLI matrix)`. |
 | **Localization gates** | `errors=0`, `extract.missing=0`, `raw_text.missing=0`, catalog 3,728 (with vendor sibling trees available; `--ci-source-only` in isolated worktree reports expected `vendor-absent`). |
-| **Static checks** | Ruff 0.8.1 check/format, ESLint 8.44.0, Prettier 2.7.1, `pre-commit run --all-files`; `lint_scope_metadata.py` PASS (67 DocTypes); `schema_drift_checker.py` PASS (69 schema-owning DocTypes, 1 override-only folder); `ai_context_check.py` 12/12 checks PASS (bundled JS 226 passed, 0 failed); `git diff --check` clean. |
+| **Static checks** | Ruff 0.8.1 check/format, ESLint 8.44.0, Prettier 2.7.1, `pre-commit run --all-files`; `lint_scope_metadata.py` PASS (67 DocTypes); `schema_drift_checker.py` PASS (69 schema-owning DocTypes, 1 override-only folder); `ai_context_check.py` 12/12 checks PASS (bundled JS 231 passed, 0 failed on the `apps/` layout); `git diff --check` clean. Evidence: [gates/static-gates.log](evidence/owner-ipc-pr23-verification/gates/static-gates.log). |
 | **Five-app FD-11 synthetic rehearsal** | Regime C 14% and Regime B 5.04% `IPC-000 → IPC-001 → IPC-002`, owner override, SI cancel/re-issue, Payment Entry, `mismatch_count = 0`; app and DB duplicate locks blocked. |
 
 > **Release gate still open:** Real-contract `FD-11` replay on `v16.localhost` (see [§9.1](#91-fd-11-real-contract-pilot-prerequisites-on-v16localhost)). Synthetic and CI evidence do not establish customer acceptance.
@@ -263,6 +264,8 @@ Columns `A–R`: `A #`, `B Ref`, `C Description (EN+AR)`, `D UOM`, `E Unit Qty`,
 ### 8.2 Copy-paste local commands
 
 Run from the repository root (`apps/construction`) unless noted. Use your bench virtualenv Python (`$BENCH/env/bin/python`) or the active environment; set `F44_PINNED_VENDOR_ROOT` to your bench `apps/` directory (containing pinned `frappe` and `erpnext` checkouts).
+
+**Layout portability (required for offline/JS gates):** The offline Python (`tests_offline`) and JS commands require the bench `apps/construction` layout with real sibling vendor checkouts `apps/frappe@314dec450f578db4f4cd1987b152563648b32010` and `apps/erpnext@316a03a7b660b672b40f23c75c920128a924669e` — actual clones, **not symlinks escaping the checkout root** (`execution_tree_access._read_regular_source` resolves paths and rejects a source that escapes its canonical app root). In an isolated worktree without sibling vendor trees the offline suite was **3 failed, 973 passed, 1 skipped, 107 subtests passed**; the exact failing node IDs were `tests_offline/test_execution_tree_access_rules.py::test_supported_vendor_profiles_deny_unknown_and_mixed_combinations`, `tests_offline/test_execution_tree_access_rules.py::test_company_restriction_handler_source_is_bound_and_drift_denied`, and `tests_offline/test_fd21_reporting_cutover_offline.py::test_reporting_export_sql_projections_match_real_schema`, and the 1 skipped node was `tests_offline/test_ipc_slice_3a_settlement_offline.py::test_native_ledger_field_projections_match_installed_vendor_schema` (`ERPNext vendor checkout is not available`; it runs and passes in the `apps/` layout). Evidence: [gates/pytest-isolated-worktree-check.log](evidence/owner-ipc-pr23-verification/gates/pytest-isolated-worktree-check.log), [gates/pytest-offline.log](evidence/owner-ipc-pr23-verification/gates/pytest-offline.log).
 
 ```bash
 # 1. Pre-commit hooks (whitespace, AST/JSON/YAML, Ruff 0.8.1, Prettier, ESLint, scope metadata)
@@ -281,12 +284,13 @@ GITHUB_ACTIONS=true python3 scripts/check_localization_gates.py --ci-source-only
 # 4. Full offline Python suite (expect 977 passed, 107 subtests passed)
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests_offline
 
-# 5. Non-browser JS suite (from construction/tests; expect 226 passed, 5 skipped)
+# 5. Non-browser JS suite (from construction/tests; apps/ layout with sibling
+#    frappe@314dec450f + erpnext@316a03a7b6 expects 231 passed, 0 skipped)
 cd construction/tests
 node --test $(ls *.js | grep -v '^test_browser_scope\.js$' | grep -v '^test_print_settings_properties\.js$')
 
-# 6. Print property tests (provide NODE_PATH if fast-check is not local; expect 35 passed)
-NODE_PATH="<optional-node_modules-with-fast-check>" node --test test_print_settings_properties.js
+# 6. Print property tests (provide NODE_PATH with fast-check; expect 35 passed)
+NODE_PATH="<node_modules-with-fast-check>" node --test test_print_settings_properties.js
 ```
 
 **Desk/database integration suites** (run in a disposable bench/site; never against production; see [user guide](OWNER_IPC_END_TO_END_USER_AND_UI_TEST_GUIDE.md) for UAT steps):
@@ -313,6 +317,10 @@ IPC_LOCK_INDEX_DB_REGRESSION=1 IPC_LOCK_INDEX_DISPOSABLE_SITE=<disposable-site> 
 ```
 
 On a **five-app stack**, install/register apps in an approved order (e.g., `frappe`, `erpnext`, `erpnext_egypt_compliance`, `construction`, `eta_simulator`), `bench migrate` twice, confirm exactly one `uq_si_active_ipc_lock` unique index, both bilingual print formats enabled, then run the same 96-test matrix. Do not deploy the `eta_simulator` qualification monkeypatch.
+
+### 8.3 Independent verification evidence & deterministic seed (PR #23)
+
+Committed redacted evidence bundle for the independent verification pass (`9cb721ac`; PR #24 `d1a50870` for `UI-19`/`UI-23`/`UI-25`): [docs/evidence/owner-ipc-pr23-verification/](evidence/owner-ipc-pr23-verification/) — [env-manifest.json](evidence/owner-ipc-pr23-verification/env-manifest.json), [SHA256SUMS](evidence/owner-ipc-pr23-verification/SHA256SUMS), [db-3app/RESULTS.md](evidence/owner-ipc-pr23-verification/db-3app/RESULTS.md) (`96 = 9+5+6+7+51+5+4+5+4`), [db-5app/RESULTS.md](evidence/owner-ipc-pr23-verification/db-5app/RESULTS.md) (`96 = 9+5+6+7+51+5+4+5+4`), [gates/SUMMARY.md](evidence/owner-ipc-pr23-verification/gates/SUMMARY.md), [ui/](evidence/owner-ipc-pr23-verification/ui/) (`UI-01/` … `UI-26/`), and [seed/](evidence/owner-ipc-pr23-verification/seed/) (`seed-manifest.json`, `seed-run.log`, `users-roles.md`). Deterministic redacted seed script: [scripts/seed_owner_ipc_verification.py](../scripts/seed_owner_ipc_verification.py) (passwords read only from `OWNER_IPC_SEED_PASSWORD`; none stored or logged). Checksums are verified with `(cd docs/evidence/owner-ipc-pr23-verification && sha256sum -c SHA256SUMS)`.
 
 ---
 

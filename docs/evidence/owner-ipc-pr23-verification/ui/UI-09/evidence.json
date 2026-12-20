@@ -1,0 +1,130 @@
+{
+  "row": "UI-09",
+  "acting_users": [
+    "site_b_e2e@example.com (Site Engineer/Project Manager)",
+    "qs_e2e@example.com (QS Engineer)"
+  ],
+  "expected": {
+    "pm_accepted_by_qs": true,
+    "stage1_measured_35_pct50": true,
+    "stage2_evidence_only_zero": true,
+    "item1_quantity_executed_35": true,
+    "direct_claim_on_staged_refused": true
+  },
+  "progress_measurement": "PM-BOQ-E2E-SA-00130",
+  "after_save_draft": {
+    "status": "Draft",
+    "execution_node_filter": "EBN-00120",
+    "lines": [
+      {
+        "name": "8i9eiq2j6e",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "boq_item_stage": "BOQ-STG-00003",
+        "entry_mode": "Percent of Stage Planned",
+        "entered_value_raw": "50.00",
+        "entered_value": 50.0,
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 35.0,
+        "resulting_cumulative_qty": 35.0,
+        "percent_retention": 5.0,
+        "retention_is_explicit": 1,
+        "retention_note_ref": "UI09-NOTE-5",
+        "basis_qty_snapshot": 70.0,
+        "stage_planned_qty_snapshot": 70.0
+      },
+      {
+        "name": "8i99r4semt",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "boq_item_stage": "BOQ-STG-00004",
+        "entry_mode": "Incremental",
+        "entered_value_raw": "10.00",
+        "entered_value": 10.0,
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 0.0,
+        "resulting_cumulative_qty": 0.0,
+        "percent_retention": 0.0,
+        "retention_is_explicit": 0,
+        "retention_note_ref": null,
+        "basis_qty_snapshot": 0.0,
+        "stage_planned_qty_snapshot": 70.0
+      }
+    ]
+  },
+  "after_submit": {
+    "status": "Submitted",
+    "submitted_by": "site_b_e2e@example.com",
+    "submitted_on": "2026-12-20 19:20:06.653702"
+  },
+  "after_accept": {
+    "status": "Accepted",
+    "qs_accepted_by": "qs_e2e@example.com",
+    "qs_accepted_on": "2026-12-20 19:21:27.169815",
+    "lines": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "boq_item_stage": "BOQ-STG-00003",
+        "entry_mode": "Percent of Stage Planned",
+        "entered_value_raw": "50.00",
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 35.0,
+        "resulting_cumulative_qty": 35.0,
+        "percent_retention": 5.0,
+        "retention_is_explicit": 1
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "boq_item_stage": "BOQ-STG-00004",
+        "entry_mode": "Incremental",
+        "entered_value_raw": "10.00",
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 0.0,
+        "resulting_cumulative_qty": 0.0,
+        "percent_retention": 0.0,
+        "retention_is_explicit": 0
+      }
+    ],
+    "stage1": {
+      "name": "BOQ-STG-00003",
+      "planned_qty": 70.0,
+      "measured_executed_qty": 35.0,
+      "percent_complete": 50.0
+    },
+    "stage2": {
+      "name": "BOQ-STG-00004",
+      "planned_qty": 70.0,
+      "measured_executed_qty": 0.0,
+      "percent_complete": 0.0
+    },
+    "item1_quantity_executed": 35.0
+  },
+  "direct_claim_on_staged": {
+    "refused": true,
+    "error": "Row 1: BOQ Item 'BOQI-BOQ-E2E-SA-0002' has active stages — select a BOQ Item Stage. | frappe.exceptions.ValidationError: Row 1: BOQ Item 'BOQI-BOQ-E2E-SA-0002' has active stages — select a BOQ Item Stage."
+  },
+  "console": {
+    "raw_error_count": 99,
+    "app_error_count": 3,
+    "environmental_count": 96,
+    "app_errors": [
+      {
+        "context": "qs",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 403 (FORBIDDEN)",
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.progress_measurement_api.accept_progress_measurement"
+      },
+      {
+        "context": "qs",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "qs",
+        "type": "http",
+        "status": 403,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.progress_measurement_api.accept_progress_measurement"
+      }
+    ]
+  },
+  "fixture_note": "Initial QS accept was refused (403) because seed lacked explicit project assignment for qs_e2e; added site fixture User Permission allow=Project for_value=PROJ-0001 (documented QS review authority requirement) then Desk Accept Measurement succeeded."
+}

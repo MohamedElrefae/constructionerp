@@ -1,0 +1,153 @@
+{
+  "row": "UI-03",
+  "acting_user": "site_b_e2e@example.com (Project Manager)",
+  "expected": {
+    "direct_item_has_zero_stages": true,
+    "direct_item_link_saved": true,
+    "header_status_locked": true,
+    "all_4_items_have_original_lock": true,
+    "revision_qty_matches_item_qty": true,
+    "locked_edit_refused": true,
+    "quantity_unchanged_after_refusal": true
+  },
+  "direct_item": {
+    "name": "BOQI-BOQ-E2E-SA-0005",
+    "boq_header": "BOQ-E2E-SA",
+    "structure": "lq2cpp09mg",
+    "quantity": 100.0,
+    "contract_unit_price": 500.0,
+    "line_total": 50000.0,
+    "has_stages": 0,
+    "planned_execution_node": "EBN-00120",
+    "item_type": "TBD",
+    "pricing_status": "Contract Priced",
+    "budget_status": "Budgeted"
+  },
+  "header": {
+    "name": "BOQ-E2E-SA",
+    "status": "Locked",
+    "locked_by": "Administrator",
+    "locked_date": "2026-12-20 17:53:22.024317",
+    "version": 1,
+    "total_contract_value": 940000.0,
+    "total_revised_value": 940000.0,
+    "physical_unit_roster_enabled": 1,
+    "expected_physical_unit_count": 5,
+    "contract_ref": "CTR-E2E-IPC-001"
+  },
+  "sample_revision": {
+    "name": "lq38ac273n",
+    "boq_item": "BOQI-BOQ-E2E-SA-0002",
+    "boq_header": "BOQ-E2E-SA",
+    "revision_type": "Original Lock",
+    "revision_source_type": "Original Lock",
+    "status": "Approved",
+    "previous_qty": 0.0,
+    "revised_qty": 140.0,
+    "delta_qty": 140.0,
+    "previous_value": 140000.0,
+    "revised_value": 140000.0,
+    "effective_date": "2026-12-20",
+    "approved_by": "Administrator",
+    "approved_on": "2026-12-20 17:53:21.958349"
+  },
+  "original_lock_revisions": [
+    {
+      "name": "lq38ac273n",
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "revision_type": "Original Lock",
+      "revision_source_type": "Original Lock",
+      "status": "Approved",
+      "previous_qty": 0.0,
+      "revised_qty": 140.0,
+      "delta_qty": 140.0,
+      "previous_value": 140000.0,
+      "revised_value": 140000.0,
+      "effective_date": "2026-12-20",
+      "approved_by": "Administrator"
+    },
+    {
+      "name": "lq3iugr472",
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "revision_type": "Original Lock",
+      "revision_source_type": "Original Lock",
+      "status": "Approved",
+      "previous_qty": 0.0,
+      "revised_qty": 100.0,
+      "delta_qty": 100.0,
+      "previous_value": 50000.0,
+      "revised_value": 50000.0,
+      "effective_date": "2026-12-20",
+      "approved_by": "Administrator"
+    },
+    {
+      "name": "lq376tgemn",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "revision_type": "Original Lock",
+      "revision_source_type": "Original Lock",
+      "status": "Approved",
+      "previous_qty": 0.0,
+      "revised_qty": 700.0,
+      "delta_qty": 700.0,
+      "previous_value": 700000.0,
+      "revised_value": 700000.0,
+      "effective_date": "2026-12-20",
+      "approved_by": "Administrator"
+    },
+    {
+      "name": "lq4g7jcf5f",
+      "boq_item": "BOQI-BOQ-E2E-SA-0009",
+      "revision_type": "Original Lock",
+      "revision_source_type": "Original Lock",
+      "status": "Approved",
+      "previous_qty": 0.0,
+      "revised_qty": 100.0,
+      "delta_qty": 100.0,
+      "previous_value": 50000.0,
+      "revised_value": 50000.0,
+      "effective_date": "2026-12-20",
+      "approved_by": "Administrator"
+    }
+  ],
+  "items": {
+    "BOQI-BOQ-E2E-SA-0002": {
+      "quantity": 140.0,
+      "contract_unit_price": 1000.0,
+      "last_quantity_revision": "lq38ac273n",
+      "planned_execution_node": null,
+      "has_stages": 1
+    },
+    "BOQI-BOQ-E2E-SA-0005": {
+      "quantity": 100.0,
+      "contract_unit_price": 500.0,
+      "last_quantity_revision": "lq3iugr472",
+      "planned_execution_node": "EBN-00120",
+      "has_stages": 0
+    },
+    "BOQI-BOQ-E2E-SA-0006": {
+      "quantity": 700.0,
+      "contract_unit_price": 1000.0,
+      "last_quantity_revision": "lq376tgemn",
+      "planned_execution_node": null,
+      "has_stages": 1
+    },
+    "BOQI-BOQ-E2E-SA-0009": {
+      "quantity": 100.0,
+      "contract_unit_price": 500.0,
+      "last_quantity_revision": "lq4g7jcf5f",
+      "planned_execution_node": "EBN-00121",
+      "has_stages": 0
+    }
+  },
+  "lock_edit_attempt": {
+    "refused": true,
+    "error": "Cannot modify BOQ Item: BOQ is Locked. | frappe.exceptions.ValidationError: Cannot modify BOQ Item: BOQ is Locked."
+  },
+  "quantity_after_refusal": 100.0,
+  "console": {
+    "raw_error_count": 36,
+    "app_error_count": 0,
+    "environmental_count": 36,
+    "app_errors": []
+  }
+}

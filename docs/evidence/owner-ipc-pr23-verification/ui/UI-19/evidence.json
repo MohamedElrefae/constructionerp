@@ -1,0 +1,250 @@
+{
+  "row": "UI-19",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer / consultant recorder; also Commercial stamp)",
+    "fin_e2e@example.com (Finance + Finance stamp)",
+    "qs_e2e@example.com (QS stamp)",
+    "cm_approve_e2e@example.com (independent Commercial approver)",
+    "verify23.stamp.sod@example.test (multi-role probe user for same-user stamp SoD refusal)"
+  ],
+  "negative_ipc": "IPC-BOQ-NEG-FIX-00199",
+  "expected": {
+    "prepared_draft_gross_10000": true,
+    "negative_override_net_minus_5000": true,
+    "submitted_for_certification": true,
+    "finance_verified": true,
+    "owner_pdf_flips_pending_reconciliation": true,
+    "same_user_second_stamp_sod_refused_ui": true,
+    "same_user_second_stamp_sod_refused_server": true,
+    "three_distinct_stamps_persist": true,
+    "approved_independently": true,
+    "picker_shows_fd06_blocked": true,
+    "server_blocks_negative_invoice": true,
+    "sales_invoice_js_concatenation_fixed": true,
+    "picker_button_and_dialog_render_without_js_typeerror": true,
+    "code_fix_pr_24_applied_and_live_verified": true
+  },
+  "pdf": {
+    "size": 482,
+    "sha256": "dafa7b978dca61c6d0691167a930eaf41991ab6b815601848c0a8903f19d5aa3",
+    "note": "synthetic private PDF kept outside ui artifact bundle"
+  },
+  "prepare": {
+    "clicked": true,
+    "error": "",
+    "note": "Prepared via Desk on BOQ-NEG-FIX (period 2026-11-02..2026-12-20, cutoff 2026-12-20)"
+  },
+  "negative_draft": {
+    "name": "IPC-BOQ-NEG-FIX-00199",
+    "status": "Draft",
+    "approved_net_payable": -5000.0,
+    "owner_certified_net_payable": -5000.0,
+    "summary": {
+      "Gross Certified Work (Original)": {
+        "approved_amount": 10000.0,
+        "variance_amount": 0.0,
+        "variance_reason": ""
+      },
+      "Commercial Adjustment": {
+        "approved_amount": -15000.0,
+        "variance_amount": 0.0,
+        "variance_reason": "UI-19 negative net fixture — commercial adjustment"
+      },
+      "Approved Net Payable": {
+        "approved_amount": -5000.0,
+        "variance_amount": 0.0,
+        "variance_reason": ""
+      }
+    },
+    "override_error": "",
+    "note": "Draft state captured before submission; persisted financial summary matches."
+  },
+  "submitted": {
+    "clicked": true,
+    "status": "Submitted for Certification",
+    "submitted_by": "cm_prep_e2e@example.com",
+    "error": ""
+  },
+  "finance_verify": {
+    "clicked": true,
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verified_on": "2026-12-20 20:09:44.875953",
+    "finance_verification_hash_present": true,
+    "status": "Submitted for Certification",
+    "error": ""
+  },
+  "owner_pdf_upload_method": "api_upload_fallback",
+  "owner_pdf": {
+    "status": "Pending Reconciliation",
+    "approved_net_payable": -5000.0,
+    "owner_ipc_reference": "OWNER-NEG-UI19-001",
+    "owner_ipc_document": "/private/files/ui19_neg_owner_signed.pdf",
+    "owner_ipc_document_hash": "dafa7b978dca61c6d0691167a930eaf41991ab6b815601848c0a8903f19d5aa3",
+    "consultant_recorded_by": "cm_prep_e2e@example.com",
+    "consultant_certified_date": "2026-12-20",
+    "certification_basis": "External Signed Document",
+    "qs_reconciled_by": null,
+    "commercial_approver": null,
+    "finance_verified_by": null,
+    "save_error": "",
+    "hash_matches_pdf": true
+  },
+  "sod_probe": {
+    "first_stamp_QSty": {
+      "clicked": true,
+      "modal_text": ""
+    },
+    "qs_reconciled_by_after_first": "verify23.stamp.sod@example.test",
+    "second_stamp_commercial": {
+      "clicked": true,
+      "modal_text": "Message\nSegregation of Duties violation across negative reconciliation stamps."
+    },
+    "commercial_approver_after_second": null,
+    "same_user_second_stamp_refused": true,
+    "server_refused": true,
+    "server_error": "Segregation of Duties violation across negative reconciliation stamps. | frappe.exceptions.PermissionError: Segregation of Duties violation across negative reconciliation stamps."
+  },
+  "stamps": {
+    "QS": {
+      "clicked": true,
+      "error": "",
+      "qs_reconciled_by": "qs_e2e@example.com",
+      "commercial_approver": null,
+      "finance_verified_by": null
+    },
+    "Commercial": {
+      "clicked": true,
+      "error": "",
+      "qs_reconciled_by": "qs_e2e@example.com",
+      "commercial_approver": "cm_prep_e2e@example.com",
+      "finance_verified_by": null
+    },
+    "Finance": {
+      "clicked": true,
+      "error": "",
+      "qs_reconciled_by": "qs_e2e@example.com",
+      "commercial_approver": "cm_prep_e2e@example.com",
+      "finance_verified_by": "fin_e2e@example.com"
+    }
+  },
+  "three_distinct_stamp_users": [
+    "cm_prep_e2e@example.com",
+    "fin_e2e@example.com",
+    "qs_e2e@example.com"
+  ],
+  "approval": {
+    "name": "IPC-BOQ-NEG-FIX-00199",
+    "status": "Commercial Approved",
+    "invoicing_status": "Pending Invoice",
+    "approved_net_payable": -5000.0,
+    "commercial_approver": "cm_approve_e2e@example.com",
+    "commercial_approval_time": "2026-12-20 20:13:43.130780",
+    "approved_snapshot_sha256": "16f5b10703fbc15c1a19049e4259ee731ce23fcc31108298764ca49a20f36cec",
+    "qs_reconciled_by": "qs_e2e@example.com",
+    "qs_reconciled_on": "2026-12-20 20:12:24.717634",
+    "finance_verified_by": "fin_e2e@example.com",
+    "consultant_recorded_by": "cm_prep_e2e@example.com",
+    "clicked": true,
+    "error": ""
+  },
+  "picker": {
+    "link_button_count": 1,
+    "api_row": {
+      "source_certificate_type": "IPC Calculation",
+      "name": "IPC-BOQ-NEG-FIX-00199",
+      "ipc_number": "IPC-BOQ-NEG-FIX-001",
+      "ipc_period_start": "2026-11-02",
+      "ipc_period_end": "2026-12-20",
+      "contract_reference": "CTR-NEG-FIX-001",
+      "boq_header": "BOQ-NEG-FIX",
+      "gross_due_incl_vat": "10000",
+      "approved_net_payable": "-5000",
+      "invoicing_status": "Pending Invoice",
+      "negative_invoicing_blocked": true,
+      "fd06_block_reason": "DEC-09 / FD-06 gate: negative IPC invoicing is disabled until Finance confirms Credit Note treatment."
+    },
+    "server_draft_insert_refused": true,
+    "server_draft_insert_error": "DEC-09 / FD-06 gate: negative IPC invoicing is disabled until Finance confirms Credit Note treatment. | frappe.exceptions.ValidationError: DEC-09 / FD-06 gate: negative IPC invoicing is disabled until Finance confirms Credit Note treatment.",
+    "desk_ui_verification": {
+      "reverified_after_code_fix": true,
+      "construction_sales_invoice_js_loaded": true,
+      "construction_handler_keys": [
+        "refresh",
+        "is_ipc_invoice",
+        "grand_total",
+        "net_total",
+        "total_taxes_and_charges",
+        "disable_rounded_total",
+        "taxes_on_form_rendered"
+      ],
+      "link_button_label": "Link Approved IPC",
+      "link_button_count": 1,
+      "picker_dialog_opened": true,
+      "picker_title": "Link Approved IPC Certificate",
+      "picker_rows": [
+        {
+          "text": "IPC Contract Certificate IPCC-PROJ-0001-CTR-MS-FIX-001-001 (IPCC-PROJ-0001-00202) 2026-11-02 -> 2026-12-20 17100 16350 Link Certificate",
+          "cert_names": [
+            "IPCC-PROJ-0001-00202"
+          ],
+          "link_buttons": [
+            {
+              "cert_name": "IPCC-PROJ-0001-00202",
+              "source_type": "IPC Contract Certificate",
+              "text": "Link Certificate"
+            }
+          ],
+          "badge_text": null,
+          "badge_title": null
+        },
+        {
+          "text": "IPC Calculation IPC-BOQ-NEG-FIX-001 (IPC-BOQ-NEG-FIX-00199) 2026-11-02 -> 2026-12-20 10000 -5000 FD-06 Blocked",
+          "cert_names": [],
+          "link_buttons": [],
+          "badge_text": "FD-06 Blocked",
+          "badge_title": null
+        }
+      ],
+      "negative_certificate_row_present": true,
+      "negative_certificate_shows_fd06_blocked": true,
+      "negative_certificate_link_button_count": 0,
+      "negative_certificate_badge_title": null,
+      "positive_certificate_row_present": true,
+      "positive_certificate_link_button_count": 1,
+      "pageerrors": [],
+      "app_console_errors": [],
+      "picker_api_calls": [
+        {
+          "method": "GET",
+          "status": 200,
+          "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.get_invoiceable_ipc_certificates?company=ZZ-FD11-REH%20Contracting%20(SYNTHETIC)&project=PROJ-0001&customer=ZZ-FD11-REH%20Employer%20Authority%20(SYNTHETIC)&currency=EGP&_=1797782925210"
+        }
+      ],
+      "screenshot": "ui19_si_picker_fd06_blocked_en.png",
+      "form_screenshot": "ui19_si_form_picker_button_enabled_en.png"
+    }
+  },
+  "console": {
+    "raw_error_count": 21,
+    "app_error_count": 0,
+    "environmental_count": 21,
+    "app_errors": [],
+    "intentional_refusal_probes": "Earlier server/UI intentional refusal probes remain preserved in this bundle; re-verification after PR #24 recorded 0 app errors and 0 JS TypeErrors.",
+    "reverified_after_pr_24": true
+  },
+  "status": "PASS",
+  "code_fix": {
+    "pr_number": 24,
+    "pr_url": "https://github.com/MohamedElrefae/constructionerp/pull/24",
+    "branch": "fix/5app-si-iife-and-pool-ledger-get",
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "base_commit": "9cb721acf1385030eb003f195c2eced1b07ca183",
+    "applied_to_verify23_bench_construction": true
+  },
+  "reverified": {
+    "after_pr": 24,
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "timestamp": "2026-12-20"
+  },
+  "expected_all": true
+}

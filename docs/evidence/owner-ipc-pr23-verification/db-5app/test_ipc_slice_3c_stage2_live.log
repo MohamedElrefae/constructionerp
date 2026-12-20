@@ -1,0 +1,29 @@
+site: verify5app.localhost
+module: construction.tests.test_ipc_slice_3c_stage2_live
+started_at_utc: 2026-12-20T12:40:45Z
+command_env: RUN_LIVE_SLICE3C_STAGE2=1 RUN_LIVE_STAGE2_RACE=1
+--- raw output ---
+Starting test run with parameters: site=verify5app.localhost, module=construction.tests.test_ipc_slice_3c_stage2_live, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 5 unspecified-category tests for construction
+
+construction.tests.test_ipc_slice_3c_stage2_live.TestBankGuaranteeSlice3CStageTwoLive
+   [32m ✔ [0m test_event_reversal_restores_guarantee_and_facility_live [31m (2.32s)[0m
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_issuance_endorsement_margin_refund_and_return_live
+   [32m ✔ [0m test_partial_margin_refund_requires_bank_confirmation_live
+   [32m ✔ [0m test_two_issues_against_one_limit_only_one_wins_live
+   [32m ✔ [0m test_two_releases_cannot_share_unused_retention_lg_cover_live
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.118s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:40:52Z
+exit_code: 0

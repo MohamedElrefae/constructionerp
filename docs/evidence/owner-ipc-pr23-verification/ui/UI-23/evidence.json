@@ -1,0 +1,537 @@
+{
+  "row": "UI-23",
+  "acting_users": [
+    "fin_e2e@example.com (Finance — creates/links/submits/cancels summary Sales Invoices)"
+  ],
+  "ipc": "IPC-BOQ-E2E-SA-00140",
+  "si1": "ACC-SINV-2026-00001",
+  "expected": {
+    "server_blocks_boq_detail_dec04": true,
+    "server_blocks_wrong_total": true,
+    "server_blocks_rounded_enabled": true,
+    "si1_draft_linked_is_ipc_invoice": true,
+    "si1_submitted_via_desk_cert_invoiced": true,
+    "si1_cancelled_with_reason_cert_reissue_required": true,
+    "cert_reoffered_in_picker_api": true,
+    "si2_replacement_submitted_cert_invoiced": true,
+    "audit_trail_has_cancel_then_resubmit": true,
+    "desk_picker_button_rendered": true,
+    "desk_picker_dialog_rendered": true,
+    "desk_picker_closed_and_reopened_cleanly": true,
+    "desk_positive_certificate_linked_in_form": true,
+    "desk_banner_rendered_live_variance_then_reconciled": true,
+    "desk_existing_si_pages_load_without_js_error": true,
+    "no_sales_invoice_js_typeerror": true,
+    "code_fix_pr_24_applied_and_live_verified": true
+  },
+  "si1_form_fields": {
+    "is_ipc_invoice": 1,
+    "disable_rounded_total": 1,
+    "grand_total": 192600.0,
+    "net_total": 192600.0,
+    "total_taxes": 0.0,
+    "outstanding": 192600.0,
+    "ipc_rows": 1,
+    "ipc_calc": "IPC-BOQ-E2E-SA-00140",
+    "docstatus": 1,
+    "status": "Unpaid",
+    "ipc_cancellation_reason": "UI-23 cancel & re-issue test — wrong employer PO reference"
+  },
+  "after_si1_draft_link": {
+    "status": "Commercial Approved",
+    "invoicing_status": "Draft Invoice Linked (verified before submit)",
+    "linked_sales_invoice": "ACC-SINV-2026-00001",
+    "active_invoice_lock": "ACC-SINV-2026-00001"
+  },
+  "si1_submit": {
+    "docstatus": 1,
+    "status": "Unpaid",
+    "grand_total": 192600.0,
+    "outstanding_amount": 192600.0,
+    "cert_status": "Commercial Approved",
+    "cert_invoicing_status": "Invoiced",
+    "cert_linked_sales_invoice": "ACC-SINV-2026-00001",
+    "cert_invoice_link_audit": [
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:26:45.020544",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Unlinked (Draft Deleted)",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:26:45.096287",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": "Draft Sales Invoice unlinked or deleted before submission."
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:27:38.437510",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Unlinked (Draft Deleted)",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:29:43.443819",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": "Draft Sales Invoice unlinked or deleted before submission."
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:04.417166",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Submitted",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:23.807685",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      }
+    ]
+  },
+  "si1_form_fields_draft_note": "Draft linked screenshot and submit in Desk captured earlier in this run; reason field saved via Update button before Cancel.",
+  "si1_before_cancel_ui": {
+    "reason": "UI-23 cancel & re-issue test — wrong employer PO reference",
+    "docstatus": 1,
+    "buttons": [
+      "FS",
+      "All",
+      "Events",
+      "Cancel",
+      "Actions",
+      "☀️ Construction Light",
+      "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "Cost Center",
+      "ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)",
+      "Details",
+      "Payments",
+      "Address & Contact",
+      "Terms",
+      "More Info",
+      "Connections",
+      "Navigate to main content"
+    ]
+  },
+  "si1_cancel": {
+    "cancel_clicked": true,
+    "confirm_modal": "Confirm\nPermanently Cancel ACC-SINV-2026-00001?\nNo\n \nYes",
+    "confirm_yes_clicked": true,
+    "docstatus": 2,
+    "status": "Cancelled",
+    "error": "",
+    "reason_saved_before_cancel": "UI-23 cancel & re-issue test — wrong employer PO reference",
+    "cert_invoicing_status": "Invoice Cancelled — Re-issue Required",
+    "cert_linked_sales_invoice": null,
+    "cert_active_invoice_lock": null,
+    "audit_tail": [
+      {
+        "event_type": "Unlinked (Draft Deleted)",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:29:43.443819",
+        "invoice_grand_total": 192600.0,
+        "reason": "Draft Sales Invoice unlinked or deleted before submission."
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:04.417166",
+        "invoice_grand_total": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Submitted",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:23.807685",
+        "invoice_grand_total": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Cancelled",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:34:54.009343",
+        "invoice_grand_total": 192600.0,
+        "reason": "UI-23 cancel & re-issue test — wrong employer PO reference"
+      }
+    ]
+  },
+  "cert_desk_after_cancel": {
+    "has_reissue_status_in_text": true,
+    "invoicing_status_field": "Invoice Cancelled — Re-issue Required",
+    "linked_sales_invoice": null
+  },
+  "server_probes": {
+    "dec04_boq_detail": {
+      "refused": true,
+      "error": "DEC-04 violation on row 1: construction field 'boq_item' is forbidden on an IPC Sales Invoice. | frappe.exceptions.ValidationError: DEC-04 violation on row 1: construction field 'boq_item' is forbidden on an IPC Sales Invoice."
+    },
+    "wrong_total": {
+      "refused": true,
+      "error": "Sales Invoice IPC tie-out failed: Sales Invoice grand_total (100000) diverges from approved IPC Gross Due incl. VAT (192600) by -92600 (tolerance 0.01).; Sales Invoice net_total (100000) diverges from ex-VAT certified work base (192600) by -92600 (tolerance 0.01).; Reconciled cash due (100000 = grand_total - settlement deductions 0) diverges from Approved Net Payable (192600) by -92600. | frappe.exceptions.ValidationError: Sales Invoice IPC tie-out failed: Sales Invoice grand_total (100000) diverges from approved IPC Gross Due incl. VAT (192600) by -92600 (tolerance 0.01).; Sales Invoice net_total (100000) diverges from ex-VAT certified work base (192600) by -92600 (tolerance 0.01).; Reconciled cash due (100000 = grand_total - settlement deductions 0) diverges from Approved Net Payable (192600) by -92600."
+    },
+    "disable_rounded_total_unchecked": {
+      "refused": true,
+      "error": "Sales Invoice IPC tie-out failed: IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift. | frappe.exceptions.ValidationError: Sales Invoice IPC tie-out failed: IPC Sales Invoice must have disable_rounded_total = 1 so AR posts exact grand_total without rounding drift."
+    }
+  },
+  "picker_after_cancel": {
+    "api_row": {
+      "source_certificate_type": "IPC Calculation",
+      "name": "IPC-BOQ-E2E-SA-00140",
+      "ipc_number": "IPC-BOQ-E2E-SA-001",
+      "ipc_period_start": "2026-12-01",
+      "ipc_period_end": "2026-12-20",
+      "contract_reference": "CTR-E2E-IPC-001",
+      "boq_header": "BOQ-E2E-SA",
+      "gross_due_incl_vat": "192600",
+      "approved_net_payable": "192600",
+      "invoicing_status": "Invoice Cancelled — Re-issue Required",
+      "negative_invoicing_blocked": false,
+      "fd06_block_reason": ""
+    }
+  },
+  "si2_insert": {
+    "ok": true,
+    "error": ""
+  },
+  "si2": "ACC-SINV-2026-00002",
+  "after_si2_draft_link": {
+    "invoicing_status": "Draft Invoice Linked",
+    "linked_sales_invoice": "ACC-SINV-2026-00002",
+    "active_invoice_lock": "ACC-SINV-2026-00002"
+  },
+  "si2_submit": {
+    "clicked": true,
+    "confirm_yes": true,
+    "docstatus": 1,
+    "status": "Unpaid",
+    "grand_total": 192600.0,
+    "outstanding_amount": 192600.0,
+    "error": "",
+    "cert_invoicing_status": "Invoiced",
+    "cert_linked_sales_invoice": "ACC-SINV-2026-00002",
+    "cert_active_invoice_lock": "ACC-SINV-2026-00002",
+    "audit": [
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:26:45.020544",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Unlinked (Draft Deleted)",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:26:45.096287",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": "Draft Sales Invoice unlinked or deleted before submission."
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:27:38.437510",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Unlinked (Draft Deleted)",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:29:43.443819",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": "Draft Sales Invoice unlinked or deleted before submission."
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:04.417166",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Submitted",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:30:23.807685",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Cancelled",
+        "sales_invoice": "ACC-SINV-2026-00001",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:34:54.009343",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": "UI-23 cancel & re-issue test — wrong employer PO reference"
+      },
+      {
+        "event_type": "Draft Linked",
+        "sales_invoice": "ACC-SINV-2026-00002",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:35:23.610958",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      },
+      {
+        "event_type": "Submitted",
+        "sales_invoice": "ACC-SINV-2026-00002",
+        "actor": "fin_e2e@example.com",
+        "event_timestamp": "2026-12-20 20:35:43.790891",
+        "invoice_grand_total": 192600.0,
+        "approved_net_payable": 192600.0,
+        "reason": ""
+      }
+    ]
+  },
+  "console": {
+    "raw_error_count": 57,
+    "app_error_count": 0,
+    "environmental_count": 57,
+    "app_errors": [],
+    "note": "Re-verification after PR #24 recorded 0 app errors and 0 Sales Invoice JS TypeErrors; earlier intentional refusal probes remain documented in this bundle.",
+    "reverified_after_pr_24": true
+  },
+  "status": "PASS",
+  "expected_all": true,
+  "code_fix": {
+    "pr_number": 24,
+    "pr_url": "https://github.com/MohamedElrefae/constructionerp/pull/24",
+    "branch": "fix/5app-si-iife-and-pool-ledger-get",
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "base_commit": "9cb721acf1385030eb003f195c2eced1b07ca183",
+    "applied_to_verify23_bench_construction": true
+  },
+  "desk_ui_verification": {
+    "reverified_after_code_fix": true,
+    "form": {
+      "url": "http://verify5app.localhost:18223/desk/accounts/sales-invoice/new-sales-invoice-xhvbovkqbr",
+      "construction_si_js_loaded": true,
+      "construction_handler_keys": [
+        "refresh",
+        "is_ipc_invoice",
+        "grand_total",
+        "net_total",
+        "total_taxes_and_charges",
+        "disable_rounded_total",
+        "taxes_on_form_rendered"
+      ],
+      "link_button_count": 1,
+      "is_ipc_invoice": 1,
+      "disable_rounded_total": 1,
+      "docstatus": 0,
+      "ipc_summary": []
+    },
+    "picker_first_open": {
+      "exists": true,
+      "open": true,
+      "title": "Link Approved IPC Certificate",
+      "text": "Link Approved IPC Certificate Close TYPE CERTIFICATE PERIOD GROSS DUE INCL. VAT APPROVED NET PAYABLE ACTION IPC Contract Certificate IPCC-PROJ-0001-CTR-MS-FIX-001-001 (IPCC-PROJ-0001-00202) 2026-11-02 -> 2026-12-20 17100 16350 Link Certificate IPC Calculation IPC-BOQ-NEG-FIX-001 (IPC-BOQ-NEG-FIX-00199) 2026-11-02 -> 2026-12-20 10000 -5000 FD-06 Blocked",
+      "rows": [
+        {
+          "text": "IPC Contract Certificate IPCC-PROJ-0001-CTR-MS-FIX-001-001 (IPCC-PROJ-0001-00202) 2026-11-02 -> 2026-12-20 17100 16350 Link Certificate",
+          "cert_names": [
+            "IPCC-PROJ-0001-00202"
+          ],
+          "link_buttons": [
+            {
+              "cert_name": "IPCC-PROJ-0001-00202",
+              "source_type": "IPC Contract Certificate",
+              "text": "Link Certificate"
+            }
+          ],
+          "badge_text": null,
+          "badge_title": null
+        },
+        {
+          "text": "IPC Calculation IPC-BOQ-NEG-FIX-001 (IPC-BOQ-NEG-FIX-00199) 2026-11-02 -> 2026-12-20 10000 -5000 FD-06 Blocked",
+          "cert_names": [],
+          "link_buttons": [],
+          "badge_text": "FD-06 Blocked",
+          "badge_title": null
+        }
+      ]
+    },
+    "picker_closed_cleanly": true,
+    "picker_reopened_then_linked": {
+      "exists": true,
+      "open": true,
+      "title": "Link Approved IPC Certificate",
+      "text": "Link Approved IPC Certificate Close TYPE CERTIFICATE PERIOD GROSS DUE INCL. VAT APPROVED NET PAYABLE ACTION IPC Contract Certificate IPCC-PROJ-0001-CTR-MS-FIX-001-001 (IPCC-PROJ-0001-00202) 2026-11-02 -> 2026-12-20 17100 16350 Link Certificate IPC Calculation IPC-BOQ-NEG-FIX-001 (IPC-BOQ-NEG-FIX-00199) 2026-11-02 -> 2026-12-20 10000 -5000 FD-06 Blocked",
+      "rows": [
+        {
+          "text": "IPC Contract Certificate IPCC-PROJ-0001-CTR-MS-FIX-001-001 (IPCC-PROJ-0001-00202) 2026-11-02 -> 2026-12-20 17100 16350 Link Certificate",
+          "cert_names": [
+            "IPCC-PROJ-0001-00202"
+          ],
+          "link_buttons": [
+            {
+              "cert_name": "IPCC-PROJ-0001-00202",
+              "source_type": "IPC Contract Certificate",
+              "text": "Link Certificate"
+            }
+          ],
+          "badge_text": null,
+          "badge_title": null
+        },
+        {
+          "text": "IPC Calculation IPC-BOQ-NEG-FIX-001 (IPC-BOQ-NEG-FIX-00199) 2026-11-02 -> 2026-12-20 10000 -5000 FD-06 Blocked",
+          "cert_names": [],
+          "link_buttons": [],
+          "badge_text": "FD-06 Blocked",
+          "badge_title": null
+        }
+      ]
+    },
+    "negative_certificate_excluded_with_fd06_badge": true,
+    "positive_certificate_link_button_present": true,
+    "linked_unsaved_invoice_state": {
+      "picker_open": false,
+      "is_ipc_invoice": 1,
+      "disable_rounded_total": 1,
+      "ipc_summary": [
+        {
+          "source_certificate_type": "IPC Contract Certificate",
+          "ipc_contract_certificate": "IPCC-PROJ-0001-00202",
+          "ipc_calculation": null,
+          "ipc_number": "IPCC-PROJ-0001-CTR-MS-FIX-001-001",
+          "approved_net_payable": "16350"
+        }
+      ],
+      "banner_exists": true,
+      "banner_class": "ct-ipc-si-banner is-variance",
+      "banner_role": "alert",
+      "banner_text": "Variance Detected — Server Submit Will Block Until Reconciled (IPCC-PROJ-0001-CTR-MS-FIX-001-001) Inspect IPC Evidence & Signed PDF Gross Due incl. VAT: EGP 17100.00 | Settlement Bridge Deductions: EGP 750.00 | Approved Net Payable: EGP 16350.00 | Reconciled Cash Due: EGP -750.00 Grand Total (0.00) differs from Gross Due incl. VAT (17100.00) by -17100.00. Net Total (0.00) differs from Ex-VAT Certified Work (15000.00) by -15000.00. Taxes Total (0.00) differs from VAT Added (2100.00) by -2100.00. Reconciled Cash Due (-750.00) differs from Approved Net Payable (16350.00) by -17100.00.",
+      "net_total": 0,
+      "total_taxes_and_charges": 0,
+      "grand_total": 0
+    },
+    "reconciled_banner_state": {
+      "banner_exists": true,
+      "banner_class": "ct-ipc-si-banner is-reconciled",
+      "banner_role": "status",
+      "banner_text": "Reconciled — IPC IPCC-PROJ-0001-CTR-MS-FIX-001-001 ties to Sales Invoice Inspect IPC Evidence & Signed PDF Gross Due incl. VAT: EGP 17100.00 | Settlement Bridge Deductions: EGP 750.00 | Approved Net Payable: EGP 16350.00 | Reconciled Cash Due: EGP 16350.00",
+      "net_total": 15000,
+      "total_taxes_and_charges": 2100,
+      "grand_total": 17100,
+      "items": [
+        {
+          "item_code": "IPC-CONTRACT-WORKS",
+          "qty": 1,
+          "rate": 15000,
+          "amount": 15000
+        }
+      ],
+      "taxes": [
+        {
+          "account_head": "Output VAT Payable - ZFR",
+          "rate": 14,
+          "tax_amount": 2100
+        }
+      ]
+    },
+    "existing_si_pages": {
+      "ACC-SINV-2026-00001": {
+        "url": "http://verify5app.localhost:18223/desk/accounts/sales-invoice/ACC-SINV-2026-00001",
+        "construction_si_js_loaded": true,
+        "construction_handler_keys": [
+          "refresh",
+          "is_ipc_invoice",
+          "grand_total",
+          "net_total",
+          "disable_rounded_total"
+        ],
+        "docstatus": 2,
+        "is_ipc_invoice": 1,
+        "status": "Cancelled",
+        "pageerrors": [],
+        "app_console_errors": []
+      },
+      "ACC-SINV-2026-00002": {
+        "url": "http://verify5app.localhost:18223/desk/accounts/sales-invoice/ACC-SINV-2026-00002",
+        "construction_si_js_loaded": true,
+        "construction_handler_keys": [
+          "refresh",
+          "is_ipc_invoice",
+          "grand_total",
+          "net_total",
+          "disable_rounded_total"
+        ],
+        "docstatus": 1,
+        "is_ipc_invoice": 1,
+        "status": "Paid",
+        "pageerrors": [],
+        "app_console_errors": []
+      }
+    },
+    "cert_still_unlinked_after_unsaved_reverify": {
+      "name": "IPCC-PROJ-0001-00202",
+      "status": "Commercial Approved",
+      "invoicing_status": "Pending Invoice",
+      "linked_sales_invoice": null,
+      "active_invoice_lock": null
+    },
+    "pageerrors": [],
+    "app_console_errors": [],
+    "api_calls": [
+      {
+        "method": "GET",
+        "status": 200,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.get_invoiceable_ipc_certificates?company=ZZ-FD11-REH%20Contracting%20(SYNTHETIC)&project=PROJ-0001&customer=ZZ-FD11-REH%20Employer%20Authority%20(SYNTHETIC)&currency=EGP&_=1797782950956"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.get_invoiceable_ipc_certificates?company=ZZ-FD11-REH%20Contracting%20(SYNTHETIC)&project=PROJ-0001&customer=ZZ-FD11-REH%20Employer%20Authority%20(SYNTHETIC)&currency=EGP&_=1797782950957"
+      },
+      {
+        "method": "GET",
+        "status": 200,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.get_ipc_invoice_summary_payload?source_certificate_type=IPC%20Contract%20Certificate&certificate_name=IPCC-PROJ-0001-00202&_=1797782950958"
+      }
+    ],
+    "screenshots": [
+      "ui23_si_picker_dialog_en.png",
+      "ui23_si_linked_variance_banner_en.png",
+      "ui23_si_reconciled_banner_en.png"
+    ]
+  },
+  "reverified": {
+    "after_pr": 24,
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "timestamp": "2026-12-20"
+  }
+}

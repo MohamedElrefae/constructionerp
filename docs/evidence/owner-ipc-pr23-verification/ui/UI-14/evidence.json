@@ -1,0 +1,127 @@
+{
+  "row": "UI-14",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer)",
+    "fin_e2e@example.com (Finance)"
+  ],
+  "ipc": "IPC-BOQ-E2E-SA-00140",
+  "expected": {
+    "submitted_for_certification": true,
+    "finance_verified": true,
+    "owner_pdf_recorded_hash_matches": true,
+    "status_consultant_signed_not_approved": true,
+    "file_private_pdf_http_200": true,
+    "file_doc_private": true,
+    "preview_dialog_opened": true
+  },
+  "pdf": {
+    "local_temp_path": "/tmp/opencode/ui-work/synthetic_owner_signed_ipc.pdf",
+    "size_bytes": 17167,
+    "sha256": "2db941a5456328188d8e7c721a7027e0dcfbc6cc84d5a76ed7d2361c33cea659",
+    "starts_with_pdf_magic": true,
+    "synth_sha256_prefix": "2db941a5"
+  },
+  "submit_clicked": true,
+  "after_submit": {
+    "status": "Submitted for Certification",
+    "submitted_by": "cm_prep_e2e@example.com",
+    "submitted_on": "2026-12-20 19:39:44.874518",
+    "finance_verified_by": null,
+    "finance_verification_hash": null
+  },
+  "finance_verify_clicked": true,
+  "after_finance_verify": {
+    "status": "Submitted for Certification",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verified_on": "2026-12-20 19:40:08.787284",
+    "finance_verification_hash": "196fe1dea62c2c7d88dbd16284162ce47b7bd75dfd082013c8e2e14c1e5e1a26"
+  },
+  "owner_pdf_menu_clicked": true,
+  "owner_pdf_prompt_text": "Owner Signed IPC Document\nREFERENCE\nowner_ipc_reference\nDATE\nconsultant_certified_date\nOWNER SIGNED IPC DOCUMENT\nAttach\nowner_ipc_document\nSave",
+  "owner_pdf_attach_api": {
+    "http_status": 200,
+    "file_url": "/private/files/synthetic_owner_signed_ipc.pdf",
+    "message_keys": [
+      "name",
+      "owner",
+      "creation",
+      "modified",
+      "modified_by",
+      "docstatus",
+      "idx",
+      "file_name",
+      "is_private",
+      "file_type",
+      "is_home_folder",
+      "is_attachments_folder",
+      "file_size",
+      "file_url",
+      "folder",
+      "is_folder",
+      "attached_to_doctype",
+      "attached_to_name",
+      "attached_to_field",
+      "content_hash",
+      "uploaded_to_dropbox",
+      "uploaded_to_google_drive",
+      "doctype"
+    ]
+  },
+  "owner_pdf_upload_method": "api_fallback",
+  "after_owner_pdf": {
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "owner_ipc_reference": "OWNER-IPC-REF-UI14-001",
+    "owner_ipc_document": "/private/files/synthetic_owner_signed_ipc.pdf",
+    "owner_ipc_document_hash": "2db941a5456328188d8e7c721a7027e0dcfbc6cc84d5a76ed7d2361c33cea659",
+    "consultant_certified_date": "2026-12-20",
+    "consultant_recorded_by": "cm_prep_e2e@example.com",
+    "consultant_recorded_on": "2026-12-20 19:40:36.260481",
+    "certification_basis": "External Signed Document",
+    "external_certifier_name": null,
+    "finance_verified_by": null,
+    "finance_verification_hash": null,
+    "approved_net_payable": 157900.0,
+    "commercial_approver": null
+  },
+  "file_doc": [
+    {
+      "name": "5fb1a0fa5f",
+      "file_name": "synthetic_owner_signed_ipc.pdf",
+      "file_url": "/private/files/synthetic_owner_signed_ipc.pdf",
+      "is_private": 1,
+      "file_size": 17167,
+      "attached_to_doctype": "IPC Calculation",
+      "attached_to_name": "IPC-BOQ-E2E-SA-00140",
+      "attached_to_field": "owner_ipc_document"
+    }
+  ],
+  "file_http": {
+    "status": 200,
+    "content_length": 17167,
+    "starts_with_pdf": true,
+    "sha256_matches": true
+  },
+  "preview_button_count": 1,
+  "preview_dialog_text": "Owner Signed IPC Document\nClose\n\nReference: OWNER-IPC-REF-UI14-001\nSHA-256: 2db941a5456328188d8e7c721a7027e0dcfbc6cc84d5a76ed7d2361c33cea659",
+  "preview_embed": {
+    "tag": "IFRAME",
+    "src": "/private/files/synthetic_owner_signed_ipc.pdf",
+    "data": null
+  },
+  "preview_network_responses": [
+    {
+      "status": 200,
+      "url": "http://verify5app.localhost:18223/private/files/synthetic_owner_signed_ipc.pdf"
+    },
+    {
+      "status": 200,
+      "url": "http://verify5app.localhost:18223/private/files/synthetic_owner_signed_ipc.pdf"
+    }
+  ],
+  "console": {
+    "raw_error_count": 93,
+    "app_error_count": 0,
+    "environmental_count": 93,
+    "app_errors": []
+  }
+}

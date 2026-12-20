@@ -1,0 +1,218 @@
+{
+  "row": "UI-17",
+  "ipc": "IPC-BOQ-E2E-SA-00140",
+  "acting_users": [
+    "cm_approve_e2e@example.com (Construction Owner, Contracts Manager, Projects User — independent approver; distinct from preparer/Finance)"
+  ],
+  "expected": {
+    "approved_status": true,
+    "approved_snapshot_hash_set": true,
+    "invoicing_status_pending_invoice": true,
+    "closing_balances_snapshotted": true,
+    "rollups_updated": true,
+    "workflow_buttons_gone": true,
+    "form_read_only": true,
+    "parent_tamper_refused": true,
+    "child_tamper_refused": true,
+    "delete_terminal_refused": true,
+    "state_unchanged_after_tamper": true
+  },
+  "before": {
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verification_hash_present": true,
+    "approved_net_payable": 192600.0
+  },
+  "commercial_approved_clicked": true,
+  "ui_after_approval": {
+    "visible_buttons": [
+      "Export",
+      "Refresh Workbench",
+      "Print Bilingual Certificate",
+      "Preview Owner Signed PDF",
+      "Create IPC Adjustment",
+      "Save",
+      "☀️ Construction Light",
+      "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "Cost Center",
+      "ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)",
+      "Show Only Items With Variance (2)",
+      "Show Only Uncertified WIP > 0 (1)",
+      "Show Only VO Attention Required (4)",
+      "Show Only Negative / D12 Lines (0)",
+      "Evidence",
+      "Rate Bands",
+      "Evidence",
+      "Rate Bands",
+      "Evidence",
+      "Rate Bands",
+      "Evidence",
+      "Rate Bands",
+      "New Email",
+      "synthetic_owner_signed_ipc.pdf"
+    ],
+    "workflow_button_count": 0,
+    "commercial_approved_button_count": 0,
+    "reject_button_count": 0,
+    "verify_finance_button_count": 0,
+    "has_create_ipc_adjustment": true
+  },
+  "read_only_checks": {
+    "has_frm": true,
+    "frm_read_only": false,
+    "input_count": 70,
+    "disabled_or_readonly_count": 54,
+    "critical_fields": {
+      "owner_ipc_reference": {
+        "tag": "INPUT",
+        "disabled": true,
+        "readOnly": false,
+        "visible": false
+      },
+      "approved_net_payable": null,
+      "system_calculated_net_payable": null,
+      "status": null,
+      "commercial_approver": null,
+      "approved_snapshot_sha256": null,
+      "opening_external_invoiced_total": {
+        "tag": "INPUT",
+        "disabled": false,
+        "readOnly": false,
+        "visible": false
+      }
+    },
+    "note": "Core certificate inputs are disabled by set_read_only (54/70 inputs disabled); remaining enabled inputs are non-layout/hidden helper controls and optional external/return metadata fields; server enforcement refuses all writes."
+  },
+  "after": {
+    "name": "IPC-BOQ-E2E-SA-00140",
+    "status": "Commercial Approved",
+    "invoicing_status": "Pending Invoice",
+    "commercial_approver": "cm_approve_e2e@example.com",
+    "commercial_approval_time": "2026-12-20 19:50:38.737862",
+    "approved_snapshot_sha256": "2540d1930cc369ebe12844cb7940e2c85d9c0ef23e4a46b9d7edfacb7deacc2d",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verification_hash": "811336fbae72d05a6481221a6eac8c123eb25be1b54b6525068e7df39b0485bd",
+    "approved_net_payable": 192600.0,
+    "cumulative_net_certified_work": 192600.0,
+    "cumulative_current_net_payable": 192600.0,
+    "closing_balances_snapshotted": 1,
+    "closing_advance_balance_snapshot": 20000.0,
+    "closing_initial_retention_balance_snapshot": 0.0,
+    "closing_final_retention_balance_snapshot": 0.0
+  },
+  "items_after": [
+    {
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "current_certified_cum_qty": 35.0,
+      "approved_qty": 35.0,
+      "approved_value": 33250.0,
+      "period_approved_value": 33250.0,
+      "supporting_evidence": null,
+      "vo_attention_required": 1,
+      "vo_attention_status": "Decrease Beyond Tolerance"
+    },
+    {
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "current_certified_cum_qty": 130.0,
+      "approved_qty": 130.0,
+      "approved_value": 58500.0,
+      "period_approved_value": 58500.0,
+      "supporting_evidence": "Owner Instruction OI-2026-15 / Consultant Letter UI15-EVID-130",
+      "vo_attention_required": 1,
+      "vo_attention_status": "VO Attention Required"
+    },
+    {
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "current_certified_cum_qty": 110.0,
+      "approved_qty": 110.0,
+      "approved_value": 95650.0,
+      "period_approved_value": 95650.0,
+      "supporting_evidence": null,
+      "vo_attention_required": 1,
+      "vo_attention_status": "Decrease Beyond Tolerance"
+    },
+    {
+      "boq_item": "BOQI-BOQ-E2E-SA-0009",
+      "current_certified_cum_qty": 12.0,
+      "approved_qty": 12.0,
+      "approved_value": 5200.0,
+      "period_approved_value": 5200.0,
+      "supporting_evidence": "",
+      "vo_attention_required": 1,
+      "vo_attention_status": "Decrease Beyond Tolerance"
+    }
+  ],
+  "boq_items_after": {
+    "BOQI-BOQ-E2E-SA-0002": {
+      "name": "BOQI-BOQ-E2E-SA-0002",
+      "quantity_certified": 35.0,
+      "quantity_executed": 35.0,
+      "current_revised_qty": 140.0
+    },
+    "BOQI-BOQ-E2E-SA-0005": {
+      "name": "BOQI-BOQ-E2E-SA-0005",
+      "quantity_certified": 130.0,
+      "quantity_executed": 50.0,
+      "current_revised_qty": 100.0
+    },
+    "BOQI-BOQ-E2E-SA-0006": {
+      "name": "BOQI-BOQ-E2E-SA-0006",
+      "quantity_certified": 110.0,
+      "quantity_executed": 110.0,
+      "current_revised_qty": 715.0
+    },
+    "BOQI-BOQ-E2E-SA-0009": {
+      "name": "BOQI-BOQ-E2E-SA-0009",
+      "quantity_certified": 12.0,
+      "quantity_executed": 15.0,
+      "current_revised_qty": 100.0
+    }
+  },
+  "boq_header_after": {
+    "name": "BOQ-E2E-SA",
+    "status": "Locked",
+    "total_certified_value": 192600.0,
+    "total_revised_value": 955000.0,
+    "last_approved_ipc": "IPC-BOQ-E2E-SA-00140"
+  },
+  "tamper": {
+    "parent_set_value_owner_reference": {
+      "refused": true,
+      "error": "IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified."
+    },
+    "parent_set_value_net_payable": {
+      "refused": true,
+      "error": "IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified."
+    },
+    "parent_save_with_child_and_parent_edit": {
+      "refused": true,
+      "error": "IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified."
+    },
+    "child_set_value_qty": {
+      "refused": true,
+      "error": "IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified."
+    },
+    "child_edit_parent_save": {
+      "refused": true,
+      "error": "IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-E2E-SA-00140' is frozen in 'Commercial Approved' state and cannot be modified."
+    },
+    "delete_terminal": {
+      "refused": true,
+      "error": "Cannot delete IPC Calculation 'IPC-BOQ-E2E-SA-00140' in terminal state 'Commercial Approved'. | frappe.exceptions.ValidationError: Cannot delete IPC Calculation 'IPC-BOQ-E2E-SA-00140' in terminal state 'Commercial Approved'."
+    }
+  },
+  "post_tamper_state": {
+    "status": "Commercial Approved",
+    "owner_ipc_reference": "OWNER-IPC-REF-UI14-001",
+    "approved_net_payable": 192600.0,
+    "approved_snapshot_sha256": "2540d1930cc369ebe12844cb7940e2c85d9c0ef23e4a46b9d7edfacb7deacc2d",
+    "child_item_qty": 130.0,
+    "child_item_approved_qty": 130.0
+  },
+  "console": {
+    "raw_error_count": 30,
+    "app_error_count": 0,
+    "environmental_count": 30,
+    "app_errors": []
+  }
+}

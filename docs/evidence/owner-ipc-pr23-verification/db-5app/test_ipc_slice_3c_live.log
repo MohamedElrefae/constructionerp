@@ -1,0 +1,28 @@
+site: verify5app.localhost
+module: construction.tests.test_ipc_slice_3c_live
+started_at_utc: 2026-12-20T12:40:38Z
+command_env: RUN_LIVE_HELD_FUND_RACE=1 HELD_FUND_LIVE_PROFILE=CCP-BOQ-HF-CUTOVER HELD_FUND_LIVE_CUTOVER=CDC-00026
+--- raw output ---
+Starting test run with parameters: site=verify5app.localhost, module=construction.tests.test_ipc_slice_3c_live, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 4 unspecified-category tests for construction
+
+construction.tests.test_ipc_slice_3c_live.TestHeldFundSlice3CLive
+   [32m ✔ [0m test_create_pools_from_supplied_applied_profile_live
+   [32m ✔ [0m test_documented_defect_offset_with_cash_split_live
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_two_concurrent_20000_requests_only_one_wins_live
+   [32m ✔ [0m test_two_releases_payments_reversal_and_idempotent_retry_live
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.897s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:40:45Z
+exit_code: 0

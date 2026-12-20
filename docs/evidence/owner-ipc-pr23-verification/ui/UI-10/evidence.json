@@ -1,0 +1,87 @@
+{
+  "row": "UI-10",
+  "acting_users": [
+    "site_b_e2e@example.com (Site Engineer/Project Manager)",
+    "qs_e2e@example.com (QS Engineer)"
+  ],
+  "expected": {
+    "40005_refused_ui_and_server": true,
+    "raw_50_exact_2dp": true,
+    "retention_10_explicit": true,
+    "stage_blank_direct": true,
+    "pm_accepted_by_qs": true,
+    "item2_quantity_executed_50": true
+  },
+  "pm_bad_test": "PM-BOQ-E2E-SA-00131",
+  "two_dp_refusal": {
+    "error_ui": "Message\nRow 1: Incremental entered value must not have more than two decimal places.",
+    "server_refused": true,
+    "server_error": "Row 1: Incremental entered value must not have more than two decimal places. | frappe.exceptions.ValidationError: Row 1: Incremental entered value must not have more than two decimal places."
+  },
+  "progress_measurement": "PM-BOQ-E2E-SA-00132",
+  "after_draft_save": {
+    "status": "Draft",
+    "lines": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0005",
+        "boq_item_stage": null,
+        "entry_mode": "Percent of Item Planned",
+        "entered_value_raw": "50.00",
+        "entered_value": 50.0,
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 50.0,
+        "resulting_cumulative_qty": 50.0,
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1,
+        "retention_note_ref": "UI10-NOTE-10"
+      }
+    ]
+  },
+  "after_submit": {
+    "status": "Submitted",
+    "submitted_by": "site_b_e2e@example.com"
+  },
+  "after_accept": {
+    "status": "Accepted",
+    "qs_accepted_by": "qs_e2e@example.com",
+    "lines": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0005",
+        "boq_item_stage": null,
+        "entry_mode": "Percent of Item Planned",
+        "entered_value_raw": "50.00",
+        "previous_accepted_qty": 0.0,
+        "period_qty_delta": 50.0,
+        "resulting_cumulative_qty": 50.0,
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1
+      }
+    ],
+    "item2_quantity_executed": 50.0
+  },
+  "console": {
+    "raw_error_count": 93,
+    "app_error_count": 3,
+    "environmental_count": 90,
+    "app_errors": [
+      {
+        "context": "site_b",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 417 (EXPECTATION FAILED)",
+        "url": "http://verify5app.localhost:18223/api/method/frappe.desk.form.save.savedocs"
+      },
+      {
+        "context": "site_b",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/construction/construction/services/progress_measurement.py\", line 1092, in compute_line_values\n    computed = lm_rules.compute_entry(\n        entry_mode,\n    ...<7 lines>...\n        measurement_type=measurement_type,\n    )\n  File \"apps/construction/construction/services/location_measurement_rules.py\", line 373, in compute_entry\n    raw = parse_raw_decimal(entered_raw, \"Incremental entered value\", allow_negative=True)\n  File \"apps/construction/const",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "site_b",
+        "type": "http",
+        "status": 417,
+        "url": "http://verify5app.localhost:18223/api/method/frappe.desk.form.save.savedocs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "generated_at_utc": "2026-12-20T12:24:00Z",
+  "bench_path": "/tmp/opencode/verify23-bench",
+  "bench_is_disposable": true,
+  "main_bench_path": "/home/mohamed/frappe-bench",
+  "main_bench_modified": false,
+  "main_sites_modified": false,
+  "sites": [
+    "verify3app.localhost",
+    "verify5app.localhost"
+  ],
+  "site_profiles": {
+    "verify3app.localhost": {
+      "installed_apps": [
+        "frappe",
+        "erpnext",
+        "construction"
+      ],
+      "profile": "3-app"
+    },
+    "verify5app.localhost": {
+      "installed_apps": [
+        "frappe",
+        "erpnext",
+        "erpnext_egypt_compliance",
+        "construction",
+        "eta_simulator"
+      ],
+      "profile": "5-app",
+      "build_order": [
+        "frappe",
+        "erpnext",
+        "erpnext_egypt_compliance",
+        "construction",
+        "eta_simulator"
+      ],
+      "allow_tests": true,
+      "developer_mode": true
+    }
+  },
+  "ports": {
+    "web": 18223,
+    "socketio": 19223,
+    "file_watcher": 17223,
+    "main_bench_web_8000_untouched": true,
+    "main_bench_socketio_9000_untouched": true
+  },
+  "private_services": {
+    "mariadb": {
+      "socket": "/tmp/opencode/verify23-bench/run/mariadb.sock",
+      "datadir": "/tmp/opencode/verify23-bench/mariadb-data",
+      "network": "disabled (--skip-networking)",
+      "system_mariadb_untouched": true
+    },
+    "redis_cache": {
+      "socket": "/tmp/opencode/verify23-bench/run/redis_cache.sock",
+      "url": "unix:///tmp/opencode/verify23-bench/run/redis_cache.sock"
+    },
+    "redis_queue": {
+      "socket": "/tmp/opencode/verify23-bench/run/redis_queue.sock",
+      "url": "unix:///tmp/opencode/verify23-bench/run/redis_queue.sock"
+    },
+    "redis_socketio": {
+      "socket": "/tmp/opencode/verify23-bench/run/redis_socketio.sock",
+      "url": "unix:///tmp/opencode/verify23-bench/run/redis_socketio.sock"
+    },
+    "system_redis_untouched": true
+  },
+  "apps": {
+    "construction": {
+      "sha": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+      "version": "0.0.5",
+      "source": "/home/mohamed/frappe-bench/apps/construction",
+      "source_ref": "PR #24 fix/5app-si-iife-and-pool-ledger-get (applied to disposable verify23-bench for UI-19/UI-23/UI-25 re-verification)",
+      "base_sha": "9cb721acf1385030eb003f195c2eced1b07ca183",
+      "main_bench_source_untouched": true
+    },
+    "frappe": {
+      "sha": "314dec450f578db4f4cd1987b152563648b32010",
+      "version": "16.65.0",
+      "source": "/home/mohamed/frappe-bench/apps/frappe"
+    },
+    "erpnext": {
+      "sha": "316a03a7b660b672b40f23c75c920128a924669e",
+      "version": "16.63.0",
+      "source": "/home/mohamed/frappe-bench/apps/erpnext"
+    },
+    "erpnext_egypt_compliance": {
+      "sha": "f7cd2aebcbfb532be734d0d22c19d2c005d99e51",
+      "version": "16.1.0",
+      "source": "/home/mohamed/frappe-bench/apps/erpnext_egypt_compliance"
+    },
+    "eta_simulator": {
+      "sha": "de8beb8ecde9517b1e51c08a4270519bed8127b6",
+      "version": "0.2.0",
+      "source": "/home/mohamed/frappe-bench/eta_simulator"
+    }
+  },
+  "runtime_versions": {
+    "python": "3.14.5",
+    "python_executable": "/tmp/opencode/verify23-bench/env/bin/python",
+    "python_base": "/home/mohamed/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14",
+    "node": "v24.15.0",
+    "yarn": "1.22.22",
+    "bench_cli": "5.31.1",
+    "mariadb": "10.11.14-MariaDB-0ubuntu0.24.04.1",
+    "redis": "7.0.15"
+  },
+  "monkeypatches": [
+    {
+      "target": "eta_simulator.api.check_install",
+      "kind": "runtime-only in-memory Python monkeypatch",
+      "applied_during": "bench --site verify5app.localhost install-app eta_simulator",
+      "mechanism": "PYTHONPATH=/tmp/opencode/verify23-bench/runtime/eta_install_hook sitecustomize.py replaced eta_simulator.api.check_install with a no-op in the env Python install process only, guarded by VERIFY23_ETA_INSTALL_MONKEYPATCH=1; the hook is inactive for all other commands and was never applied to verify3app or the main bench.",
+      "hook_file": "/tmp/opencode/verify23-bench/runtime/eta_install_hook/sitecustomize.py",
+      "record_log": "/tmp/opencode/verify23-bench/runtime/eta_install_monkeypatch.log",
+      "source_files_edited": false,
+      "note": "Not a deployable fix. eta_simulator/hooks.py before_install check_install() requires site == v16.localhost and developer_mode; production deployments should exclude eta_simulator or its owner must change the guard."
+    }
+  ],
+  "seed": {
+    "script": "scripts/seed_owner_ipc_verification.py",
+    "artifact_copy": "/tmp/opencode/verify23-artifacts/seed/seed_owner_ipc_verification.py",
+    "password_source_env": "OWNER_IPC_SEED_PASSWORD",
+    "admin_password_source": "OWNER_IPC_ADMIN_PASSWORD or private /tmp/opencode/verify23-bench/.admin_pw (never copied to artifacts)",
+    "passwords_in_manifest": false,
+    "seed_manifest_5app": "/tmp/opencode/verify23-artifacts/seed/seed-manifest.json",
+    "seed_run_log_5app": "/tmp/opencode/verify23-artifacts/seed/seed-run.log",
+    "seed_manifest_3app": "/tmp/opencode/verify23-artifacts/seed/seed-manifest-3app.json",
+    "seed_run_log_3app": "/tmp/opencode/verify23-artifacts/seed/seed-run-3app.log"
+  },
+  "held_fund_live_fixture": {
+    "HELD_FUND_LIVE_PROFILE": "CCP-BOQ-HF-CUTOVER",
+    "HELD_FUND_LIVE_CUTOVER": "CDC-00026",
+    "HELD_FUND_LIVE_OPENINGS": "[]",
+    "parity_status": "Passed",
+    "cutover_status": "Applied",
+    "cutover_date": "2026-11-01",
+    "deduction_calculation_mode": "Policy Assisted",
+    "note": "Same seeded applied profile/cutover exists on both sites; docnames match because both were seeded from fresh sites with identical deterministic order. Verify against seed-manifest for each site if needed."
+  },
+  "migrate_logs": {
+    "verify5app": [
+      "/tmp/opencode/verify23-artifacts/db-5app/migrate-1.log",
+      "/tmp/opencode/verify23-artifacts/db-5app/migrate-2.log"
+    ],
+    "verify3app": [
+      "/tmp/opencode/verify23-artifacts/db-3app/migrate-1.log",
+      "/tmp/opencode/verify23-artifacts/db-3app/migrate-2.log"
+    ],
+    "verify5app_exit_codes": [
+      0,
+      0
+    ],
+    "verify3app_exit_codes": [
+      0,
+      0
+    ]
+  },
+  "post_migrate_assertions": "/tmp/opencode/verify23-artifacts/db-5app/post-migrate-assertions.txt",
+  "artifacts_root": "/tmp/opencode/verify23-artifacts",
+  "test_prerequisites": [
+    "Run `bench build --force --apps frappe,erpnext,construction` before the DB matrix (or at least ensure sites/assets/assets.json exists), because test_ipc_slice_2b renders printview and include_style('print.bundle.css').",
+    "The seed script intentionally leaves `_Test Construction BOQ Project.customer` blank (ERPNext Sales Invoice validate_proj_cust requires SI customer to match Project.customer when set); the ZZ-FD11-REH pilot project keeps its customer set per Guide A.2.",
+    "The runtime-only eta_simulator.api.check_install monkeypatch is used only for the verify5app install-app command and is inactive afterwards; it is not a deployable fix."
+  ],
+  "ui_19_23_25_reverification": {
+    "date": "2026-12-20",
+    "code_fix": {
+      "pr_number": 24,
+      "pr_url": "https://github.com/MohamedElrefae/constructionerp/pull/24",
+      "branch": "fix/5app-si-iife-and-pool-ledger-get",
+      "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+      "base_commit": "9cb721acf1385030eb003f195c2eced1b07ca183"
+    },
+    "applied_to": "/tmp/opencode/verify23-bench/apps/construction",
+    "main_bench_apps_untouched": true,
+    "actions": [
+      "git checkout --detach d1a5087076fcf6d5f5e7e341cfe387c756baaee8 in disposable verify23-bench construction clone",
+      "bench build --force --apps construction",
+      "bench --site verify5app.localhost clear-cache",
+      "restart web server on :18223"
+    ],
+    "results": {
+      "UI-19": "PASS",
+      "UI-23": "PASS",
+      "UI-25": "PASS"
+    },
+    "reverified_assertions": {
+      "UI-19": "0 JS TypeError; Link Approved IPC button present; picker GET 200; IPC-BOQ-NEG-FIX-00199 shows FD-06 Blocked badge with no Link button",
+      "UI-23": "0 JS TypeError; Link Approved IPC button/picker clean; approved un-invoiced certificate IPCC-PROJ-0001-00202 linked; live variance and reconciled banners rendered; existing ACC-SINV-2026-00001/00002 open cleanly",
+      "UI-25": "Pool Ledger GET returned HTTP 200 (no 403); Held-Fund Pool Ledger dialog rendered with Difference: 0 (0.00)"
+    },
+    "artifacts_updated": [
+      "/tmp/opencode/verify23-artifacts/ui/UI-19/{evidence.json,console.log,record.md,ui19_si_form_picker_button_enabled_en.png,ui19_si_picker_fd06_blocked_en.png}",
+      "/tmp/opencode/verify23-artifacts/ui/UI-23/{evidence.json,console.log,record.md,ui23_si_picker_dialog_en.png,ui23_si_linked_variance_banner_en.png,ui23_si_reconciled_banner_en.png}",
+      "/tmp/opencode/verify23-artifacts/ui/UI-25/{evidence.json,console.log,record.md,ui25_pool_ledger_dialog_en.png}",
+      "/tmp/opencode/verify23-artifacts/ui/SUMMARY_18_26.md",
+      "/tmp/opencode/verify23-artifacts/env-manifest.json"
+    ]
+  }
+}

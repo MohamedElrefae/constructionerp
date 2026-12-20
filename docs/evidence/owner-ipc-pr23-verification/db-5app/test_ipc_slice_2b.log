@@ -1,0 +1,33 @@
+site: verify5app.localhost
+module: construction.tests.test_ipc_slice_2b
+started_at_utc: 2026-12-20T12:37:39Z
+command_env: none
+--- raw output ---
+Starting test run with parameters: site=verify5app.localhost, module=construction.tests.test_ipc_slice_2b, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 5 old-frappe-test-class-category tests for construction
+
+construction.tests.test_ipc_slice_2b.TestIPCSlice2B
+   [32m ✔ [0m test_consecutive_ipc_reprint_historical_closing_balances [31m (3.9s)[0m
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:163: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'limit_page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_governance_guards_and_bilingual_print_formats [31m (2.78s)[0m
+   [32m ✔ [0m test_legacy_slice_2a_compatibility_invoicing_and_policy_edit_reprint [31m (3.62s)[0m
+   [32m ✔ [0m test_regime_a_and_b_real_sales_invoice_bridge_and_unique_locks [31m (5.54s)[0m
+   [32m ✔ [0m test_standalone_ipc_fd12_dec09_and_commercial_approver_sod
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 17.688s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:38:05Z
+exit_code: 0

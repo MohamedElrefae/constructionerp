@@ -1,0 +1,109 @@
+{
+  "row": "UI-08",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer)",
+    "fin_e2e@example.com (Finance)",
+    "cm_approve_e2e@example.com (Commercial approver)"
+  ],
+  "opening": {
+    "name": "IPC-BOQ-E2E-SA-00129",
+    "after_tie_save": {
+      "name": "IPC-BOQ-E2E-SA-00129",
+      "sequence_no": 0,
+      "status": "Draft",
+      "invoicing_status": "Not Applicable (Opening)",
+      "is_opening_baseline": 1,
+      "opening_external_invoiced_total": 50000.0,
+      "opening_external_collected_total": 30000.0,
+      "opening_external_ar_balance": 20000.0,
+      "opening_external_reconciliation_ref": null,
+      "finance_verified_by": null,
+      "finance_verified_on": null,
+      "finance_verification_hash": null
+    },
+    "after_finance_verify": {
+      "status": "Draft",
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verified_on": "2026-12-20 19:17:20.156856",
+      "finance_verification_hash": null
+    },
+    "lock_without_ref_ui_error": "Message\nOpening external reconciliation reference is required before locking IPC-000.",
+    "lock_without_ref_server_refused": true,
+    "lock_without_ref_server_error": "Opening external reconciliation reference is required before locking IPC-000. | frappe.exceptions.ValidationError: Opening external reconciliation reference is required before locking IPC-000.",
+    "after_desk_save_post_verify": {
+      "status": "Draft",
+      "opening_external_reconciliation_ref": "EXT-REC-2026-001",
+      "opening_external_ar_balance": 20000.0,
+      "finance_verified_by": null,
+      "finance_verified_on": null,
+      "finance_verification_hash": null
+    },
+    "after_finance_reverify": {
+      "status": "Draft",
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verified_on": "2026-12-20 19:18:24.196262",
+      "finance_verification_hash": null
+    },
+    "final": {
+      "name": "IPC-BOQ-E2E-SA-00129",
+      "status": "Opening Locked",
+      "invoicing_status": "Not Applicable (Opening)",
+      "is_opening_baseline": 1,
+      "sequence_no": 0,
+      "opening_external_invoiced_total": 50000.0,
+      "opening_external_collected_total": 30000.0,
+      "opening_external_ar_balance": 20000.0,
+      "opening_external_reconciliation_ref": "EXT-REC-2026-001",
+      "finance_verified_by": "fin_e2e@example.com",
+      "commercial_approver": "cm_approve_e2e@example.com",
+      "approved_snapshot_sha256": "2019cf718b4b79a37844c81e4ce76cddc138e5124cf4c5c1a35705a8547de7b3",
+      "closing_balances_snapshotted": 1
+    }
+  },
+  "expected": {
+    "status_opening_locked": true,
+    "invoicing_status_not_applicable": true,
+    "ar_computed_20000": true,
+    "lock_without_ref_refused": true,
+    "desk_save_after_verify_succeeded_and_cleared": true,
+    "approved_snapshot_hash_set": true,
+    "ipc000_not_invoiceable": true,
+    "finance_reverified_stamp_present": true
+  },
+  "create_button_clicked": true,
+  "create_dialog_title": "Create Opening IPC-000",
+  "finance_verify_clicked": true,
+  "invoice_link": {
+    "invoiceable_count": 0,
+    "invoiceable_names": [],
+    "ipc000_in_invoiceable": false,
+    "summary_payload_ok": false,
+    "summary_payload_error": "DEC-11 violation: Opening baseline IPC-000 ('IPC-BOQ-E2E-SA-00129') can never be invoiced. | frappe.exceptions.ValidationError: DEC-11 violation: Opening baseline IPC-000 ('IPC-BOQ-E2E-SA-00129') can never be invoiced."
+  },
+  "console": {
+    "raw_error_count": 177,
+    "app_error_count": 3,
+    "environmental_count": 174,
+    "app_errors": [
+      {
+        "context": "cm_approve",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 417 (EXPECTATION FAILED)",
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.lock_opening_baseline_ipc"
+      },
+      {
+        "context": "cm_approve",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "cm_approve",
+        "type": "http",
+        "status": 417,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.lock_opening_baseline_ipc"
+      }
+    ]
+  },
+  "opening_baseline_finance_stamp_model": "Opening IPC-000 verification uses finance_verified_by + finance_verified_on (no finance_verification_hash field per verify_opening_baseline_finance); Desk Save clears both stamps and re-verify restores them."
+}

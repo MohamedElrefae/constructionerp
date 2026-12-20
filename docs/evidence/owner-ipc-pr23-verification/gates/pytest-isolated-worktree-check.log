@@ -1,0 +1,177 @@
+COMMAND: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/mohamed/frappe-bench/env/bin/python -m pytest -q tests_offline
+CWD: /tmp/opencode/verify23-gates/isolated/construction
+HEAD: 9cb721acf1385030eb003f195c2eced1b07ca183
+LAYOUT: isolated worktree-style clone (no sibling frappe/ or erpnext/ in parent or grandparent)
+PARENT_ENTRIES: construction
+GRANDPARENT_ENTRIES: apps isolated
+PYTHON: Python 3.14.5
+START_UTC: 2026-12-20T11:38:57Z
+--- RAW OUTPUT ---
+.................................................................... [  6%]
+.......................................................................... [ 14%]
+.................................................................... [ 21%]
+.............FF......................................................... [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+.........................F..................................... [ 64%]
+.................................................s...................... [ 72%]
+........................................................................ [ 79%]
+.................................................................... [ 86%]
+........................................................................ [ 93%]
+........................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______ test_supported_vendor_profiles_deny_unknown_and_mixed_combinations ______
+
+    def test_supported_vendor_profiles_deny_unknown_and_mixed_combinations():
+        legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+        current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+        vendor_roots = {
+            "frappe": ROOT.parent / "frappe" / "frappe",
+            "erpnext": ROOT.parent / "erpnext" / "erpnext",
+        }
+        assert (
+            access._resolve_vendor_profile(
+                {
+                    "frappe": {"sha256": legacy["frappe"]["hook_sha256"]},
+                    "erpnext": {"sha256": legacy["erpnext"]["hook_sha256"]},
+                }
+            )["id"]
+            == legacy["id"]
+        )
+        assert (
+>           access._resolve_vendor_profile(
+                {
+                    "frappe": {"sha256": current["frappe"]["hook_sha256"]},
+                    "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+                },
+                roots=vendor_roots,
+            )["id"]
+            == current["id"]
+        )
+
+tests_offline/test_execution_tree_access_rules.py:1121:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+construction/services/execution_tree_access.py:480: in _resolve_vendor_profile
+    _assert_profile_handler_sources(roots, matched)
+construction/services/execution_tree_access.py:447: in _assert_profile_handler_sources
+    _text, digest, _resolved = _read_regular_source(root / relative, root)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = PosixPath('/tmp/opencode/verify23-gates/isolated/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py')
+root = PosixPath('/tmp/opencode/verify23-gates/isolated/erpnext/erpnext')
+
+    def _read_regular_source(path, root):
+        resolved = Path(path).resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError as exc:
+            raise UnsupportedProfile("A source file escapes its canonical app root.") from exc
+        if path.is_symlink() or not resolved.is_file():
+>           raise UnsupportedProfile("A canonical source file is missing or not regular.")
+E           execution_tree_access_under_test.UnsupportedProfile: A canonical source file is missing or not regular.
+
+construction/services/execution_tree_access.py:359: UnsupportedProfile
+______ test_company_restriction_handler_source_is_bound_and_drift_denied _______
+
+tmp_path = PosixPath('/tmp/pytest-of-mohamed/pytest-12/test_company_restriction_handl0')
+
+    def test_company_restriction_handler_source_is_bound_and_drift_denied(tmp_path):
+        current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+        legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+        module = "erpnext.stock.doctype.company_restriction.company_restriction"
+        assert not legacy["erpnext"].get("handler_sources")
+        relative, expected_hash = current["erpnext"]["handler_sources"][module]
+        vendor_source = ROOT.parent / "erpnext" / "erpnext" / relative
+>       assert vendor_source.is_file()
+E       AssertionError: assert False
+E        +  where False = is_file()
+E        +    where is_file = PosixPath('/tmp/opencode/verify23-gates/isolated/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py').is_file
+
+tests_offline/test_execution_tree_access_rules.py:1160: AssertionError
+___________ test_reporting_export_sql_projections_match_real_schema ____________
+
+    def test_reporting_export_sql_projections_match_real_schema():
+        schemas = _load_schema_fields()
+        assert {"Progress Measurement", "Progress Measurement Line", "BOQ Item", "BOQ Item Stage"} <= set(schemas)
+        matrix_source = (ROOT / "construction/services/location_matrix.py").read_text()
+        import re as _re
+
+        for doctype, alias in (
+            ("Progress Measurement Line", "line"),
+            ("Progress Measurement", "pm"),
+        ):
+            referenced = set(_re.findall(rf"\b{alias}\.([a-z_][a-z0-9_]*)", matrix_source))
+            referenced -= {"get", "update", "strip", "items", "values", "keys", "append", "pop"}
+            assert referenced <= schemas[doctype], (doctype, sorted(referenced - schemas[doctype]))
+        with _f5_runtime() as rt:
+            env = _parity_fixture(rt)
+            env.user = "finance@example.test"
+            _reset_access(rt)
+            orig_get_all = rt.frappe.get_all
+            orig_get_value = rt.frappe.db.get_value
+            checked = {"get_all": 0, "get_value": 0}
+
+            def check_fields(doctype, fields, kind):
+                if not fields:
+                    return
+                names = [part.strip() for part in fields.split(",")] if isinstance(fields, str) else list(fields)
+                expected = schemas.get(doctype)
+                if expected is None:
+                    raise AssertionError(f"No schema loaded for {doctype}")
+                unknown = [name for name in names if name and name != "*" and name not in expected]
+                assert not unknown, (kind, doctype, unknown)
+
+            def wrapped_get_all(doctype, filters=None, fields=None, **kwargs):
+                checked["get_all"] += 1
+                check_fields(doctype, fields, "get_all")
+                return orig_get_all(doctype, filters=filters, fields=fields, **kwargs)
+
+            def wrapped_get_value(doctype, name, fields="name", as_dict=False, **kwargs):
+                checked["get_value"] += 1
+                if isinstance(fields, list | tuple):
+                    check_fields(doctype, fields, "get_value")
+                elif isinstance(fields, str):
+                    check_fields(doctype, [fields], "get_value")
+                return orig_get_value(doctype, name, fields=fields, as_dict=as_dict, **kwargs)
+
+            orig_get_list = rt.frappe.get_list
+
+            def wrapped_get_list(doctype, filters=None, fields=None, **kwargs):
+                checked["get_all"] += 1
+                check_fields(doctype, fields, "get_list")
+                return orig_get_list(doctype, filters=filters, fields=fields, **kwargs)
+
+            rt.frappe.get_all = wrapped_get_all
+            rt.frappe.get_list = wrapped_get_list
+            rt.frappe.db.get_value = wrapped_get_value
+            # Verify the fixture's own child/header projections against real schema JSON too.
+            for doctype, table in env.tables.items():
+                if doctype in {
+                    "IPC Calculation Item",
+                    "IPC Financial Summary",
+                    "IPC Measurement Snapshot",
+                    "Sales Invoice IPC Summary",
+                    "Payment Entry",
+                    "Payment Entry Reference",
+                    "Payment Entry Deduction",
+                    "Contract Held-Fund Pool",
+                    "Contract Held-Fund Release",
+                    "GL Entry",
+                }:
+>                   assert doctype in schemas, doctype
+E                   AssertionError: GL Entry
+E                   assert 'GL Entry' in {'Advance Recovery Policy': {'_assign', '_comments', '_liked_by', '_user_tags', 'approval_requirement', 'boq_header', ..._rate', ...}, 'BOQ Header': {'_assign', '_comments', '_liked_by', '_user_tags', 'boq_type', 'contract_mode', ...}, ...}
+
+tests_offline/test_fd21_reporting_cutover_offline.py:3712: AssertionError
+=========================== short test summary info ============================
+FAILED tests_offline/test_execution_tree_access_rules.py::test_supported_vendor_profiles_deny_unknown_and_mixed_combinations
+FAILED tests_offline/test_execution_tree_access_rules.py::test_company_restriction_handler_source_is_bound_and_drift_denied
+FAILED tests_offline/test_fd21_reporting_cutover_offline.py::test_reporting_export_sql_projections_match_real_schema
+3 failed, 973 passed, 1 skipped, 107 subtests passed in 25.53s
+--- END RAW OUTPUT ---
+EXIT_CODE: 1
+END_UTC: 2026-12-20T11:39:28Z

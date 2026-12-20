@@ -1,0 +1,32 @@
+# Duplicate active IPC invoice lock proof (application DEC-01 + raw MariaDB 1062)
+site: verify5app.localhost
+stack: ['frappe', 'erpnext', 'erpnext_egypt_compliance', 'construction', 'eta_simulator']
+bench: /tmp/opencode/verify23-bench
+started_at_utc: 2026-12-20T12:43:50Z
+
+## Application-layer duplicate active lock proof (DEC-01)
+fixture_regime: Regime C 14%
+certificate: IPCC-PROJ-0002-00158
+certificate_invoicing_status_at_attempt: Draft Invoice Linked
+existing_active_sales_invoice: ACC-SINV-2026-00002 (active_ipc_lock=IPC Contract Certificate::IPCC-PROJ-0002-00158, docstatus=0)
+attempt: insert a second IPC Sales Invoice for the same certificate
+blocked: true
+exception_module: frappe.exceptions
+exception_type: ValidationError
+exception_message: DEC-01 violation: IPC Contract Certificate 'IPCC-PROJ-0002-00158' is already linked to another active Sales Invoice.
+raw_exception_repr: ValidationError("DEC-01 violation: IPC Contract Certificate 'IPCC-PROJ-0002-00158' is already linked to another active Sales Invoice.")
+
+## Raw MariaDB duplicate active_ipc_lock proof (1062 / uq_si_active_ipc_lock)
+first_raw_insert: OK (_VERIFY23-DUP-A-abe3a777bb, active_ipc_lock=VERIFY23-RAW-LOCK-abe3a777bb)
+second_raw_insert: BLOCKED
+exception_module: MySQLdb
+exception_type: IntegrityError
+exception_repr: IntegrityError(1062, "Duplicate entry 'VERIFY23-RAW-LOCK-abe3a777bb' for key 'uq_si_active_ipc_lock'")
+exception_args: (1062, "Duplicate entry 'VERIFY23-RAW-LOCK-abe3a777bb' for key 'uq_si_active_ipc_lock'")
+transaction_rollback_to_savepoint: OK (no raw proof rows persisted)
+
+App layer: DEC-01 violation refusal captured above.
+DB layer: MariaDB 1062 duplicate key on uq_si_active_ipc_lock captured above.
+completed_at_utc: 2026-12-20T12:43:55Z
+after_rollback_counts: {'BOQ Header': 4, 'IPC Calculation': 0, 'IPC Contract Certificate': 0, 'Sales Invoice': 24, 'User': 23, 'Customer': 14}
+counts_unchanged: True

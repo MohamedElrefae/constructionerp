@@ -1,0 +1,137 @@
+{
+  "row": "UI-05",
+  "site_a_scope": {
+    "list_row_count": 2,
+    "sees_SA_001": true,
+    "sees_SA_002": true,
+    "sees_SA_003": false,
+    "sees_SA_004": false,
+    "sees_SA_005": false,
+    "sa003_direct_url": "http://verify5app.localhost:18223/desk/construction-home/project-location/PLOC-00003",
+    "sa003_page_snippet": "☀️ Construction Light\nZZ-FD11-REH Contracting (SYNTHETIC)\n›\nCost Center\n›\nZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)\nNot permitted\nYou need the 'read' permission on Project Location PLOC-00003 to perform this action.",
+    "sa003_denied": true,
+    "api_get_sa003_refused": true,
+    "api_get_sa003_error": "Not allowed via controller permission check | frappe.exceptions.PermissionError",
+    "api_list_total": 2,
+    "api_list_codes": [
+      "SA-001",
+      "SA-002"
+    ]
+  },
+  "move_block": {
+    "governed_correction_refused": true,
+    "governed_correction_error": "A referenced unit cannot change identity. Create a distinct replacement identity. | frappe.exceptions.ValidationError: A referenced unit cannot change identity. Create a distinct replacement identity.",
+    "direct_save_move_refused": true,
+    "direct_save_move_error": "frappe.exceptions.ValidationError: Unit identity can only change through the governed correction action before first use."
+  },
+  "deactivation": {
+    "button_count": 1,
+    "unit": {
+      "name": "PLOC-00281",
+      "location_code": "UX-001",
+      "status": "Inactive",
+      "is_referenced": 1,
+      "deactivated_by": "site_b_e2e@example.com",
+      "deactivated_on": "2026-12-20 19:09:57.952868",
+      "deactivation_reason": "UI-05 handover — preserving history",
+      "effective_to": "2026-12-20",
+      "boq_header": "BOQ-2026-0127",
+      "title_en": "UX-001",
+      "title_ar": "UX-001"
+    },
+    "history": [
+      {
+        "name": "PLA-0000311",
+        "action": "Deactivated",
+        "fieldname": "status",
+        "old_value": "Active",
+        "new_value": "Inactive",
+        "reason": "UI-05 handover — preserving history",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:09:57.961693"
+      },
+      {
+        "name": "PLA-0000310",
+        "action": "Referenced",
+        "fieldname": "is_referenced",
+        "old_value": "0",
+        "new_value": "1",
+        "reason": "UI-05 referenced demo unit (accepted work fixture)",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:09:02.538305"
+      },
+      {
+        "name": "PLA-0000309",
+        "action": "Created",
+        "fieldname": "location_code",
+        "old_value": "",
+        "new_value": "UX-001",
+        "reason": "Generated roster",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:09:02.022680"
+      }
+    ],
+    "history_actions": [
+      "Deactivated",
+      "Referenced",
+      "Created"
+    ]
+  },
+  "acting_users": [
+    "site_a_e2e@example.com (Site Engineer)",
+    "site_b_e2e@example.com (Project Manager)"
+  ],
+  "console": {
+    "raw_error_count": 79,
+    "app_error_count": 4,
+    "environmental_count": 75,
+    "app_errors": [
+      {
+        "context": "site_a",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 403 (FORBIDDEN)",
+        "url": "http://verify5app.localhost:18223/api/method/frappe.desk.form.load.getdoc?doctype=Project%20Location&name=PLOC-00003&_=1797773975747"
+      },
+      {
+        "context": "site_a",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "site_a",
+        "type": "pageerror",
+        "text": "undefined"
+      },
+      {
+        "context": "site_a",
+        "type": "http",
+        "status": 403,
+        "url": "http://verify5app.localhost:18223/api/method/frappe.desk.form.load.getdoc?doctype=Project%20Location&name=PLOC-00003&_=1797773975747"
+      }
+    ],
+    "note": "App errors include expected 403 console/pageerror from the denied Site A direct SA-003 URL probe and expected 417 from denied move/correction probes."
+  },
+  "expected_vs_observed": {
+    "site_a_list_2_rows": true,
+    "site_a_sees_only_SA001_002": true,
+    "site_a_direct_sa003_refused": true,
+    "referenced_move_governed_refused": true,
+    "referenced_move_direct_save_refused": true,
+    "deactivated_status_inactive": true,
+    "deactivated_referenced_preserved": true,
+    "history_has_referenced_and_deactivated": true,
+    "main_sa003_referenced_move_blocked": true
+  },
+  "main_sa003_after_accepted_work": {
+    "unit": "PLOC-00003",
+    "is_referenced": 1,
+    "status": "Active",
+    "governed_correction_refused": true,
+    "governed_correction_error": "A referenced unit cannot change identity. Create a distinct replacement identity. | frappe.exceptions.ValidationError: A referenced unit cannot change identity. Create a distinct replacement identity.",
+    "direct_save_move_refused": true,
+    "direct_save_move_error": "frappe.exceptions.ValidationError: Unit identity can only change through the governed correction action before first use.",
+    "correct_identity_button_visible": false,
+    "direct_save_target_header": "BOQ-2026-0127 (roster-enabled disposable header)"
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "row": "UI-13",
+  "acting_user": "cm_prep_e2e@example.com (Contracts Manager, Projects User — Commercial preparer)",
+  "expected": {
+    "ipc001_created_draft": true,
+    "four_items_present": true,
+    "cutoff_timestamp_set": true,
+    "cutoff_date_correct": true,
+    "snapshots_include_stage_direct_location": true,
+    "all_snapshot_pms_accepted": true,
+    "fd20_item1_5pct": true,
+    "fd20_item2_10pct": true,
+    "fd20_item3_matches_expected": true,
+    "fd20_item4_matches_expected": true,
+    "item1_accepted_35_evidence_only_zero": true,
+    "evidence_only_delta_zero": true,
+    "workbench_loaded": true
+  },
+  "prepare_button_clicked": true,
+  "prepare_dialog_title": "Prepare IPC Calculation",
+  "ipc_name": "IPC-BOQ-E2E-SA-00140",
+  "evidence_button_count": 4,
+  "evidence_dialog_text": "Measurement & PDF Evidence Drill-Down\nClose\n\nBOQI-BOQ-E2E-SA-0002 — STG-1: 35 / STG-2: 0\n\nSTAGE / NODE\tLOCATION / WBS\tCUM ACCEPTED\tPROGRESS DED %\tPROGRESS MEASUREMENTS\tBOQ REVISIONS\nBOQ-STG-00003\tSA Works Root / General Works (Aggregate)\t35\t5%\tPM-BOQ-E2E-SA-00130\tlq38ac273n\nBOQ-STG-00004\tSA Works Root / General Works (Aggregate)\t0\t0%\tPM-BOQ-E2E-SA-00130\tlq38ac273n\n\nNo signed consultant PDF attached yet.",
+  "rate_bands_button_count": 4,
+  "rate_bands_dialog_text": "Rate Bands Valuation Breakdown\nClose\n\nWhole Quantity (Retroactive)\n\nFROM QTY\tTO QTY\tUNIT RATE\n0\t140\t1000",
+  "fd20": {
+    "profile_deduction_mode": "weighted",
+    "expected_from_accepted_lines": {
+      "BOQI-BOQ-E2E-SA-0002": {
+        "numerator": 175.0,
+        "denominator": 35.0,
+        "weighted_pct": 5.0,
+        "detail": [
+          {
+            "pm": "PM-BOQ-E2E-SA-00130",
+            "stage": "BOQ-STG-00003",
+            "loc": null,
+            "delta": 35.0,
+            "ret": 5.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00130",
+            "stage": "BOQ-STG-00004",
+            "loc": null,
+            "delta": 0.0,
+            "ret": 0.0
+          }
+        ]
+      },
+      "BOQI-BOQ-E2E-SA-0005": {
+        "numerator": 500.0,
+        "denominator": 50.0,
+        "weighted_pct": 10.0,
+        "detail": [
+          {
+            "pm": "PM-BOQ-E2E-SA-00132",
+            "stage": null,
+            "loc": null,
+            "delta": 50.0,
+            "ret": 10.0
+          }
+        ]
+      },
+      "BOQI-BOQ-E2E-SA-0006": {
+        "numerator": 1435.0,
+        "denominator": 110.0,
+        "weighted_pct": 13.045454545454545,
+        "detail": [
+          {
+            "pm": "PM-BOQ-E2E-SA-00134",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00003",
+            "delta": 20.0,
+            "ret": 0.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00135",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00001",
+            "delta": 40.0,
+            "ret": 10.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00135",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00002",
+            "delta": 55.0,
+            "ret": 20.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00135",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00003",
+            "delta": -2.0,
+            "ret": 0.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00135",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00005",
+            "delta": 0.0,
+            "ret": 0.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00136",
+            "stage": "BOQ-STG-00008",
+            "loc": "PLOC-00004",
+            "delta": 7.0,
+            "ret": 5.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00139",
+            "stage": "BOQ-STG-00007",
+            "loc": "PLOC-00001",
+            "delta": -10.0,
+            "ret": 10.0
+          }
+        ]
+      },
+      "BOQI-BOQ-E2E-SA-0009": {
+        "numerator": 200.0,
+        "denominator": 15.0,
+        "weighted_pct": 13.333333333333334,
+        "detail": [
+          {
+            "pm": "PM-BOQ-E2E-SA-00137",
+            "stage": null,
+            "loc": "PLOC-00001",
+            "delta": 10.0,
+            "ret": 10.0
+          },
+          {
+            "pm": "PM-BOQ-E2E-SA-00137",
+            "stage": null,
+            "loc": "PLOC-00002",
+            "delta": 5.0,
+            "ret": 20.0
+          }
+        ]
+      }
+    },
+    "observed_ipc_items": {
+      "BOQI-BOQ-E2E-SA-0002": {
+        "progress_retention_pct": 5.0,
+        "deduction_value": 1750.0
+      },
+      "BOQI-BOQ-E2E-SA-0005": {
+        "progress_retention_pct": 10.0,
+        "deduction_value": 2500.0
+      },
+      "BOQI-BOQ-E2E-SA-0006": {
+        "progress_retention_pct": 13.045454545,
+        "deduction_value": 14350.0
+      },
+      "BOQI-BOQ-E2E-SA-0009": {
+        "progress_retention_pct": 13.333333333,
+        "deduction_value": 1000.0
+      }
+    }
+  },
+  "ipc": {
+    "name": "IPC-BOQ-E2E-SA-00140",
+    "ipc_number": "IPC-BOQ-E2E-SA-001",
+    "sequence_no": 1,
+    "status": "Draft",
+    "boq_header": "BOQ-E2E-SA",
+    "ipc_period_start": "2026-12-01",
+    "ipc_period_end": "2026-12-20",
+    "cutoff_date": "2026-12-20",
+    "cutoff_end_timestamp": "2026-12-20 23:59:59.999999",
+    "site_timezone": "Asia/Kolkata",
+    "observed_at": "2026-12-20 19:38:01.626123",
+    "source_response_hash": "6d8fb8f763fef2bda48da89afa61e80351104257822e7dcbe8d06989fc39b5f3",
+    "evidence_manifest_hash": "6a5d9feb8da7e6b69fb3f1680a773cc391b0ab58cf9a50bb4a1accab7bbd8b0c",
+    "deduction_mode_snapshot": "weighted",
+    "prepared_by": "cm_prep_e2e@example.com",
+    "totals": {
+      "cumulative_gross_before_deductions": 177500.0,
+      "cumulative_progress_deductions": 19600.0,
+      "cumulative_net_certified_work": 157900.0,
+      "prior_cumulative_net_certified_work": 0.0,
+      "period_net_certified_work": 157900.0,
+      "system_calculated_net_payable": 157900.0,
+      "submitted_net_payable": 157900.0,
+      "owner_certified_net_payable": 157900.0,
+      "approved_net_payable": 157900.0
+    },
+    "items": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "accepted_measured_cum_qty": 35.0,
+        "system_calculated_qty": 35.0,
+        "current_certified_cum_qty": 35.0,
+        "period_certified_qty": 35.0,
+        "gross_certified_value": 35000.0,
+        "progress_retention_pct": 5.0,
+        "deduction_value": 1750.0,
+        "net_value_after_deduction": 33250.0,
+        "system_calculated_value": 33250.0,
+        "tolerance_reference_qty": 140.0,
+        "tolerance_ceiling_qty": 175.0,
+        "vo_attention_required": 1,
+        "planning_location_split_summary": "STG-1: 35 / STG-2: 0"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0005",
+        "accepted_measured_cum_qty": 50.0,
+        "system_calculated_qty": 50.0,
+        "current_certified_cum_qty": 50.0,
+        "period_certified_qty": 50.0,
+        "gross_certified_value": 25000.0,
+        "progress_retention_pct": 10.0,
+        "deduction_value": 2500.0,
+        "net_value_after_deduction": 22500.0,
+        "system_calculated_value": 22500.0,
+        "tolerance_reference_qty": 100.0,
+        "tolerance_ceiling_qty": 125.0,
+        "vo_attention_required": 1,
+        "planning_location_split_summary": "Direct Item"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "accepted_measured_cum_qty": 110.0,
+        "system_calculated_qty": 110.0,
+        "current_certified_cum_qty": 110.0,
+        "period_certified_qty": 110.0,
+        "gross_certified_value": 110000.0,
+        "progress_retention_pct": 13.045454545,
+        "deduction_value": 14350.0,
+        "net_value_after_deduction": 95650.0,
+        "system_calculated_value": 95650.0,
+        "tolerance_reference_qty": 700.0,
+        "tolerance_ceiling_qty": 875.0,
+        "vo_attention_required": 1,
+        "planning_location_split_summary": "STG-1: 103 / STG-2: 7"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0009",
+        "accepted_measured_cum_qty": 15.0,
+        "system_calculated_qty": 15.0,
+        "current_certified_cum_qty": 15.0,
+        "period_certified_qty": 15.0,
+        "gross_certified_value": 7500.0,
+        "progress_retention_pct": 13.333333333,
+        "deduction_value": 1000.0,
+        "net_value_after_deduction": 6500.0,
+        "system_calculated_value": 6500.0,
+        "tolerance_reference_qty": 100.0,
+        "tolerance_ceiling_qty": 125.0,
+        "vo_attention_required": 1,
+        "planning_location_split_summary": "Direct Item"
+      }
+    ],
+    "financial_summary": [
+      {
+        "component_type": "Gross Certified Work (Original)",
+        "direction": "Addition",
+        "system_calculated_amount": 157900.0,
+        "owner_certified_amount": 157900.0,
+        "approved_amount": 157900.0
+      },
+      {
+        "component_type": "Gross Certified Work (Variations)",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Gross Certified Value (Total)",
+        "direction": "Subtotal",
+        "system_calculated_amount": 157900.0,
+        "owner_certified_amount": 157900.0,
+        "approved_amount": 157900.0
+      },
+      {
+        "component_type": "Stockpiled Materials (Net)",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Materials Price Differences",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "VAT Added",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "VAT Withheld",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Advance Recovery",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Initial Retention",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Final Retention",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Insurance / Social Insurance",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Tax Withholding",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Penalty / Liquidated Damages",
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Commercial Adjustment",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Other Deductions / Additions",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Tax Adjustment / Reference",
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0
+      },
+      {
+        "component_type": "Approved Net Payable",
+        "direction": "Net Total",
+        "system_calculated_amount": 157900.0,
+        "owner_certified_amount": 157900.0,
+        "approved_amount": 157900.0
+      }
+    ]
+  },
+  "snapshots": {
+    "count": 10,
+    "rows": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00003",
+        "project_location": "",
+        "location_code_snapshot": "",
+        "measurement_mode_snapshot": "Aggregate",
+        "policy_version_snapshot": 1,
+        "planned_qty": 70.0,
+        "cum_accepted_qty": 35.0,
+        "node_net_value_b": 33250.0,
+        "percent_retention": 5.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00130\"]",
+        "measurement_line_ids": "[\"8i9eiq2j6e\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00004",
+        "project_location": "",
+        "location_code_snapshot": "",
+        "measurement_mode_snapshot": "Evidence Only",
+        "policy_version_snapshot": 1,
+        "planned_qty": 70.0,
+        "cum_accepted_qty": 0.0,
+        "node_net_value_b": 0.0,
+        "percent_retention": 0.0,
+        "retention_is_explicit": 0,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00130\"]",
+        "measurement_line_ids": "[\"8i99r4semt\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0005",
+        "node_type": "BOQ Item",
+        "boq_item_stage": null,
+        "project_location": "",
+        "location_code_snapshot": "",
+        "measurement_mode_snapshot": "Aggregate",
+        "policy_version_snapshot": 2,
+        "planned_qty": 100.0,
+        "cum_accepted_qty": 50.0,
+        "node_net_value_b": 22500.0,
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00132\"]",
+        "measurement_line_ids": "[\"a4nuds0g6n\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00007",
+        "project_location": "PLOC-00001",
+        "location_code_snapshot": "SA-001",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 80.0,
+        "cum_accepted_qty": 30.0,
+        "node_net_value_b": 27000.0,
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00135\", \"PM-BOQ-E2E-SA-00139\"]",
+        "measurement_line_ids": "[\"ch2kk5s9aj\", \"hp9ntv6mmm\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00007",
+        "project_location": "PLOC-00002",
+        "location_code_snapshot": "SA-002",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 60.0,
+        "cum_accepted_qty": 55.0,
+        "node_net_value_b": 44000.0,
+        "percent_retention": 20.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00135\"]",
+        "measurement_line_ids": "[\"ch2i8loko9\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00007",
+        "project_location": "PLOC-00003",
+        "location_code_snapshot": "SA-003",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 85.0,
+        "cum_accepted_qty": 18.0,
+        "node_net_value_b": 18000.0,
+        "percent_retention": 0.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00134\", \"PM-BOQ-E2E-SA-00135\"]",
+        "measurement_line_ids": "[\"bru4qi4p1t\", \"ch2mp7dn6j\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00007",
+        "project_location": "PLOC-00005",
+        "location_code_snapshot": "SA-005",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 70.0,
+        "cum_accepted_qty": 0.0,
+        "node_net_value_b": 0.0,
+        "percent_retention": 0.0,
+        "retention_is_explicit": 0,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00135\"]",
+        "measurement_line_ids": "[\"ch2hhag814\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "node_type": "Stage",
+        "boq_item_stage": "BOQ-STG-00008",
+        "project_location": "PLOC-00004",
+        "location_code_snapshot": "SA-004",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 70.0,
+        "cum_accepted_qty": 7.0,
+        "node_net_value_b": 6650.0,
+        "percent_retention": 5.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00136\"]",
+        "measurement_line_ids": "[\"d6l0g7t0p2\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0009",
+        "node_type": "BOQ Item",
+        "boq_item_stage": null,
+        "project_location": "PLOC-00001",
+        "location_code_snapshot": "SA-001",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 20.0,
+        "cum_accepted_qty": 10.0,
+        "node_net_value_b": 4500.0,
+        "percent_retention": 10.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00137\"]",
+        "measurement_line_ids": "[\"fbs5hb59je\"]",
+        "cutoff_date": "2026-12-20"
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0009",
+        "node_type": "BOQ Item",
+        "boq_item_stage": null,
+        "project_location": "PLOC-00002",
+        "location_code_snapshot": "SA-002",
+        "measurement_mode_snapshot": "Location Based",
+        "policy_version_snapshot": 1,
+        "planned_qty": 20.0,
+        "cum_accepted_qty": 5.0,
+        "node_net_value_b": 2000.0,
+        "percent_retention": 20.0,
+        "retention_is_explicit": 1,
+        "progress_measurement_ids": "[\"PM-BOQ-E2E-SA-00137\"]",
+        "measurement_line_ids": "[\"fbsgudbijd\"]",
+        "cutoff_date": "2026-12-20"
+      }
+    ]
+  },
+  "workbench": {
+    "kpis": {
+      "currency": "EGP",
+      "rounding_precision": 2,
+      "contract_revised_value": "955000",
+      "cumulative_accepted_measured_value": "177500",
+      "system_calculated_gross": "157900",
+      "owner_certified_gross": "157900",
+      "approved_gross": "157900",
+      "gross_override_variance": "0",
+      "period_net_certified_work": "157900",
+      "system_calculated_net_payable": "157900",
+      "owner_certified_net_payable": "157900",
+      "approved_net_payable": "157900",
+      "net_override_amount": "0",
+      "expected_invoice_grand_total": "157900",
+      "total_uncertified_wip_qty": "0",
+      "total_uncertified_wip_value": "0",
+      "remaining_advance_balance": "20000",
+      "remaining_advance_balance_available": true,
+      "initial_retention_held": "0",
+      "initial_retention_held_available": true,
+      "final_retention_held": "0",
+      "final_retention_held_available": true
+    },
+    "items_count": 4,
+    "financial_summary_rows": 17,
+    "d12_summary": {
+      "negative_line_count": 0,
+      "is_negative_net": false,
+      "is_zero_net": false,
+      "requires_sales_invoice": true,
+      "negative_ipc_invoicing_enabled": 0,
+      "fd06_invoicing_blocked": false,
+      "fd06_block_message": "",
+      "qs_reconciled_by": "",
+      "commercial_approver": "",
+      "finance_verified_by": "",
+      "adjustments_count": 0
+    }
+  },
+  "cutoff_check": {
+    "accepted_pm_ids": [
+      "PM-BOQ-E2E-SA-00130",
+      "PM-BOQ-E2E-SA-00132",
+      "PM-BOQ-E2E-SA-00134",
+      "PM-BOQ-E2E-SA-00135",
+      "PM-BOQ-E2E-SA-00136",
+      "PM-BOQ-E2E-SA-00137",
+      "PM-BOQ-E2E-SA-00139"
+    ],
+    "snapshot_pm_ids": [
+      "PM-BOQ-E2E-SA-00130",
+      "PM-BOQ-E2E-SA-00132",
+      "PM-BOQ-E2E-SA-00134",
+      "PM-BOQ-E2E-SA-00135",
+      "PM-BOQ-E2E-SA-00136",
+      "PM-BOQ-E2E-SA-00137",
+      "PM-BOQ-E2E-SA-00139"
+    ],
+    "accepted_pms_before_or_on_cutoff": [
+      {
+        "name": "PM-BOQ-E2E-SA-00130",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00132",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00134",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00135",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00136",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00137",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      },
+      {
+        "name": "PM-BOQ-E2E-SA-00139",
+        "measurement_date": "2026-12-20",
+        "period_cutoff_date": "2026-12-20"
+      }
+    ],
+    "all_snapshot_pm_ids_in_accepted": true
+  },
+  "console": {
+    "raw_error_count": 33,
+    "app_error_count": 0,
+    "environmental_count": 33,
+    "app_errors": []
+  }
+}

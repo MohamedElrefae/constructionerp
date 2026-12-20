@@ -1,0 +1,27 @@
+# Post-migrate DB assertions for verify5app.localhost (5-app stack)
+generated_at_utc: 2026-12-20T12:01:25Z
+
+## 1. UNIQUE active IPC lock index
+SQL: SHOW INDEX FROM `tabSales Invoice` WHERE Key_name='uq_si_active_ipc_lock';
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Ignored
+tabSales Invoice	0	uq_si_active_ipc_lock	1	active_ipc_lock	A	0	NULL	NULL	YES	BTREE			NO
+
+## 2. Bilingual print formats enabled
+SQL: SELECT name, doc_type, disabled, module FROM `tabPrint Format` WHERE name IN ('Construction Bilingual IPC Calculation','Construction Bilingual IPC Contract Certificate');
+name	doc_type	disabled	module
+Construction Bilingual IPC Calculation	IPC Calculation	0	construction
+Construction Bilingual IPC Contract Certificate	IPC Contract Certificate	0	construction
+
+## 3. installed_apps registry
+SQL: SELECT idx, app_name, app_version FROM `tabInstalled Application` ORDER BY idx;
+idx	app_name	app_version
+1	frappe	16.65.0
+2	erpnext	16.63.0
+3	erpnext_egypt_compliance	16.1.0
+4	construction	0.0.5
+5	eta_simulator	0.2.0
+
+Python: frappe.get_installed_apps()
+["frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator"]
+
+Approved 5-app profile tuple: ["frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator"]

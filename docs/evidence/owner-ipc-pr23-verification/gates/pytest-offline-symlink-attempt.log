@@ -1,0 +1,114 @@
+COMMAND: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /home/mohamed/frappe-bench/env/bin/python -m pytest -q tests_offline
+CWD: /tmp/opencode/verify23-gates/apps/construction
+HEAD: 9cb721acf1385030eb003f195c2eced1b07ca183
+LAYOUT: apps/construction with sibling symlinks frappe -> /home/mohamed/frappe-bench/apps/frappe, erpnext -> /home/mohamed/frappe-bench/apps/erpnext
+PYTHON: Python 3.14.5
+START_UTC: 2026-12-20T11:37:05Z
+--- RAW OUTPUT ---
+.................................................................... [  6%]
+.......................................................................... [ 14%]
+.................................................................... [ 21%]
+.............F.......................................................... [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+............................................................... [ 64%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+.................................................................... [ 86%]
+........................................................................ [ 93%]
+........................................................ [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+______ test_supported_vendor_profiles_deny_unknown_and_mixed_combinations ______
+
+path = PosixPath('/tmp/opencode/verify23-gates/apps/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py')
+root = PosixPath('/tmp/opencode/verify23-gates/apps/erpnext/erpnext')
+
+    def _read_regular_source(path, root):
+        resolved = Path(path).resolve()
+        try:
+>           resolved.relative_to(root)
+
+construction/services/execution_tree_access.py:355:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = PosixPath('/home/mohamed/frappe-bench/apps/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py')
+other = PosixPath('/tmp/opencode/verify23-gates/apps/erpnext/erpnext')
+
+    def relative_to(self, other, *, walk_up=False):
+        """Return the relative path to another path identified by the passed
+        arguments.  If the operation is not possible (because this is not
+        related to the other path), raise ValueError.
+
+        The *walk_up* parameter controls whether `..` may be used to resolve
+        the path.
+        """
+        if not hasattr(other, 'with_segments'):
+            other = self.with_segments(other)
+        for step, path in enumerate(chain([other], other.parents)):
+            if path == self or path in self.parents:
+                break
+            elif not walk_up:
+>               raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+E               ValueError: '/home/mohamed/frappe-bench/apps/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py' is not in the subpath of '/tmp/opencode/verify23-gates/apps/erpnext/erpnext'
+
+/home/mohamed/.local/share/uv/python/cpython-3.14.5-linux-x86_64-gnu/lib/python3.14/pathlib/__init__.py:490: ValueError
+
+The above exception was the direct cause of the following exception:
+
+    def test_supported_vendor_profiles_deny_unknown_and_mixed_combinations():
+        legacy = access.SUPPORTED_VENDOR_PROFILES["frappe-af44091716_erpnext-7474d9e7"]
+        current = access.SUPPORTED_VENDOR_PROFILES["frappe-314dec450f_erpnext-316a03a7"]
+        vendor_roots = {
+            "frappe": ROOT.parent / "frappe" / "frappe",
+            "erpnext": ROOT.parent / "erpnext" / "erpnext",
+        }
+        assert (
+            access._resolve_vendor_profile(
+                {
+                    "frappe": {"sha256": legacy["frappe"]["hook_sha256"]},
+                    "erpnext": {"sha256": legacy["erpnext"]["hook_sha256"]},
+                }
+            )["id"]
+            == legacy["id"]
+        )
+        assert (
+>           access._resolve_vendor_profile(
+                {
+                    "frappe": {"sha256": current["frappe"]["hook_sha256"]},
+                    "erpnext": {"sha256": current["erpnext"]["hook_sha256"]},
+                },
+                roots=vendor_roots,
+            )["id"]
+            == current["id"]
+        )
+
+tests_offline/test_execution_tree_access_rules.py:1121:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+construction/services/execution_tree_access.py:480: in _resolve_vendor_profile
+    _assert_profile_handler_sources(roots, matched)
+construction/services/execution_tree_access.py:447: in _assert_profile_handler_sources
+    _text, digest, _resolved = _read_regular_source(root / relative, root)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = PosixPath('/tmp/opencode/verify23-gates/apps/erpnext/erpnext/stock/doctype/company_restriction/company_restriction.py')
+root = PosixPath('/tmp/opencode/verify23-gates/apps/erpnext/erpnext')
+
+    def _read_regular_source(path, root):
+        resolved = Path(path).resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError as exc:
+>           raise UnsupportedProfile("A source file escapes its canonical app root.") from exc
+E           execution_tree_access_under_test.UnsupportedProfile: A source file escapes its canonical app root.
+
+construction/services/execution_tree_access.py:357: UnsupportedProfile
+=========================== short test summary info ============================
+FAILED tests_offline/test_execution_tree_access_rules.py::test_supported_vendor_profiles_deny_unknown_and_mixed_combinations
+1 failed, 976 passed, 107 subtests passed in 24.43s
+--- END RAW OUTPUT ---
+EXIT_CODE: 1
+END_UTC: 2026-12-20T11:37:35Z

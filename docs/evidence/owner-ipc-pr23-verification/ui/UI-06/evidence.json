@@ -1,0 +1,174 @@
+{
+  "row": "UI-06",
+  "status": "PASS",
+  "acting_user": "cm_approve_e2e@example.com (Construction Owner, Contracts Manager)",
+  "standards": [
+    {
+      "name": "LPS-00006",
+      "label": "Item 3 Stage 1 - 70 per villa",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "stage": "BOQ-STG-00007",
+      "status_before": "Approved",
+      "status_after": "Approved",
+      "standard_qty_per_unit": "70.00",
+      "roster_mode": "All Active Units",
+      "approved_by": "cm_approve_e2e@example.com",
+      "applicable_units_count": 5
+    },
+    {
+      "name": "LPS-00007",
+      "label": "Item 3 Stage 2 - 70 per villa",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "stage": "BOQ-STG-00008",
+      "status_before": "Approved",
+      "status_after": "Approved",
+      "standard_qty_per_unit": "70.00",
+      "roster_mode": "All Active Units",
+      "approved_by": "cm_approve_e2e@example.com",
+      "applicable_units_count": 5
+    },
+    {
+      "name": "LPS-00008",
+      "label": "Item 4 Direct - 20 per villa",
+      "boq_item": "BOQI-BOQ-E2E-SA-0009",
+      "stage": null,
+      "status_before": "Approved",
+      "status_after": "Approved",
+      "standard_qty_per_unit": "20.00",
+      "roster_mode": "All Active Units",
+      "approved_by": "cm_approve_e2e@example.com",
+      "applicable_units_count": 5
+    }
+  ],
+  "exceptions": {
+    "zero_net": {
+      "name": "LUE-00001",
+      "status_after_approve": "Approved",
+      "status_final": "Applied",
+      "net_delta_qty": 0.0,
+      "linked_quantity_revision": null,
+      "linked_stage_plan_revision": null,
+      "effective_plans_after": {
+        "SA-001": "80.00",
+        "SA-002": "60.00",
+        "SA-003": "70.00",
+        "SA-004": "70.00",
+        "SA-005": "70.00"
+      },
+      "item_current_revised_qty": 700.0,
+      "item_current_revised_value": 700000.0
+    },
+    "scope_change": {
+      "name": "LUE-00002",
+      "status_after_approve": "Approved",
+      "status_final": "Applied",
+      "net_delta_qty": 15.0,
+      "linked_quantity_revision": "4na8grijil",
+      "linked_stage_plan_revision": "SPR-BOQI-BOQ-E2E-SA-0006-0128",
+      "quantity_revision": {
+        "name": "4na8grijil",
+        "revision_type": "Increase Within 25%",
+        "status": "Approved",
+        "previous_qty": 700.0,
+        "revised_qty": 715.0,
+        "delta_qty": 15.0,
+        "previous_value": 700000.0,
+        "revised_value": 715000.0
+      },
+      "stage_plan_revision": {
+        "name": "SPR-BOQI-BOQ-E2E-SA-0006-0128",
+        "status": "Applied",
+        "target_total_qty": 715.0,
+        "variance_qty": 0.0
+      },
+      "stage_plan_revision_lines": [
+        {
+          "boq_item_stage": "BOQ-STG-00007",
+          "action": "Adjust Qty",
+          "previous_planned_qty": 350.0,
+          "new_planned_qty": 365.0
+        },
+        {
+          "boq_item_stage": "BOQ-STG-00008",
+          "action": "Keep",
+          "previous_planned_qty": 350.0,
+          "new_planned_qty": 350.0
+        }
+      ],
+      "item_current_revised_qty": 715.0,
+      "item_current_revised_value": 715000.0,
+      "stage1_planned_qty": 365.0,
+      "stage2_planned_qty": 350.0,
+      "effective_plans_after": {
+        "SA-001": "80.00",
+        "SA-002": "60.00",
+        "SA-003": "85.00",
+        "SA-004": "70.00",
+        "SA-005": "70.00"
+      }
+    },
+    "deductive_below_accepted": {
+      "name": "LUE-00003",
+      "status_after_approve": "Approved",
+      "status_after_apply_attempt": "Approved",
+      "ui_block_error": "Message\nDeductive exception stops below accepted/certified work (PLOC-00002: 40.00 < accepted 55.00 / certified 0.00). Reconcile first.",
+      "server_refused": true,
+      "server_error": "Deductive exception stops below accepted/certified work (PLOC-00002: 40.00 &lt; accepted 55.00 / certified 0.00). Reconcile first. | frappe.exceptions.ValidationError: Deductive exception stops below accepted/certified work (PLOC-00002: 40.00 < accepted 55.00 / certified 0.00). Reconcile first.",
+      "linked_quantity_revision": null,
+      "linked_stage_plan_revision": null,
+      "effective_plan_SA002_after": "60.00"
+    }
+  },
+  "expected": {
+    "standards_all_approved": true,
+    "zero_net_applied_status": true,
+    "zero_net_no_linked_revisions": true,
+    "zero_net_aggregate_unchanged": true,
+    "zero_net_effective_80_60": true,
+    "scope_change_applied_status": true,
+    "scope_change_linked_revisions_present": true,
+    "scope_change_item_qty_715": true,
+    "scope_change_stage1_365_stage2_350": true,
+    "scope_change_effective_SA003_85": true,
+    "deductive_below_accepted_blocked": true
+  },
+  "standards_effective_before_exceptions": {
+    "SA-001": {
+      "standard_qty": "70.00",
+      "effective_qty": "70.00"
+    },
+    "SA-002": {
+      "standard_qty": "70.00",
+      "effective_qty": "70.00"
+    },
+    "SA-003": {
+      "standard_qty": "70.00",
+      "effective_qty": "70.00"
+    }
+  },
+  "console": {
+    "raw_error_count": 114,
+    "app_error_count": 3,
+    "environmental_count": 111,
+    "app_errors": [
+      {
+        "context": "cm_approve_deduct",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 417 (EXPECTATION FAILED)",
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.location_plan_api.apply_location_unit_exception"
+      },
+      {
+        "context": "cm_approve_deduct",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "cm_approve_deduct",
+        "type": "http",
+        "status": 417,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.location_plan_api.apply_location_unit_exception"
+      }
+    ]
+  }
+}

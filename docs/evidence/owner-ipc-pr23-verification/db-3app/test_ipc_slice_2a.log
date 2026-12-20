@@ -1,0 +1,37 @@
+site: verify3app.localhost
+module: construction.tests.test_ipc_slice_2a
+started_at_utc: 2026-12-20T12:41:16Z
+command_env: none
+--- raw output ---
+Starting test run with parameters: site=verify3app.localhost, module=construction.tests.test_ipc_slice_2a, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 9 old-frappe-test-class-category tests for construction
+
+construction.tests.test_ipc_slice_2a.TestIPCSlice2A
+   [32m ✔ [0m test_ad04_vo_attention_without_auto_vo_and_partial_wbs_fail_closed [31m (2.68s)[0m
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:163: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'limit_page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_contract_certificate_sa_plus_ta_workflow_walkthrough [31m (2.77s)[0m
+   [32m ✔ [0m test_contract_finance_verification_requires_explicit_role_for_administrator
+   [32m ✔ [0m test_e2e_ipc000_to_ipc002_wip_sod_rollup_and_lockout [31m (2.72s)[0m
+   [32m ✔ [0m test_midstream_ipc000_omitted_carryforward_and_dual_header_bridge
+   [32m ✔ [0m test_mixed_rate_minus_18000_diagnostic_workflow
+   [32m ✔ [0m test_negative_ipc_pending_reconciliation_requires_three_independent_stamps
+   [32m ✔ [0m test_reconciliation_committee_cap_retain_clear_and_explicit_override [31m (4.07s)[0m
+   [32m ✔ [0m test_two_contracts_same_project_policy_ownership_and_node_rate_persistence
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 16.979s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:41:41Z
+exit_code: 0

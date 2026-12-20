@@ -1,0 +1,430 @@
+{
+  "row": "UI-18",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer)",
+    "Administrator (Desk read-only inspection of seeded Policy Assisted fixture)"
+  ],
+  "part1_carry_forward": {
+    "prepare_clicked": "already_prepared_via_desk_this_run",
+    "dialog_title": "Prepare IPC Calculation",
+    "prepare_error": "",
+    "ipc2": {
+      "name": "IPC-BOQ-E2E-SA-00198",
+      "ipc_number": "IPC-BOQ-E2E-SA-002",
+      "sequence_no": 2,
+      "status": "Draft",
+      "previous_approved_ipc": "IPC-BOQ-E2E-SA-00140",
+      "ipc_period_start": "2026-12-21",
+      "ipc_period_end": "2026-12-31",
+      "cutoff_date": "2026-12-31",
+      "boq_header": "BOQ-E2E-SA",
+      "commercial_profile": "CCP-BOQ-E2E-SA",
+      "applied_adjustment_names_json": "[\"IPCA-BOQ-E2E-SA-00195\"]",
+      "cumulative_gross_before_deductions": 217500.0,
+      "cumulative_progress_deductions": 23600.0,
+      "cumulative_net_certified_work": 193900.0,
+      "prior_cumulative_net_certified_work": 192600.0,
+      "period_net_certified_work": 1300.0,
+      "system_calculated_net_payable": 1300.0,
+      "approved_net_payable": 1300.0,
+      "cumulative_prior_net_payable": 187600.0,
+      "cumulative_current_net_payable": 188900.0,
+      "prepared_by": "cm_prep_e2e@example.com",
+      "evidence_manifest_hash": "09139c1165efe4fd372bb84b57838bbdc2ca41d254786cdc0e36cb78e0d17c01"
+    },
+    "ipc1": {
+      "name": "IPC-BOQ-E2E-SA-00140",
+      "status": "Commercial Approved",
+      "approved_net_payable": 192600.0,
+      "cumulative_current_net_payable": 192600.0,
+      "cumulative_net_certified_work": 192600.0,
+      "approved_snapshot_sha256": "2540d1930cc369ebe12844cb7940e2c85d9c0ef23e4a46b9d7edfacb7deacc2d"
+    },
+    "item_comparison": [
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0002",
+        "ipc1_approved_qty": 35.0,
+        "ipc1_approved_value": 33250.0,
+        "ipc2_prior_approved_cum_qty": 35.0,
+        "ipc2_prior_approved_cum_value": 33250.0,
+        "ipc2_accepted_measured_cum_qty": 35.0,
+        "ipc2_current_certified_cum_qty": 35.0,
+        "ipc2_period_certified_qty": 0.0,
+        "ipc2_period_approved_value": 0.0,
+        "ipc2_uncertified_wip_qty": 0.0,
+        "ipc2_progress_retention_pct": 5.0,
+        "qty_variance_vs_ipc1": 0.0,
+        "value_variance_vs_ipc1": 0.0
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0005",
+        "ipc1_approved_qty": 130.0,
+        "ipc1_approved_value": 58500.0,
+        "ipc2_prior_approved_cum_qty": 130.0,
+        "ipc2_prior_approved_cum_value": 58500.0,
+        "ipc2_accepted_measured_cum_qty": 130.0,
+        "ipc2_current_certified_cum_qty": 130.0,
+        "ipc2_period_certified_qty": 0.0,
+        "ipc2_period_approved_value": 0.0,
+        "ipc2_uncertified_wip_qty": 0.0,
+        "ipc2_progress_retention_pct": 10.0,
+        "qty_variance_vs_ipc1": 0.0,
+        "value_variance_vs_ipc1": 0.0
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0006",
+        "ipc1_approved_qty": 110.0,
+        "ipc1_approved_value": 95650.0,
+        "ipc2_prior_approved_cum_qty": 110.0,
+        "ipc2_prior_approved_cum_value": 95650.0,
+        "ipc2_accepted_measured_cum_qty": 110.0,
+        "ipc2_current_certified_cum_qty": 110.0,
+        "ipc2_period_certified_qty": 0.0,
+        "ipc2_period_approved_value": 0.0,
+        "ipc2_uncertified_wip_qty": 0.0,
+        "ipc2_progress_retention_pct": 13.045454545,
+        "qty_variance_vs_ipc1": 0.0,
+        "value_variance_vs_ipc1": 0.0
+      },
+      {
+        "boq_item": "BOQI-BOQ-E2E-SA-0009",
+        "ipc1_approved_qty": 12.0,
+        "ipc1_approved_value": 5200.0,
+        "ipc2_prior_approved_cum_qty": 12.0,
+        "ipc2_prior_approved_cum_value": 5200.0,
+        "ipc2_accepted_measured_cum_qty": 15.0,
+        "ipc2_current_certified_cum_qty": 15.0,
+        "ipc2_period_certified_qty": 3.0,
+        "ipc2_period_approved_value": 1300.0,
+        "ipc2_uncertified_wip_qty": 0.0,
+        "ipc2_progress_retention_pct": 13.333333333,
+        "qty_variance_vs_ipc1": 0.0,
+        "value_variance_vs_ipc1": 0.0
+      }
+    ],
+    "ipc2_financial_summary": [
+      {
+        "component_type": "Gross Certified Work (Original)",
+        "approved_amount": 1300.0,
+        "system_calculated_amount": 1300.0,
+        "cumulative_previous_amount": 192600.0,
+        "cumulative_current_amount": 193900.0
+      },
+      {
+        "component_type": "Gross Certified Work (Variations)",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Gross Certified Value (Total)",
+        "approved_amount": 1300.0,
+        "system_calculated_amount": 1300.0,
+        "cumulative_previous_amount": 192600.0,
+        "cumulative_current_amount": 193900.0
+      },
+      {
+        "component_type": "Stockpiled Materials (Net)",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Materials Price Differences",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "VAT Added",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "VAT Withheld",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Advance Recovery",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 5000.0,
+        "cumulative_current_amount": 5000.0
+      },
+      {
+        "component_type": "Initial Retention",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Final Retention",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Insurance / Social Insurance",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Tax Withholding",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Penalty / Liquidated Damages",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Commercial Adjustment",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Other Deductions / Additions",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Tax Adjustment / Reference",
+        "approved_amount": 0.0,
+        "system_calculated_amount": 0.0,
+        "cumulative_previous_amount": 0.0,
+        "cumulative_current_amount": 0.0
+      },
+      {
+        "component_type": "Approved Net Payable",
+        "approved_amount": 1300.0,
+        "system_calculated_amount": 1300.0,
+        "cumulative_previous_amount": 187600.0,
+        "cumulative_current_amount": 188900.0
+      }
+    ],
+    "adjustment": {
+      "name": "IPCA-BOQ-E2E-SA-00195",
+      "status": "Approved",
+      "variance": -5000.0,
+      "advance_recovery_delta": 5000.0,
+      "applied_adjustment_names_json": "[\"IPCA-BOQ-E2E-SA-00195\"]",
+      "summary_advance_recovery_cum_previous": 5000.0,
+      "summary_approved_net_cum_previous": 187600.0
+    },
+    "ipc2_measurement_snapshots_count": 11
+  },
+  "part2_policy_assisted_parity": {
+    "profile_desk_fields": {
+      "deduction_calculation_mode": "Policy Assisted",
+      "deduction_parity_status": "Passed",
+      "deduction_parity_detail": "Checked 2 certificate(s) at 0.00 difference on every row.",
+      "deduction_parity_hash": "20a15355ca716cbd0a39631c97e2e9f4559c01f259ffe430eb80bc35c7e3d332",
+      "deduction_activation_cutover": "CDC-00026",
+      "approval_state": "Active",
+      "deduction_activated_by": "cm_approve_e2e@example.com",
+      "deduction_activated_on": "2026-12-20 17:53:24.276930",
+      "deduction_mode": "none",
+      "contract_reference": "CTR-HF-CUTOVER-001"
+    },
+    "profile_desk_text_has": {
+      "Policy Assisted": true,
+      "Passed": true,
+      "CDC-00026": true
+    },
+    "cutover_desk_fields": {
+      "status": "Applied",
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verified_on": "2026-12-20 17:53:24.229155",
+      "finance_verification_hash": "eeffa110cace5b359be8974f1d177d404d77744be6ba3d1c37d13fe562fdeea8",
+      "commercial_approved_by": "cm_approve_e2e@example.com",
+      "commercial_approved_on": "2026-12-20 17:53:24.273332",
+      "applied_by": "cm_approve_e2e@example.com",
+      "applied_on": "2026-12-20 17:53:24.273325",
+      "parity_hash": "20a15355ca716cbd0a39631c97e2e9f4559c01f259ffe430eb80bc35c7e3d332",
+      "reference_shadow_hash": "afd07b199f2aceb3cd8bb51156c60576ebd2835550843c18b477ceb7352606bc",
+      "schedule_hash": "9f0982f2707ea469b52432c227954996e873ec614689834558cf1ba3c145ab84",
+      "cutover_reference": "CUT-HF-E2E-001",
+      "cutover_date": "2026-11-01"
+    },
+    "cutover_desk_text_has": {
+      "Applied": true,
+      "Finance Verified": true,
+      "fin_e2e": true
+    },
+    "api_profile": {
+      "name": "CCP-BOQ-HF-CUTOVER",
+      "boq_header": "BOQ-HF-CUTOVER",
+      "project": "PROJ-0001",
+      "approval_state": "Active",
+      "deduction_calculation_mode": "Policy Assisted",
+      "deduction_parity_status": "Passed",
+      "deduction_parity_detail": "Checked 2 certificate(s) at 0.00 difference on every row.",
+      "deduction_parity_hash": "20a15355ca716cbd0a39631c97e2e9f4559c01f259ffe430eb80bc35c7e3d332",
+      "deduction_activation_cutover": "CDC-00026",
+      "deduction_activated_by": "cm_approve_e2e@example.com",
+      "deduction_activated_on": "2026-12-20 17:53:24.276930",
+      "deduction_schedule_hash": "9f0982f2707ea469b52432c227954996e873ec614689834558cf1ba3c145ab84",
+      "negative_ipc_invoicing_enabled": 0
+    },
+    "api_cutover": {
+      "name": "CDC-00026",
+      "commercial_profile": "CCP-BOQ-HF-CUTOVER",
+      "boq_header": "BOQ-HF-CUTOVER",
+      "cutover_reference": "CUT-HF-E2E-001",
+      "cutover_date": "2026-11-01",
+      "status": "Applied",
+      "schedule_hash": "9f0982f2707ea469b52432c227954996e873ec614689834558cf1ba3c145ab84",
+      "reference_shadow_hash": "afd07b199f2aceb3cd8bb51156c60576ebd2835550843c18b477ceb7352606bc",
+      "reference_shadow_json": "[REDACTED_JSON_2 entries]",
+      "parity_hash": "20a15355ca716cbd0a39631c97e2e9f4559c01f259ffe430eb80bc35c7e3d332",
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verified_on": "2026-12-20 17:53:24.229155",
+      "finance_verification_hash": "eeffa110cace5b359be8974f1d177d404d77744be6ba3d1c37d13fe562fdeea8",
+      "commercial_approved_by": "cm_approve_e2e@example.com",
+      "commercial_approved_on": "2026-12-20 17:53:24.273332",
+      "applied_by": "cm_approve_e2e@example.com",
+      "applied_on": "2026-12-20 17:53:24.273325"
+    },
+    "reference_shadow_analysis": {
+      "entry_count": 2,
+      "entries": [
+        {
+          "certificate": "",
+          "commercial_profile": "CCP-BOQ-HF-CUTOVER",
+          "contract_reference": "CTR-HF-CUTOVER-001",
+          "boq_header": "BOQ-HF-CUTOVER",
+          "schedule_hash": "9f0982f2707ea469b52432c227954996e873ec614689834558cf1ba3c145ab84",
+          "period_start": "2026-11-01",
+          "period_end": "2026-11-15",
+          "sequence_no": 1,
+          "cum_work_total": "100000",
+          "period_work_total": "100000",
+          "prior_cum_work_total": "0",
+          "prior_taxable_base": "0",
+          "net_payable": "109000.00",
+          "taxable_base_period": "100000.00",
+          "component_period": {
+            "Advance Recovery": "0",
+            "Approved Net Payable": "0",
+            "Commercial Adjustment": "0",
+            "Final Retention": "0",
+            "Gross Certified Value (Total)": "0",
+            "Gross Certified Work (Original)": "0",
+            "Gross Certified Work (Variations)": "0",
+            "Initial Retention": "5000.00",
+            "Insurance / Social Insurance": "0",
+            "Materials Price Differences": "0",
+            "Other Deductions / Additions": "0",
+            "Penalty / Liquidated Damages": "0",
+            "Stockpiled Materials (Net)": "0",
+            "Tax Adjustment / Reference": "0",
+            "Tax Withholding": "0.00",
+            "VAT Added": "14000.00",
+            "VAT Withheld": "0.00"
+          },
+          "prior_rule_cum": {
+            "40": "0"
+          },
+          "manual_inputs": {}
+        },
+        {
+          "certificate": "",
+          "commercial_profile": "CCP-BOQ-HF-CUTOVER",
+          "contract_reference": "CTR-HF-CUTOVER-001",
+          "boq_header": "BOQ-HF-CUTOVER",
+          "schedule_hash": "9f0982f2707ea469b52432c227954996e873ec614689834558cf1ba3c145ab84",
+          "period_start": "2026-11-16",
+          "period_end": "2026-11-30",
+          "sequence_no": 2,
+          "cum_work_total": "200000",
+          "period_work_total": "100000",
+          "prior_cum_work_total": "100000",
+          "prior_taxable_base": "100000.00",
+          "net_payable": "109000.00",
+          "taxable_base_period": "100000.00",
+          "component_period": {
+            "Advance Recovery": "0",
+            "Approved Net Payable": "0",
+            "Commercial Adjustment": "0",
+            "Final Retention": "0",
+            "Gross Certified Value (Total)": "0",
+            "Gross Certified Work (Original)": "0",
+            "Gross Certified Work (Variations)": "0",
+            "Initial Retention": "5000.00",
+            "Insurance / Social Insurance": "0",
+            "Materials Price Differences": "0",
+            "Other Deductions / Additions": "0",
+            "Penalty / Liquidated Damages": "0",
+            "Stockpiled Materials (Net)": "0",
+            "Tax Adjustment / Reference": "0",
+            "Tax Withholding": "0.00",
+            "VAT Added": "14000.00",
+            "VAT Withheld": "0.00"
+          },
+          "prior_rule_cum": {
+            "40": "5000"
+          },
+          "manual_inputs": {}
+        }
+      ],
+      "finance_frozen": true,
+      "latest_period_start_after_cutover": true,
+      "all_schedule_hash_match": true,
+      "net_payable_values": [
+        "109000.00",
+        "109000.00"
+      ],
+      "initial_retention_values": [
+        "5000.00",
+        "5000.00"
+      ],
+      "vat_added_values": [
+        "14000.00",
+        "14000.00"
+      ]
+    }
+  },
+  "expected": {
+    "ipc002_prepared_draft_sequence2": true,
+    "ipc002_period_after_ipc001": true,
+    "opening_item_qty_value_variance_zero": true,
+    "opening_item_values_match_ipc001": true,
+    "wip_release_item4_3_units_1300": true,
+    "adjustment_carried_once": true,
+    "adjustment_summary_carry_5000": true,
+    "period_net_1300_cumulative_188900": true,
+    "parity_status_passed": true,
+    "policy_assisted_mode_live": true,
+    "cutover_applied_and_finance_verified": true,
+    "two_period_shadow_finance_frozen": true,
+    "two_period_shadow_parity_values": true,
+    "desk_shows_assisted_and_cutover": true
+  },
+  "console": {
+    "raw_error_count": 39,
+    "app_error_count": 0,
+    "environmental_count": 39,
+    "app_errors": []
+  }
+}
