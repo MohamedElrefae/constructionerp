@@ -382,7 +382,7 @@ def _project_profile_source(installed):
         elif app in vendor_hook_hashes:
             if digest not in vendor_hook_hashes[app]:
                 raise UnsupportedProfile(f"The {app} hook source does not match the reviewed generation.")
-        else:
+        elif app not in rules.ADDITIVE_APP_NAMES:
             raise UnsupportedProfile(f"The {app} hook source is outside the reviewed profiles.")
         try:
             mode = "construction" if app == "construction" else "vendor"

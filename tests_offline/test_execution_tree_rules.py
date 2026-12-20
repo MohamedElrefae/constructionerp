@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -324,21 +325,51 @@ def test_stock_naming_series_setter_is_accepted():
         rules.cast_property_setter("options", "Company", "Data", fieldname="company")
 
 
-def test_parse_installed_app_registry_rejects_duplicates_and_order_changes():
-    assert rules.parse_installed_apps('["frappe", "erpnext", "construction"]') == (
-        "frappe",
-        "erpnext",
-        "construction",
-    )
-    for payload in (
+SUPPORTED_INSTALLED_APP_PROFILES = (
+    ("frappe", "erpnext", "construction"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "construction"),
+    ("frappe", "erpnext", "construction", "erpnext_egypt_compliance"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "eta_simulator", "construction"),
+    ("frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator"),
+    ("frappe", "erpnext", "construction", "erpnext_egypt_compliance", "eta_simulator"),
+)
+
+
+def test_parse_installed_app_registry_accepts_only_supported_profiles():
+    assert set(rules.SUPPORTED_APP_PROFILES) == set(SUPPORTED_INSTALLED_APP_PROFILES)
+    for profile in SUPPORTED_INSTALLED_APP_PROFILES:
+        assert rules.parse_installed_apps(list(profile)) == profile
+        assert rules.parse_installed_apps(json.dumps(list(profile))) == profile
+
+
+@pytest.mark.parametrize(
+    "payload",
+    (
+        [],
+        ["frappe"],
+        ["frappe", "erpnext"],
+        ["frappe", "construction"],
+        ["erpnext", "frappe", "construction"],
         ["frappe", "construction", "erpnext"],
         ["frappe", "erpnext", "construction", "construction"],
-        ["frappe", "erpnext"],
         ["frappe", "erpnext", "other"],
+        ["frappe", "erpnext", "construction", "other"],
+        ["frappe", "erpnext", "erpnext_egypt_compliance"],
+        ["frappe", "erpnext", "eta_simulator", "construction"],
+        ["frappe", "erpnext", "erpnext_egypt_compliance", "eta_simulator"],
+        ["frappe", "erpnext", "eta_simulator", "erpnext_egypt_compliance", "construction"],
+        ["frappe", "erpnext", "erpnext_egypt_compliance", "construction", "eta_simulator_staging"],
+        ["frappe", "erpnext", "erpnext_egypt_compliance", "construction", "construction"],
+        ["frappe", "erpnext", "construction", "eta_simulator", "erpnext_egypt_compliance"],
+        ["frappe", "erpnext", "eta_simulator", "erpnext_egypt_compliance", "construction"],
+        ["erpnext", "frappe", "erpnext_egypt_compliance", "construction", "eta_simulator"],
         "not json",
-    ):
-        with pytest.raises(rules.RuleViolation):
-            rules.parse_installed_apps(payload)
+        {"installed_apps": ["frappe", "erpnext", "construction"]},
+    ),
+)
+def test_parse_installed_app_registry_rejects_duplicates_unknown_and_invalid_order(payload):
+    with pytest.raises(rules.RuleViolation):
+        rules.parse_installed_apps(payload)
 
 
 def test_vendor_projection_tolerates_unrelated_dynamic_doc_events():
