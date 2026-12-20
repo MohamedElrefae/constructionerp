@@ -4,6 +4,7 @@ frappe.ui.form.on("Bank Credit Facility", {
 			frm.add_custom_button(__("Refresh Exposure"), () => {
 				frappe.call({
 					method: "construction.api.bank_guarantee_api.get_facility_capacity",
+					type: "GET",
 					args: { facility_name: frm.doc.name },
 					callback: (r) => {
 						if (!r.message) return;

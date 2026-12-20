@@ -577,6 +577,7 @@
 					frm.add_custom_button(__("Pool Ledger"), function () {
 						f.call({
 							method: "construction.api.held_fund_api.get_held_fund_pool_ledger",
+							type: "GET",
 							args: { pool_name: frm.doc.name },
 							callback: function (r) {
 								const d = r.message || {};
