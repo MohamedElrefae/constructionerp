@@ -1,0 +1,103 @@
+{
+  "row": "UI-16",
+  "ipc": "IPC-BOQ-E2E-SA-00140",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer; temporary ar then restored en)",
+    "fin_e2e@example.com (Finance re-verify after last edit)"
+  ],
+  "steps": {
+    "baseline": {
+      "label": "baseline",
+      "approved_net_payable": 192600.0,
+      "owner_certified_net_payable": 192600.0,
+      "expected_invoice_grand_total": 192600.0,
+      "commercial_adjustment_approved": 0.0,
+      "approved_net_payable_row": 192600.0,
+      "gross_certified_work_original": 192600.0,
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verification_hash_present": true,
+      "status": "Consultant Signed — Pending Commercial Approval"
+    },
+    "positive_10000": {
+      "label": "positive",
+      "approved_net_payable": 202600.0,
+      "owner_certified_net_payable": 202600.0,
+      "expected_invoice_grand_total": 202600.0,
+      "commercial_adjustment_approved": 10000.0,
+      "approved_net_payable_row": 202600.0,
+      "gross_certified_work_original": 192600.0,
+      "finance_verified_by": null,
+      "finance_verification_hash_present": false,
+      "status": "Consultant Signed — Pending Commercial Approval",
+      "callout_present": true
+    },
+    "negative_10000": {
+      "label": "negative",
+      "approved_net_payable": 182600.0,
+      "owner_certified_net_payable": 182600.0,
+      "expected_invoice_grand_total": 192600.0,
+      "commercial_adjustment_approved": -10000.0,
+      "approved_net_payable_row": 182600.0,
+      "gross_certified_work_original": 192600.0,
+      "finance_verified_by": null,
+      "finance_verification_hash_present": false,
+      "status": "Consultant Signed — Pending Commercial Approval",
+      "callout_present": true
+    },
+    "reset_zero": {
+      "label": "reset_zero",
+      "approved_net_payable": 192600.0,
+      "owner_certified_net_payable": 192600.0,
+      "expected_invoice_grand_total": 192600.0,
+      "commercial_adjustment_approved": 0.0,
+      "approved_net_payable_row": 192600.0,
+      "gross_certified_work_original": 192600.0,
+      "finance_verified_by": null,
+      "finance_verification_hash_present": false,
+      "status": "Consultant Signed — Pending Commercial Approval",
+      "callout_present": true
+    },
+    "after_finance_reverify": {
+      "label": "after_finance_reverify",
+      "approved_net_payable": 192600.0,
+      "owner_certified_net_payable": 192600.0,
+      "expected_invoice_grand_total": 192600.0,
+      "commercial_adjustment_approved": 0.0,
+      "approved_net_payable_row": 192600.0,
+      "gross_certified_work_original": 192600.0,
+      "finance_verified_by": "fin_e2e@example.com",
+      "finance_verification_hash_present": true,
+      "status": "Consultant Signed — Pending Commercial Approval"
+    }
+  },
+  "expected": {
+    "positive_net_plus_10000": true,
+    "positive_invoice_base_plus_10000": true,
+    "positive_callout": true,
+    "negative_net_minus_10000": true,
+    "negative_invoice_base_unchanged": true,
+    "negative_callout": true,
+    "zero_reset_neutral": true,
+    "finance_stamp_cleared_by_last_edit": true,
+    "finance_reverified_after_last_edit": true,
+    "ar_rtl_summary_modal": true
+  },
+  "ar_rtl": {
+    "html": {
+      "lang": "ar",
+      "dir": "rtl"
+    },
+    "button_text": "تعديل تجاوزات الملخص المالي",
+    "modal_text": "تعديل تجاوزات الملخص المالي\nإغلاق\n\nتضبط تجاوزات الملخص المالي مبلغي المالك والمعتمد معًا. تُحتسب الصفوف المحسوبة بالنظام وصافي المستحق المعتمد تلقائيًا.\n\nCommercial Adjustment\n\nتُضاف القيم الموجبة إلى الوعاء الضريبي للفاتورة؛ وتُطبّق القيم السالبة كاستقطاعات تسوية. أدخل 0 لإعادة الضبط.\n\nمبلغ التجاوز المعتمد (EGP)\nStockpiled Materials (Net)\nمبلغ التجاوز المعتمد (EGP)\nMaterials Price Differences\nمبلغ التجاوز المعتمد (EGP)\nVAT Added\nمبلغ التجاوز المعتمد (EGP)\nVAT Withheld\nمبلغ التجاوز المعتمد (EGP)\nAdvance Recovery\nمبلغ التجاوز المعتمد (EGP)\nInitial Retention\nمبلغ التجاوز المعتمد (EGP)\nFinal Retention\nمبلغ التجاوز المعتمد (EGP)\nInsurance / Social Insurance\nمبلغ التجاوز المعتمد (EGP)\nTax Withholding\nمبلغ التجاوز المعتمد (EGP)\nPenalty / Liquidated Damages\nمبلغ التجاوز المعتمد (EGP)\nOther Deductions / Additions\nمبلغ التجاوز المعتمد (EGP)\nTax Adjustment / Reference\nمبلغ التجاوز المعتمد (EGP)\nرم",
+    "has_summary_title_ar": true,
+    "has_evidence_label_ar": true,
+    "language_restored_en": true,
+    "modal_text_full": "تعديل تجاوزات الملخص المالي\nإغلاق\n\nتضبط تجاوزات الملخص المالي مبلغي المالك والمعتمد معًا. تُحتسب الصفوف المحسوبة بالنظام وصافي المستحق المعتمد تلقائيًا.\n\nCommercial Adjustment\n\nتُضاف القيم الموجبة إلى الوعاء الضريبي للفاتورة؛ وتُطبّق القيم السالبة كاستقطاعات تسوية. أدخل 0 لإعادة الضبط.\n\nمبلغ التجاوز المعتمد (EGP)\nStockpiled Materials (Net)\nمبلغ التجاوز المعتمد (EGP)\nMaterials Price Differences\nمبلغ التجاوز المعتمد (EGP)\nVAT Added\nمبلغ التجاوز المعتمد (EGP)\nVAT Withheld\nمبلغ التجاوز المعتمد (EGP)\nAdvance Recovery\nمبلغ التجاوز المعتمد (EGP)\nInitial Retention\nمبلغ التجاوز المعتمد (EGP)\nFinal Retention\nمبلغ التجاوز المعتمد (EGP)\nInsurance / Social Insurance\nمبلغ التجاوز المعتمد (EGP)\nTax Withholding\nمبلغ التجاوز المعتمد (EGP)\nPenalty / Liquidated Damages\nمبلغ التجاوز المعتمد (EGP)\nOther Deductions / Additions\nمبلغ التجاوز المعتمد (EGP)\nTax Adjustment / Reference\nمبلغ التجاوز المعتمد (EGP)\nرمز سبب التجاوز\nسبب التجاوز\nالمستند الداعم\nحفظ التجاوز"
+  },
+  "console": {
+    "raw_error_count": 105,
+    "app_error_count": 0,
+    "environmental_count": 105,
+    "app_errors": []
+  }
+}

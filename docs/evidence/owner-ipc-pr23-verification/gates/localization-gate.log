@@ -1,0 +1,19 @@
+COMMAND: GITHUB_ACTIONS=true /home/mohamed/frappe-bench/env/bin/python scripts/check_localization_gates.py --ci-source-only
+CWD: /tmp/opencode/verify23-gates/apps/construction
+HEAD: 9cb721acf1385030eb003f195c2eced1b07ca183
+LAYOUT: apps/construction with sibling git checkouts frappe@314dec450f578db4f4cd1987b152563648b32010 and erpnext@316a03a7b660b672b40f23c75c920128a924669e
+PYTHON: Python 3.14.5
+START_UTC: 2026-12-20T11:40:44Z
+--- RAW OUTPUT ---
+SKIP construction/print_format/bilingual_ipc_calculation/bilingual_ipc_calculation.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_ipc_contract_certificate/bilingual_ipc_contract_certificate.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_material_request/bilingual_material_request.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_purchase_order/bilingual_purchase_order.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_sales_invoice/bilingual_sales_invoice.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/bilingual_stock_entry/bilingual_stock_entry.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/print_format/boq_print_format/boq_print_format.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+SKIP construction/workspace/construction/construction.json: markup/code blob excluded from string gate (print/CSS/seed-data; covered by bilingual-output waves + leak detection)
+checked={"construction/locale/ar.po": 3728, "csv_rows": 4337, "extract": {"files": 524, "json_labels": 89, "missing": 0, "wrapped": 3365}, "raw_text": {"files": 7, "missing": 0, "texts": 2}} errors=0
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+END_UTC: 2026-12-20T11:40:51Z

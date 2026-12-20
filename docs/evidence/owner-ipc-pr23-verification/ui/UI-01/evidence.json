@@ -1,0 +1,100 @@
+{
+  "row": "UI-01",
+  "site": "verify5app.localhost:18223",
+  "acting_users": [
+    "Administrator",
+    "cm_prep_e2e@example.com",
+    "fin_e2e@example.com"
+  ],
+  "flags_initial": {
+    "enable_stage_plan_revisions": 1,
+    "enable_progress_measurement_ledger": 1,
+    "enable_ipc_certification": 1,
+    "enable_project_locations": 1,
+    "enable_scope_context": 1,
+    "enable_option_b_report_access_bypass": 0
+  },
+  "project": {
+    "name": "PROJ-0001",
+    "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+    "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+    "percent_complete_method": "Manual",
+    "cost_center": "Main - ZFR"
+  },
+  "flags_disabled": {
+    "enable_stage_plan_revisions": 1,
+    "enable_progress_measurement_ledger": 1,
+    "enable_ipc_certification": 0,
+    "enable_project_locations": 1,
+    "enable_scope_context": 1,
+    "enable_option_b_report_access_bypass": 0
+  },
+  "disabled_ui": {
+    "boq_header": "BOQ-E2E-SA",
+    "url": "http://verify5app.localhost:18223/desk/construction-home/boq-header/BOQ-E2E-SA",
+    "buttons_with_IPC_or_Prepare_visible": [],
+    "prepare_button_count": 0
+  },
+  "disabled_flag_attempts": {
+    "prepare_ipc_calculation": {
+      "refused": true,
+      "error": "Enable IPC Certification in Construction Settings before preparing IPCs. | frappe.exceptions.ValidationError: Enable IPC Certification in Construction Settings before preparing IPCs."
+    },
+    "activate_commercial_profile": {
+      "refused": true,
+      "error": "Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile. | frappe.exceptions.ValidationError: Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile."
+    },
+    "create_opening_baseline_ipc": {
+      "refused": true,
+      "error": "Enable IPC Certification in Construction Settings before creating IPCs. | frappe.exceptions.ValidationError: Enable IPC Certification in Construction Settings before creating IPCs."
+    },
+    "verify_ipc_finance_probe": {
+      "refused": true,
+      "error": "IPC Calculation NONEXISTENT not found"
+    }
+  },
+  "counts_before_disabled_attempts": {
+    "IPC Calculation": 0,
+    "IPC Contract Certificate": 0,
+    "Contract Commercial Profile": 4,
+    "Progress Measurement": 0
+  },
+  "counts_after_disabled_attempts": {
+    "IPC Calculation": 0,
+    "IPC Contract Certificate": 0,
+    "Contract Commercial Profile": 4,
+    "Progress Measurement": 0
+  },
+  "disabled_created_nothing": true,
+  "flags_restored": {
+    "enable_stage_plan_revisions": 1,
+    "enable_progress_measurement_ledger": 1,
+    "enable_ipc_certification": 1,
+    "enable_project_locations": 1,
+    "enable_scope_context": 1,
+    "enable_option_b_report_access_bypass": 0
+  },
+  "working_context": {
+    "topbar_before": "ZZ-FD11-REH Contracting (SYNTHETIC) | › | Cost Center | › | ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)",
+    "topbar_after": "ZZ-FD11-REH Contracting (SYNTHETIC) | › | Cost Center | › | ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)",
+    "scope_client": {
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": null,
+      "project": "PROJ-0001",
+      "department": null
+    }
+  },
+  "console": {
+    "raw_error_count": 66,
+    "app_error_count": 0,
+    "environmental_socketio_count": 66,
+    "app_errors": []
+  },
+  "expected_vs_observed": {
+    "flags_restored_match_expected": true,
+    "project_percent_complete_method": "Manual",
+    "disabled_attempts_refused": true,
+    "disabled_created_nothing": true,
+    "app_console_errors": 0
+  }
+}

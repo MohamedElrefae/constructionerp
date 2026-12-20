@@ -1,0 +1,354 @@
+{
+  "row": "UI-26",
+  "acting_users": [
+    "fin_e2e@example.com (Finance — EN report views)",
+    "cm_prep_e2e@example.com (Commercial preparer — temporarily switched to ar for RTL, then restored to en)"
+  ],
+  "expected": {
+    "en_top_level_rows": true,
+    "en_top_level_mismatches_zero": true,
+    "en_top_level_report_labels": true,
+    "en_include_members_more_rows_same_zero": true,
+    "api_report_zero_mismatches_and_summary": true,
+    "ar_rtl_document": true,
+    "ar_rtl_arabic_labels_present": true,
+    "ar_rtl_report_data_renders": true,
+    "ar_language_restored_to_en": true,
+    "console_app_errors_zero": true
+  },
+  "en_refresh_top": {
+    "ok": true
+  },
+  "en_top_level": {
+    "state": {
+      "report_name": "IPC Register and Contract Financial Status",
+      "data_len": 14,
+      "columns_len": 44,
+      "filters": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "project": "PROJ-0001",
+        "certificate_scope": "Top-Level Certificates"
+      },
+      "row_kinds": [
+        "Standalone IPC",
+        "Contract Certificate"
+      ],
+      "mismatches": 0,
+      "ar_statuses": [
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Pending Commercial Approval",
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Opening Baseline (Not Invoiced)",
+        "Pending Invoice",
+        "Opening Baseline (Not Invoiced)",
+        "Pending Invoice",
+        "Opening Baseline (Not Invoiced)",
+        "Superseded (Historical)",
+        "Pending Commercial Approval"
+      ],
+      "doc": {
+        "lang": "en",
+        "dir": "ltr"
+      }
+    },
+    "kpi_summary_text": {
+      "Certificates Shown": true,
+      "Active Approved Certificates": true,
+      "Reconciliation Mismatches": true
+    },
+    "reconciliation_zero_in_text": true,
+    "has_include_member_option": true,
+    "has_top_level_option": true
+  },
+  "en_refresh_members": {
+    "ok": true
+  },
+  "en_include_members": {
+    "state": {
+      "report_name": "IPC Register and Contract Financial Status",
+      "data_len": 18,
+      "columns_len": 44,
+      "filters": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "project": "PROJ-0001",
+        "certificate_scope": "Include Member IPCs"
+      },
+      "row_kinds": [
+        "Standalone IPC",
+        "Contract Certificate",
+        "IPC Calculation (Contract Member)"
+      ],
+      "mismatches": 0,
+      "ar_statuses": [
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Pending Commercial Approval",
+        "Opening Baseline (Not Invoiced)",
+        "Invoiced — Paid (Reconciled)",
+        "Opening Baseline (Not Invoiced)",
+        "Aggregated on Contract Certificate",
+        "Aggregated on Contract Certificate",
+        "Pending Invoice",
+        "Aggregated on Contract Certificate",
+        "Aggregated on Contract Certificate",
+        "Opening Baseline (Not Invoiced)",
+        "Pending Invoice",
+        "Opening Baseline (Not Invoiced)",
+        "Superseded (Historical)",
+        "Pending Commercial Approval"
+      ],
+      "doc": {
+        "lang": "en",
+        "dir": "ltr"
+      }
+    },
+    "reconciliation_zero_in_text": true
+  },
+  "api_report": {
+    "row_count": 14,
+    "mismatch_count": 0,
+    "report_summary": [
+      {
+        "value": 14,
+        "label": "Certificates Shown",
+        "datatype": "Int",
+        "indicator": "Blue"
+      },
+      {
+        "value": 5,
+        "label": "Active Approved Certificates",
+        "datatype": "Int",
+        "indicator": "Green"
+      },
+      {
+        "value": 0,
+        "label": "Reconciliation Mismatches",
+        "datatype": "Int",
+        "indicator": "Green"
+      },
+      {
+        "value": "219600",
+        "label": "Total Period Approved Gross",
+        "datatype": "Currency",
+        "currency": "EGP",
+        "indicator": "Blue"
+      },
+      {
+        "value": "204750",
+        "label": "Total Approved Net Payable",
+        "datatype": "Currency",
+        "currency": "EGP",
+        "indicator": "Green"
+      },
+      {
+        "value": "194600",
+        "label": "Total Invoiced Gross",
+        "datatype": "Currency",
+        "currency": "EGP",
+        "indicator": "Blue"
+      },
+      {
+        "value": "0",
+        "label": "Total Open AR Outstanding",
+        "datatype": "Currency",
+        "currency": "EGP",
+        "indicator": "Green"
+      }
+    ],
+    "columns_count": 44,
+    "rows": [
+      {
+        "certificate_name": "IPC-BOQ-ADV-FIX-00156",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-ADV-FIX-00158",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Commercial Approved",
+        "invoicing_status": "Invoiced",
+        "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-E2E-SA-00129",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-E2E-SA-00140",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Commercial Approved",
+        "invoicing_status": "Invoiced",
+        "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-E2E-SA-00198",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Draft",
+        "invoicing_status": "Pending Invoice",
+        "ar_reconciliation_status": "Pending Commercial Approval",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-FD12-FIX-00165",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-FD12-FIX-00167",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Commercial Approved",
+        "invoicing_status": "Invoiced",
+        "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPCC-PROJ-0001-00191",
+        "row_kind": "Contract Certificate",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPCC-PROJ-0001-00202",
+        "row_kind": "Contract Certificate",
+        "is_member_row": 0,
+        "status": "Commercial Approved",
+        "invoicing_status": "Pending Invoice",
+        "ar_reconciliation_status": "Pending Invoice",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-NEG-FIX-00174",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-NEG-FIX-00199",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Commercial Approved",
+        "invoicing_status": "Pending Invoice",
+        "ar_reconciliation_status": "Pending Invoice",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-SUP-FIX-00147",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Opening Locked",
+        "invoicing_status": "Not Applicable (Opening)",
+        "ar_reconciliation_status": "Opening Baseline (Not Invoiced)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-SUP-FIX-00149",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Superseded",
+        "invoicing_status": "Pending Invoice",
+        "ar_reconciliation_status": "Superseded (Historical)",
+        "has_reconciliation_mismatch": 0
+      },
+      {
+        "certificate_name": "IPC-BOQ-SUP-FIX-00197",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "status": "Draft",
+        "invoicing_status": "Pending Invoice",
+        "ar_reconciliation_status": "Pending Commercial Approval",
+        "has_reconciliation_mismatch": 0
+      }
+    ]
+  },
+  "ar_rtl": {
+    "state": {
+      "report_name": "IPC Register and Contract Financial Status",
+      "data_len": 14,
+      "columns_len": 44,
+      "filters": {
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "project": "PROJ-0001",
+        "certificate_scope": "Top-Level Certificates"
+      },
+      "row_kinds": [
+        "مستخلص منفرد",
+        "شهادة مستخلص العقد"
+      ],
+      "mismatches": 0,
+      "ar_statuses": [
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "Permission Required",
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "Permission Required",
+        "بانتظار الاعتماد التجاري",
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "Permission Required",
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "بانتظار الفاتورة",
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "بانتظار الفاتورة",
+        "الرصيد الافتتاحي (غير مفوتر)",
+        "مُستبدل بالإحلال (تاريخي)",
+        "بانتظار الاعتماد التجاري"
+      ],
+      "doc": {
+        "lang": "ar",
+        "dir": "rtl"
+      }
+    },
+    "html": {
+      "lang": "ar",
+      "dir": "rtl",
+      "title": "سجل المستخلصات والحالة المالية للعقود"
+    },
+    "arabic_char_count": 2832,
+    "arabic_keywords_found": [
+      "المستخلص",
+      "الشهادات",
+      "المشروع",
+      "الشركة",
+      "شهادة",
+      "المعتمدة"
+    ],
+    "body_snippet": "الصفحة الرئيسية للإنشاءات\nالبحث\nإعلام\nالصفحة الرئيسية\nتنفيذ الموقع\nرأس جدول الكميات\nهيكل جدول الكميات\nبند جدول الكميات\nمراحل تنفيذ البنود\nمراجعة كميات جدول الكميات\nعارض تقارير الإنشاءات\nمنصة عمل قاعدة بيانات التكاليف\nسمة المقاولات\nإعدادات السمة الحديثة\nسمة مكتب المستخدم\nUser Scope Context\nتفصيل التنفيذ\nCP\nCommercial Preparer Synthetic\ncm_prep_e2e@example.com\nAa\nإعدادات الخطوط\nسجل المستخلصات والحالة المالية للعقود\n☀️ Construction Light\nZZ-FD11-REH Contracting (SYNTHETIC)\n›\nCost Center\n›\nZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)\nابدأ الكتابة لعرض النتائج.\ncompany\nZZ-FD11-REH Contracting (SYNTHETIC)\nابدأ الكتابة لعرض النتائج.\nproject\nZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)\nابدأ الكتابة لعرض النتائج.\ncustomer\nالعميل\nابدأ الكتابة لعرض النتائج.\nboq_header\nرأس جدول الكميات\nالكل\nإسناد مباشر حكومي (كميات استرشادية)\nعقد قطاع خاص (كميات ثابتة)\nعقد أسعار وحدات (إعادة قياس)\nمبلغ مقطوع\ncontract_type\nالكل\nالكل\nرصيد افتتاحي مقفل\nمشروع\nمقدم للاعتماد\nمرتجع للتعديل\nموقّع من الاستشاري — بانتظار الاعتماد التجاري\nبانتظار المطابقة\nمعتمد تجارياً\nمرفوض\nمُستبدل بالإحلال\nstatus\nالكل\nالكل\nلا ينطبق (رصيد افتتاحي)\nبانتظار الفاتورة\nمسودة فاتورة مرتبطة\nتمت الفوترة\nمغلق بصافي صفري\nالفاتورة ملغاة — يلزم إعا",
+    "language_restored_to_en": true
+  },
+  "console": {
+    "raw_error_count": 42,
+    "app_error_count": 0,
+    "environmental_count": 42,
+    "app_errors": []
+  },
+  "status": "PASS"
+}

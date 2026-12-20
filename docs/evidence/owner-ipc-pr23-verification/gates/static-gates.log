@@ -1,0 +1,166 @@
+STATIC GATES LOG
+CWD: /tmp/opencode/verify23-gates/apps/construction
+HEAD: 9cb721acf1385030eb003f195c2eced1b07ca183
+LAYOUT: apps/construction with sibling git checkouts frappe@314dec450f578db4f4cd1987b152563648b32010 and erpnext@316a03a7b660b672b40f23c75c920128a924669e
+PYTHON3: /home/mohamed/.local/bin/python3 (Python 3.14.5)
+NODE: v24.15.0
+PRE_COMMIT: /home/mohamed/.local/bin/pre-commit (pre-commit 4.6.0)
+START_UTC: 2026-12-20T11:41:13Z
+
+================================================================
+GATE: lint_scope_metadata
+COMMAND: python3 scripts/lint_scope_metadata.py
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+PASS: no scope-dimension field has in_standard_filter=1 (67 DocTypes checked).
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+================================================================
+GATE: schema_drift_checker
+COMMAND: python3 scripts/schema_drift_checker.py
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+Schema facts match live DocType JSON.
+Schema-owning DocTypes: 69
+Override-only folders: 1
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+================================================================
+GATE: lint_translation_writes
+COMMAND: python3 scripts/lint_translation_writes.py
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+Translation write lint PASSED
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+================================================================
+GATE: ai_context_check
+COMMAND: python3 scripts/ai_context_check.py
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+
+------------------------------------------------------------
+SCP-C1. Core Memory Files
+------------------------------------------------------------
+  PASS: AGENTS.md exists (15707 bytes)
+  PASS: SESSION_MEMORY.md exists (291714 bytes)
+
+------------------------------------------------------------
+SCP-C2. Git State
+------------------------------------------------------------
+  PASS: Branch: HEAD
+  PASS: Latest commit: 9cb721ac
+  PASS: Total commits: 692
+
+------------------------------------------------------------
+SCP-C3. BOQ Item Schema
+------------------------------------------------------------
+  PASS: 'cost_item' field exists
+  PASS: 'structure' field exists
+  PASS: 'item_code' correctly ABSENT
+  PASS: 'item_name' correctly ABSENT
+  PASS: Total fields: 62
+
+------------------------------------------------------------
+SCP-C4. BOQ Structure NestedSet
+------------------------------------------------------------
+  PASS: 'is_group' field exists
+  PASS: 'lft' field exists
+  PASS: 'old_parent' field exists
+  PASS: 'rgt' field exists
+  PASS: 'wbs_code' field exists
+
+------------------------------------------------------------
+SCP-C5. CSS Registration
+------------------------------------------------------------
+  PASS: app_include_css has 8 CSS file registrations
+  PASS: 'modern_theme.css' registered
+  PASS: 'scope_context.css' registered
+  PASS: 'vite_extensions.css' registered
+  PASS: 'vite_form_override.css' registered
+  PASS: 'vite_list_override.css' registered
+  PASS: 'vfc_sections.css' registered
+
+------------------------------------------------------------
+SCP-C6. Theme API Endpoints
+------------------------------------------------------------
+  PASS: Whitelisted endpoints: 17
+  PASS: Total functions: 33
+
+------------------------------------------------------------
+SCP-C7. Migration Patches
+------------------------------------------------------------
+  PASS: All expected migration paths exist
+
+------------------------------------------------------------
+SCP-C8. DocType Registry
+------------------------------------------------------------
+  PASS: All 70 expected DocTypes present
+
+------------------------------------------------------------
+SCP-C8B. Schema Facts Drift
+------------------------------------------------------------
+  PASS: docs/ai/SCHEMA_FACTS.md matches live DocType JSON
+
+------------------------------------------------------------
+SCP-C9. CostItem and PlantResource
+------------------------------------------------------------
+  PASS: costitem: 'cost_item_code' field exists
+  PASS: plantresource: 'resource_code' field exists
+
+------------------------------------------------------------
+SCP-C10. Architecture Decisions
+------------------------------------------------------------
+  PASS: ADR.md contains 8 ADRs
+
+------------------------------------------------------------
+SCP-C11. JS Regression Tests
+------------------------------------------------------------
+  PASS: 19 file(s) run via `node --test`
+  PASS: deferred (prerequisite unavailable here; CI runs these in 'Run JS Property Tests'): test_print_settings_properties.js [deps not installed: fast-check]
+  PASS: excluded browser tests (need a running bench + credentials): test_browser_scope.js
+  PASS: 231 passed
+  PASS: 0 failed
+  PASS: ALL PASS
+
+Checks passed: 12
+Checks failed: 0
+
+ALL CHECKS PASSED
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+================================================================
+GATE: pre-commit
+COMMAND: pre-commit run --all-files
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+trim trailing whitespace.................................................Passed
+check for merge conflicts................................................Passed
+check python ast.........................................................Passed
+check json...............................................................Passed
+check toml...............................................................Passed
+check yaml...............................................................Passed
+debug statements (python)................................................Passed
+Run ruff import sorter...................................................Passed
+Run ruff linter..........................................................Passed
+Run ruff formatter.......................................................Passed
+prettier.................................................................Passed
+eslint...................................................................Passed
+Lint scope-dimension metadata............................................Passed
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+================================================================
+GATE: git_diff_check
+COMMAND: git diff --check
+CWD: /tmp/opencode/verify23-gates/apps/construction
+--- RAW OUTPUT ---
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
+
+END_UTC: 2026-12-20T11:41:35Z
+POST_RUN_GIT_STATUS:

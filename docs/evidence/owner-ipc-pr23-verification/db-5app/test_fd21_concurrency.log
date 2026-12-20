@@ -1,0 +1,33 @@
+site: verify5app.localhost
+module: construction.tests.test_fd21_concurrency
+started_at_utc: 2026-12-20T12:40:24Z
+command_env: FD21_RUN_CONCURRENCY=1
+--- raw output ---
+Starting test run with parameters: site=verify5app.localhost, module=construction.tests.test_fd21_concurrency, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 5 integration tests for construction
+
+construction.tests.test_fd21_concurrency.TestFD21MeasurementConcurrency
+   [32m ✔ [0m test_f4_two_connection_stale_snapshot_rejects_child_draft_tamper
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/utils/redis_wrapper.py:53: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2026-11-20) deprecated for removal (from v17 onwards); note:
+       ▸   `frappe.cache()` is deprecated, use `frappe.cache` instead.
+       ▸
+       ▸    deprecation_warning(
+       ▸  /tmp/opencode/verify23-bench/apps/frappe/frappe/model/qb_query.py:163: V17FrappeDeprecationWarning: This codepath was marked (DATE: 2024-01-01) deprecated for removal (from v17 onwards); note:
+       ▸   The 'limit_page_length' parameter is deprecated. Use 'limit' instead.
+       ▸
+       ▸    deprecation_warning(
+   [32m ✔ [0m test_f4_two_connection_stale_snapshot_rejects_new_measurement
+   [32m ✔ [0m test_t13_distinct_units_concurrent_accept_both_succeed_once
+   [32m ✔ [0m test_t13_late_acceptance_preserves_prior_cutoff_snapshot_and_ipc_guard
+   [32m ✔ [0m test_t13_same_unit_concurrent_stale_basis_blocks_one_winner
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.277s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:40:31Z
+exit_code: 0

@@ -1,0 +1,297 @@
+{
+  "row": "UI-02",
+  "acting_user": "site_b_e2e@example.com (Project Manager, Site Engineer, Projects User)",
+  "demo": {
+    "dialog_options": [
+      "",
+      "EBS-0002 — SA Works Root / General Works (Aggregate)",
+      "EBS-0003 — SA Works Root / Villas Zone"
+    ],
+    "item_planned_after_ui_set": "EBN-00120",
+    "stage1": {
+      "name": "BOQ-STG-00125",
+      "stage_code": "STG-1",
+      "planned_qty": 60.0,
+      "execution_node": "EBN-00120",
+      "boq_item": "BOQI-BOQ-2026-0122-0124"
+    },
+    "item_planned_after_stage1": null,
+    "item_has_stages_after_stage1": 1,
+    "stage2": {
+      "name": "BOQ-STG-00126",
+      "stage_code": "STG-2",
+      "planned_qty": 40.0,
+      "execution_node": "EBN-00121",
+      "boq_item": "BOQI-BOQ-2026-0122-0124"
+    },
+    "item_after_stages": {
+      "name": "BOQI-BOQ-2026-0122-0124",
+      "has_stages": 1,
+      "planned_execution_node": null,
+      "stage_plan_reconciliation_status": "Balanced",
+      "quantity": 100.0,
+      "current_revised_qty": 100.0
+    },
+    "stage1_audit": [
+      {
+        "action": "inherit_on_create",
+        "old_path_snapshot": "",
+        "new_path_snapshot": "SA Works Root / General Works (Aggregate)",
+        "reason": "",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:00:19.110095"
+      }
+    ],
+    "item_audit": [
+      {
+        "action": "set",
+        "old_path_snapshot": "",
+        "new_path_snapshot": "SA Works Root / General Works (Aggregate)",
+        "reason": "",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:00:13.005391"
+      },
+      {
+        "action": "clear",
+        "old_path_snapshot": "SA Works Root / General Works (Aggregate)",
+        "new_path_snapshot": "",
+        "reason": "Cleared automatically when Stage BOQ-STG-00125 was created (Stage-level mapping active).",
+        "changed_by": "site_b_e2e@example.com",
+        "changed_on": "2026-12-20 19:00:19.113332"
+      }
+    ]
+  },
+  "guard": {
+    "demo_item_set_after_stages": {
+      "refused": true,
+      "error": "Cannot set or change Planned Execution Location while Stages exist on this BOQ Item. Assign locations on its Stages instead. | frappe.exceptions.ValidationError: Cannot set or change Planned Execution Location while Stages exist on this BOQ Item. Assign locations on its Stages instead."
+    },
+    "main_item1_set_while_stages": {
+      "refused": true,
+      "error": "Cannot set or change Planned Execution Location while Stages exist on this BOQ Item. Assign locations on its Stages instead. | frappe.exceptions.ValidationError: Cannot set or change Planned Execution Location while Stages exist on this BOQ Item. Assign locations on its Stages instead."
+    }
+  },
+  "main_mapping": {
+    "actions": [
+      {
+        "target": "BOQ-STG-00003",
+        "node": "EBN-00120",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "is_historical_assignment": false,
+          "historical_trigger": "",
+          "boq_item_stage": "BOQ-STG-00003",
+          "execution_node": "EBN-00120",
+          "modified": "2026-12-20 19:00:32.246851",
+          "audit_name": "EMA-0000005",
+          "node_summary": {
+            "node": "EBN-00120",
+            "ebs_code": "EBS-0002",
+            "title": "General Works (Aggregate)",
+            "full_path": "SA Works Root / General Works (Aggregate)",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      },
+      {
+        "target": "BOQ-STG-00004",
+        "node": "EBN-00120",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "is_historical_assignment": false,
+          "historical_trigger": "",
+          "boq_item_stage": "BOQ-STG-00004",
+          "execution_node": "EBN-00120",
+          "modified": "2026-12-20 19:00:32.876353",
+          "audit_name": "EMA-0000006",
+          "node_summary": {
+            "node": "EBN-00120",
+            "ebs_code": "EBS-0002",
+            "title": "General Works (Aggregate)",
+            "full_path": "SA Works Root / General Works (Aggregate)",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      },
+      {
+        "target": "BOQ-STG-00007",
+        "node": "EBN-00121",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "is_historical_assignment": false,
+          "historical_trigger": "",
+          "boq_item_stage": "BOQ-STG-00007",
+          "execution_node": "EBN-00121",
+          "modified": "2026-12-20 19:00:33.414207",
+          "audit_name": "EMA-0000007",
+          "node_summary": {
+            "node": "EBN-00121",
+            "ebs_code": "EBS-0003",
+            "title": "Villas Zone",
+            "full_path": "SA Works Root / Villas Zone",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      },
+      {
+        "target": "BOQ-STG-00008",
+        "node": "EBN-00121",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "is_historical_assignment": false,
+          "historical_trigger": "",
+          "boq_item_stage": "BOQ-STG-00008",
+          "execution_node": "EBN-00121",
+          "modified": "2026-12-20 19:00:33.924329",
+          "audit_name": "EMA-0000008",
+          "node_summary": {
+            "node": "EBN-00121",
+            "ebs_code": "EBS-0003",
+            "title": "Villas Zone",
+            "full_path": "SA Works Root / Villas Zone",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      },
+      {
+        "target": "BOQI-BOQ-E2E-SA-0005",
+        "node": "EBN-00120",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "boq_item": "BOQI-BOQ-E2E-SA-0005",
+          "planned_execution_node": "EBN-00120",
+          "modified": "2026-12-20 19:00:34.383950",
+          "audit_name": "EMA-0000009",
+          "node_summary": {
+            "node": "EBN-00120",
+            "ebs_code": "EBS-0002",
+            "title": "General Works (Aggregate)",
+            "full_path": "SA Works Root / General Works (Aggregate)",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      },
+      {
+        "target": "BOQI-BOQ-E2E-SA-0009",
+        "node": "EBN-00121",
+        "ok": true,
+        "error": "",
+        "result": {
+          "changed": true,
+          "action": "set",
+          "boq_item": "BOQI-BOQ-E2E-SA-0009",
+          "planned_execution_node": "EBN-00121",
+          "modified": "2026-12-20 19:00:34.837349",
+          "audit_name": "EMA-0000010",
+          "node_summary": {
+            "node": "EBN-00121",
+            "ebs_code": "EBS-0003",
+            "title": "Villas Zone",
+            "full_path": "SA Works Root / Villas Zone",
+            "is_effectively_disabled": false,
+            "disabled_reason": null,
+            "project_mismatch": false
+          }
+        }
+      }
+    ],
+    "verified": {
+      "BOQI-BOQ-E2E-SA-0002": {
+        "planned_execution_node": null,
+        "has_stages": 1
+      },
+      "BOQI-BOQ-E2E-SA-0005": {
+        "planned_execution_node": "EBN-00120",
+        "has_stages": 0
+      },
+      "BOQI-BOQ-E2E-SA-0006": {
+        "planned_execution_node": null,
+        "has_stages": 1
+      },
+      "BOQI-BOQ-E2E-SA-0009": {
+        "planned_execution_node": "EBN-00121",
+        "has_stages": 0
+      },
+      "BOQ-STG-00003": {
+        "execution_node": "EBN-00120",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002"
+      },
+      "BOQ-STG-00004": {
+        "execution_node": "EBN-00120",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002"
+      },
+      "BOQ-STG-00007": {
+        "execution_node": "EBN-00121",
+        "boq_item": "BOQI-BOQ-E2E-SA-0006"
+      },
+      "BOQ-STG-00008": {
+        "execution_node": "EBN-00121",
+        "boq_item": "BOQI-BOQ-E2E-SA-0006"
+      }
+    }
+  },
+  "console": {
+    "raw_error_count": 60,
+    "app_error_count": 0,
+    "environmental_count": 60,
+    "app_errors": []
+  },
+  "expected_vs_observed": {
+    "stage1_inherited_node": "EBN-00120",
+    "item_link_cleared_after_stage1": true,
+    "stage_block_guard_demo_refused": true,
+    "stage_block_guard_main_item1_refused": true,
+    "all_main_mapping_ok": true,
+    "main_mapped_nodes": {
+      "BOQI-BOQ-E2E-SA-0005": {
+        "planned_execution_node": "EBN-00120",
+        "has_stages": 0
+      },
+      "BOQI-BOQ-E2E-SA-0009": {
+        "planned_execution_node": "EBN-00121",
+        "has_stages": 0
+      },
+      "BOQ-STG-00003": {
+        "execution_node": "EBN-00120",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002"
+      },
+      "BOQ-STG-00004": {
+        "execution_node": "EBN-00120",
+        "boq_item": "BOQI-BOQ-E2E-SA-0002"
+      },
+      "BOQ-STG-00007": {
+        "execution_node": "EBN-00121",
+        "boq_item": "BOQI-BOQ-E2E-SA-0006"
+      },
+      "BOQ-STG-00008": {
+        "execution_node": "EBN-00121",
+        "boq_item": "BOQI-BOQ-E2E-SA-0006"
+      }
+    }
+  }
+}

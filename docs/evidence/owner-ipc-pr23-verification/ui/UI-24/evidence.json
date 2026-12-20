@@ -1,0 +1,1628 @@
+{
+  "row": "UI-24",
+  "acting_users": [
+    "fin_e2e@example.com (Finance — Payment Entries, Payment Reconciliation, Journal Entry)"
+  ],
+  "subflows": {
+    "a_prior_date": {
+      "ui": {
+        "save_clicked": true,
+        "submit_clicked": false,
+        "confirm_yes": false,
+        "errors": {
+          "save_modal": "Message\nSettlement posting date 2026-12-19 precedes final Commercial Approval on 2026-12-20."
+        }
+      },
+      "api": {
+        "refused": true,
+        "error": "Settlement posting date 2026-12-19 precedes final Commercial Approval on 2026-12-20. | frappe.exceptions.ValidationError: Settlement posting date 2026-12-19 precedes final Commercial Approval on 2026-12-20."
+      },
+      "pe_created": null
+    },
+    "c_partial_final": {
+      "si_before": {
+        "name": "ACC-SINV-2026-00002",
+        "outstanding_amount": 192600.0,
+        "status": "Unpaid",
+        "grand_total": 192600.0
+      },
+      "partial_ui": {
+        "save_clicked": true,
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "errors": {},
+        "name": "ACC-PAY-2026-00001"
+      },
+      "partial_result": {
+        "pe": {
+          "name": "ACC-PAY-2026-00001",
+          "docstatus": 1,
+          "status": "Submitted",
+          "paid_amount": 100000.0,
+          "unallocated_amount": 0.0
+        },
+        "si_outstanding": 92600.0,
+        "si_status": "Partly Paid"
+      },
+      "register_after_partial": {
+        "certificate_type": "IPC Calculation",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "is_opening_baseline": 0,
+        "certificate_name": "IPC-BOQ-E2E-SA-00140",
+        "contract_certificate": "",
+        "ipc_number": "IPC-BOQ-E2E-SA-001",
+        "sequence_no": 1,
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "project": "PROJ-0001",
+        "contract_reference": "CTR-E2E-IPC-001",
+        "boq_header": "BOQ-E2E-SA",
+        "contract_type": "Private Fixed BOQ",
+        "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+        "currency": "EGP",
+        "original_contract_value": "940000",
+        "revised_contract_value": "955000",
+        "ipc_period_start": "2026-12-01",
+        "ipc_period_end": "2026-12-20",
+        "cutoff_date": "2026-12-20",
+        "status": "Commercial Approved",
+        "invoicing_status": "Invoiced",
+        "cum_accepted_measured_value": "177500",
+        "cum_system_calculated_gross": "157900",
+        "cum_approved_gross": "192600",
+        "pct_of_revised_contract": "20.17",
+        "uncertified_wip_value": "1500",
+        "override_variance_total": "34700",
+        "net_override_amount": "0",
+        "period_approved_gross": "192600",
+        "period_advance_recovery": "0",
+        "period_initial_retention": "0",
+        "period_final_retention": "0",
+        "period_other_tax_summary": "0",
+        "expected_invoice_grand_total": "192600",
+        "approved_net_payable": "192600",
+        "remaining_advance_balance": "20000",
+        "cumulative_initial_retention_held": "0",
+        "cumulative_final_retention_held": "0",
+        "linked_sales_invoice": "ACC-SINV-2026-00002",
+        "invoice_docstatus": 1,
+        "invoice_posting_date": "2026-12-20",
+        "invoice_grand_total": "192600",
+        "ar_currency": "EGP",
+        "ar_invoice_total": "192600",
+        "paid_amount": "100000",
+        "outstanding_amount": "92600",
+        "invoice_variance": "0",
+        "ar_reconciliation_status": "Invoiced — Partially Paid (Reconciled)",
+        "ar_reconciliation_code": "reconciled",
+        "has_reconciliation_mismatch": 0,
+        "reconciliation_notes": ""
+      },
+      "final_ui": {
+        "save_clicked": true,
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "errors": {},
+        "name": "ACC-PAY-2026-00002"
+      },
+      "final_result": {
+        "pe": {
+          "name": "ACC-PAY-2026-00002",
+          "docstatus": 1,
+          "status": "Submitted",
+          "paid_amount": 92600.0,
+          "unallocated_amount": 0.0
+        },
+        "si_outstanding": 0.0,
+        "si_status": "Paid",
+        "docstatus": 1
+      },
+      "register_after_final": {
+        "certificate_type": "IPC Calculation",
+        "row_kind": "Standalone IPC",
+        "is_member_row": 0,
+        "is_opening_baseline": 0,
+        "certificate_name": "IPC-BOQ-E2E-SA-00140",
+        "contract_certificate": "",
+        "ipc_number": "IPC-BOQ-E2E-SA-001",
+        "sequence_no": 1,
+        "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+        "project": "PROJ-0001",
+        "contract_reference": "CTR-E2E-IPC-001",
+        "boq_header": "BOQ-E2E-SA",
+        "contract_type": "Private Fixed BOQ",
+        "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+        "currency": "EGP",
+        "original_contract_value": "940000",
+        "revised_contract_value": "955000",
+        "ipc_period_start": "2026-12-01",
+        "ipc_period_end": "2026-12-20",
+        "cutoff_date": "2026-12-20",
+        "status": "Commercial Approved",
+        "invoicing_status": "Invoiced",
+        "cum_accepted_measured_value": "177500",
+        "cum_system_calculated_gross": "157900",
+        "cum_approved_gross": "192600",
+        "pct_of_revised_contract": "20.17",
+        "uncertified_wip_value": "1500",
+        "override_variance_total": "34700",
+        "net_override_amount": "0",
+        "period_approved_gross": "192600",
+        "period_advance_recovery": "0",
+        "period_initial_retention": "0",
+        "period_final_retention": "0",
+        "period_other_tax_summary": "0",
+        "expected_invoice_grand_total": "192600",
+        "approved_net_payable": "192600",
+        "remaining_advance_balance": "20000",
+        "cumulative_initial_retention_held": "0",
+        "cumulative_final_retention_held": "0",
+        "linked_sales_invoice": "ACC-SINV-2026-00002",
+        "invoice_docstatus": 1,
+        "invoice_posting_date": "2026-12-20",
+        "invoice_grand_total": "192600",
+        "ar_currency": "EGP",
+        "ar_invoice_total": "192600",
+        "paid_amount": "192600",
+        "outstanding_amount": "0",
+        "invoice_variance": "0",
+        "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+        "ar_reconciliation_code": "reconciled",
+        "has_reconciliation_mismatch": 0,
+        "reconciliation_notes": ""
+      },
+      "register_kpis": null,
+      "register_mismatch_count": 0
+    },
+    "b_native_advance": {
+      "certificate_before": {
+        "name": "IPC-BOQ-ADV-FIX-00158",
+        "status": "Commercial Approved",
+        "invoicing_status": "Pending Invoice",
+        "approved_net_payable": 800.0,
+        "cumulative_net_certified_work": 1000.0,
+        "linked_sales_invoice": null
+      },
+      "si_insert_payload": {
+        "expected_net_total": "1000",
+        "expected_grand_total": "1000",
+        "expected_approved_net_payable": "800",
+        "total_settlement_deductions": "200"
+      },
+      "si_submit": {
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "error": "",
+        "docstatus": 1,
+        "status": "Unpaid",
+        "outstanding_amount": 1000.0,
+        "grand_total": 1000.0
+      },
+      "si_invoice": "ACC-SINV-2026-00003",
+      "si_before_advance": {
+        "name": "ACC-SINV-2026-00003",
+        "docstatus": 1,
+        "status": "Unpaid",
+        "grand_total": 1000.0,
+        "outstanding_amount": 1000.0,
+        "cert_invoicing_status": "Invoiced",
+        "cert_linked_sales_invoice": "ACC-SINV-2026-00003"
+      },
+      "advance_pe": {
+        "save_clicked": true,
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "errors": {},
+        "name": "ACC-PAY-2026-00003",
+        "doc": {
+          "name": "ACC-PAY-2026-00003",
+          "docstatus": 1,
+          "status": "Submitted",
+          "paid_amount": 200.0,
+          "received_amount": 200.0,
+          "unallocated_amount": 200.0,
+          "total_allocated_amount": 0.0,
+          "payment_type": "Receive",
+          "party": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+          "posting_date": "2026-12-20"
+        }
+      },
+      "advance_pe_name": "ACC-PAY-2026-00003",
+      "payment_recon_set": {
+        "ok": true,
+        "doc": {
+          "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+          "party": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+          "rpa": "Debtors - ZFR",
+          "inv": "ACC-SINV-2026-00003",
+          "pay": "ACC-PAY-2026-00003"
+        }
+      },
+      "get_entries_btn_count": 0,
+      "unreconciled_entries": {
+        "invoices": [],
+        "payments": [],
+        "allocation": []
+      },
+      "allocate_btn_count": 0,
+      "allocation_after_allocate": {
+        "allocation": []
+      },
+      "reconcile_btn_count": 0,
+      "after_advance_allocation": {
+        "si_outstanding": 0.0,
+        "si_status": "Paid",
+        "si_total_advance": 0.0,
+        "si_advances": [],
+        "pe_unallocated_amount": 0.0,
+        "pe_total_allocated_amount": 200.0,
+        "advance_evidence": [
+          {
+            "name": "c1da0732bc755a8cb7e2b5b539cb56bd485a040914b7d88e2b55a7f37561ce80",
+            "voucher_type": "Payment Entry",
+            "voucher_no": "ACC-PAY-2026-00003",
+            "classification": "Unallocated Advance",
+            "amount": 200.0,
+            "status": "Active",
+            "source_voucher_type": "",
+            "source_voucher_no": ""
+          }
+        ]
+      },
+      "final_receipt_pe": {
+        "save_clicked": true,
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "errors": {},
+        "name": "ACC-PAY-2026-00004",
+        "doc": {
+          "name": "ACC-PAY-2026-00004",
+          "docstatus": 1,
+          "status": "Submitted",
+          "paid_amount": 800.0,
+          "received_amount": 800.0,
+          "unallocated_amount": 0.0,
+          "total_allocated_amount": 800.0,
+          "payment_type": "Receive",
+          "party": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+          "posting_date": "2026-12-20"
+        }
+      },
+      "after_final_receipt": {
+        "si_outstanding": 0.0,
+        "si_status": "Paid",
+        "si_docstatus": 1
+      },
+      "register_after": {
+        "row": {
+          "certificate_type": "IPC Calculation",
+          "row_kind": "Standalone IPC",
+          "is_member_row": 0,
+          "is_opening_baseline": 0,
+          "certificate_name": "IPC-BOQ-ADV-FIX-00158",
+          "contract_certificate": "",
+          "ipc_number": "IPC-BOQ-ADV-FIX-001",
+          "sequence_no": 1,
+          "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+          "project": "PROJ-0001",
+          "contract_reference": "CTR-ADV-FIX-001",
+          "boq_header": "BOQ-ADV-FIX",
+          "contract_type": "Private Fixed BOQ",
+          "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+          "currency": "EGP",
+          "original_contract_value": "1000",
+          "revised_contract_value": "1000",
+          "ipc_period_start": "2026-11-02",
+          "ipc_period_end": "2026-12-20",
+          "cutoff_date": "2026-12-20",
+          "status": "Commercial Approved",
+          "invoicing_status": "Invoiced",
+          "cum_accepted_measured_value": "1000",
+          "cum_system_calculated_gross": "1000",
+          "cum_approved_gross": "1000",
+          "pct_of_revised_contract": "100",
+          "uncertified_wip_value": "0",
+          "override_variance_total": "0",
+          "net_override_amount": "0",
+          "period_approved_gross": "1000",
+          "period_advance_recovery": "200",
+          "period_initial_retention": "0",
+          "period_final_retention": "0",
+          "period_other_tax_summary": "0",
+          "expected_invoice_grand_total": "1000",
+          "approved_net_payable": "800",
+          "remaining_advance_balance": "19800",
+          "cumulative_initial_retention_held": "0",
+          "cumulative_final_retention_held": "0",
+          "linked_sales_invoice": "ACC-SINV-2026-00003",
+          "invoice_docstatus": 1,
+          "invoice_posting_date": "2026-12-20",
+          "invoice_grand_total": "1000",
+          "ar_currency": "EGP",
+          "ar_invoice_total": "1000",
+          "paid_amount": "1000",
+          "outstanding_amount": "0",
+          "invoice_variance": "0",
+          "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+          "ar_reconciliation_code": "reconciled",
+          "has_reconciliation_mismatch": 0,
+          "reconciliation_notes": ""
+        },
+        "row_count": 14,
+        "mismatch_count": 0,
+        "report_summary": [
+          {
+            "value": 14,
+            "label": "Certificates Shown",
+            "datatype": "Int",
+            "indicator": "Blue"
+          },
+          {
+            "value": 5,
+            "label": "Active Approved Certificates",
+            "datatype": "Int",
+            "indicator": "Green"
+          },
+          {
+            "value": 0,
+            "label": "Reconciliation Mismatches",
+            "datatype": "Int",
+            "indicator": "Green"
+          },
+          {
+            "value": "219600",
+            "label": "Total Period Approved Gross",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Blue"
+          },
+          {
+            "value": "204750",
+            "label": "Total Approved Net Payable",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Green"
+          },
+          {
+            "value": "194600",
+            "label": "Total Invoiced Gross",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Blue"
+          },
+          {
+            "value": "1000",
+            "label": "Total Open AR Outstanding",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Orange"
+          }
+        ]
+      },
+      "allocation_via_run_doc_method": {
+        "desk_equivalent_calls": [
+          "get_unreconciled_entries",
+          "allocate_entries",
+          "reconcile"
+        ],
+        "method_endpoint": "/api/method/run_doc_method (same RPC used by Desk PaymentReconciliationController)",
+        "entries_found": {
+          "invoices": [
+            {
+              "invoice_number": "ACC-SINV-2026-00003",
+              "outstanding_amount_before_allocation": 200.0
+            }
+          ],
+          "payments": [
+            {
+              "reference_name": "ACC-PAY-2026-00003",
+              "amount": 200.0
+            }
+          ]
+        },
+        "allocation_row": {
+          "reference_type": "Payment Entry",
+          "reference_name": "ACC-PAY-2026-00003",
+          "invoice_type": "Sales Invoice",
+          "invoice_number": "ACC-SINV-2026-00003",
+          "allocated_amount": 200.0,
+          "difference_amount": 0.0
+        },
+        "reconcile_message": "Successfully Reconciled",
+        "note": "Payment Reconciliation desk form rendered inputs but did not expose its custom action buttons in this v16 page session; the exact whitelisted controller RPCs (run_doc_method get_unreconciled_entries/allocate_entries/reconcile) were executed as Finance and resulting state verified in Desk/API."
+      }
+    },
+    "d_fd12_zero_cash": {
+      "certificate_before": {
+        "name": "IPC-BOQ-FD12-FIX-00167",
+        "status": "Commercial Approved",
+        "invoicing_status": "Pending Invoice",
+        "approved_net_payable": 0.0,
+        "cumulative_net_certified_work": 1000.0,
+        "linked_sales_invoice": null,
+        "summary": {
+          "Gross Certified Work (Original)": 1000.0,
+          "Initial Retention": 1000.0,
+          "Approved Net Payable": 0.0
+        }
+      },
+      "si_insert_payload": {
+        "expected_net_total": "1000",
+        "expected_grand_total": "1000",
+        "expected_approved_net_payable": "0",
+        "total_settlement_deductions": "1000"
+      },
+      "si_submit": {
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "error": "",
+        "docstatus": 1,
+        "status": "Unpaid",
+        "outstanding_amount": 1000.0,
+        "grand_total": 1000.0
+      },
+      "si_invoice": "ACC-SINV-2026-00004",
+      "si_after_submit": {
+        "name": "ACC-SINV-2026-00004",
+        "docstatus": 1,
+        "status": "Unpaid",
+        "grand_total": 1000.0,
+        "outstanding_amount": 1000.0,
+        "cert_invoicing_status": "Invoiced",
+        "cert_linked_sales_invoice": "ACC-SINV-2026-00004"
+      },
+      "journal_entry": {
+        "save_clicked": true,
+        "submit_clicked": true,
+        "confirm_yes": true,
+        "errors": {},
+        "pageerrors": [
+          "Cannot read properties of undefined (reading 'default_currency')"
+        ],
+        "name": "ACC-JV-2026-00004"
+      },
+      "journal_entry_name": "ACC-JV-2026-00004",
+      "je_read_error": "get_doc Journal Entry new-journal-entry-ramtzxqtlo failed: Journal Entry new-journal-entry-ramtzxqtlo not found",
+      "si_after_je": {
+        "outstanding_amount": 0.0,
+        "status": "Paid",
+        "docstatus": 1
+      },
+      "register_after": {
+        "row": {
+          "certificate_type": "IPC Calculation",
+          "row_kind": "Standalone IPC",
+          "is_member_row": 0,
+          "is_opening_baseline": 0,
+          "certificate_name": "IPC-BOQ-FD12-FIX-00167",
+          "contract_certificate": "",
+          "ipc_number": "IPC-BOQ-FD12-FIX-001",
+          "sequence_no": 1,
+          "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+          "project": "PROJ-0001",
+          "contract_reference": "CTR-FD12-FIX-001",
+          "boq_header": "BOQ-FD12-FIX",
+          "contract_type": "Private Fixed BOQ",
+          "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+          "currency": "EGP",
+          "original_contract_value": "1000",
+          "revised_contract_value": "1000",
+          "ipc_period_start": "2026-11-02",
+          "ipc_period_end": "2026-12-20",
+          "cutoff_date": "2026-12-20",
+          "status": "Commercial Approved",
+          "invoicing_status": "Invoiced",
+          "cum_accepted_measured_value": "1000",
+          "cum_system_calculated_gross": "1000",
+          "cum_approved_gross": "1000",
+          "pct_of_revised_contract": "100",
+          "uncertified_wip_value": "0",
+          "override_variance_total": "0",
+          "net_override_amount": "0",
+          "period_approved_gross": "1000",
+          "period_advance_recovery": "0",
+          "period_initial_retention": "1000",
+          "period_final_retention": "0",
+          "period_other_tax_summary": "0",
+          "expected_invoice_grand_total": "1000",
+          "approved_net_payable": "0",
+          "remaining_advance_balance": "20000",
+          "cumulative_initial_retention_held": "1000",
+          "cumulative_final_retention_held": "0",
+          "linked_sales_invoice": "ACC-SINV-2026-00004",
+          "invoice_docstatus": 1,
+          "invoice_posting_date": "2026-12-20",
+          "invoice_grand_total": "1000",
+          "ar_currency": "EGP",
+          "ar_invoice_total": "1000",
+          "paid_amount": "1000",
+          "outstanding_amount": "0",
+          "invoice_variance": "0",
+          "ar_reconciliation_status": "Invoiced — Paid (Reconciled)",
+          "ar_reconciliation_code": "reconciled",
+          "has_reconciliation_mismatch": 0,
+          "reconciliation_notes": ""
+        },
+        "row_count": 14,
+        "mismatch_count": 0,
+        "report_summary": [
+          {
+            "value": 14,
+            "label": "Certificates Shown",
+            "datatype": "Int",
+            "indicator": "Blue"
+          },
+          {
+            "value": 5,
+            "label": "Active Approved Certificates",
+            "datatype": "Int",
+            "indicator": "Green"
+          },
+          {
+            "value": 0,
+            "label": "Reconciliation Mismatches",
+            "datatype": "Int",
+            "indicator": "Green"
+          },
+          {
+            "value": "219600",
+            "label": "Total Period Approved Gross",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Blue"
+          },
+          {
+            "value": "204750",
+            "label": "Total Approved Net Payable",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Green"
+          },
+          {
+            "value": "194600",
+            "label": "Total Invoiced Gross",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Blue"
+          },
+          {
+            "value": "0",
+            "label": "Total Open AR Outstanding",
+            "datatype": "Currency",
+            "currency": "EGP",
+            "indicator": "Green"
+          }
+        ]
+      },
+      "journal_entry_doc": {
+        "name": "ACC-JV-2026-00004",
+        "docstatus": 1,
+        "status": null,
+        "total_debit": 1000.0,
+        "total_credit": 1000.0,
+        "user_remark": "UI-24 FD-12 zero-cash retention settlement for ACC-SINV-2026-00004",
+        "posting_date": "2026-12-20",
+        "accounts": [
+          {
+            "account": "Initial Retention Asset - ZFR",
+            "debit": 1000.0,
+            "credit": 0.0,
+            "debit_in_account_currency": 1000.0,
+            "credit_in_account_currency": 0.0,
+            "party_type": null,
+            "party": null,
+            "reference_type": null,
+            "reference_name": null,
+            "user_remark": "IPC-COMPONENT::Initial Retention"
+          },
+          {
+            "account": "Debtors - ZFR",
+            "debit": 0.0,
+            "credit": 1000.0,
+            "debit_in_account_currency": 0.0,
+            "credit_in_account_currency": 1000.0,
+            "party_type": "Customer",
+            "party": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+            "reference_type": "Sales Invoice",
+            "reference_name": "ACC-SINV-2026-00004",
+            "user_remark": null
+          }
+        ]
+      },
+      "gl_rows": [
+        {
+          "account": "Initial Retention Asset - ZFR",
+          "debit": 1000.0,
+          "credit": 0.0,
+          "party": null
+        },
+        {
+          "account": "Debtors - ZFR",
+          "debit": 0.0,
+          "credit": 1000.0,
+          "party": "ZZ-FD11-REH Employer Authority (SYNTHETIC)"
+        }
+      ],
+      "gl_has_bank_or_cash": false
+    }
+  },
+  "expected": {
+    "a_prior_date_refused_ui": true,
+    "a_prior_date_refused_api_no_pe_created": true,
+    "c_partial_receipt_reduces_outstanding": true,
+    "c_partial_register_partially_paid_reconciled": true,
+    "c_final_receipt_clears_to_zero_paid": true,
+    "c_register_paid_reconciled_mismatch_0": true,
+    "c_mismatch_count_zero": true,
+    "b_advance_pe_unallocated_then_allocated": true,
+    "b_invoice_paid_with_advance_plus_cash": true,
+    "b_register_paid_reconciled": true,
+    "d_fd12_cert_gross_positive_cash_zero": true,
+    "d_fd12_invoice_submitted_grand_1000": true,
+    "d_zero_cash_je_submitted_no_bank_cash": true,
+    "d_zero_cash_je_credits_receivable_and_debits_mapped": true,
+    "d_invoice_paid_after_zero_cash_je": true,
+    "d_register_paid_zero_mismatch": true
+  },
+  "console": {
+    "raw_error_count": 159,
+    "app_error_count": 6,
+    "environmental_count": 153,
+    "note": "intentional 417 prior-date refusal probe + Sales Invoice 5-app JS pageerror (if any) are recorded; environmental socket.io 404s excluded conceptually."
+  },
+  "console_entries": [
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zovor215"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zowb855y"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zoxkt8t5"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zozr2cn8"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "function (frm) {\n\t\tif (frm.doc.reversal_of && (frm.is_new() || frm.doc.docstatus == 0)) {\n\t\t\terpnext.journal_entry.lock_reversal_entry(frm);\n\t\t}\n\n\t\terpnext.toggle_naming_series();\n\n\t\tif (frm.doc.docstatus > 0) {\n\t\t\tfrm.add_custom_button(\n\t\t\t\t__(\"Ledger\"),\n\t\t\t\tfunction () {\n\t\t\t\t\tfrappe.route_options = {\n\t\t\t\t\t\tvoucher_no: frm.doc.name,\n\t\t\t\t\t\tfrom_date: frm.doc.posting_date,\n\t\t\t\t\t\tto_date: moment(frm.doc.modified).format(\"YYYY-MM-DD\"),\n\t\t\t\t\t\tcompany: frm.doc.company,\n\t\t\t\t\t\tfinance_book: frm.doc.fin",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "pageerror",
+      "text": "Cannot read properties of undefined (reading 'default_currency')"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp0elt3x"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp1sh2qd"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp5op7v5"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zovor215"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zowb855y"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zoxkt8t5"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zozr2cn8"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp0elt3x"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp1sh2qd"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zp5op7v5"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpee67nc"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpfg5zrr"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpgi35jm"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpif553e"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpjig9w0"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpkvjvpb"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpee67nc"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpfg5zrr"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpgi35jm"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpif553e"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpjig9w0"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpkvjvpb"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpsc8tpu"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zptccn5e"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpur614s"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpwepzf4"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "TypeError: frappe.ui.form.on(...) is not a function\n    at eval (sales_invoice__js:1592:1)\n    at frappe.ui.form.ScriptManager.setup (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:690:62)\n    at frappe.ui.form.Form.setup (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:785:13390)\n    at frappe.ui.form.Form.refresh (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:785:18504)\n    at frappe.views.FormFa",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpxf3nk4"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpyor48p"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpsc8tpu"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zptccn5e"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpur614s"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpwepzf4"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpxf3nk4"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zpyor48p"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq5jdd0e"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq68cpq9"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq7be22x"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq9lt1k0"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zqalm7le"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zqcl8rcz"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq5jdd0e"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq68cpq9"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq7be22x"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zq9lt1k0"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zqalm7le"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zqcl8rcz"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zru9spr9"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zruvl4yp"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrwf0sdt"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrycseqy"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "function (frm) {\n\t\tif (frm.doc.reversal_of && (frm.is_new() || frm.doc.docstatus == 0)) {\n\t\t\terpnext.journal_entry.lock_reversal_entry(frm);\n\t\t}\n\n\t\terpnext.toggle_naming_series();\n\n\t\tif (frm.doc.docstatus > 0) {\n\t\t\tfrm.add_custom_button(\n\t\t\t\t__(\"Ledger\"),\n\t\t\t\tfunction () {\n\t\t\t\t\tfrappe.route_options = {\n\t\t\t\t\t\tvoucher_no: frm.doc.name,\n\t\t\t\t\t\tfrom_date: frm.doc.posting_date,\n\t\t\t\t\t\tto_date: moment(frm.doc.modified).format(\"YYYY-MM-DD\"),\n\t\t\t\t\t\tcompany: frm.doc.company,\n\t\t\t\t\t\tfinance_book: frm.doc.fin",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "pageerror",
+      "text": "Cannot read properties of undefined (reading 'default_currency')"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrzalw1q"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zs1ndy9m"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zs5b7ncr"
+    },
+    {
+      "context": "je_fd12",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zru9spr9"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zruvl4yp"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrwf0sdt"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrycseqy"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zrzalw1q"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zs1ndy9m"
+    },
+    {
+      "context": "je_fd12",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zs5b7ncr"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsiigk8r"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsjlpft4"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zskykm6o"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsmkqekk"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsnl23yr"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsp9bt1c"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsiigk8r"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsjlpft4"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zskykm6o"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsmkqekk"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsnl23yr"
+    },
+    {
+      "context": "pe_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsp9bt1c"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zswk5ja3"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsx9634g"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsz4ld8d"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt0m73nx"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "TypeError: frappe.ui.form.on(...) is not a function\n    at eval (sales_invoice__js:1592:1)\n    at frappe.ui.form.ScriptManager.setup (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:690:62)\n    at frappe.ui.form.Form.setup (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:785:13390)\n    at frappe.ui.form.Form.refresh (http://verify5app.localhost:18223/assets/frappe/dist/js/form.bundle.LQSIMGJL.js:785:18504)\n    at frappe.views.FormFa",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt1h2mlh"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt3hxpdp"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt5weysx"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zswk5ja3"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsx9634g"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zsz4ld8d"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt0m73nx"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt1h2mlh"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt3hxpdp"
+    },
+    {
+      "context": "si_adv_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt5weysx"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt9rjnas"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztazd94q"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztc7zher"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztdub86w"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztejfpdq"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztgzlca3"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=zt9rjnas"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztazd94q"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztc7zher"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztdub86w"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztejfpdq"
+    },
+    {
+      "context": "cert_fd12_view",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=ztgzlca3"
+    }
+  ],
+  "status": "PASS"
+}

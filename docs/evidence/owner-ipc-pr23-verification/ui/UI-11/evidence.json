@@ -1,0 +1,308 @@
+{
+  "row": "UI-11",
+  "acting_users": [
+    "site_b_e2e@example.com (Site Engineer/Project Manager)",
+    "qs_e2e@example.com (QS Engineer)"
+  ],
+  "measurements": {
+    "pm_first": {
+      "name": "PM-BOQ-E2E-SA-00134",
+      "status": "Accepted",
+      "measurement_type": "Regular Period",
+      "measurement_date": "2026-12-20",
+      "period_cutoff_date": "2026-12-20",
+      "qs_accepted_by": "qs_e2e@example.com",
+      "qs_accepted_on": "2026-12-20 19:26:07.396795",
+      "lines": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00007",
+          "project_location": "PLOC-00003",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "20.00",
+          "entered_value": 20.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 20.0,
+          "resulting_cumulative_qty": 20.0,
+          "percent_retention": 0.0,
+          "retention_is_explicit": 0,
+          "is_explicit_zero": 0,
+          "retention_note_ref": null,
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 365.0
+        }
+      ]
+    },
+    "pm_second": {
+      "name": "PM-BOQ-E2E-SA-00135",
+      "status": "Accepted",
+      "measurement_type": "Regular Period",
+      "measurement_date": "2026-12-20",
+      "period_cutoff_date": "2026-12-20",
+      "qs_accepted_by": "qs_e2e@example.com",
+      "qs_accepted_on": "2026-12-20 19:27:19.315638",
+      "lines": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00007",
+          "project_location": "PLOC-00001",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "40.00",
+          "entered_value": 40.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 40.0,
+          "resulting_cumulative_qty": 40.0,
+          "percent_retention": 10.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-10",
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 365.0
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00007",
+          "project_location": "PLOC-00002",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "55.00",
+          "entered_value": 55.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 55.0,
+          "resulting_cumulative_qty": 55.0,
+          "percent_retention": 20.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-20",
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 365.0
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00007",
+          "project_location": "PLOC-00003",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "18.00",
+          "entered_value": 18.0,
+          "previous_accepted_qty": 20.0,
+          "period_qty_delta": -2.0,
+          "resulting_cumulative_qty": 18.0,
+          "percent_retention": 0.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-0",
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 365.0
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00007",
+          "project_location": "PLOC-00005",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "0.00",
+          "entered_value": 0.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 0.0,
+          "resulting_cumulative_qty": 0.0,
+          "percent_retention": 0.0,
+          "retention_is_explicit": 0,
+          "is_explicit_zero": 1,
+          "retention_note_ref": null,
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 365.0
+        }
+      ]
+    },
+    "pm_third_pct_unit_stage": {
+      "name": "PM-BOQ-E2E-SA-00136",
+      "status": "Accepted",
+      "measurement_type": "Regular Period",
+      "measurement_date": "2026-12-20",
+      "period_cutoff_date": "2026-12-20",
+      "qs_accepted_by": "qs_e2e@example.com",
+      "qs_accepted_on": "2026-12-20 19:28:24.068777",
+      "lines": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0006",
+          "boq_item_stage": "BOQ-STG-00008",
+          "project_location": "PLOC-00004",
+          "entry_mode": "Percent of Unit Stage Plan",
+          "entered_value_raw": "10.00",
+          "entered_value": 10.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 7.0,
+          "resulting_cumulative_qty": 7.0,
+          "percent_retention": 5.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-5",
+          "basis_qty_snapshot": 70.0,
+          "stage_planned_qty_snapshot": 350.0
+        }
+      ]
+    },
+    "pm_fourth_item4": {
+      "name": "PM-BOQ-E2E-SA-00137",
+      "status": "Accepted",
+      "measurement_type": "Regular Period",
+      "measurement_date": "2026-12-20",
+      "period_cutoff_date": "2026-12-20",
+      "qs_accepted_by": "qs_e2e@example.com",
+      "qs_accepted_on": "2026-12-20 19:32:02.463876",
+      "lines": [
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0009",
+          "boq_item_stage": null,
+          "project_location": "PLOC-00001",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "10.00",
+          "entered_value": 10.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 10.0,
+          "resulting_cumulative_qty": 10.0,
+          "percent_retention": 10.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-10",
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 0.0
+        },
+        {
+          "boq_item": "BOQI-BOQ-E2E-SA-0009",
+          "boq_item_stage": null,
+          "project_location": "PLOC-00002",
+          "entry_mode": "Cumulative",
+          "entered_value_raw": "5.00",
+          "entered_value": 5.0,
+          "previous_accepted_qty": 0.0,
+          "period_qty_delta": 5.0,
+          "resulting_cumulative_qty": 5.0,
+          "percent_retention": 20.0,
+          "retention_is_explicit": 1,
+          "is_explicit_zero": 0,
+          "retention_note_ref": "UI11-NOTE-20",
+          "basis_qty_snapshot": 0.0,
+          "stage_planned_qty_snapshot": 0.0
+        }
+      ]
+    },
+    "stages": {
+      "stage1_measured": 113.0,
+      "stage1_percent_complete": 30.96,
+      "stage2_measured": 7.0,
+      "stage2_percent_complete": 2.0,
+      "item4_quantity_executed": 15.0
+    },
+    "matrix_item3_stage1_current": {
+      "subtotal": {
+        "accepted_total": "113.00",
+        "plan_total": "365.00",
+        "executed_percent": "30.96%"
+      },
+      "cells": {
+        "SA-001": {
+          "prior-accepted": "40.00",
+          "effective-plan": "80.00",
+          "explicit-zero": "false",
+          "blank": "false"
+        },
+        "SA-002": {
+          "prior-accepted": "55.00",
+          "effective-plan": "60.00",
+          "explicit-zero": "false",
+          "blank": "false"
+        },
+        "SA-003": {
+          "prior-accepted": "18.00",
+          "effective-plan": "85.00",
+          "explicit-zero": "false",
+          "blank": "false"
+        },
+        "SA-004": {
+          "prior-accepted": "0.00",
+          "effective-plan": "70.00",
+          "explicit-zero": "false",
+          "blank": "true"
+        },
+        "SA-005": {
+          "prior-accepted": "0.00",
+          "effective-plan": "70.00",
+          "explicit-zero": "true",
+          "blank": "false"
+        }
+      }
+    },
+    "matrix_item4_direct_state": {
+      "stages": 0,
+      "sample_row_cells": [],
+      "direct_policy": {
+        "policy_mode": "Location Based",
+        "policy_version": 1,
+        "policy_state": "active",
+        "entry_modes": [
+          "Cumulative",
+          "Incremental",
+          "Percent of Unit Item Plan"
+        ]
+      },
+      "input_count": 0,
+      "stage_columns": 0
+    },
+    "matrix_item4_direct_observation": "Direct/un-staged Item 4 Location Based matrix payload returns stages=[] and cells={} (direct_policy only), so matrix UI renders 0 editable cell inputs; recorded via Desk Add Raw Measurement Entry instead."
+  },
+  "duplicate_unit_row": {
+    "refused": true,
+    "error": "Duplicate target (BOQI-BOQ-E2E-SA-0006, BOQ-STG-00007 / SA-001) in Progress Measurement. | frappe.exceptions.ValidationError: Duplicate target (BOQI-BOQ-E2E-SA-0006, BOQ-STG-00007 / SA-001) in Progress Measurement."
+  },
+  "fd20_weighted_retention": {
+    "basis": "sum of period_qty_delta by accepted line (stage1 113.00 + stage2 7.00 = 120.00) weighted by explicit retention note %",
+    "item3": {
+      "components_delta": [
+        {
+          "numerator_qty_pct": 0.0,
+          "denominator_qty": 20.0,
+          "weighted_pct": 0.0
+        },
+        {
+          "numerator_qty_pct": 1500.0,
+          "denominator_qty": 93.0,
+          "weighted_pct": 16.129032258064516
+        },
+        {
+          "numerator_qty_pct": 35.0,
+          "denominator_qty": 7.0,
+          "weighted_pct": 5.0
+        }
+      ],
+      "numerator_qty_pct": 1535.0,
+      "denominator_qty": 120.0,
+      "weighted_pct": 12.791666666666666
+    },
+    "item4": {
+      "numerator_qty_pct": 200.0,
+      "denominator_qty": 15.0,
+      "weighted_pct": 13.333333333333334,
+      "basis": "sum of period_qty_delta (15.00) weighted by explicit retention notes"
+    }
+  },
+  "console": {
+    "raw_error_count": 36,
+    "app_error_count": 0,
+    "environmental_count": 36,
+    "app_errors": [],
+    "note": "Console capture from read-only re-open of saved UI-11 pages; earlier interactive UI-11 runs also produced only environmental socket.io 404s."
+  },
+  "expected": {
+    "first_accept_SA003_20": true,
+    "matrix_item3_stage1_subtotal_113": true,
+    "matrix_item3_stage1_SA003_prior_18": true,
+    "second_measurement_S003_delta_minus2": true,
+    "SA004_blank_no_line_in_second": true,
+    "SA005_explicit_zero": true,
+    "stage1_total_113": true,
+    "percent_unit_stage_SA004_7": true,
+    "stage2_total_7": true,
+    "item4_quantity_15": true,
+    "item4_matrix_direct_no_cells_observation": true,
+    "duplicate_unit_row_refused": true
+  }
+}

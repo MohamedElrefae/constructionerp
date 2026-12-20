@@ -1,0 +1,130 @@
+{
+  "row": "UI-15",
+  "ipc": "IPC-BOQ-E2E-SA-00140",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer — overrides; temporary ar then restored en)",
+    "cm_approve_e2e@example.com (Commercial approver — stale-finance block)",
+    "fin_e2e@example.com (Finance — re-verify)"
+  ],
+  "expected": {
+    "decrease_qty_12_wip_3": true,
+    "decrease_vo_attention": true,
+    "decrease_owner_value_5200": true,
+    "increase_blank_blocked_ui_and_server": true,
+    "increase_qty_130_evidence_saved": true,
+    "increase_vo_attention_required": true,
+    "increase_owner_value_58500": true,
+    "stale_finance_approval_blocked": true,
+    "finance_reverified": true,
+    "ar_rtl_rendered": true
+  },
+  "quirk_note": "Override modal prefilled Committee Cap Qty as 0 even when committee_cap_applied=0; per modal label (leave blank to clear) the cap field was cleared to blank before saving, otherwise min(qty, 0)=0 caps certified qty to zero.",
+  "state_before_corrected_run": {
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "finance_verified_by": "fin_e2e@example.com",
+    "approved_net_payable": 187850.0
+  },
+  "after_decrease": {
+    "item4": {
+      "accepted_measured_cum_qty": 15.0,
+      "current_certified_cum_qty": 12.0,
+      "uncertified_wip_qty": 3.0,
+      "owner_certified_value": 5200.0,
+      "approved_value": 5200.0,
+      "vo_attention_required": 1,
+      "vo_attention_status": "Decrease Beyond Tolerance",
+      "override_reason_code": "Consultant Disputed Qty",
+      "override_reason": "Owner remeasure reduced Item 4 certified qty from 15 to 12 — UI-15 decrease",
+      "supporting_evidence": "",
+      "committee_cap_qty": 0.0,
+      "committee_cap_applied": 0
+    },
+    "kpis": {
+      "approved_net_payable": "134100",
+      "total_uncertified_wip_qty": "53",
+      "total_uncertified_wip_value": "26500"
+    },
+    "finance_verified_by": null,
+    "finance_verification_hash_present": false
+  },
+  "increase_blank_evidence": {
+    "blocked_ui": true,
+    "ui_message": "Message\nSupporting evidence is required when certifying above accepted measured quantity or tolerance ceiling.",
+    "server_refused": true,
+    "server_error": "Item 'BOQI-BOQ-E2E-SA-0005' certifies 131 above accepted measured qty 50; excess certification requires supporting evidence. | frappe.exceptions.ValidationError: Item 'BOQI-BOQ-E2E-SA-0005' certifies 131 above accepted measured qty 50; excess certification requires supporting evidence.",
+    "state_unchanged_after_refusal": true
+  },
+  "after_increase": {
+    "item2": {
+      "accepted_measured_cum_qty": 50.0,
+      "current_certified_cum_qty": 130.0,
+      "owner_certified_value": 58500.0,
+      "approved_value": 58500.0,
+      "uncertified_wip_qty": 0.0,
+      "tolerance_ceiling_qty": 125.0,
+      "beyond_tolerance_exposure_qty": 5.0,
+      "vo_attention_required": 1,
+      "vo_attention_status": "VO Attention Required",
+      "override_reason_code": "Owner Deduction Format",
+      "override_reason": "Owner instruction to certify 130 m beyond accepted 50 / tolerance ceiling 125 — UI-15 increase",
+      "supporting_evidence": "Owner Instruction OI-2026-15 / Consultant Letter UI15-EVID-130",
+      "committee_cap_qty": 0.0,
+      "committee_cap_applied": 0
+    },
+    "kpis": {
+      "approved_net_payable": "192600",
+      "total_uncertified_wip_qty": "3",
+      "total_uncertified_wip_value": "1500",
+      "gross_override_variance": "34700"
+    },
+    "finance_verified_by": null,
+    "finance_verification_hash_present": false
+  },
+  "stale_finance_approval_block": {
+    "ui_error": "Message\nFinance verification is required before approval or settlement.",
+    "status_after": "Consultant Signed — Pending Commercial Approval",
+    "server_refused": true,
+    "server_error": "Finance verification is required before approval or settlement. | frappe.exceptions.ValidationError: Finance verification is required before approval or settlement."
+  },
+  "after_finance_reverify": {
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verified_on": "2026-12-20 19:45:54.845008",
+    "finance_verification_hash_present": true
+  },
+  "ar_rtl": {
+    "html": {
+      "lang": "ar",
+      "dir": "rtl"
+    },
+    "override_modal_text": "تعديل التجاوز للبند\nإغلاق\n\nBOQI-BOQ-E2E-SA-0005 (BOQ-E2E-SA)\n\nالكمية المعتمدة التراكمية\nسقف اللجنة للكمية (اتركه فارغاً للإزالة)\nقيمة اعتماد المالك\nرمز سبب التجاوز\n—\nConsultant Disputed Qty\nRate Pending\nOwner Deduction Format\nRetention Adjustment\nRounding\nCommittee Cap\nAdvance Adjustment\nOther\nسبب التجاوز\nالمستند الداعم\n\nمطلوب عند الزيادة فوق الكمية المقاسة المقبولة أو حد التفاوت.\n\nتصنيف الحركة السالبة D12\nNone\nQuantity Movement\nValue Movement\nCommercial Adjustment\nحفظ التجاوز",
+    "has_evidence_label_ar": true,
+    "has_title_ar": true,
+    "language_restored_en": true
+  },
+  "console": {
+    "raw_error_count": 117,
+    "app_error_count": 3,
+    "environmental_count": 114,
+    "app_errors": [
+      {
+        "context": "cm_approve_block",
+        "type": "console",
+        "text": "Failed to load resource: the server responded with a status of 417 (EXPECTATION FAILED)",
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.approve_ipc_commercial"
+      },
+      {
+        "context": "cm_approve_block",
+        "type": "console",
+        "text": "Traceback (most recent call last):\n  File \"apps/frappe/frappe/app.py\", line 134, in application\n    response = frappe.api.handle(request)\n  File \"apps/frappe/frappe/api/__init__.py\", line 63, in handle\n    data = endpoint(**arguments)\n  File \"apps/frappe/frappe/api/v1.py\", line 39, in handle_rpc_call\n    return frappe.handler.handle()\n           ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"apps/frappe/frappe/handler.py\", line 56, in handle\n    data = execute_cmd(cmd)\n  File \"apps/frappe/frappe/handler.py\", l",
+        "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+      },
+      {
+        "context": "cm_approve_block",
+        "type": "http",
+        "status": 417,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.ipc_api.approve_ipc_commercial"
+      }
+    ]
+  }
+}

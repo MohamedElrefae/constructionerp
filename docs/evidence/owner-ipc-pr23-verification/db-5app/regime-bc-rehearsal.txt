@@ -1,0 +1,68 @@
+# Regime C 14% / Regime B 5.04% live synthetic rehearsal (disposable site)
+site: verify5app.localhost
+stack: ['frappe', 'erpnext', 'erpnext_egypt_compliance', 'construction', 'eta_simulator']
+bench: /tmp/opencode/verify23-bench
+started_at_utc: 2026-12-20T12:43:50Z
+transaction_isolation: single transaction, rolled back at end (no seeded data mutated)
+before_counts: {'BOQ Header': 4, 'IPC Calculation': 0, 'IPC Contract Certificate': 0, 'Sales Invoice': 24, 'User': 23, 'Customer': 14}
+
+## Regime B 5.04%
+certificate: IPCC-PROJ-0002-00138
+document_type: IPC Contract Certificate
+company: _Test Company
+project: PROJ-0002
+customer: _Test IPC 2B Customer
+currency: INR
+vat_regime: Law 157/2025 Existing (36% x 14%)
+vat_rate_pct: 5.04
+vat_withholding_regime: Government Direct Remittance (20% of VAT)
+gross_period_value / cumulative_net_certified_work: 45625.0
+approved_net_payable (observed): 37883.35
+approved_net_payable (expected): 37883.35
+invoicing_status_before_invoice: Pending Invoice
+sales_invoice_inserted: ACC-SINV-2026-00001
+sales_invoice_status_after_insert: 0
+certificate_invoicing_status_after_draft_link: Draft Invoice Linked
+certificate_active_invoice_lock: ACC-SINV-2026-00001
+sales_invoice_submitted_docstatus: 1
+sales_invoice_grand_total: 47924.5
+expected_grand_total: 47924.50
+certificate_invoicing_status_after_submit: Invoiced
+certificate_linked_sales_invoice: ACC-SINV-2026-00001
+ipc_register_filters: company=_Test Company, boq_header=BOQ-2026-0119
+ipc_register_mismatch_count: 0
+Regime B 5.04%: PASS (mismatch_count = 0)
+
+## Regime C 14%
+certificate: IPCC-PROJ-0002-00158
+document_type: IPC Contract Certificate
+company: _Test Company
+project: PROJ-0002
+customer: _Test IPC 2B Customer
+currency: INR
+vat_regime: Law 157/2025 General (14%)
+vat_rate_pct: 14.0
+vat_withholding_regime: Government Direct Remittance (20% of VAT)
+gross_period_value / cumulative_net_certified_work: 45625.0
+approved_net_payable (observed): 41153.75
+approved_net_payable (expected): 41153.75
+invoicing_status_before_invoice: Pending Invoice
+sales_invoice_inserted: ACC-SINV-2026-00002
+sales_invoice_status_after_insert: 0
+certificate_invoicing_status_after_draft_link: Draft Invoice Linked
+certificate_active_invoice_lock: ACC-SINV-2026-00002
+sales_invoice_submitted_docstatus: 1
+sales_invoice_grand_total: 52012.5
+expected_grand_total: 52012.50
+certificate_invoicing_status_after_submit: Invoiced
+certificate_linked_sales_invoice: ACC-SINV-2026-00002
+ipc_register_filters: company=_Test Company, boq_header=BOQ-2026-0139
+ipc_register_mismatch_count: 0
+Regime C 14%: PASS (mismatch_count = 0)
+
+## Final reconciliation
+Regime C 14% mismatch_count = 0
+Regime B 5.04% mismatch_count = 0
+completed_at_utc: 2026-12-20T12:43:55Z
+after_rollback_counts: {'BOQ Header': 4, 'IPC Calculation': 0, 'IPC Contract Certificate': 0, 'Sales Invoice': 24, 'User': 23, 'Customer': 14}
+counts_unchanged: True

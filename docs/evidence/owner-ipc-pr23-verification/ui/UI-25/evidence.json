@@ -1,0 +1,700 @@
+{
+  "row": "UI-25",
+  "acting_users": [
+    "fin_e2e@example.com (Finance — pool creator, Finance verify opening, guarantee Finance verify/issuance/reduction/refund, release Finance verify & settlement, LG cover retirement)",
+    "cm_prep_e2e@example.com (Commercial preparer — held-fund release creation)",
+    "cm_approve_e2e@example.com (Commercial approver — release approval)",
+    "verify23.finance2@example.test (Finance — facility activation)"
+  ],
+  "fixtures": {
+    "finance2": "verify23.finance2@example.test",
+    "opening_je": "ACC-JV-2026-00005",
+    "facility": "BCF-00003",
+    "native_bg": "ACC-BG-2026-00004",
+    "contract_bg": "CBG-00004",
+    "contract_bg_status": "Draft"
+  },
+  "steps": {
+    "pool": {
+      "create_button_count": 1,
+      "create_dialog_values": {
+        "ok": true,
+        "keys": [
+          "profile_name",
+          "cutover_name",
+          "opening_as_of_date",
+          "openings"
+        ]
+      },
+      "create": {
+        "confirm_modal": "Confirm\n\nCreate held-fund pools from cutover CDC-00026 on profile CCP-BOQ-HF-CUTOVER?\n\nNo\n \nYes",
+        "confirm_yes": true,
+        "modal_after": "",
+        "pool": "CHFP-00002"
+      },
+      "after_create": {
+        "name": "CHFP-00002",
+        "status": "Draft Opening",
+        "pool_key": "ZZ-FD11-REH Contracting (SYNTHETIC)::PROJ-0001::ZZ-FD11-REH Employer Authority (SYNTHETIC)::CTR-HF-CUTOVER-001::EGP::INIT-RET-40",
+        "rule_code": "40",
+        "deduction_type": "INIT-RET",
+        "summary_bucket": "Initial Retention",
+        "commercial_profile": "CCP-BOQ-HF-CUTOVER",
+        "contract_reference": "CTR-HF-CUTOVER-001",
+        "receivable_account": "HF Retention Pool Asset - ZFR",
+        "cost_center": "Main - ZFR",
+        "opening_booked_balance": 10000.0,
+        "opening_certified_balance": 0.0,
+        "opening_as_of_date": "2026-11-01",
+        "cutover": "CDC-00026",
+        "cutover_reference": "CUT-HF-E2E-001",
+        "prepared_by": "fin_e2e@example.com",
+        "available_amount": 0.0,
+        "gl_balance": 0.0,
+        "reconciliation_difference": 0.0
+      },
+      "opening_evidence_file_url": "/private/files/ui25_pool_opening_evidence.pdf",
+      "finance_verify_opening": {
+        "clicked": true,
+        "verified_by_user": "verify23.finance2@example.test",
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "opening_evidence"
+          ]
+        },
+        "error": "",
+        "status": "Active",
+        "opening_verified_by": "verify23.finance2@example.test",
+        "opening_verified_on": "2026-12-20 21:02:07.934192",
+        "opening_evidence": "/private/files/ui25_pool_opening_evidence.pdf",
+        "opening_evidence_sha256": "d36c71225e34585f63a8e18a9b42b7acb9fc5496ce95c90291f5141fe2c67f67",
+        "opening_verification_hash": "8ae9afcaaff824a2d2f42ce049faf4a16dcb38406107e914582caf433b3b7d18"
+      },
+      "reconcile_to_gl": {
+        "clicked": true,
+        "reconciled_by_user": "verify23.finance2@example.test",
+        "error": "",
+        "gl_balance": 10000.0,
+        "reconciliation_difference": 0.0,
+        "available_amount": 10000.0,
+        "booked_withholdings": 0.0,
+        "settled_releases": 0.0,
+        "active_reservations": 0.0,
+        "last_reconciled_by": "verify23.finance2@example.test",
+        "last_reconciled_on": "2026-12-20 21:02:18.793401"
+      },
+      "pool_ledger_dialog": {
+        "clicked": true,
+        "http_status": 200,
+        "method": "GET",
+        "dialog_title": "Held-Fund Pool Ledger",
+        "dialog_text": "Held-Fund Pool Ledger\nOpening: 10000\nBooked: 0\nSettled: 4000\nReserved: 0\nAvailable: 6000\nGL balance: 6000\nDifference: 0\nCertified awaiting booking: 0",
+        "lines": [
+          "Held-Fund Pool Ledger",
+          "Opening: 10000",
+          "Booked: 0",
+          "Settled: 4000",
+          "Reserved: 0",
+          "Available: 6000",
+          "GL balance: 6000",
+          "Difference: 0",
+          "Certified awaiting booking: 0"
+        ],
+        "difference_display": "0",
+        "difference_numeric": 0.0,
+        "pageerrors": [],
+        "app_console_errors": [],
+        "screenshot": "ui25_pool_ledger_dialog_en.png"
+      },
+      "pool_ledger_api": {
+        "pool": "CHFP-00002",
+        "pool_key": "ZZ-FD11-REH Contracting (SYNTHETIC)::PROJ-0001::ZZ-FD11-REH Employer Authority (SYNTHETIC)::CTR-HF-CUTOVER-001::EGP::INIT-RET-40",
+        "status": "Active",
+        "as_of_date": "2026-12-20",
+        "opening_booked_balance": "10000",
+        "opening_gl_balance": "10000",
+        "stream_opening_booked_balance": "10000",
+        "booked_withholdings": "0",
+        "settled_releases": "4000",
+        "active_reservations": "0",
+        "available_amount": "6000",
+        "gl_balance": "6000",
+        "stream_gl_balance": "6000",
+        "expected_balance": "6000",
+        "reconciliation_difference": "0",
+        "certified_cumulative": "0",
+        "certified_awaiting_booking": "0",
+        "certified_over_booked": "0",
+        "certified_difference": "0",
+        "precision": 2,
+        "unclassified_vouchers": []
+      },
+      "final": {
+        "name": "CHFP-00002",
+        "status": "Active",
+        "opening_booked_balance": 10000.0,
+        "booked_withholdings": 0.0,
+        "settled_releases": 4000.0,
+        "active_reservations": 0.0,
+        "available_amount": 6000.0,
+        "gl_balance": 6000.0,
+        "reconciliation_difference": 0.0
+      },
+      "pool_ledger_desk_defect": {
+        "resolved": true,
+        "resolved_by_pr": 24,
+        "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+        "previous_symptom": "HTTP 403 Not permitted because GET-only endpoint was called via POST",
+        "reverification_http_status": 200
+      }
+    },
+    "guarantee": {
+      "before": {
+        "name": "CBG-00004",
+        "status": "Draft",
+        "lg_type": "Retention Guarantee",
+        "original_face_value": 20000.0,
+        "current_active_face_value": 0.0,
+        "current_cash_margin_held": 0.0,
+        "reserved_cover_amount": 0.0,
+        "accepted_by_employer": 1,
+        "margin_account": "Margin with Banks (Restricted) - ZFR",
+        "margin_classification": "Current Asset",
+        "finance_verified_by": null,
+        "bank_credit_facility": "BCF-00003",
+        "bank_guarantee": "ACC-BG-2026-00004",
+        "contract_reference": "CTR-HF-CUTOVER-001",
+        "boq_header": "BOQ-HF-CUTOVER"
+      },
+      "finance_verify": {
+        "clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "margin_account",
+            "margin_classification"
+          ]
+        },
+        "error": "",
+        "status": "Draft",
+        "finance_verified_by": "fin_e2e@example.com",
+        "finance_verified_on": "2026-12-20 20:59:25.954754",
+        "finance_verification_hash_present": true,
+        "margin_account": "Margin with Banks (Restricted) - ZFR",
+        "margin_classification": "Current Asset"
+      },
+      "issuance": {
+        "menu_clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "bank_reference",
+            "evidence_reference",
+            "effective_date",
+            "posting_date",
+            "commission_amount"
+          ]
+        },
+        "primary_clicked": true,
+        "error": "",
+        "status": "Issued",
+        "current_active_face_value": 20000.0,
+        "current_cash_margin_held": 2000.0,
+        "events": [
+          {
+            "name": "CLGA-00003",
+            "event_type": "Issuance",
+            "status": "Posted",
+            "bank_reference": "UI25-ISS-001",
+            "effective_date": "2026-11-01",
+            "face_before": 0.0,
+            "face_after": 20000.0,
+            "margin_before": 0.0,
+            "margin_after": 2000.0,
+            "commission_amount": 0.0,
+            "journal_entry": "ACC-JV-2026-00007",
+            "event_hash": "c1648d91c99c6c50f68a9fa3316fc99fd400d147682fdc7b55da534aaad38425"
+          }
+        ],
+        "last_event_hash": "c1648d91c99c6c50f68a9fa3316fc99fd400d147682fdc7b55da534aaad38425"
+      },
+      "reduction": {
+        "menu_clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "bank_reference",
+            "evidence_reference",
+            "effective_date",
+            "posting_date",
+            "amount"
+          ]
+        },
+        "primary_clicked": true,
+        "error": "",
+        "status": "Partially Reduced",
+        "current_active_face_value": 18000.0,
+        "current_cash_margin_held": 2000.0,
+        "events": [
+          {
+            "name": "CLGA-00003",
+            "event_type": "Issuance",
+            "status": "Posted",
+            "bank_reference": "UI25-ISS-001",
+            "face_before": 0.0,
+            "face_after": 20000.0,
+            "margin_before": 0.0,
+            "margin_after": 2000.0,
+            "journal_entry": "ACC-JV-2026-00007"
+          },
+          {
+            "name": "CLGA-00004",
+            "event_type": "Progressive IPC Reduction",
+            "status": "Posted",
+            "bank_reference": "UI25-RED-001",
+            "face_before": 20000.0,
+            "face_after": 18000.0,
+            "margin_before": 2000.0,
+            "margin_after": 2000.0,
+            "journal_entry": null
+          }
+        ]
+      },
+      "margin_refund": {
+        "menu_clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "bank_reference",
+            "evidence_reference",
+            "effective_date",
+            "posting_date",
+            "margin_amount"
+          ]
+        },
+        "primary_clicked": true,
+        "error": "",
+        "status": "Partially Reduced",
+        "current_active_face_value": 18000.0,
+        "current_cash_margin_held": 1500.0,
+        "margin_refunded": 500.0,
+        "events": [
+          {
+            "name": "CLGA-00003",
+            "event_type": "Issuance",
+            "status": "Posted",
+            "bank_reference": "UI25-ISS-001",
+            "face_before": 0.0,
+            "face_after": 20000.0,
+            "margin_before": 0.0,
+            "margin_after": 2000.0,
+            "journal_entry": "ACC-JV-2026-00007"
+          },
+          {
+            "name": "CLGA-00004",
+            "event_type": "Progressive IPC Reduction",
+            "status": "Posted",
+            "bank_reference": "UI25-RED-001",
+            "face_before": 20000.0,
+            "face_after": 18000.0,
+            "margin_before": 2000.0,
+            "margin_after": 2000.0,
+            "journal_entry": null
+          },
+          {
+            "name": "CLGA-00005",
+            "event_type": "Cash Margin Release",
+            "status": "Posted",
+            "bank_reference": "UI25-REF-001",
+            "face_before": 18000.0,
+            "face_after": 18000.0,
+            "margin_before": 2000.0,
+            "margin_after": 1500.0,
+            "journal_entry": "ACC-JV-2026-00008"
+          }
+        ]
+      },
+      "final_doc": {
+        "name": "CBG-00004",
+        "status": "Partially Reduced",
+        "original_face_value": 20000.0,
+        "current_active_face_value": 18000.0,
+        "current_cash_margin_held": 1500.0,
+        "margin_refunded": 500.0,
+        "reserved_cover_amount": 0.0,
+        "accepted_by_employer": 1,
+        "last_cover_release": "CHFR-00003",
+        "last_cover_released_on": "2026-12-20 21:04:44.753804"
+      },
+      "events_final": [
+        {
+          "name": "CLGA-00003",
+          "event_type": "Issuance",
+          "status": "Posted",
+          "bank_reference": "UI25-ISS-001",
+          "effective_date": "2026-11-01",
+          "face_before": 0.0,
+          "face_after": 20000.0,
+          "margin_before": 0.0,
+          "margin_after": 2000.0,
+          "commission_amount": 0.0,
+          "journal_entry": "ACC-JV-2026-00007"
+        },
+        {
+          "name": "CLGA-00004",
+          "event_type": "Progressive IPC Reduction",
+          "status": "Posted",
+          "bank_reference": "UI25-RED-001",
+          "effective_date": "2026-12-20",
+          "face_before": 20000.0,
+          "face_after": 18000.0,
+          "margin_before": 2000.0,
+          "margin_after": 2000.0,
+          "commission_amount": 0.0,
+          "journal_entry": null
+        },
+        {
+          "name": "CLGA-00005",
+          "event_type": "Cash Margin Release",
+          "status": "Posted",
+          "bank_reference": "UI25-REF-001",
+          "effective_date": "2026-12-20",
+          "face_before": 18000.0,
+          "face_after": 18000.0,
+          "margin_before": 2000.0,
+          "margin_after": 1500.0,
+          "commission_amount": 0.0,
+          "journal_entry": "ACC-JV-2026-00008"
+        }
+      ]
+    },
+    "release": {
+      "create": {
+        "menu_clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "release_reference",
+            "idempotency_key",
+            "release_trigger",
+            "tranche_reference",
+            "tranche_number",
+            "settlement_path",
+            "release_amount",
+            "cash_amount",
+            "offset_amount",
+            "eligibility_date",
+            "eligibility_reference",
+            "posting_date",
+            "evidence_reference",
+            "evidence_date",
+            "bank_account",
+            "retention_guarantee",
+            "supporting_evidence",
+            "notes"
+          ]
+        },
+        "confirm_modal": "Confirm\n\nCreate Draft held-fund release UI25-REL-001 against pool CHFP-00002?\n\nNo\n \nYes",
+        "confirm_yes": true,
+        "error": "",
+        "release": "CHFR-00003"
+      },
+      "release_evidence_file_url": "/private/files/ui25_release_evidence.pdf",
+      "after_create": {
+        "name": "CHFR-00003",
+        "status": "Draft",
+        "settlement_state": "Not Settled",
+        "pool": "CHFP-00002",
+        "pool_key": "ZZ-FD11-REH Contracting (SYNTHETIC)::PROJ-0001::ZZ-FD11-REH Employer Authority (SYNTHETIC)::CTR-HF-CUTOVER-001::EGP::INIT-RET-40",
+        "release_reference": "UI25-REL-001",
+        "settlement_path": "Cash Against Retention LG",
+        "release_amount": 4000.0,
+        "cash_amount": 4000.0,
+        "offset_amount": 0.0,
+        "bank_account": "Bank - Operating - ZFR",
+        "retention_guarantee": "CBG-00004",
+        "eligibility_date": "2026-12-20",
+        "posting_date": "2026-12-20",
+        "evidence_reference": "UI25-REL-EVID-001",
+        "supporting_evidence": "/private/files/ui25_release_evidence.pdf",
+        "evidence_sha256": null,
+        "prepared_by": "cm_prep_e2e@example.com",
+        "finance_verified_by": null,
+        "commercial_approved_by": null,
+        "lg_cover_reserved": 0,
+        "lg_cover_reserved_amount": 0.0
+      },
+      "finance_verify": {
+        "clicked": true,
+        "error": "",
+        "status": "Finance Verified",
+        "finance_verified_by": "fin_e2e@example.com",
+        "finance_verified_on": "2026-12-20 21:03:15.259689",
+        "finance_verification_hash_present": true,
+        "evidence_sha256": "3b54fe2ebebb5bb786d88485f279f0ccb446d7fd9a1f4ad76dd355a0a03b5734"
+      },
+      "approve_reserve": {
+        "clicked": true,
+        "error": "",
+        "status": "Approved",
+        "docstatus": 1,
+        "commercial_approved_by": "cm_approve_e2e@example.com",
+        "commercial_approved_on": "2026-12-20 21:03:41.718043",
+        "reservation_active": 1,
+        "reserved_amount": 4000.0,
+        "lg_cover_reserved": 1,
+        "lg_cover_reserved_amount": 4000.0,
+        "lg_cover_hash": "b0bbc5e3165a196737f723814ab287e4ce260dda1af80f25fe7c52e5dc045c3e",
+        "guarantee_reserved_cover_amount": 4000.0,
+        "approval_hash_present": true
+      },
+      "post_settlement": {
+        "clicked": true,
+        "dialog_set": {
+          "ok": true,
+          "keys": [
+            "posting_date",
+            "bank_account"
+          ]
+        },
+        "error": "",
+        "status": "Settled",
+        "settlement_state": "Settled",
+        "settlement_voucher_type": "Journal Entry",
+        "settlement_voucher_no": "ACC-JV-2026-00009",
+        "settlement_posting_date": "2026-12-20",
+        "settled_amount": 4000.0,
+        "settlement_hash_present": true
+      },
+      "pool_after_settlement": {
+        "status": "Active",
+        "opening_booked_balance": 10000.0,
+        "booked_withholdings": 0.0,
+        "settled_releases": 4000.0,
+        "active_reservations": 0.0,
+        "available_amount": 6000.0,
+        "gl_balance": 6000.0,
+        "reconciliation_difference": 0.0,
+        "last_reconciled_by": "fin_e2e@example.com",
+        "last_reconciled_on": "2026-12-20 21:04:10.885333"
+      }
+    },
+    "retire_lg_cover": {
+      "guarantee_reserved_cover_amount": 0.0,
+      "guarantee_last_cover_release": "CHFR-00003",
+      "guarantee_last_cover_released_on": "2026-12-20 21:04:44.753804",
+      "release_lg_cover_reserved": 1,
+      "release_lg_cover_reserved_amount": 4000.0,
+      "release_lg_cover_retired": 1,
+      "release_lg_cover_retired_amount": 4000.0,
+      "release_lg_cover_retired_by": "fin_e2e@example.com",
+      "release_lg_cover_retirement_ref": "UI25-DLP-001",
+      "release_lg_cover_retirement_bank_ref": "UI25-BANK-ADV-001",
+      "release_lg_cover_retirement_hash_present": true,
+      "note": "Retire Settled LG Cover executed via Desk guarantee Finance -> Retire Settled LG Cover dialog; dialog screenshot ui25_guarantee_retire_lg_cover_dialog_en.png; result state verified via API readback."
+    },
+    "facility": {
+      "name": "BCF-00003",
+      "status": "Active",
+      "facility_reference": "FAC-UI25-001",
+      "total_lg_facility_limit": 100000.0,
+      "utilized_lg_exposure": 18000.0,
+      "available_lg_capacity": 82000.0,
+      "approved_by": "verify23.finance2@example.test",
+      "approved_on": "2026-12-20 20:52:31.663216"
+    }
+  },
+  "expected": {
+    "pool_created_generated_from_applied_cutover": true,
+    "pool_finance_verify_opening_active": true,
+    "pool_reconcile_to_gl_zero_variance": true,
+    "pool_ledger_desk_button_http_200": true,
+    "pool_ledger_dialog_renders_cleanly": true,
+    "pool_ledger_dialog_difference_zero": true,
+    "pool_ledger_ui_no_403": true,
+    "pool_ledger_api_get_zero_difference": true,
+    "guarantee_finance_verified_and_classified": true,
+    "guarantee_issuance_live_face_20000_margin_2000": true,
+    "guarantee_bank_endorsed_reduction_face_18000": true,
+    "guarantee_confirmed_margin_refund_margin_1500": true,
+    "release_created_with_private_pdf": true,
+    "release_finance_verified": true,
+    "release_commercial_approved_reserved_lg_4000": true,
+    "release_post_settlement_posted": true,
+    "pool_after_settlement_gl_ties": true,
+    "retire_settled_lg_cover_releases_reserved_cover": true,
+    "code_fix_pr_24_applied_and_live_verified": true
+  },
+  "pdfs": {
+    "opening": {
+      "size": 474,
+      "sha256": "d36c71225e34585f63a8e18a9b42b7acb9fc5496ce95c90291f5141fe2c67f67"
+    },
+    "release": {
+      "size": 474,
+      "sha256": "3b54fe2ebebb5bb786d88485f279f0ccb446d7fd9a1f4ad76dd355a0a03b5734"
+    },
+    "note": "synthetic private PDFs outside ui artifact bundle"
+  },
+  "console_entries": [
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1l9ywxls"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1layeue9"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lcnaa30"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1le05otu"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lf65l8a"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lgvgymb"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)",
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lj0x5j7"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "console",
+      "text": "Error connecting to socket.io: xhr poll error",
+      "url": "http://verify5app.localhost:18223/assets/frappe/dist/js/desk.bundle.RTQSJT7V.js"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1l9ywxls"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1layeue9"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lcnaa30"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1le05otu"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lf65l8a"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lgvgymb"
+    },
+    {
+      "context": "fin_pool_ledger_ui25",
+      "type": "http",
+      "status": 404,
+      "url": "http://verify5app.localhost:18223/socket.io/?EIO=4&transport=polling&t=1lj0x5j7"
+    }
+  ],
+  "console": {
+    "raw_error_count": 21,
+    "app_error_count": 0,
+    "environmental_count": 21,
+    "app_errors": [],
+    "note": "Re-verification after PR #24 recorded 0 app errors and 0 HTTP 403s; environmental socket.io 404 noise excluded. Earlier intentional refusal probes remain documented in this bundle.",
+    "reverified_after_pr_24": true
+  },
+  "status": "PASS",
+  "code_fix": {
+    "pr_number": 24,
+    "pr_url": "https://github.com/MohamedElrefae/constructionerp/pull/24",
+    "branch": "fix/5app-si-iife-and-pool-ledger-get",
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "base_commit": "9cb721acf1385030eb003f195c2eced1b07ca183",
+    "applied_to_verify23_bench_construction": true
+  },
+  "reverified": {
+    "after_pr": 24,
+    "commit": "d1a5087076fcf6d5f5e7e341cfe387c756baaee8",
+    "timestamp": "2026-12-20",
+    "pool": "CHFP-00002",
+    "button_clicked_as_user": "fin_e2e@example.com",
+    "response": [
+      {
+        "method": "GET",
+        "status": 200,
+        "url": "http://verify5app.localhost:18223/api/method/construction.api.held_fund_api.get_held_fund_pool_ledger?pool_name=CHFP-00002&_=1797783022241"
+      }
+    ]
+  },
+  "expected_all": true
+}

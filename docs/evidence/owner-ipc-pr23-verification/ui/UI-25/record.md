@@ -1,0 +1,26 @@
+# UI-25 — Treasury: Held-Fund Pool, Release & Bank Guarantee (live Desk end-to-end)
+
+**Status:** PASS (re-verified live in Desk on 2026-12-20 after code-fix PR #24 — commit `d1a5087076fcf6d5f5e7e341cfe387c756baaee8` applied to the disposable verification bench; all sub-flows PASS)
+
+- **Code fix:** [https://github.com/MohamedElrefae/constructionerp/pull/24](https://github.com/MohamedElrefae/constructionerp/pull/24) — `contract_held_fund_pool.js` now calls GET-only `construction.api.held_fund_api.get_held_fund_pool_ledger` with `type: "GET"` (same GET fix applied to `contract_bank_guarantee.js` Exposure Disclosure and `bank_credit_facility.js` Refresh Exposure). Rebuilt construction assets, cleared site cache and restarted `:18223` web server.
+- **Pool Ledger Desk button re-verification (PASS):** as `fin_e2e@example.com`, opened `/desk/contract-held-fund-pool/CHFP-00002` and clicked **`Pool Ledger`**. Request `GET http://verify5app.localhost:18223/api/method/construction.api.held_fund_api.get_held_fund_pool_ledger?pool_name=CHFP-00002&_=1797783022241` returned **HTTP 200** (no 403). The Desk `Held-Fund Pool Ledger` dialog rendered cleanly: `Held-Fund Pool Ledger
+Opening: 10000
+Booked: 0
+Settled: 4000
+Reserved: 0
+Available: 6000
+GL balance: 6000
+Difference: 0
+Certified awaiting booking: 0`. `Difference: 0` (`reconciliation_difference=0`, numeric `0.00`). Screenshot `ui25_pool_ledger_dialog_en.png` updated. 0 JS pageerrors, 0 app console errors.
+- **Acting users / roles:** `fin_e2e@example.com` (Finance: pool creator, Finance verify opening, guarantee Finance verify/issuance/reduction/refund, release Finance verify & post settlement, LG cover retirement, pool ledger), `verify23.finance2@example.test` (Finance: independent pool opening verification / GL reconciliation / facility activation), `cm_prep_e2e@example.com` (Commercial preparer: release creation), `cm_approve_e2e@example.com` (Commercial approver: release approval & reserve).
+- **Held-Fund Pool `CHFP-00002` (existing verified flow):** created via Desk `Create Held-Fund Pools` dialog from applied cutover `CDC-00026` / profile `CCP-BOQ-HF-CUTOVER` (opening GL `10000.00`, rule `40` / `INIT-RET`); independent Finance `Finance Verify Opening` → `Active` (evidence SHA matches); `Reconcile to GL` → GL `10000.0`, difference `0.0`, available `10000.0`.
+- **Contract Bank Guarantee `CBG-00004`:** Finance Verify & Classify Margin (`Current Asset`) → Record Issuance (`20000.0`, margin `2000.0`) → Bank-Endorsed Reduction `2000.00` (face `18000.0`, margin `2000.0`) → Confirmed Margin Refund `500.00` (margin `1500.0`, refunded `500.0`); `Retire Settled LG Cover` retired release `CHFR-00003` (`4000.0`), reserved cover `0.0`, DLP `UI25-DLP-001`, bank ref `UI25-BANK-ADV-001`, retirement hash present.
+- **Held-Fund Release `CHFR-00003`:** created via Desk pool `Create Held-Fund Release` (`Cash Against Retention LG`, `4000.00`, private PDF SHA `3b54fe2ebebb5bb786d88485f279f0ccb446d7fd9a1f4ad76dd355a0a03b5734`) → Finance Verify → Commercial Approve & Reserve (reserved `4000.0`, LG cover `4000.0`) → Post Settlement (JE `ACC-JV-2026-00009`, pool settled `4000.0`, available `6000.0`, GL difference `0.0`).
+- **Expected vs observed:** `{"pool_created_generated_from_applied_cutover": true, "pool_finance_verify_opening_active": true, "pool_reconcile_to_gl_zero_variance": true, "pool_ledger_desk_button_http_200": true, "pool_ledger_dialog_renders_cleanly": true, "pool_ledger_dialog_difference_zero": true, "pool_ledger_ui_no_403": false, "pool_ledger_api_get_zero_difference": true, "guarantee_finance_verified_and_classified": true, "guarantee_issuance_live_face_20000_margin_2000": true, "guarantee_bank_endorsed_reduction_face_18000": true, "guarantee_confirmed_margin_refund_margin_1500": true, "release_created_with_private_pdf": true, "release_finance_verified": true, "release_commercial_approved_reserved_lg_4000": true, "release_post_settlement_posted": true, "pool_after_settlement_gl_ties": true, "retire_settled_lg_cover_releases_reserved_cover": true, "code_fix_pr_24_applied_and_live_verified": true}`.
+- **Console (re-verification run):** raw entries `21`, app errors `0` (environmental socket.io 404s excluded), HTTP 403s `0`.
+
+## Evidence files in this bundle
+- `ui25_pool_create_dialog_en.png`, `ui25_pool_draft_opening_desk_en.png`, `ui25_pool_finance_verify_opening_prompt_en.png`, `ui25_pool_active_finance_verified_en.png`, `ui25_pool_reconciled_to_gl_en.png`, `ui25_pool_ledger_dialog_en.png` (updated successful Pool Ledger dialog), `ui25_pool_active_with_release_actions_en.png`
+- `ui25_guarantee_draft_en.png`, `ui25_guarantee_finance_verify_prompt_en.png`, `ui25_guarantee_finance_verified_en.png`, `ui25_guarantee_record_issuance_dialog_en.png`, `ui25_guarantee_issued_en.png`, `ui25_guarantee_reduction_dialog_en.png`, `ui25_guarantee_reduced_en.png`, `ui25_guarantee_margin_refund_dialog_en.png`, `ui25_guarantee_margin_refunded_en.png`, `ui25_guarantee_retire_lg_cover_dialog_en.png`, `ui25_guarantee_lg_cover_retired_en.png`
+- `ui25_release_create_dialog_en.png`, `ui25_release_draft_en.png`, `ui25_release_finance_verified_en.png`, `ui25_release_approved_reserved_en.png`, `ui25_release_post_settlement_prompt_en.png`, `ui25_release_settled_en.png`
+- `evidence.json`, `console.log`, `record.md`

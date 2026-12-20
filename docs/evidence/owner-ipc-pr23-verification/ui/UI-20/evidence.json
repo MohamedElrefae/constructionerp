@@ -1,0 +1,651 @@
+{
+  "row": "UI-20",
+  "acting_users": [
+    "cm_prep_e2e@example.com (Commercial preparer / consultant recorder)",
+    "fin_e2e@example.com (Finance verifier)",
+    "cm_approve_e2e@example.com (independent Commercial approver)"
+  ],
+  "fixture": {
+    "sa_header": "BOQ-MS-FIX-SA",
+    "ta_header": "BOQ-MS-FIX-TA",
+    "contract_ref": "CTR-MS-FIX-001",
+    "lead_profile": "CCP-BOQ-MS-FIX-SA",
+    "ta_profile": "CCP-BOQ-MS-FIX-TA",
+    "cutover": "CDC-00188",
+    "parity_status": "Passed",
+    "opening_certificate": "IPCC-PROJ-0001-00191",
+    "sa_item": "BOQI-BOQ-MS-FIX-SA-0177",
+    "ta_item": "BOQI-BOQ-MS-FIX-TA-0179",
+    "pm_sa": "PM-BOQ-MS-FIX-SA-00192",
+    "pm_ta": "PM-BOQ-MS-FIX-TA-00193"
+  },
+  "certificate": "IPCC-PROJ-0001-00202",
+  "expected": {
+    "prepared_via_desk_draft": true,
+    "two_member_headers": true,
+    "full_lifecycle_commercial_approved": true,
+    "contract_deductions_recorded_once_exact": true,
+    "members_net_sum_to_work_no_contract_deduction": true,
+    "members_vat_zero_and_no_retention": true,
+    "member_readonly_no_workflow_or_adjustment_buttons": true,
+    "members_cannot_be_invoiced_standalone": true
+  },
+  "return_to_draft": {
+    "ok": true,
+    "error": ""
+  },
+  "status_after_return": "Draft",
+  "pdf": {
+    "size": 499,
+    "sha256": "fd5955655bcfbb0c2a55b2fbf0eda4fc3834bc1c1b69f788e04d41448d045c7e",
+    "note": "synthetic private PDF outside ui artifacts"
+  },
+  "summary_override_button_count": 1,
+  "draft": {
+    "name": "IPCC-PROJ-0001-00202",
+    "certificate_number": "IPCC-PROJ-0001-CTR-MS-FIX-001-001",
+    "sequence_no": 1,
+    "status": "Draft",
+    "contract_reference": "CTR-MS-FIX-001",
+    "lead_boq_header": "BOQ-MS-FIX-SA",
+    "lead_commercial_profile": "CCP-BOQ-MS-FIX-SA",
+    "project": "PROJ-0001",
+    "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+    "customer": "ZZ-FD11-REH Employer Authority (SYNTHETIC)",
+    "currency": "EGP",
+    "ipc_period_start": "2026-11-02",
+    "ipc_period_end": "2026-12-20",
+    "cutoff_date": "2026-12-20",
+    "approved_net_payable": 16350.0,
+    "cumulative_net_certified_work": 15000.0,
+    "prior_cumulative_net_certified_work": 0.0,
+    "period_net_certified_work": 15000.0,
+    "system_calculated_net_payable": 15000.0,
+    "evidence_manifest_hash": "fb20ec46e707e4624157ebe90d5448766b295c2aa074013bda95a333fd15aaea",
+    "advance_recovery_policy": "ARP-00183",
+    "initial_retention_policy": "RETP-00181",
+    "final_retention_policy": "RETP-00182",
+    "override_error": "",
+    "financial_summary": {
+      "Gross Certified Work (Original)": {
+        "direction": "Addition",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 15000.0,
+        "approved_amount": 15000.0,
+        "cumulative_current_amount": 15000.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Gross Certified Work (Variations)": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Gross Certified Value (Total)": {
+        "direction": "Subtotal",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 15000.0,
+        "approved_amount": 15000.0,
+        "cumulative_current_amount": 15000.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Stockpiled Materials (Net)": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Materials Price Differences": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "VAT Added": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 2100.0,
+        "approved_amount": 2100.0,
+        "cumulative_current_amount": 2100.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "Other",
+        "variance_reason": "UI-20 contract-level VAT 14% (2100) and 5% initial retention (750) applied once at contract level",
+        "supporting_evidence": "UI20-CONTRACT-VAT-2100-RET-750"
+      },
+      "VAT Withheld": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Advance Recovery": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Initial Retention": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 750.0,
+        "approved_amount": 750.0,
+        "cumulative_current_amount": 750.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "Other",
+        "variance_reason": "UI-20 contract-level VAT 14% (2100) and 5% initial retention (750) applied once at contract level",
+        "supporting_evidence": "UI20-CONTRACT-VAT-2100-RET-750"
+      },
+      "Final Retention": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Insurance / Social Insurance": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Tax Withholding": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Penalty / Liquidated Damages": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Commercial Adjustment": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Other Deductions / Additions": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Tax Adjustment / Reference": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Approved Net Payable": {
+        "direction": "Net Total",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 16350.0,
+        "approved_amount": 16350.0,
+        "cumulative_current_amount": 16350.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      }
+    },
+    "members": [
+      {
+        "boq_header": "BOQ-MS-FIX-SA",
+        "ipc_calculation": "IPC-BOQ-MS-FIX-SA-00200",
+        "commercial_profile": "CCP-BOQ-MS-FIX-SA",
+        "deduction_mode_snapshot": "none",
+        "cumulative_net_certified_work": 10000.0,
+        "period_net_certified_work": 10000.0
+      },
+      {
+        "boq_header": "BOQ-MS-FIX-TA",
+        "ipc_calculation": "IPC-BOQ-MS-FIX-TA-00201",
+        "commercial_profile": "CCP-BOQ-MS-FIX-TA",
+        "deduction_mode_snapshot": "none",
+        "cumulative_net_certified_work": 5000.0,
+        "period_net_certified_work": 5000.0
+      }
+    ]
+  },
+  "submit": {
+    "clicked": true,
+    "status": "Submitted for Certification",
+    "submitted_by": "cm_prep_e2e@example.com",
+    "error": ""
+  },
+  "finance_verify": {
+    "clicked": true,
+    "status": "Submitted for Certification",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verified_on": "2026-12-20 20:23:25.273344",
+    "finance_verification_hash_present": true,
+    "error": ""
+  },
+  "owner_pdf_upload_method": "api_upload_fallback",
+  "owner_pdf": {
+    "clicked": true,
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "owner_ipc_reference": "OWNER-MS-UI20-001",
+    "owner_ipc_document": "/private/files/ui20_contract_cert_owner.pdf",
+    "owner_ipc_document_hash": "fd5955655bcfbb0c2a55b2fbf0eda4fc3834bc1c1b69f788e04d41448d045c7e",
+    "hash_matches_pdf": true,
+    "consultant_recorded_by": "cm_prep_e2e@example.com",
+    "finance_verification_hash_present": true,
+    "error": ""
+  },
+  "pre_approval": {
+    "status": "Consultant Signed — Pending Commercial Approval",
+    "finance_verified_by": "fin_e2e@example.com",
+    "finance_verification_hash": "1970685d9889fac5c9be0307b747329eb87fce0ba95aa9747258c5e8495e99ca",
+    "owner_ipc_reference": "OWNER-MS-UI20-001",
+    "owner_ipc_document_hash": "fd5955655bcfbb0c2a55b2fbf0eda4fc3834bc1c1b69f788e04d41448d045c7e"
+  },
+  "approval": {
+    "name": "IPCC-PROJ-0001-00202",
+    "certificate_number": "IPCC-PROJ-0001-CTR-MS-FIX-001-001",
+    "status": "Commercial Approved",
+    "invoicing_status": "Pending Invoice",
+    "approved_net_payable": 16350.0,
+    "system_calculated_net_payable": 15000.0,
+    "cumulative_current_net_payable": 16350.0,
+    "commercial_approver": "cm_approve_e2e@example.com",
+    "commercial_approval_time": "2026-12-20 20:24:21.766333",
+    "approved_snapshot_sha256": "0d3188441bd17b58c28207b2e7b999bdfd5f98d3bf9231106737332dccaf86f9",
+    "closing_balances_snapshotted": 1,
+    "finance_verified_by": "fin_e2e@example.com",
+    "consultant_recorded_by": "cm_prep_e2e@example.com",
+    "clicked": true,
+    "error": ""
+  },
+  "member_readonly": {
+    "member": "IPC-BOQ-MS-FIX-SA-00200",
+    "visible_buttons": [
+      "Export",
+      "Refresh Workbench",
+      "Print Bilingual Certificate",
+      "Preview Owner Signed PDF",
+      "Save",
+      "☀️ Construction Light",
+      "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "Cost Center",
+      "ZZ-FD11-REH Delta Villas Phase 2 (SYNTHETIC)",
+      "Show Only Items With Variance (0)",
+      "Show Only Uncertified WIP > 0 (0)",
+      "Show Only VO Attention Required (0)",
+      "Show Only Negative / D12 Lines (0)",
+      "Evidence",
+      "Rate Bands",
+      "New Email",
+      "ui20_contract_cert_owner.pdf"
+    ],
+    "workflow_button_count": 0,
+    "commercial_approved_count": 0,
+    "create_adjustment_count": 0,
+    "verify_finance_count": 0,
+    "read_only": {
+      "frm_read_only": false,
+      "input_count": 58,
+      "disabled_or_readonly": 41,
+      "contract_certificate": "IPCC-PROJ-0001-00202",
+      "status": "Commercial Approved"
+    }
+  },
+  "final": {
+    "name": "IPCC-PROJ-0001-00202",
+    "certificate_number": "IPCC-PROJ-0001-CTR-MS-FIX-001-001",
+    "status": "Commercial Approved",
+    "invoicing_status": "Pending Invoice",
+    "approved_net_payable": 16350.0,
+    "system_calculated_net_payable": 15000.0,
+    "approved_snapshot_sha256": "0d3188441bd17b58c28207b2e7b999bdfd5f98d3bf9231106737332dccaf86f9",
+    "commercial_approver": "cm_approve_e2e@example.com",
+    "commercial_approval_time": "2026-12-20 20:24:21.766333",
+    "taxable_base_period_snapshot": 0.0,
+    "financial_summary": {
+      "Gross Certified Work (Original)": {
+        "direction": "Addition",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 15000.0,
+        "approved_amount": 15000.0,
+        "cumulative_current_amount": 15000.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Gross Certified Work (Variations)": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Gross Certified Value (Total)": {
+        "direction": "Subtotal",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 15000.0,
+        "approved_amount": 15000.0,
+        "cumulative_current_amount": 15000.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Stockpiled Materials (Net)": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Materials Price Differences": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "VAT Added": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 2100.0,
+        "approved_amount": 2100.0,
+        "cumulative_current_amount": 2100.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "Other",
+        "variance_reason": "UI-20 contract-level VAT 14% (2100) and 5% initial retention (750) applied once at contract level",
+        "supporting_evidence": "UI20-CONTRACT-VAT-2100-RET-750"
+      },
+      "VAT Withheld": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Advance Recovery": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Initial Retention": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 750.0,
+        "approved_amount": 750.0,
+        "cumulative_current_amount": 750.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "Other",
+        "variance_reason": "UI-20 contract-level VAT 14% (2100) and 5% initial retention (750) applied once at contract level",
+        "supporting_evidence": "UI20-CONTRACT-VAT-2100-RET-750"
+      },
+      "Final Retention": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Insurance / Social Insurance": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Tax Withholding": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Penalty / Liquidated Damages": {
+        "direction": "Deduction",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Commercial Adjustment": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Other Deductions / Additions": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Tax Adjustment / Reference": {
+        "direction": "Addition",
+        "system_calculated_amount": 0.0,
+        "owner_certified_amount": 0.0,
+        "approved_amount": 0.0,
+        "cumulative_current_amount": 0.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      },
+      "Approved Net Payable": {
+        "direction": "Net Total",
+        "system_calculated_amount": 15000.0,
+        "owner_certified_amount": 16350.0,
+        "approved_amount": 16350.0,
+        "cumulative_current_amount": 16350.0,
+        "variance_amount": 0.0,
+        "variance_reason_code": "",
+        "variance_reason": "",
+        "supporting_evidence": ""
+      }
+    },
+    "members": [
+      {
+        "boq_header": "BOQ-MS-FIX-SA",
+        "ipc_calculation": "IPC-BOQ-MS-FIX-SA-00200",
+        "period_net_certified_work": 10000.0,
+        "cumulative_net_certified_work": 10000.0
+      },
+      {
+        "boq_header": "BOQ-MS-FIX-TA",
+        "ipc_calculation": "IPC-BOQ-MS-FIX-TA-00201",
+        "period_net_certified_work": 5000.0,
+        "cumulative_net_certified_work": 5000.0
+      }
+    ]
+  },
+  "members_final": [
+    {
+      "name": "IPC-BOQ-MS-FIX-SA-00200",
+      "boq_header": "BOQ-MS-FIX-SA",
+      "status": "Commercial Approved",
+      "contract_certificate": "IPCC-PROJ-0001-00202",
+      "approved_net_payable": 10000.0,
+      "period_net_certified_work": 10000.0,
+      "deduction_lines_count": 0,
+      "summary": {
+        "Gross Certified Value (Total)": 10000.0,
+        "VAT Added": 0.0,
+        "Initial Retention": 0.0,
+        "Approved Net Payable": 10000.0
+      }
+    },
+    {
+      "name": "IPC-BOQ-MS-FIX-TA-00201",
+      "boq_header": "BOQ-MS-FIX-TA",
+      "status": "Commercial Approved",
+      "contract_certificate": "IPCC-PROJ-0001-00202",
+      "approved_net_payable": 5000.0,
+      "period_net_certified_work": 5000.0,
+      "deduction_lines_count": 0,
+      "summary": {
+        "Gross Certified Value (Total)": 5000.0,
+        "VAT Added": 0.0,
+        "Initial Retention": 0.0,
+        "Approved Net Payable": 5000.0
+      }
+    }
+  ],
+  "invoicing_scope": {
+    "invoiceable": [
+      {
+        "name": "IPCC-PROJ-0001-00202",
+        "type": "IPC Contract Certificate",
+        "ipc_number": "IPCC-PROJ-0001-CTR-MS-FIX-001-001",
+        "net": "16350"
+      },
+      {
+        "name": "IPC-BOQ-E2E-SA-00140",
+        "type": "IPC Calculation",
+        "ipc_number": "IPC-BOQ-E2E-SA-001",
+        "net": "192600"
+      },
+      {
+        "name": "IPC-BOQ-ADV-FIX-00158",
+        "type": "IPC Calculation",
+        "ipc_number": "IPC-BOQ-ADV-FIX-001",
+        "net": "800"
+      },
+      {
+        "name": "IPC-BOQ-NEG-FIX-00199",
+        "type": "IPC Calculation",
+        "ipc_number": "IPC-BOQ-NEG-FIX-001",
+        "net": "-5000"
+      },
+      {
+        "name": "IPC-BOQ-FD12-FIX-00167",
+        "type": "IPC Calculation",
+        "ipc_number": "IPC-BOQ-FD12-FIX-001",
+        "net": "0"
+      }
+    ],
+    "certificate_listed": true,
+    "members_listed_standalone": false,
+    "member_payload_refused": true,
+    "member_payload_error": "IPC Calculation 'IPC-BOQ-MS-FIX-SA-00200' belongs to Contract Certificate 'IPCC-PROJ-0001-00202'; link the Contract Certificate instead. | frappe.exceptions.ValidationError: IPC Calculation 'IPC-BOQ-MS-FIX-SA-00200' belongs to Contract Certificate 'IPCC-PROJ-0001-00202'; link the Contract Certificate instead."
+  },
+  "console": {
+    "raw_error_count": 141,
+    "app_error_count": 0,
+    "environmental_count": 141,
+    "app_errors": []
+  }
+}

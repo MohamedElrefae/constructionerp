@@ -1,0 +1,24 @@
+site: verify3app.localhost
+module: construction.tests.test_ipc_active_lock_unique_index_db
+started_at_utc: 2026-12-20T12:35:33Z
+command_env: IPC_LOCK_INDEX_DB_REGRESSION=1 IPC_LOCK_INDEX_DISPOSABLE_SITE=verify3app.localhost
+--- raw output ---
+Starting test run with parameters: site=verify3app.localhost, module=construction.tests.test_ipc_active_lock_unique_index_db, verbose=False, tests=(), force=False, profile=False, failfast=False, skip_before_tests=False, debug=False, selected_categories=[]
+View detailed logs (using --verbose): /tmp/opencode/verify23-bench/logs/frappe.testing.log
+
+Running 4 unspecified-category tests for construction
+
+construction.tests.test_ipc_active_lock_unique_index_db.TestActiveIpcLockUniqueIndexDB
+   [32m ✔ [0m test_duplicate_active_invoice_rejected_and_multiple_nulls_allowed
+   [32m ✔ [0m test_duplicate_non_null_lock_values_fail_preflight_before_changes
+   [32m ✔ [0m test_fresh_custom_field_sync_creates_one_legacy_unique_index
+   [32m ✔ [0m test_unrelated_sales_invoice_field_updates_preserve_unique_index
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.506s
+
+OK
+--- end raw output ---
+completed_at_utc: 2026-12-20T12:35:37Z
+exit_code: 0

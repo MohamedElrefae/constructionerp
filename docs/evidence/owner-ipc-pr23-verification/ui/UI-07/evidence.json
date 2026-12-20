@@ -1,0 +1,295 @@
+{
+  "row": "UI-07",
+  "acting_users": [
+    "qs_e2e@example.com (QS Engineer proposer)",
+    "cm_approve_e2e@example.com (Construction Owner/Contracts Manager approver)"
+  ],
+  "policies": [
+    {
+      "label": "Item 1 STG-1 Aggregate",
+      "name": "LMP-00006",
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "boq_item_stage": "BOQ-STG-00003",
+      "measurement_mode": "Aggregate",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    },
+    {
+      "label": "Item 1 STG-2 Evidence Only",
+      "name": "LMP-00007",
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "boq_item_stage": "BOQ-STG-00004",
+      "measurement_mode": "Evidence Only",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    },
+    {
+      "label": "Item 2 Direct Aggregate",
+      "name": "LMP-00008",
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "boq_item_stage": null,
+      "measurement_mode": "Aggregate",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20",
+      "status_after_supersession": "Superseded"
+    },
+    {
+      "label": "Item 3 STG-1 Location Based",
+      "name": "LMP-00009",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "boq_item_stage": "BOQ-STG-00007",
+      "measurement_mode": "Location Based",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    },
+    {
+      "label": "Item 3 STG-2 Location Based",
+      "name": "LMP-00010",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "boq_item_stage": "BOQ-STG-00008",
+      "measurement_mode": "Location Based",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    },
+    {
+      "label": "Item 4 Direct Location Based",
+      "name": "LMP-00011",
+      "boq_item": "BOQI-BOQ-E2E-SA-0009",
+      "boq_item_stage": null,
+      "measurement_mode": "Location Based",
+      "status": "Active",
+      "policy_version": 1,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    },
+    {
+      "label": "Item 2 Direct Aggregate v2 (replacement)",
+      "name": "LMP-00012",
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "boq_item_stage": null,
+      "measurement_mode": "Aggregate",
+      "status": "Active",
+      "policy_version": 2,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "effective_date": "2026-12-20"
+    }
+  ],
+  "supersession": {
+    "old_policy": "LMP-00008",
+    "old_status": "Superseded",
+    "new_policy": "LMP-00012",
+    "new_status": "Active",
+    "new_version": 2,
+    "new_approved_by": "cm_approve_e2e@example.com"
+  },
+  "invalid_direct_on_staged": {
+    "refused": true,
+    "error": "Staged items reject a direct measurement policy covering the same scope; select a BOQ Item Stage. | frappe.exceptions.ValidationError: Staged items reject a direct measurement policy covering the same scope; select a BOQ Item Stage."
+  },
+  "proposed": [
+    {
+      "label": "Item 1 STG-1 Aggregate",
+      "item": "BOQI-BOQ-E2E-SA-0002",
+      "stage": "BOQ-STG-00003",
+      "mode": "Aggregate",
+      "ok": true,
+      "name": "LMP-00006",
+      "error": ""
+    },
+    {
+      "label": "Item 1 STG-2 Evidence Only",
+      "item": "BOQI-BOQ-E2E-SA-0002",
+      "stage": "BOQ-STG-00004",
+      "mode": "Evidence Only",
+      "ok": true,
+      "name": "LMP-00007",
+      "error": ""
+    },
+    {
+      "label": "Item 2 Direct Aggregate",
+      "item": "BOQI-BOQ-E2E-SA-0005",
+      "stage": null,
+      "mode": "Aggregate",
+      "ok": true,
+      "name": "LMP-00008",
+      "error": ""
+    },
+    {
+      "label": "Item 3 STG-1 Location Based",
+      "item": "BOQI-BOQ-E2E-SA-0006",
+      "stage": "BOQ-STG-00007",
+      "mode": "Location Based",
+      "ok": true,
+      "name": "LMP-00009",
+      "error": ""
+    },
+    {
+      "label": "Item 3 STG-2 Location Based",
+      "item": "BOQI-BOQ-E2E-SA-0006",
+      "stage": "BOQ-STG-00008",
+      "mode": "Location Based",
+      "ok": true,
+      "name": "LMP-00010",
+      "error": ""
+    },
+    {
+      "label": "Item 4 Direct Location Based",
+      "item": "BOQI-BOQ-E2E-SA-0009",
+      "stage": null,
+      "mode": "Location Based",
+      "ok": true,
+      "name": "LMP-00011",
+      "error": ""
+    }
+  ],
+  "policy_list_api": [
+    {
+      "name": "LMP-00006",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "boq_item_stage": "BOQ-STG-00003",
+      "measurement_mode": "Aggregate",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:14:07.425397"
+    },
+    {
+      "name": "LMP-00007",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0002",
+      "boq_item_stage": "BOQ-STG-00004",
+      "measurement_mode": "Evidence Only",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:14:18.831997"
+    },
+    {
+      "name": "LMP-00008",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "boq_item_stage": null,
+      "measurement_mode": "Aggregate",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Superseded",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:14:30.300019"
+    },
+    {
+      "name": "LMP-00009",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "boq_item_stage": "BOQ-STG-00007",
+      "measurement_mode": "Location Based",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:14:41.619529"
+    },
+    {
+      "name": "LMP-00010",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0006",
+      "boq_item_stage": "BOQ-STG-00008",
+      "measurement_mode": "Location Based",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:14:53.022892"
+    },
+    {
+      "name": "LMP-00011",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0009",
+      "boq_item_stage": null,
+      "measurement_mode": "Location Based",
+      "policy_version": 1,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:15:04.454939"
+    },
+    {
+      "name": "LMP-00012",
+      "project": "PROJ-0001",
+      "company": "ZZ-FD11-REH Contracting (SYNTHETIC)",
+      "cost_center": "Main - ZFR",
+      "boq_header": "BOQ-E2E-SA",
+      "boq_item": "BOQI-BOQ-E2E-SA-0005",
+      "boq_item_stage": null,
+      "measurement_mode": "Aggregate",
+      "policy_version": 2,
+      "effective_date": "2026-12-20",
+      "status": "Active",
+      "cutover_reconciliation_ref": null,
+      "proposed_by": "qs_e2e@example.com",
+      "approved_by": "cm_approve_e2e@example.com",
+      "approved_on": "2026-12-20 19:15:15.912330"
+    }
+  ],
+  "console": {
+    "raw_error_count": 144,
+    "app_error_count": 0,
+    "environmental_count": 144,
+    "app_errors": []
+  },
+  "expected": {
+    "all_six_initial_policies_active": true,
+    "modes_present": true,
+    "replacement_superseded_old": true,
+    "invalid_direct_on_staged_refused": true
+  }
+}

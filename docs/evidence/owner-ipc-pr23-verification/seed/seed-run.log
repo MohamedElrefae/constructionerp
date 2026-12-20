@@ -1,0 +1,22 @@
+2026-12-20T12:23:14Z Starting deterministic seed on site verify5app.localhost
+2026-12-20T12:23:15Z Disabled-flag negative check activate_commercial_profile: refused=True message=Enable IPC Certification in Construction Settings before activating a Contract Commercial Profile.
+2026-12-20T12:23:15Z Disabled-flag negative check attempt_assisted_deduction_activation: refused=True message=Enable IPC Certification in Construction Settings before activating an assisted deduction schedule.
+2026-12-20T12:23:15Z Disabled-flag negative check record_deduction_cutover: refused=True message=Enable IPC Certification in Construction Settings before recording a deduction cutover.
+2026-12-20T12:23:15Z Disabled-flag negative check verify_deduction_cutover: refused=True message=Enable IPC Certification in Construction Settings before verifying a deduction cutover.
+2026-12-20T12:23:15Z Disabled-flag negative check prepare_ipc_calculation: refused=True message=Enable IPC Certification in Construction Settings before preparing IPCs.
+2026-12-20T12:23:15Z Disabled-flag negative check created nothing: {'IPC Calculation': 0, 'IPC Contract Certificate': 0, 'IPC Adjustment': 0, 'Contract Commercial Profile': 0, 'Progress Measurement': 0}
+2026-12-20T12:23:15Z Construction Settings flags before: {"enable_ipc_certification": 0, "enable_option_b_report_access_bypass": 0, "enable_progress_measurement_ledger": 0, "enable_project_locations": 0, "enable_scope_company": 1, "enable_scope_context": 0, "enable_scope_cost_center": 1, "enable_scope_project": 1, "enable_stage_plan_revisions": 0}
+2026-12-20T12:23:15Z Construction Settings flags after: {"enable_ipc_certification": 1, "enable_option_b_report_access_bypass": 0, "enable_progress_measurement_ledger": 1, "enable_project_locations": 1, "enable_scope_company": 1, "enable_scope_context": 1, "enable_scope_cost_center": 1, "enable_scope_project": 1, "enable_stage_plan_revisions": 1}
+2026-12-20T12:23:17Z Companies ensured: ZZ-FD11-REH Contracting (SYNTHETIC), _Test Company
+2026-12-20T12:23:20Z Summary billing item: IPC-CONTRACT-WORKS
+2026-12-20T12:23:20Z Users ensured (passwords not logged): ['cm_approve_e2e@example.com', 'cm_prep_e2e@example.com', 'fin_e2e@example.com', 'qs_e2e@example.com', 'site_a_e2e@example.com', 'site_b_e2e@example.com', 'verify23.fixture.approve@example.test', 'verify23.fixture.finance@example.test', 'verify23.fixture.prep@example.test']
+2026-12-20T12:23:22Z FD-21 roster created: 5 units (['SA-001', 'SA-002', 'SA-003', 'SA-004', 'SA-005'])
+2026-12-20T12:23:23Z SoD self-activation refusal (profile CCP-BOQ-E2E-SA): Segregation of Duties violation: profile drafter cannot activate the profile.
+2026-12-20T12:23:23Z E2E profiles active: CCP-BOQ-E2E-SA / CCP-BOQ-E2E-TA
+2026-12-20T12:23:24Z SoD self-activation refusal (profile CCP-BOQ-HF-CUTOVER): Segregation of Duties violation: profile drafter cannot activate the profile.
+2026-12-20T12:23:24Z Held-Fund cutover fixture applied: profile=CCP-BOQ-HF-CUTOVER cutover=CDC-00026 parity=Passed
+2026-12-20T12:23:25Z Test fixture profile active: CCP-BOQ-VERIFY23-STAGE2
+2026-12-20T12:23:25Z Pilot role read permission probe: {"commercial_approver": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}, "commercial_preparer": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}, "finance": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}, "qs": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}, "site_a": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}, "site_b": {"BOQ-E2E-SA": true, "BOQ-E2E-TA": true}}
+2026-12-20T12:23:25Z SoD self-accept refusal: refused=True message=Segregation of Duties: the submitter (qs_e2e@example.com) cannot accept their own Progress Measurement.
+2026-12-20T12:23:25Z Sanitized manifest written: /tmp/opencode/verify23-artifacts/seed/seed-manifest.json
+2026-12-20T12:23:25Z Seed completed successfully.

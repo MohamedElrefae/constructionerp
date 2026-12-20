@@ -1,0 +1,16 @@
+COMMAND: python3 - <<'PY' ... count raw '^msgid ' lines and parse_po_file entries in construction/locale/ar.po ... PY
+CWD: /tmp/opencode/verify23-gates/apps/construction
+FILE: construction/locale/ar.po
+SHA256: 33f06c6da57c01d74ca30ceb177174af2bf85f7fad2320f244dc82aca992eee3  construction/locale/ar.po
+--- RAW OUTPUT ---
+raw '^msgid ' line count: 3729
+lines where msgid starts an empty/continuation block (msgid ""):
+  line 6: 'msgid ""' -> next line: 'msgstr ""'
+  line 1034: 'msgid ""' -> next line: '"Warning: The following color pairs have contrast ratios below WCAG AA standard (4.5:1):\\n"'
+first raw msgid line (PO header): 6
+last raw msgid line: 13339
+parse_po_file entries (non-empty msgid): 3728
+parse_po_file errors: 0
+difference raw_lines - parsed_entries = 1
+--- END RAW OUTPUT ---
+EXIT_CODE: 0
