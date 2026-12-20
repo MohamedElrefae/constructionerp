@@ -1,5 +1,8 @@
 /* Phase 2 Slice 2C Finance Link Approved IPC Picker & Live Variance Banner (Section 19 & DEC-04) */
-(function (root) {
+// Defensive ASI guard: Frappe concatenates all apps' Sales Invoice doctype_js into one
+// script, and a preceding vendor file may end without a semicolon. `void` starts a new
+// statement safely (and is preserved by Prettier, unlike a leading `;`).
+void (function (root) {
 	"use strict";
 
 	const SCALE_DECIMALS = 6;

@@ -469,6 +469,7 @@
 					frm.add_custom_button(__("Exposure Disclosure"), function () {
 						f.call({
 							method: "construction.api.bank_guarantee_api.get_guarantee_detail",
+							type: "GET",
 							args: { guarantee_name: frm.doc.name },
 							callback: function (r) {
 								if (!r.message) return;
