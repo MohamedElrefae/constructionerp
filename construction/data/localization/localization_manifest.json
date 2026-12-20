@@ -1,5 +1,5 @@
 {
-  "construction_po_sha": "baae607215f1463f734ea6f976aabf86b6e8d2c58c9f27670cad582e8c95e4e9",
+  "construction_po_sha": "33f06c6da57c01d74ca30ceb177174af2bf85f7fad2320f244dc82aca992eee3",
   "critical": {
     "Desktop": "سطح المكتب",
     "Edit Sidebar": "تحرير الشريط الجانبي",
@@ -10,7 +10,7 @@
   },
   "decision_root": "07a492a2abf51e0e27cf9b8c4cf3b7159a1afc3f62f9eea35cc24ee1fa833278",
   "decisions_sha": "26844891fdc99314e0f7840fbfec971397bb1329eb0bcd29377b9516405ace67",
-  "freshness_sha": "995736364dae7f5a1a90f8c7763efb3f503d1b676558fa14c9bee503e7fcaef4",
+  "freshness_sha": "b0e1bee7c7ee3d23bdb8f5650f024902bef28921257528168410f6f94d0baa7a",
   "freshness_utc": "2026-12-16T17:51:43Z",
   "inventory_manifest_sha": "a206e641d94935ce262a0b5edd9048a986fea6798a931d9c48ad6c5c9b04fc2d",
   "inventory_merkle": "19e8307be69927bba732110ba0fc7f92581d7d6ee5785814490283187b1cc73d",

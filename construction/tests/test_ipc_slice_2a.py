@@ -34,6 +34,7 @@ from construction.services.ipc_service import (
     submit_contract_certificate,
     submit_ipc_for_certification,
     verify_contract_certificate_finance,
+    verify_ipc_finance,
     verify_opening_baseline_finance,
 )
 from construction.services.progress_measurement import (
@@ -506,6 +507,8 @@ class TestIPCSlice2A(FrappeTestCase):
         )
 
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         cert_pdf1 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -529,6 +532,8 @@ class TestIPCSlice2A(FrappeTestCase):
         frappe.db.set_value("IPC Calculation", ipc1.name, "submitted_by", qs_user, update_modified=False)
 
         # Preparer (qs_user) cannot self-approve even if assigned Contracts Manager
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         approve_ipc_commercial(ipc1.name)
         ipc1.reload()
@@ -693,6 +698,8 @@ class TestIPCSlice2A(FrappeTestCase):
         # Commercial approval blocked when target > 125 without VO/override audit
         frappe.set_user(qs_user)
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -702,6 +709,8 @@ class TestIPCSlice2A(FrappeTestCase):
             owner_ipc_document=pdf.name,
             consultant_certified_date=nowdate(),
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user(cm_user)
         with self.assertRaises(frappe.ValidationError):
             approve_ipc_commercial(ipc1.name)
@@ -763,6 +772,8 @@ class TestIPCSlice2A(FrappeTestCase):
         frappe.set_user(qs_user)
         ipc1 = prepare_ipc_calculation(header.name, add_days(nowdate(), -3), nowdate())
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -1044,6 +1055,8 @@ class TestIPCSlice2A(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -19), p1_date, lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user("Administrator")
         pdf1 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert1.name)
         frappe.set_user(qs_user)
@@ -1059,6 +1072,8 @@ class TestIPCSlice2A(FrappeTestCase):
                 {"component_type": "Initial Retention", "owner_certified_amount": "4275.00"},
             ],
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert1.name)
         cert1.reload()
@@ -1123,6 +1138,8 @@ class TestIPCSlice2A(FrappeTestCase):
             lead_boq_header=hdr_sa.name,
         )
         submit_contract_certificate(cert2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert2.name)
         frappe.set_user("Administrator")
         pdf2 = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert2.name)
         frappe.set_user(qs_user)
@@ -1138,6 +1155,8 @@ class TestIPCSlice2A(FrappeTestCase):
                 {"component_type": "Initial Retention", "owner_certified_amount": "2281.25"},
             ],
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert2.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert2.name)
         cert2.reload()
@@ -1257,6 +1276,8 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(Decimal(str(ipc1.items[0].rate_mix_signal)), Decimal("-18000.00"))
         self.assertEqual(Decimal(str(ipc1.items[0].m_effective)), Decimal("4.8"))
         submit_ipc_for_certification(ipc1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
         frappe.set_user("Administrator")
         pdf = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc1.name)
         frappe.set_user(qs_user)
@@ -1580,6 +1601,8 @@ class TestIPCSlice2A(FrappeTestCase):
             [hdr_sa.name, hdr_ta.name], add_days(nowdate(), -10), nowdate(), lead_boq_header=hdr_sa.name
         )
         submit_contract_certificate(cert1.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
         frappe.set_user("Administrator")
         pdf = self._make_private_pdf(attached_doctype="IPC Contract Certificate", attached_name=cert1.name)
         frappe.set_user(qs_user)
@@ -1717,6 +1740,9 @@ class TestIPCSlice2A(FrappeTestCase):
         frappe.set_user(qs_user)
 
         # Case 1: retain 25 m3 cap
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         record_consultant_certification(
             ipc1.name,
             owner_ipc_reference="LIVE-CAP-RETAIN",
@@ -1732,6 +1758,9 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(Decimal(str(r1.uncertified_wip_qty)), Decimal("15"))
 
         # Case 2: clear cap without replacement qty recalculates from 40 m3
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         with self.assertRaises(frappe.ValidationError):
             record_consultant_certification(
                 ipc1.name,
@@ -1740,6 +1769,9 @@ class TestIPCSlice2A(FrappeTestCase):
                 consultant_certified_date=p_dt,
                 item_overrides=[{"boq_item": item_s1.name, "committee_cap_qty": None}],
             )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         record_consultant_certification(
             ipc1.name,
             owner_ipc_reference="LIVE-CAP-CLEAR",
@@ -1763,6 +1795,9 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(Decimal(str(r1_clr.cap_artifact)), Decimal("0.00"))
 
         # Follow-up reconciliation on cleared MariaDB row (committee_cap_qty=0.0) keeps 40 m3 uncapped
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc1.name)
+        frappe.set_user(qs_user)
         record_consultant_certification(
             ipc1.name,
             owner_ipc_reference="LIVE-CAP-STAYS-UNCAPPED",
@@ -1791,6 +1826,8 @@ class TestIPCSlice2A(FrappeTestCase):
         submit_ipc_for_certification(ipc2.name)
         frappe.set_user("Administrator")
         pdf2 = self._make_private_pdf(attached_doctype="IPC Calculation", attached_name=ipc2.name)
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
         frappe.set_user(qs_user)
 
         with self.assertRaises(frappe.ValidationError):
@@ -1812,6 +1849,9 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(ipc2.items[0].committee_cap_applied, 1)
         self.assertEqual(Decimal(str(ipc2.items[0].committee_cap_qty)), Decimal("25"))
 
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
+        frappe.set_user(qs_user)
         record_consultant_certification(
             ipc2.name,
             owner_ipc_reference="LIVE-CAP-S2-OVERRIDE",
@@ -1838,6 +1878,8 @@ class TestIPCSlice2A(FrappeTestCase):
             r2.override_reason,
             "Committee cap cleared; consultant certifies 25 m3 pending core test",
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Calculation", ipc2.name)
         frappe.set_user(cm_user)
         approve_ipc_commercial(ipc2.name)
         ipc2.reload()
@@ -1886,6 +1928,9 @@ class TestIPCSlice2A(FrappeTestCase):
         m_c1_name = next(m.ipc_calculation for m in cert1.members if m.boq_header == hdr_c1.name)
 
         # Case 1: retain 25 cap on contract member
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
+        frappe.set_user(qs_user)
         record_contract_consultant_certification(
             cert1.name,
             owner_ipc_reference="LIVE-CC-CAP-RETAIN",
@@ -1897,6 +1942,9 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(Decimal(str(m_c1.items[0].approved_value)), Decimal("19625.00"))
 
         # Case 2: clear via empty string -> recalculate from 40 m3
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert1.name)
+        frappe.set_user(qs_user)
         record_contract_consultant_certification(
             cert1.name,
             owner_ipc_reference="LIVE-CC-CAP-CLEAR",
@@ -1959,6 +2007,8 @@ class TestIPCSlice2A(FrappeTestCase):
         pdf_ccd = self._make_private_pdf(
             attached_doctype="IPC Contract Certificate", attached_name=cert_d1.name
         )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert_d1.name)
         frappe.set_user(qs_user)
         with self.assertRaises(frappe.ValidationError):
             record_contract_consultant_certification(
@@ -1976,6 +2026,9 @@ class TestIPCSlice2A(FrappeTestCase):
                     ]
                 },
             )
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert_d1.name)
+        frappe.set_user(qs_user)
         record_contract_consultant_certification(
             cert_d1.name,
             owner_ipc_reference="LIVE-CC3-OVERRIDE",
@@ -2001,6 +2054,8 @@ class TestIPCSlice2A(FrappeTestCase):
         self.assertEqual(Decimal(str(m_d1.items[0].uncertified_wip_qty)), Decimal("15"))
         self.assertEqual(m_d1.items[0].override_reason_code, "Consultant Disputed Qty")
 
+        frappe.set_user(fin_user)
+        verify_ipc_finance("IPC Contract Certificate", cert_d1.name)
         frappe.set_user(cm_user)
         approve_contract_certificate_commercial(cert_d1.name)
         m_d1.reload()

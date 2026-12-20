@@ -73,6 +73,7 @@
 		"data-cert-name",
 		"data-rule-code",
 		"data-field",
+		"data-component-type",
 	];
 
 	const __ =
@@ -613,15 +614,123 @@
 		);
 	}
 
-	function renderFinancialSummaryHtml(summaryRows, currency, precision) {
+	const TERMINAL_WORKBENCH_STATUSES = new Set([
+		"Commercial Approved",
+		"Opening Locked",
+		"Rejected",
+		"Superseded",
+	]);
+	const NON_EDITABLE_SUMMARY_COMPONENTS = new Set([
+		"Gross Certified Work (Original)",
+		"Gross Certified Work (Variations)",
+		"Gross Certified Value (Total)",
+		"Approved Net Payable",
+	]);
+
+	function isEditableSummaryComponent(componentType) {
+		const comp = String(componentType || "").trim();
+		return Boolean(comp) && !NON_EDITABLE_SUMMARY_COMPONENTS.has(comp);
+	}
+
+	function canEditFinancialSummary(data) {
+		const h = (data && data.header) || {};
+		if (!h.can_edit_overrides) return false;
+		if (Number(h.is_opening_baseline || 0) === 1) return false;
+		if (TERMINAL_WORKBENCH_STATUSES.has(String(h.status || ""))) return false;
+		if (h.doctype === "IPC Calculation" && h.contract_certificate) return false;
+		const mode = String((data && data.deduction_mode) || "Manual Verified Summary");
+		if (mode && mode !== "Manual Verified Summary") return false;
+		return true;
+	}
+
+	function buildItemOverridePayload(isCert, row, values) {
+		const v = values || {};
+		const qtyVal =
+			v.current_certified_cum_qty === undefined ? "" : v.current_certified_cum_qty;
+		const capVal = v.committee_cap_qty;
+		const valVal = v.owner_certified_value === undefined ? "" : v.owner_certified_value;
+		const entry = {
+			boq_item: row.boq_item,
+			current_certified_cum_qty: qtyVal,
+			committee_cap_qty:
+				capVal === "" || capVal === null || capVal === undefined ? null : capVal,
+			owner_certified_value: valVal,
+			approved_value: valVal,
+			override_reason_code: v.override_reason_code || "",
+			override_reason: v.override_reason || "",
+			supporting_evidence: v.supporting_evidence || "",
+			negative_classification: v.negative_classification || "None",
+		};
+		return isCert ? { [row.boq_header]: [entry] } : [entry];
+	}
+
+	function buildSummaryOverridesPayload(summaryRows, input) {
+		const rows = Array.isArray(summaryRows) ? summaryRows : [];
+		const opts = input || {};
+		const amounts = opts.amounts || {};
+		const initialAmounts = opts.initialAmounts || null;
+		const reasonCode = String(
+			opts.reasonCode !== undefined ? opts.reasonCode : opts.reason_code || ""
+		).trim();
+		const reason = String(
+			opts.reason !== undefined ? opts.reason : opts.reason_text || ""
+		).trim();
+		const evidence = String(
+			opts.supportingEvidence !== undefined
+				? opts.supportingEvidence
+				: opts.supporting_evidence || ""
+		).trim();
+		const overrides = [];
+		rows.forEach(function (row) {
+			const comp = row && row.component_type;
+			if (!isEditableSummaryComponent(comp)) return;
+			if (!Object.prototype.hasOwnProperty.call(amounts, comp)) return;
+			const rawAmount = amounts[comp];
+			const amount =
+				rawAmount === null || rawAmount === undefined ? "" : String(rawAmount).trim();
+			if (amount === "" || !Number.isFinite(Number(amount))) return;
+			if (initialAmounts && Object.prototype.hasOwnProperty.call(initialAmounts, comp)) {
+				const rawInitial = initialAmounts[comp];
+				const initial =
+					rawInitial === null || rawInitial === undefined
+						? ""
+						: String(rawInitial).trim();
+				if (initial === amount) return;
+			}
+			overrides.push({
+				component_type: comp,
+				owner_certified_amount: amount,
+				approved_amount: amount,
+				variance_reason_code: reasonCode,
+				variance_reason: reason,
+				supporting_evidence: evidence,
+			});
+		});
+		return {
+			summary_overrides: overrides,
+			net_override_reason_code: reasonCode,
+			net_override_reason: reason,
+		};
+	}
+
+	function renderFinancialSummaryHtml(summaryRows, currency, precision, options) {
 		const rows = Array.isArray(summaryRows) ? summaryRows : [];
 		const cur = currency || "EGP";
 		const prec = Number(precision || 2);
+		const canEdit =
+			typeof options === "boolean" ? options : Boolean(options && options.canEdit);
+		const editActionHtml = canEdit
+			? '<div class="ct-ipc-wb-toolbar">' +
+			  '<button type="button" class="ct-ipc-action-btn" data-action="edit-summary-overrides">' +
+			  escapeHtml(__("Edit Financial Summary Overrides")) +
+			  "</button></div>"
+			: "";
 		return (
 			'<section class="ct-ipc-panel">' +
 			"<h3>" +
 			escapeHtml(__("Financial Summary Reconciliation (AD-07)")) +
 			"</h3>" +
+			editActionHtml +
 			'<div tabindex="0" role="region" aria-label="' +
 			escapeHtml(__("Financial Summary Reconciliation")) +
 			'" class="ct-ipc-table-wrapper">' +
@@ -1377,7 +1486,9 @@
 				canEditOverrides: h.can_edit_overrides,
 			}) +
 			'<div class="ct-ipc-panels-grid">' +
-			renderFinancialSummaryHtml(data.financial_summary, cur, prec) +
+			renderFinancialSummaryHtml(data.financial_summary, cur, prec, {
+				canEdit: canEditFinancialSummary(data),
+			}) +
 			renderD12StatusPanelHtml(data) +
 			"</div>" +
 			renderDeductionScheduleHtml(data)
@@ -1398,6 +1509,187 @@
 			formMain.prepend(host);
 		}
 		return host;
+	}
+
+	function openSummaryOverrideModal(frm, doctype, data, onSaved) {
+		if (!canEditFinancialSummary(data)) {
+			return;
+		}
+		const rows = Array.isArray(data && data.financial_summary) ? data.financial_summary : [];
+		const editableRows = rows
+			.filter(function (row) {
+				return row && isEditableSummaryComponent(row.component_type);
+			})
+			.slice()
+			.sort(function (a, b) {
+				if (a.component_type === "Commercial Adjustment") return -1;
+				if (b.component_type === "Commercial Adjustment") return 1;
+				return 0;
+			});
+		if (!editableRows.length) {
+			return;
+		}
+		const cur =
+			(data && data.kpis && data.kpis.currency) ||
+			(data && data.header && data.header.currency) ||
+			"EGP";
+		const initialAmounts = {};
+		const rowsHtml = editableRows
+			.map(function (row, idx) {
+				initialAmounts[row.component_type] =
+					row.approved_amount === null || row.approved_amount === undefined
+						? ""
+						: String(row.approved_amount);
+				const isCommercial = row.component_type === "Commercial Adjustment";
+				const inputId = "ct-sum-amount-" + idx;
+				return (
+					'<fieldset class="ct-ipc-summary-row" data-component-type="' +
+					escapeHtml(row.component_type) +
+					'">' +
+					"<legend>" +
+					escapeHtml(row.component_type) +
+					"</legend>" +
+					(isCommercial
+						? '<p class="text-muted">' +
+						  escapeHtml(
+								__(
+									"Positive values enter the taxable invoice base; negative values are applied as settlement deductions. Enter 0 to reset."
+								)
+						  ) +
+						  "</p>"
+						: "") +
+					'<div class="form-group"><label for="' +
+					inputId +
+					'">' +
+					escapeHtml(__("Approved Override Amount")) +
+					" (" +
+					escapeHtml(cur) +
+					")</label>" +
+					'<input id="' +
+					inputId +
+					'" data-field="amount" type="number" step="any" class="form-control" value="' +
+					escapeHtml(
+						row.approved_amount === null || row.approved_amount === undefined
+							? ""
+							: row.approved_amount
+					) +
+					'"></div></fieldset>'
+				);
+			})
+			.join("");
+		const prefillSource =
+			editableRows.find(function (row) {
+				return row.component_type === "Commercial Adjustment";
+			}) ||
+			editableRows[0] ||
+			{};
+		const bodyHtml =
+			'<form class="ct-ipc-summary-override-form">' +
+			'<p class="text-muted">' +
+			escapeHtml(
+				__(
+					"Financial Summary overrides set both Owner and Approved amounts. System-computed rows and Approved Net Payable are derived automatically."
+				)
+			) +
+			"</p>" +
+			rowsHtml +
+			'<div class="form-group"><label for="ct-sum-reason-code">' +
+			escapeHtml(__("Override Reason Code")) +
+			'</label><input id="ct-sum-reason-code" data-field="reason_code" type="text" class="form-control" value="' +
+			escapeHtml(prefillSource.variance_reason_code || "") +
+			'"></div>' +
+			'<div class="form-group"><label for="ct-sum-reason">' +
+			escapeHtml(__("Override Reason")) +
+			'</label><textarea id="ct-sum-reason" data-field="reason" rows="2" class="form-control">' +
+			escapeHtml(prefillSource.variance_reason || "") +
+			"</textarea></div>" +
+			'<div class="form-group"><label for="ct-sum-evidence">' +
+			escapeHtml(__("Supporting Evidence")) +
+			'</label><input id="ct-sum-evidence" data-field="supporting_evidence" type="text" class="form-control" value=""></div>' +
+			'<button type="submit" class="btn btn-primary btn-sm">' +
+			escapeHtml(__("Save Override")) +
+			"</button></form>";
+		openNativeDialog({
+			id: "ct-ipc-summary-override-dialog",
+			title: __("Edit Financial Summary Overrides"),
+			bodyHtml,
+			allowBackdropClose: false,
+			onBuildDom: function (bodyEl, dialogEl) {
+				const form = bodyEl.querySelector(".ct-ipc-summary-override-form");
+				if (!form) return;
+				form.addEventListener("submit", function (e) {
+					e.preventDefault();
+					if (!canEditFinancialSummary(data)) return;
+					const amounts = {};
+					let invalidComp = "";
+					form.querySelectorAll(".ct-ipc-summary-row").forEach(function (fs) {
+						const comp = fs.getAttribute("data-component-type");
+						const el = fs.querySelector('[data-field="amount"]');
+						const raw = el ? String(el.value || "").trim() : "";
+						if (raw !== "" && !Number.isFinite(Number(raw)) && !invalidComp) {
+							invalidComp = comp || "";
+						}
+						amounts[comp] = raw;
+					});
+					if (invalidComp) {
+						frappe.msgprint(__("{0} must be a valid number.", [invalidComp]));
+						return;
+					}
+					const reasonCodeEl = form.querySelector("#ct-sum-reason-code");
+					const reasonEl = form.querySelector("#ct-sum-reason");
+					const evidenceEl = form.querySelector("#ct-sum-evidence");
+					const payload = buildSummaryOverridesPayload(rows, {
+						amounts,
+						initialAmounts,
+						reasonCode: reasonCodeEl ? reasonCodeEl.value : "",
+						reason: reasonEl ? reasonEl.value : "",
+						supportingEvidence: evidenceEl ? evidenceEl.value : "",
+					});
+					if (!payload.summary_overrides.length) {
+						frappe.msgprint(
+							__("Enter at least one changed Financial Summary amount.")
+						);
+						return;
+					}
+					const hasNonZero = payload.summary_overrides.some(function (row) {
+						return Number(row.approved_amount) !== 0;
+					});
+					if (
+						hasNonZero &&
+						(!payload.net_override_reason_code || !payload.net_override_reason)
+					) {
+						frappe.msgprint(
+							__(
+								"Override reason code and override reason are required for Financial Summary overrides."
+							)
+						);
+						return;
+					}
+					const args = {
+						doctype,
+						docname: frm.doc.name,
+						summary_overrides: JSON.stringify(payload.summary_overrides),
+					};
+					if (payload.net_override_reason_code || payload.net_override_reason) {
+						args.net_override_reason_code = payload.net_override_reason_code;
+						args.net_override_reason = payload.net_override_reason;
+					}
+					frappe.call({
+						method: "construction.api.ipc_api.save_ipc_workbench_overrides",
+						args,
+						callback: function (r) {
+							if (typeof dialogEl.close === "function") dialogEl.close("saved");
+							if (r && r.message && typeof onSaved === "function") {
+								onSaved(r.message);
+							}
+							if (typeof frm.reload_doc === "function") {
+								frm.reload_doc();
+							}
+						},
+					});
+				});
+			},
+		});
 	}
 
 	function openInlineOverrideModal(frm, doctype, row, onSaved) {
@@ -1468,6 +1760,20 @@
 			escapeHtml(row.override_reason || "") +
 			"</textarea></div>" +
 			'<div class="form-group">' +
+			'<label for="ct-ov-evidence">' +
+			escapeHtml(__("Supporting Evidence")) +
+			"</label>" +
+			'<input id="ct-ov-evidence" name="supporting_evidence" type="text" class="form-control" data-field="supporting_evidence" aria-describedby="ct-ov-evidence-help" value="' +
+			escapeHtml(row.supporting_evidence || "") +
+			'">' +
+			'<p id="ct-ov-evidence-help" class="text-muted">' +
+			escapeHtml(
+				__(
+					"Required when increasing above accepted measured quantity or tolerance ceiling."
+				)
+			) +
+			"</p></div>" +
+			'<div class="form-group">' +
 			'<label for="ct-ov-neg">' +
 			escapeHtml(__("D12 Negative Classification")) +
 			"</label>" +
@@ -1505,17 +1811,52 @@
 					const qtyVal = form.querySelector("#ct-ov-qty").value;
 					const capVal = form.querySelector("#ct-ov-cap").value;
 					const valVal = form.querySelector("#ct-ov-val").value;
-					const entry = {
-						boq_item: row.boq_item,
+					const evidenceVal = form.querySelector("#ct-ov-evidence").value;
+					const reasonCodeVal = form.querySelector("#ct-ov-code").value;
+					const reasonVal = form.querySelector("#ct-ov-reason").value;
+					const negativeVal = form.querySelector("#ct-ov-neg").value;
+					const targetQty = String(qtyVal).trim() === "" ? null : Number(qtyVal);
+					const acceptedQty =
+						row.accepted_measured_cum_qty === null ||
+						row.accepted_measured_cum_qty === undefined ||
+						row.accepted_measured_cum_qty === ""
+							? null
+							: Number(row.accepted_measured_cum_qty);
+					const ceilingQty =
+						row.tolerance_ceiling_qty === null ||
+						row.tolerance_ceiling_qty === undefined ||
+						row.tolerance_ceiling_qty === ""
+							? null
+							: Number(row.tolerance_ceiling_qty);
+					const exceedsAccepted =
+						targetQty !== null &&
+						Number.isFinite(targetQty) &&
+						acceptedQty !== null &&
+						Number.isFinite(acceptedQty) &&
+						targetQty > acceptedQty;
+					const exceedsCeiling =
+						targetQty !== null &&
+						Number.isFinite(targetQty) &&
+						ceilingQty !== null &&
+						Number.isFinite(ceilingQty) &&
+						targetQty > ceilingQty;
+					if ((exceedsAccepted || exceedsCeiling) && !String(evidenceVal || "").trim()) {
+						frappe.msgprint(
+							__(
+								"Supporting evidence is required when certifying above accepted measured quantity or tolerance ceiling."
+							)
+						);
+						return;
+					}
+					const payload = buildItemOverridePayload(isCert, row, {
 						current_certified_cum_qty: qtyVal,
-						committee_cap_qty: capVal === "" ? null : capVal,
+						committee_cap_qty: capVal,
 						owner_certified_value: valVal,
-						approved_value: valVal,
-						override_reason_code: form.querySelector("#ct-ov-code").value,
-						override_reason: form.querySelector("#ct-ov-reason").value,
-						negative_classification: form.querySelector("#ct-ov-neg").value,
-					};
-					const payload = isCert ? { [row.boq_header]: [entry] } : [entry];
+						override_reason_code: reasonCodeVal,
+						override_reason: reasonVal,
+						supporting_evidence: evidenceVal,
+						negative_classification: negativeVal,
+					});
 					frappe.call({
 						method: "construction.api.ipc_api.save_ipc_workbench_overrides",
 						args: {
@@ -1609,6 +1950,11 @@
 							redraw();
 						});
 					}
+				} else if (action === "edit-summary-overrides") {
+					openSummaryOverrideModal(frm, doctype, state.data, function (freshData) {
+						state.data = freshData;
+						redraw();
+					});
 				} else if (action === "edit-deductions") {
 					openDeductionModal(frm, doctype, state.data, function (freshData) {
 						state.data = freshData;
@@ -2002,15 +2348,27 @@
 				typeof frappe.new_doc === "function"
 			) {
 				frm.add_custom_button(__("Create IPC Adjustment"), function () {
+					const context = {
+						project: frm.doc.project || "",
+						company: frm.doc.company || "",
+						customer: frm.doc.customer || "",
+						currency: frm.doc.currency || "",
+					};
 					const defaults =
 						frm.doctype === "IPC Contract Certificate"
 							? {
 									source_certificate_type: "IPC Contract Certificate",
 									original_contract_certificate: frm.doc.name,
+									boq_header: frm.doc.lead_boq_header || "",
+									contract_reference: frm.doc.contract_reference || "",
+									...context,
 							  }
 							: {
 									source_certificate_type: "IPC Calculation",
 									original_ipc_calculation: frm.doc.name,
+									boq_header: frm.doc.boq_header || "",
+									contract_reference: frm.doc.contract_reference || "",
+									...context,
 							  };
 					frappe.new_doc("IPC Adjustment", defaults);
 				});
@@ -2030,11 +2388,17 @@
 		renderKpiRibbonHtml,
 		renderOpeningExternalReconciliationHtml,
 		renderCommercialAdjustmentCalloutHtml,
+		isEditableSummaryComponent,
+		canEditFinancialSummary,
+		buildItemOverridePayload,
+		buildSummaryOverridesPayload,
 		renderItemsTableHtml,
 		renderFinancialSummaryHtml,
 		renderD12StatusPanelHtml,
 		renderDeductionScheduleHtml,
 		openDeductionModal,
+		openSummaryOverrideModal,
+		openInlineOverrideModal,
 		renderEvidenceDrawerContent,
 		renderRateBandsContent,
 		renderWorkbenchShellHtml,

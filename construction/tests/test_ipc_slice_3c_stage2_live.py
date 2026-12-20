@@ -21,14 +21,17 @@ from construction.services import ipc_bank_guarantee_service as service
 from construction.services import ipc_bank_guarantees as bg
 from construction.services import ipc_held_fund_service as held_service
 from construction.services import ipc_held_funds as hf
-from construction.tests.test_ipc_slice_2d import _IPCSlice2DHelpers
+from construction.tests.test_ipc_slice_3c_live import _HeldFundLiveHelpers
 
 FINANCE_USER = "3c-stage2.finance@example.test"
 
 
-class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
+class _StageTwoLiveHelpers(_HeldFundLiveHelpers):
     def setUp(self):
         super().setUp()
+        self._created_finance_user = False
+        self._created_finance_scope = False
+        self._created_banks = []
         if os.environ.get("RUN_LIVE_SLICE3C_STAGE2") != "1":
             self.skipTest(
                 "Set RUN_LIVE_SLICE3C_STAGE2=1 after the Owner authorizes the live stage-two pilot."
@@ -61,6 +64,7 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
                     ],
                 }
             ).insert(ignore_permissions=True)
+            self._created_finance_user = True
 
         if not frappe.db.exists("User Scope Context", {"user": FINANCE_USER, "project": self.project}):
             frappe.get_doc(
@@ -71,6 +75,7 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
                     "project": self.project,
                 }
             ).insert(ignore_permissions=True)
+            self._created_finance_scope = True
 
     def _verify(self, guarantee, **kwargs):
         frappe.set_user(FINANCE_USER)
@@ -147,6 +152,7 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
                 .insert(ignore_permissions=True)
                 .name
             )
+            self._created_banks.append(bank)
         facility = service.create_bank_credit_facility(
             company=self.company,
             issuing_bank=bank,
@@ -163,30 +169,34 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
             frappe.set_user("Administrator")
         return facility
 
-    def _make_native_guarantee(self, amount="100000", expiry=None, suffix="1"):
+    def _make_native_guarantee(self, amount="100000", expiry=None, suffix="1", customer=None):
         bank = frappe.db.get_value("Bank", {}, "name")
+        customer = customer or self.customer
         return frappe.get_doc(
             {
                 "doctype": "Bank Guarantee",
                 "bg_type": "Providing",
-                "customer": self.customer,
+                "customer": customer,
                 "project": self.project,
                 "amount": amount,
                 "start_date": nowdate(),
                 "end_date": expiry or add_days(nowdate(), 365),
                 "bank": bank,
                 "bank_guarantee_number": f"_TEST-LG-{suffix}",
-                "name_of_beneficiary": self.customer,
+                "name_of_beneficiary": customer,
             }
         ).insert(ignore_permissions=True)
 
-    def _make_construction_guarantee(self, facility, native, *, lg_type=bg.LG_RETENTION, suffix="1"):
+    def _make_construction_guarantee(
+        self, facility, native, *, lg_type=bg.LG_RETENTION, suffix="1", profile=None
+    ):
+        profile = profile or self.profile
         return service.create_contract_bank_guarantee(
             bank_guarantee=native.name,
             company=self.company,
             project=self.project,
-            customer=self.customer,
-            commercial_profile=self.profile.name,
+            customer=profile.customer or self.customer,
+            commercial_profile=profile.name,
             bank_credit_facility=facility.name,
             bank_lg_number=f"_TEST-LG-{suffix}",
             lg_type=lg_type,
@@ -194,12 +204,158 @@ class _StageTwoLiveHelpers(_IPCSlice2DHelpers):
             original_face_value=native.amount,
             issue_date=native.start_date,
             expiry_date=native.end_date,
-            contract_reference=self.profile.contract_reference,
+            contract_reference=profile.contract_reference,
             issuing_bank=native.bank,
             bank_account=facility.bank_account,
             accepted_by_employer=1 if lg_type == bg.LG_RETENTION else 0,
             margin_classification=bg.MARGIN_CURRENT,
         )
+
+    def _cleanup_committed_stage2_fixture(
+        self, *, guarantees=(), facility=None, native_guarantees=(), banks=()
+    ):
+        """Remove only this test's committed synthetic treasury rows.
+
+        The opt-in race tests require committed fixtures for their second connection.
+        Production controls intentionally have no delete path for issued guarantees,
+        events or activated facilities, so teardown removes the exact synthetic rows
+        created by this test after proving their owning facility/guarantee scope.
+        """
+        frappe.set_user("Administrator")
+        errors: list[str] = []
+
+        def attempt(label, func):
+            try:
+                func()
+                frappe.db.commit()  # nosemgrep: frappe-manual-commit
+            except Exception as exc:  # pragma: no cover - observed only on cleanup defects
+                frappe.db.rollback()
+                errors.append(f"{label}: {exc}")
+
+        guarantee_names = sorted({getattr(g, "name", g) for g in guarantees if g})
+        explicit_facility = getattr(facility, "name", facility) if facility else None
+        facility_names = sorted({explicit_facility} if explicit_facility else set())
+        rows = []
+        if guarantee_names:
+            rows = frappe.get_all(
+                "Contract Bank Guarantee",
+                filters={"name": ["in", guarantee_names]},
+                fields=["name", "bank_guarantee", "bank_credit_facility"],
+                limit_page_length=0,
+            )
+        if explicit_facility:
+            rows += frappe.get_all(
+                "Contract Bank Guarantee",
+                filters={"bank_credit_facility": explicit_facility},
+                fields=["name", "bank_guarantee", "bank_credit_facility"],
+                limit_page_length=0,
+            )
+        guarantee_names = sorted({r["name"] for r in rows})
+        facility_names = sorted(
+            set(facility_names) | {r["bank_credit_facility"] for r in rows if r.get("bank_credit_facility")}
+        )
+        native_names = sorted(
+            {getattr(n, "name", n) for n in native_guarantees if n}
+            | {r["bank_guarantee"] for r in rows if r.get("bank_guarantee")}
+        )
+        event_rows = (
+            frappe.get_all(
+                "Contract LG Amendment",
+                filters={"guarantee": ["in", guarantee_names]},
+                fields=["name", "journal_entry"],
+                limit_page_length=0,
+            )
+            if guarantee_names
+            else []
+        )
+        event_names = sorted({r["name"] for r in event_rows})
+        journal_names = sorted({r["journal_entry"] for r in event_rows if r.get("journal_entry")})
+        if event_names:
+            journal_names = sorted(
+                set(journal_names)
+                | set(
+                    frappe.get_all(
+                        "Journal Entry",
+                        filters={"cheque_no": ["in", event_names]},
+                        pluck="name",
+                        limit_page_length=0,
+                    )
+                    or ()
+                )
+            )
+
+        def purge_events_and_journals():
+            if event_names:
+                frappe.db.delete("Contract LG Amendment", {"name": ["in", event_names]})
+            if journal_names:
+                frappe.db.delete(
+                    "GL Entry",
+                    {"voucher_type": "Journal Entry", "voucher_no": ["in", journal_names]},
+                )
+                frappe.db.delete("Journal Entry Account", {"parent": ["in", journal_names]})
+                frappe.db.delete("Journal Entry", {"name": ["in", journal_names]})
+
+        if event_names or journal_names:
+            attempt("events and event journals", purge_events_and_journals)
+        if guarantee_names:
+            attempt(
+                "contract guarantees",
+                lambda: frappe.db.delete("Contract Bank Guarantee", {"name": ["in", guarantee_names]}),
+            )
+        if facility_names:
+            attempt(
+                "bank credit facilities",
+                lambda: frappe.db.delete("Bank Credit Facility", {"name": ["in", facility_names]}),
+            )
+        if native_names:
+
+            def purge_native():
+                meta = frappe.get_meta("Bank Guarantee")
+                child_tables = [tf.options for tf in meta.get_table_fields()]
+                for child in child_tables:
+                    frappe.db.delete(child, {"parent": ["in", native_names]})
+                frappe.db.delete("Bank Guarantee", {"name": ["in", native_names]})
+
+            attempt("native bank guarantees", purge_native)
+        for bank in sorted(set(banks or ())):
+            if frappe.db.exists("Bank", bank):
+                if (
+                    not frappe.db.exists("Bank Credit Facility", {"issuing_bank": bank})
+                    and not frappe.db.exists("Bank Guarantee", {"bank": bank})
+                    and not frappe.db.exists("Contract Bank Guarantee", {"issuing_bank": bank})
+                ):
+                    attempt(
+                        f"bank {bank}",
+                        lambda bank=bank: frappe.delete_doc("Bank", bank, force=1, ignore_permissions=True),
+                    )
+
+        def purge_finance_user():
+            if getattr(self, "_created_finance_scope", False):
+                frappe.db.delete("User Scope Context", {"user": FINANCE_USER})
+            if getattr(self, "_created_finance_user", False) and frappe.db.exists("User", FINANCE_USER):
+                frappe.db.delete("User Permission", {"user": FINANCE_USER})
+                frappe.delete_doc("User", FINANCE_USER, force=1, ignore_permissions=True)
+
+        if getattr(self, "_created_finance_user", False) or getattr(self, "_created_finance_scope", False):
+            attempt("finance user", purge_finance_user)
+
+        residue = {
+            "event": [name for name in event_names if frappe.db.exists("Contract LG Amendment", name)],
+            "journal": [name for name in journal_names if frappe.db.exists("Journal Entry", name)],
+            "journal_gl": frappe.db.count("GL Entry", {"voucher_no": ["in", journal_names]})
+            if journal_names
+            else 0,
+            "guarantee": [
+                name for name in guarantee_names if frappe.db.exists("Contract Bank Guarantee", name)
+            ],
+            "facility": [name for name in facility_names if frappe.db.exists("Bank Credit Facility", name)],
+            "native": [name for name in native_names if frappe.db.exists("Bank Guarantee", name)],
+            "finance_user": bool(
+                getattr(self, "_created_finance_user", False) and frappe.db.exists("User", FINANCE_USER)
+            ),
+        }
+        if errors or any(bool(value) for value in residue.values()):
+            raise AssertionError(f"Slice 3C stage2 fixture cleanup failed: errors={errors} residue={residue}")
 
 
 class TestBankGuaranteeSlice3CStageTwoLive(_StageTwoLiveHelpers):
@@ -357,43 +513,45 @@ class TestBankGuaranteeSlice3CStageTwoLive(_StageTwoLiveHelpers):
         facility = self._make_facility(limit="150000", suffix="4")
         service.activate_bank_credit_facility(facility.name)
         guarantees = []
-        for index in range(2):
-            native = self._make_native_guarantee(amount="100000", suffix=f"race-{index}")
-            native.submit()
-            guarantee = self._make_construction_guarantee(facility, native, suffix=f"race-{index}")
-            self._verify(guarantee, margin_account=accounts["margin"])
-            guarantees.append(guarantee)
-        frappe.db.commit()  # nosemgrep: frappe-manual-commit
-        site, sites_path = frappe.local.site, frappe.local.sites_path
-        barrier = threading.Barrier(2)
-        outcome = {}
-
-        def worker(index, guarantee_name, reference):
-            frappe.init(site=site, sites_path=sites_path)
-            frappe.connect()
-            frappe.set_user("Administrator")
-            try:
-                barrier.wait(timeout=15)
-                service.post_guarantee_event(
-                    guarantee_name,
-                    bg.EVENT_ISSUANCE,
-                    bank_reference=reference,
-                    evidence_reference="_TEST-RACE-ADVICE",
-                    effective_date=nowdate(),
-                )
-                frappe.db.commit()  # nosemgrep: frappe-manual-commit
-                outcome[index] = {"ok": True}
-            except Exception as exc:  # pragma: no cover - MariaDB timing
-                frappe.db.rollback()
-                outcome[index] = {"ok": False, "error": str(exc)}
-            finally:
-                frappe.destroy()
-
-        threads = [
-            threading.Thread(target=worker, args=(index, guarantee.name, f"_TEST-RACE-{index}"))
-            for index, guarantee in enumerate(guarantees)
-        ]
+        natives = []
         try:
+            for index in range(2):
+                native = self._make_native_guarantee(amount="100000", suffix=f"race-{index}")
+                natives.append(native)
+                native.submit()
+                guarantee = self._make_construction_guarantee(facility, native, suffix=f"race-{index}")
+                self._verify(guarantee, margin_account=accounts["margin"])
+                guarantees.append(guarantee)
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit
+            site, sites_path = frappe.local.site, frappe.local.sites_path
+            barrier = threading.Barrier(2)
+            outcome = {}
+
+            def worker(index, guarantee_name, reference):
+                frappe.init(site=site, sites_path=sites_path)
+                frappe.connect()
+                frappe.set_user("Administrator")
+                try:
+                    barrier.wait(timeout=15)
+                    service.post_guarantee_event(
+                        guarantee_name,
+                        bg.EVENT_ISSUANCE,
+                        bank_reference=reference,
+                        evidence_reference="_TEST-RACE-ADVICE",
+                        effective_date=nowdate(),
+                    )
+                    frappe.db.commit()  # nosemgrep: frappe-manual-commit
+                    outcome[index] = {"ok": True}
+                except Exception as exc:  # pragma: no cover - MariaDB timing
+                    frappe.db.rollback()
+                    outcome[index] = {"ok": False, "error": str(exc)}
+                finally:
+                    frappe.destroy()
+
+            threads = [
+                threading.Thread(target=worker, args=(index, guarantee.name, f"_TEST-RACE-{index}"))
+                for index, guarantee in enumerate(guarantees)
+            ]
             for thread in threads:
                 thread.start()
             for thread in threads:
@@ -402,43 +560,159 @@ class TestBankGuaranteeSlice3CStageTwoLive(_StageTwoLiveHelpers):
             self.assertEqual(len([v for v in outcome.values() if v["ok"]]), 1, outcome)
             self.assertEqual(len([v for v in outcome.values() if not v["ok"]]), 1, outcome)
             frappe.set_user("Administrator")
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit
             facility.reload()
             self.assertLessEqual(
                 Decimal(str(facility.utilized_lg_exposure)),
                 Decimal(str(facility.total_lg_facility_limit)),
             )
         finally:
-            for guarantee in guarantees:
-                try:
-                    frappe.delete_doc(
-                        "Contract Bank Guarantee", guarantee.name, force=1, ignore_permissions=True
-                    )
-                except Exception:
-                    frappe.db.rollback()
-            try:
-                frappe.delete_doc("Bank Credit Facility", facility.name, force=1, ignore_permissions=True)
-            except Exception:
-                frappe.db.rollback()
-            frappe.db.commit()  # nosemgrep: frappe-manual-commit
+            self._cleanup_committed_stage2_fixture(
+                guarantees=guarantees,
+                facility=facility,
+                native_guarantees=natives,
+                banks=self._created_banks,
+            )
 
     def test_two_releases_cannot_share_unused_retention_lg_cover_live(self):
-        """D-05: two approved releases against one 31,000 LG; only one reservation wins."""
+        """D-05: two 20,000 cash releases against one 31,000 LG; only one cover reservation wins.
+
+        The held-fund pool opening is 50,000 so both requests fit the pool; only the
+        retention-LG unused cover (31,000) is contested.  The losing release remains
+        Finance Verified without claiming a reservation or LG cover.
+        """
         if os.environ.get("RUN_LIVE_STAGE2_RACE") != "1":
             self.skipTest("Set RUN_LIVE_STAGE2_RACE=1 to authorize the committed race.")
+        self._require_profile()
         accounts = self._ensure_treasury_mapping()
-        facility = self._make_facility(suffix="5")
-        service.activate_bank_credit_facility(facility.name)
-        native = self._make_native_guarantee(amount="31000", suffix="cover")
-        native.submit()
-        guarantee = self._make_construction_guarantee(facility, native, suffix="cover")
-        self._verify(guarantee, margin_account=accounts["margin"])
-        service.post_guarantee_event(
-            guarantee.name,
-            bg.EVENT_ISSUANCE,
-            bank_reference="_TEST-ISSUE-COVER",
-            evidence_reference="_TEST-ISSUE-ADVICE",
-            effective_date=nowdate(),
-        )
-        # This test depends on the stage-one pool fixture builder.  It is intentionally a
-        # skeleton until the authorized live pilot supplies the contract profile and pool.
-        self.skipTest("Requires an authorized live held-fund pool fixture for the same contract.")
+        opening_date = add_days(nowdate(), -2)
+        ctx = self._create_opening_and_pool(opening_date=opening_date, amount="50000")
+        pool_users = ctx["users"]
+        pool_profile = ctx["profile"]
+        facility = self._make_facility(limit="500000", suffix="5")
+        native = self._make_native_guarantee(amount="31000", suffix="cover", customer=pool_profile.customer)
+        guarantee = None
+        releases = []
+        try:
+            native.submit()
+            guarantee = self._make_construction_guarantee(
+                facility, native, suffix="cover", profile=pool_profile
+            )
+            self._verify(guarantee, margin_account=accounts["margin"])
+            service.post_guarantee_event(
+                guarantee.name,
+                bg.EVENT_ISSUANCE,
+                bank_reference="_TEST-ISSUE-COVER",
+                evidence_reference="_TEST-ISSUE-ADVICE",
+                effective_date=nowdate(),
+            )
+            for index in range(2):
+                evidence = self._make_private_pdf(
+                    attached_doctype="BOQ Header", attached_name=ctx["header"].name
+                )
+                frappe.set_user(pool_users["qs_user"])
+                release = held_service.create_held_fund_release(
+                    pool=ctx["pool"].name,
+                    release_reference=f"S3C-LG-COVER-{index}",
+                    idempotency_key=f"s3c-lg-cover-{frappe.generate_hash(length=10)}",
+                    release_trigger=hf.TRIGGER_INITIAL_HANDOVER,
+                    tranche_reference=f"LG-TR-{index}",
+                    tranche_number=index + 1,
+                    settlement_path=hf.PATH_LG,
+                    release_amount="20000",
+                    cash_amount="20000",
+                    offset_amount="0",
+                    eligibility_date=nowdate(),
+                    eligibility_reference=f"HANDOVER-LG-{index}",
+                    posting_date=nowdate(),
+                    evidence_reference=f"HANDOVER-LG-{index}",
+                    evidence_date=nowdate(),
+                    bank_account=ctx["accounts"]["cash"],
+                    retention_guarantee=guarantee.name,
+                    supporting_evidence=evidence.file_url,
+                )
+                releases.append(release)
+            for release in releases:
+                frappe.set_user(pool_users["fin_user"])
+                held_service.verify_held_fund_release(release.name)
+            frappe.set_user("Administrator")
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit
+            site, sites_path = frappe.local.site, frappe.local.sites_path
+            barrier = threading.Barrier(2)
+            outcome = {}
+
+            def worker(index, release_name):
+                frappe.init(site=site, sites_path=sites_path)
+                frappe.connect()
+                frappe.set_user(pool_users["cm_user"])
+                try:
+                    barrier.wait(timeout=15)
+                    held_service.approve_held_fund_release(release_name)
+                    frappe.db.commit()  # nosemgrep: frappe-manual-commit
+                    outcome[index] = {"ok": True}
+                except Exception as exc:  # pragma: no cover - MariaDB lock timing
+                    frappe.db.rollback()
+                    outcome[index] = {"ok": False, "error": str(exc)}
+                finally:
+                    frappe.destroy()
+
+            threads = [
+                threading.Thread(target=worker, args=(index, release.name))
+                for index, release in enumerate(releases)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(timeout=40)
+            self.assertTrue(all(not thread.is_alive() for thread in threads))
+            wins = [index for index, value in outcome.items() if value["ok"]]
+            losses = [index for index, value in outcome.items() if not value["ok"]]
+            self.assertEqual(len(wins), 1, outcome)
+            self.assertEqual(len(losses), 1, outcome)
+            frappe.set_user("Administrator")
+            frappe.db.commit()  # nosemgrep: frappe-manual-commit
+            winner = frappe.get_doc("Contract Held-Fund Release", releases[wins[0]].name)
+            loser = frappe.get_doc("Contract Held-Fund Release", releases[losses[0]].name)
+            self.assertEqual(winner.status, hf.STATUS_APPROVED)
+            self.assertEqual(winner.docstatus, 1)
+            self.assertEqual(winner.reservation_active, 1)
+            self.assertEqual(winner.lg_cover_reserved, 1)
+            self.assertEqual(Decimal(str(winner.lg_cover_reserved_amount)), Decimal("20000"))
+            self.assertEqual(winner.commercial_approved_by, pool_users["cm_user"])
+            self.assertEqual(loser.status, hf.STATUS_FINANCE_VERIFIED)
+            self.assertEqual(loser.docstatus, 0)
+            self.assertEqual(loser.reservation_active, 0)
+            self.assertEqual(loser.lg_cover_reserved, 0)
+            # The concurrent loser either hit the pool lock refusal or the cover check.
+            # Retrying it now proves the deterministic unused-LG-cover refusal even though
+            # the 50,000 pool still has enough available balance for a 20,000 request.
+            self.assertNotEqual(outcome[losses[0]]["error"], "")
+            frappe.set_user(pool_users["cm_user"])
+            with self.assertRaises((frappe.ValidationError, bg.BankGuaranteeError)) as cover_exc:
+                held_service.approve_held_fund_release(loser.name)
+            self.assertIn("unused lg cover", str(cover_exc.exception).lower())
+            frappe.db.rollback()
+            frappe.set_user("Administrator")
+            loser.reload()
+            self.assertEqual(loser.status, hf.STATUS_FINANCE_VERIFIED)
+            self.assertEqual(loser.docstatus, 0)
+            self.assertEqual(loser.reservation_active, 0)
+            self.assertEqual(loser.lg_cover_reserved, 0)
+            guarantee.reload()
+            self.assertEqual(Decimal(str(guarantee.reserved_cover_amount)), Decimal("20000"))
+            frappe.set_user(pool_users["fin_user"])
+            ledger = held_service.reconcile_held_fund_pool(ctx["pool"].name)
+            self.assertEqual(ledger["active_reservations"], Decimal("20000"))
+            self.assertEqual(ledger["available_amount"], Decimal("30000"))
+            self.assertEqual(ledger["gl_balance"], Decimal("50000"))
+            self.assertEqual(ledger["reconciliation_difference"], Decimal("0"))
+        finally:
+            ctx["releases"] = releases
+            self._cleanup_committed_fixture(ctx)
+            if facility is not None and (guarantee is not None or native is not None):
+                self._cleanup_committed_stage2_fixture(
+                    guarantees=[guarantee] if guarantee else (),
+                    facility=facility,
+                    native_guarantees=[native] if native else (),
+                    banks=self._created_banks,
+                )

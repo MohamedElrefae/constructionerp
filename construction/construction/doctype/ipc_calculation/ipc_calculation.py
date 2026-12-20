@@ -63,6 +63,12 @@ SERVER_CONTROLLED_FIELDS = (
     "deduction_lines",
 )
 
+FINANCE_VERIFICATION_STAMP_FIELDS = (
+    "finance_verified_by",
+    "finance_verified_on",
+    "finance_verification_hash",
+)
+
 
 class IPCCalculation(Document):
     def validate(self):
@@ -81,6 +87,7 @@ class IPCCalculation(Document):
         self._validate_context_and_links()
         self._validate_unique_items()
         self._validate_opening_baseline_invariants()
+        self._invalidate_finance_verification_on_draft_edit(guard_active)
 
     def on_trash(self):
         if self.status in TERMINAL_STATUSES:
@@ -144,7 +151,12 @@ class IPCCalculation(Document):
         if guard_active:
             return
         from construction.services.ipc_engine import ZERO, to_decimal
-        from construction.services.ipc_service import assert_derived_totals_unchanged
+        from construction.services.ipc_service import (
+            _finance_stamp_cleared,
+            _governed_fieldtype,
+            _same_governed_value,
+            assert_derived_totals_unchanged,
+        )
 
         currency_snapshot_fields = (
             "closing_advance_balance_snapshot",
@@ -215,12 +227,23 @@ class IPCCalculation(Document):
         if not prev:
             return
         for field in SERVER_CONTROLLED_FIELDS:
+            prev_value = prev.get(field)
+            curr_value = self.get(field)
             if field in currency_snapshot_fields:
-                changed = to_decimal(prev.get(field) or 0) != to_decimal(self.get(field) or 0)
+                changed = to_decimal(prev_value or 0) != to_decimal(curr_value or 0)
             elif field == "closing_balances_snapshotted":
-                changed = cint(prev.get(field)) != cint(self.get(field))
+                changed = cint(prev_value) != cint(curr_value)
+            elif field in FINANCE_VERIFICATION_STAMP_FIELDS and _finance_stamp_cleared(
+                prev_value, curr_value
+            ):
+                # Clearing a Finance stamp on a Draft edit is a safe invalidation, not a spoof.
+                for stamp_field in FINANCE_VERIFICATION_STAMP_FIELDS:
+                    setattr(self, stamp_field, None)
+                continue
             else:
-                changed = (prev.get(field) or "") != (self.get(field) or "")
+                changed = not _same_governed_value(
+                    prev_value, curr_value, fieldtype=_governed_fieldtype(self, field)
+                )
             if changed:
                 frappe.throw(
                     _("Field '{0}' can only be updated by governed IPC workflow transitions.").format(field),
@@ -232,6 +255,21 @@ class IPCCalculation(Document):
                 frappe.ValidationError,
             )
         assert_derived_totals_unchanged(self, prev)
+
+    def _invalidate_finance_verification_on_draft_edit(self, guard_active: bool):
+        if guard_active or self.is_new():
+            return
+        prev = self.get_doc_before_save()
+        if not prev:
+            return
+        from construction.services.ipc_service import invalidate_draft_finance_verification
+
+        invalidate_draft_finance_verification(
+            self,
+            prev,
+            stamp_fields=FINANCE_VERIFICATION_STAMP_FIELDS,
+            is_contract_cert=False,
+        )
 
     def _enforce_protected_children(self, guard_active: bool):
         if guard_active or self.is_new():

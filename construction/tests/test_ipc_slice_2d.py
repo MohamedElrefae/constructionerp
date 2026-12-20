@@ -13,7 +13,7 @@ from decimal import Decimal
 import frappe
 from frappe.desk import query_report
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, now_datetime, nowdate
+from frappe.utils import add_days, nowdate
 
 from construction.api import ipc_api
 from construction.services.execution_mapping import set_item_planned_execution_node
@@ -23,11 +23,11 @@ from construction.services.ipc_service import (
     _verify_approved_snapshot_hash,
     activate_commercial_profile,
     approve_contract_certificate_commercial,
-    compute_vat_review_hash,
     create_contract_opening_certificate,
     lock_contract_opening_certificate,
     prepare_contract_certificate,
     record_contract_consultant_certification,
+    record_finance_vat_review,
     submit_contract_certificate,
     verify_contract_certificate_finance,
     verify_ipc_finance,
@@ -955,14 +955,17 @@ class TestIPCSlice2D(_IPCSlice2DHelpers):
         frappe.set_user("Administrator")
         prof.reload()
         prof.currency = foreign_currency
-        prof.vat_rate_pct = "0"
-        prof.vat_withholding_applies = 0
-        prof.vat_regime = "Exempt / Other"
-        prof.vat_withholding_regime = "None"
-        prof.finance_reviewed_by = fin_user
-        prof.finance_reviewed_on = now_datetime()
-        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
+        frappe.set_user(fin_user)
+        record_finance_vat_review(
+            prof.name,
+            reference=f"FC-2D-VAT-{frappe.generate_hash(length=4)}",
+            vat_regime="Exempt / Other",
+            vat_rate_pct="0",
+            vat_withholding_applies=0,
+            vat_withholding_regime="None",
+        )
+        frappe.set_user("Administrator")
 
         d0 = add_days(nowdate(), -15)
         d1 = add_days(nowdate(), -5)
@@ -1397,14 +1400,17 @@ class TestIPCSlice2D(_IPCSlice2DHelpers):
         frappe.set_user("Administrator")
         prof.reload()
         prof.currency = "USD"
-        prof.vat_rate_pct = "0"
-        prof.vat_withholding_applies = 0
-        prof.vat_regime = "Exempt / Other"
-        prof.vat_withholding_regime = "None"
-        prof.finance_reviewed_by = fin_user
-        prof.finance_reviewed_on = now_datetime()
-        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
+        frappe.set_user(fin_user)
+        record_finance_vat_review(
+            prof.name,
+            reference=f"USD-AR-VAT-{frappe.generate_hash(length=4)}",
+            vat_regime="Exempt / Other",
+            vat_rate_pct="0",
+            vat_withholding_applies=0,
+            vat_withholding_regime="None",
+        )
+        frappe.set_user("Administrator")
 
         from construction.services.ipc_service import (
             approve_ipc_commercial,
@@ -1540,6 +1546,73 @@ class TestIPCSlice2D(_IPCSlice2DHelpers):
         self.assertEqual(payload["mismatch_count"], 0)
 
 
+def _assert_zero_cash_profile_compatible(
+    *,
+    profile_name: str,
+    company: str,
+    company_currency: str,
+    profile_currency: str | None,
+    mappings: dict[str, str],
+    account: dict | None,
+    required_components: tuple[str, ...] = ("Initial Retention",),
+) -> None:
+    """Reject an existing approved profile that cannot serve the zero-cash fixture.
+
+    The fixture must never edit or replace an existing company profile.  Fail with a
+    diagnostic naming the incompatible fields instead of letting a later posting or
+    key lookup fail without context.
+    """
+
+    expected_currency = (company_currency or "").strip()
+    actual_currency = (profile_currency or "").strip()
+    if actual_currency != expected_currency:
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' has Company Currency '{actual_currency or '<empty>'}', expected "
+            f"'{expected_currency or '<empty>'}'. Refusing to reuse or modify an incompatible profile."
+        )
+    missing_components = [
+        component for component in required_components if not (mappings.get(component) or "").strip()
+    ]
+    if missing_components:
+        mapped = ", ".join(sorted(mappings)) or "<none>"
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' does not map required component(s) "
+            f"{', '.join(repr(component) for component in missing_components)} "
+            f"(mapped components: {mapped}). Refusing to reuse or modify an incompatible profile."
+        )
+    if not account:
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' maps required component(s) "
+            f"{', '.join(repr(component) for component in required_components)} to a missing Account."
+        )
+    if (account.get("company") or "") != company:
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' maps a required component to account '{account.get('name')}' "
+            f"belonging to company '{account.get('company')}'."
+        )
+    if int(account.get("is_group") or 0) == 1:
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' maps a required component to group account '{account.get('name')}'."
+        )
+    if (account.get("account_type") or "") in ("Bank", "Cash"):
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' maps a required component to bank/cash account '{account.get('name')}'."
+        )
+    account_currency = (account.get("account_currency") or "").strip()
+    if account_currency and account_currency != expected_currency:
+        raise AssertionError(
+            f"Existing Approved IPC Financial Account Profile '{profile_name}' for company "
+            f"'{company}' maps a required component to account '{account.get('name')}' with "
+            f"currency '{account_currency}', expected '{expected_currency or '<empty>'}'."
+        )
+
+
 class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
     """Live zero-cash JE after a native advance allocation on the synthetic rehearsal company."""
 
@@ -1557,6 +1630,91 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
 
     def _make_customer(self):
         return self.CUSTOMER
+
+    def _ensure_zero_cash_account_profile(self, finance_user):
+        company_currency = frappe.db.get_value("Company", self.company, "default_currency")
+        abbr = frappe.db.get_value("Company", self.company, "abbr")
+        existing = frappe.db.get_value(
+            "IPC Financial Account Profile",
+            {"company": self.company, "status": "Approved"},
+            "name",
+        )
+        if existing:
+            profile = frappe.get_doc("IPC Financial Account Profile", existing)
+            mappings = {
+                (row.get("component_type") or "").strip(): (row.get("account") or "").strip()
+                for row in (profile.get("accounts") or ())
+                if (row.get("component_type") or "").strip()
+            }
+            mapped_account = mappings.get("Initial Retention") or ""
+            account = (
+                frappe.db.get_value(
+                    "Account",
+                    mapped_account,
+                    ["name", "company", "account_currency", "account_type", "is_group"],
+                    as_dict=True,
+                )
+                if mapped_account
+                else None
+            )
+            _assert_zero_cash_profile_compatible(
+                profile_name=existing,
+                company=self.company,
+                company_currency=company_currency,
+                profile_currency=profile.get("company_currency"),
+                mappings=mappings,
+                account=account,
+            )
+            return existing
+        # A non-party asset account keeps the JE component row pair-free; the
+        # settlement guard only requires a non-group, non-bank/cash approved account.
+        account_name = f"IPC Initial Retention Asset - {abbr}"
+        if not frappe.db.exists("Account", account_name):
+            parent = frappe.db.get_value(
+                "Account",
+                {
+                    "company": self.company,
+                    "is_group": 1,
+                    "root_type": "Asset",
+                    "account_name": ["like", "%Current Assets%"],
+                },
+                "name",
+            ) or frappe.db.get_value(
+                "Account",
+                {"company": self.company, "is_group": 1, "root_type": "Asset"},
+                "name",
+            )
+            frappe.get_doc(
+                {
+                    "doctype": "Account",
+                    "account_name": "IPC Initial Retention Asset",
+                    "company": self.company,
+                    "parent_account": parent,
+                    "root_type": "Asset",
+                    "account_currency": company_currency,
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+        frappe.set_user(finance_user)
+        try:
+            profile = frappe.get_doc(
+                {
+                    "doctype": "IPC Financial Account Profile",
+                    "company": self.company,
+                    "status": "Approved",
+                    "company_currency": company_currency,
+                    "accounts": [
+                        {
+                            "component_type": "Initial Retention",
+                            "account": account_name,
+                        }
+                    ],
+                    "notes": "S2D zero-cash synthetic fixture",
+                }
+            ).insert()
+        finally:
+            frappe.set_user("Administrator")
+        return profile.name
 
     def test_native_zero_cash_invoice_referenced_journal_entry_after_advance_allocation_live(self):
         from construction.services.ipc_service import (
@@ -1577,6 +1735,7 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
             users["fin_user"],
             users["cm_user"],
         )
+        self._ensure_zero_cash_account_profile(fin_user)
 
         hdr, items, _ = self._make_locked_boq(
             f"ZZ-FD11-REH ZC BOQ {frappe.generate_hash(length=4)}",
@@ -1592,14 +1751,16 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
 
         frappe.set_user("Administrator")
         prof.reload()
-        prof.vat_rate_pct = "0"
-        prof.vat_withholding_applies = 0
-        prof.vat_regime = "Exempt / Other"
-        prof.vat_withholding_regime = "None"
-        prof.finance_reviewed_by = fin_user
-        prof.finance_reviewed_on = now_datetime()
-        prof.vat_review_hash = compute_vat_review_hash(prof)
-        prof.save(ignore_permissions=True)
+        frappe.set_user(fin_user)
+        record_finance_vat_review(
+            prof.name,
+            reference=f"ZC-VAT-{frappe.generate_hash(length=4)}",
+            vat_regime="Exempt / Other",
+            vat_rate_pct="0",
+            vat_withholding_applies=0,
+            vat_withholding_regime="None",
+        )
+        frappe.set_user("Administrator")
         adv_pol.reload()
         # Synthetic fixture setup before any approval: the rollup guard owns this field during
         # governed IPC transitions, so seed the starting balance directly in the test transaction.
@@ -1829,14 +1990,17 @@ class TestIPCSlice2DZeroCashJournalLive(_IPCSlice2DHelpers):
         frappe.set_user("Administrator")
         prof.reload()
         prof.currency = "USD"
-        prof.vat_rate_pct = "0"
-        prof.vat_withholding_applies = 0
-        prof.vat_regime = "Exempt / Other"
-        prof.vat_withholding_regime = "None"
-        prof.finance_reviewed_by = fin_user
-        prof.finance_reviewed_on = now_datetime()
-        prof.vat_review_hash = compute_vat_review_hash(prof)
         prof.save(ignore_permissions=True)
+        frappe.set_user(fin_user)
+        record_finance_vat_review(
+            prof.name,
+            reference=f"FX-USD-VAT-{frappe.generate_hash(length=4)}",
+            vat_regime="Exempt / Other",
+            vat_rate_pct="0",
+            vat_withholding_applies=0,
+            vat_withholding_regime="None",
+        )
+        frappe.set_user("Administrator")
 
         d0 = add_days(nowdate(), -12)
         d1 = add_days(nowdate(), -3)

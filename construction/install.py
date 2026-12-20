@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 
 import frappe
 
@@ -538,10 +539,122 @@ def setup_boq_indexes():
             )
 
 
+def _preflight_active_ipc_lock_duplicates():
+    if not frappe.db.table_exists("Sales Invoice") or not frappe.db.has_column(
+        "Sales Invoice", "active_ipc_lock"
+    ):
+        return
+
+    duplicates = frappe.db.sql(
+        """
+        SELECT 1
+        FROM `tabSales Invoice`
+        WHERE active_ipc_lock IS NOT NULL
+        GROUP BY active_ipc_lock
+        HAVING COUNT(*) > 1
+        LIMIT 1
+        """
+    )
+    if duplicates:
+        raise RuntimeError(
+            "Cannot enforce unique Sales Invoice.active_ipc_lock: duplicate non-null lock values exist. "
+            "Resolve duplicate active lock values before enabling uniqueness."
+        )
+
+
+def _sales_invoice_index_definitions():
+    rows = frappe.db.sql(
+        """
+        SELECT index_name, non_unique, seq_in_index, column_name, sub_part, index_type
+        FROM information_schema.statistics
+        WHERE table_schema = DATABASE()
+          AND table_name = %(table_name)s
+        ORDER BY index_name, seq_in_index
+        """,
+        {"table_name": "tabSales Invoice"},
+        as_dict=True,
+    )
+    indexes = {}
+    for row in rows:
+        index_name = row.get("index_name")
+        if not index_name:
+            continue
+        indexes.setdefault(index_name, []).append(row)
+    return indexes
+
+
+def _is_valid_single_column_unique_index(index_rows, column_name):
+    if len(index_rows) != 1:
+        return False
+    row = index_rows[0]
+    try:
+        seq_in_index = int(row.get("seq_in_index"))
+        non_unique = int(row.get("non_unique"))
+    except (TypeError, ValueError):
+        return False
+    return (
+        seq_in_index == 1
+        and non_unique == 0
+        and str(row.get("column_name") or "").lower() == column_name
+        and row.get("sub_part") in (None, "")
+        and str(row.get("index_type") or "").upper() in ("BTREE", "UNIQUE")
+    )
+
+
+def _quoted_safe_index_identifier(index_name, label):
+    if not isinstance(index_name, str) or not re.fullmatch(r"[A-Za-z0-9_]+", index_name):
+        raise RuntimeError(f"Refusing unsafe {label} identifier for Sales Invoice.active_ipc_lock DDL.")
+    return "`" + index_name + "`"
+
+
+def _rename_sales_invoice_lock_index(source_index, target_index):
+    source_identifier = _quoted_safe_index_identifier(source_index, "source index")
+    target_identifier = _quoted_safe_index_identifier(target_index, "target index")
+    frappe.db.sql_ddl(
+        "ALTER TABLE `tabSales Invoice` RENAME INDEX " + source_identifier + " TO " + target_identifier
+    )
+
+
+def _ensure_sales_invoice_active_ipc_lock_index():
+    legacy_index = "uq_si_active_ipc_lock"
+    column_name = "active_ipc_lock"
+    indexes = _sales_invoice_index_definitions()
+    lock_indexes = {
+        name: rows
+        for name, rows in indexes.items()
+        if any(str(row.get("column_name") or "").lower() == column_name for row in rows)
+    }
+
+    if legacy_index in indexes:
+        if _is_valid_single_column_unique_index(indexes[legacy_index], column_name):
+            return
+        raise RuntimeError(
+            "Existing Sales Invoice.active_ipc_lock index uq_si_active_ipc_lock is not a single-column, "
+            "non-prefix unique index; refusing to replace it automatically."
+        )
+
+    valid_indexes = sorted(
+        name for name, rows in lock_indexes.items() if _is_valid_single_column_unique_index(rows, column_name)
+    )
+    if valid_indexes:
+        source_index = column_name if column_name in valid_indexes else valid_indexes[0]
+        _rename_sales_invoice_lock_index(source_index, legacy_index)
+    else:
+        frappe.db.add_unique("Sales Invoice", [column_name], legacy_index)
+
+    verified_indexes = _sales_invoice_index_definitions()
+    if not _is_valid_single_column_unique_index(verified_indexes.get(legacy_index, []), column_name):
+        raise RuntimeError(
+            "Required unique constraint uq_si_active_ipc_lock on Sales Invoice.active_ipc_lock could not be verified."
+        )
+
+
 def setup_ipc_sales_invoice_integration():
     """Idempotently provision summary-only IPC bridge fields and fail-closed unique lock on Sales Invoice."""
     if not frappe.db.exists("DocType", "Custom Field") or not frappe.db.exists("DocType", "Sales Invoice"):
         return
+
+    _preflight_active_ipc_lock_duplicates()
 
     from frappe.custom.doctype.custom_field.custom_field import create_custom_field
 
@@ -589,6 +702,7 @@ def setup_ipc_sales_invoice_integration():
             "read_only": 1,
             "no_copy": 1,
             "allow_on_submit": 1,
+            "unique": 1,
         },
     )
 
@@ -607,30 +721,7 @@ def setup_ipc_sales_invoice_integration():
             "Sales Invoice.active_ipc_lock column is missing after Custom Field sync; cannot establish uq_si_active_ipc_lock."
         )
 
-    if not _unique_single_column_index_exists("Sales Invoice", "uq_si_active_ipc_lock", "active_ipc_lock"):
-        frappe.db.add_unique("Sales Invoice", ["active_ipc_lock"], "uq_si_active_ipc_lock")
-
-    if not _unique_single_column_index_exists("Sales Invoice", "uq_si_active_ipc_lock", "active_ipc_lock"):
-        raise RuntimeError(
-            "Required unique constraint uq_si_active_ipc_lock on Sales Invoice.active_ipc_lock could not be verified."
-        )
-
-
-def _unique_single_column_index_exists(doctype, index_name, column_name):
-    rows = frappe.db.sql(
-        """
-        SELECT column_name AS col_name
-        FROM information_schema.statistics
-        WHERE table_schema = DATABASE()
-          AND table_name = %(table_name)s
-          AND index_name = %(index_name)s
-          AND non_unique = 0
-        ORDER BY seq_in_index ASC
-        """,
-        {"table_name": f"tab{doctype}", "index_name": index_name},
-        as_dict=True,
-    )
-    return [row.get("col_name") for row in rows] == [column_name]
+    _ensure_sales_invoice_active_ipc_lock_index()
 
 
 def _index_exists(doctype, index_name):

@@ -3165,7 +3165,13 @@ class TestIPCSlice2BOffline(unittest.TestCase):
             )
         }
         try:
-            state = {"has_column": True, "unique_ok": False, "raise_on_add": None, "add_calls": 0}
+            state = {
+                "has_column": True,
+                "indexes": [],
+                "raise_on_add": None,
+                "add_calls": 0,
+                "add_creates": False,
+            }
 
             frappe_stub = types.ModuleType("frappe")
             custom_pkg = types.ModuleType("frappe.custom")
@@ -3175,14 +3181,28 @@ class TestIPCSlice2BOffline(unittest.TestCase):
             cf_mod.create_custom_field = lambda dt, df, ignore_validate=True: None
 
             def _sql(query, values=None, as_dict=False):
-                if state["unique_ok"]:
-                    return [{"col_name": "active_ipc_lock"}] if as_dict else [("active_ipc_lock",)]
+                if "HAVING COUNT(*) > 1" in query:
+                    return []
+                if "information_schema.statistics" in query:
+                    rows = [dict(row) for row in state["indexes"]]
+                    return rows if as_dict else []
                 return []
 
             def _add_unique(dt, fields, constraint_name=None):
                 state["add_calls"] += 1
                 if state["raise_on_add"] is not None:
                     raise state["raise_on_add"]
+                if state["add_creates"]:
+                    state["indexes"].append(
+                        {
+                            "index_name": constraint_name or fields[0],
+                            "non_unique": 0,
+                            "seq_in_index": 1,
+                            "column_name": fields[0],
+                            "sub_part": None,
+                            "index_type": "BTREE",
+                        }
+                    )
 
             frappe_stub.db = types.SimpleNamespace(
                 exists=lambda dt, flt=None: dt in ("DocType", "Custom Field", "Sales Invoice"),
@@ -3210,29 +3230,37 @@ class TestIPCSlice2BOffline(unittest.TestCase):
 
             # 1. Duplicate entry / SQL failure propagates loudly (never swallowed)
             state.update(
-                {"has_column": True, "unique_ok": False, "raise_on_add": RuntimeError("Duplicate entry")}
+                {
+                    "has_column": True,
+                    "indexes": [],
+                    "raise_on_add": RuntimeError("Duplicate entry"),
+                    "add_creates": False,
+                }
             )
             with self.assertRaises(RuntimeError):
                 install_mod.setup_ipc_sales_invoice_integration()
 
             # 2. Missing column fails loudly
-            state.update({"has_column": False, "unique_ok": False, "raise_on_add": None})
+            state.update({"has_column": False, "indexes": [], "raise_on_add": None})
             with self.assertRaises(RuntimeError):
                 install_mod.setup_ipc_sales_invoice_integration()
 
             # 3. Unverified post-condition (e.g. non-unique or missing index) fails loudly
-            state.update({"has_column": True, "unique_ok": False, "raise_on_add": None})
+            state.update({"has_column": True, "indexes": [], "raise_on_add": None})
             with self.assertRaises(RuntimeError):
                 install_mod.setup_ipc_sales_invoice_integration()
 
             # 4. Success + idempotent skip when already present
-            state.update({"has_column": True, "unique_ok": False, "raise_on_add": None, "add_calls": 0})
-
-            def _add_and_create(dt, fields, constraint_name=None):
-                state["add_calls"] += 1
-                state["unique_ok"] = True
-
-            frappe_stub.db.add_unique = _add_and_create
+            state.update(
+                {
+                    "has_column": True,
+                    "indexes": [],
+                    "raise_on_add": None,
+                    "add_calls": 0,
+                    "add_creates": True,
+                }
+            )
+            frappe_stub.db.add_unique = _add_unique
             install_mod.setup_ipc_sales_invoice_integration()
             self.assertEqual(state["add_calls"], 1)
             install_mod.setup_ipc_sales_invoice_integration()
