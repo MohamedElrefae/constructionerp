@@ -2425,6 +2425,7 @@ def _validate_advance_allocation(
     voucher_type: str | None = None,
     voucher_name: str | None = None,
     current: bool = False,
+    outstanding_allowance=ZERO,
 ) -> None:
     """Gate an advance allocation against the *cumulative* posted advance of the invoice."""
     si = ctx["si"]
@@ -2455,13 +2456,22 @@ def _validate_advance_allocation(
             frappe.ValidationError,
         )
     outstanding = si.get("outstanding_amount")
-    if outstanding not in (None, "") and allocated > to_decimal(outstanding) + tolerance:
-        frappe.throw(
-            _("Advance allocation {0} exceeds invoice outstanding {1}.").format(
-                dec_str(allocated), dec_str(outstanding)
-            ),
-            frappe.ValidationError,
+    if outstanding not in (None, ""):
+        # ``outstanding_amount`` is a numeric document field (often a binary float from the
+        # database) and is already net of this voucher's posted allocation when a posted
+        # voucher is re-validated for an additional invoice.  Normalize through ``to_decimal``
+        # and add back the existing allocation so re-validating an unchanged posted row
+        # cannot fail on a now-settled invoice.
+        allowed_outstanding = to_decimal(outstanding) / _invoice_amount_factor(si) + to_decimal(
+            outstanding_allowance
         )
+        if allocated > allowed_outstanding + tolerance:
+            frappe.throw(
+                _("Advance allocation {0} exceeds invoice outstanding {1}.").format(
+                    dec_str(allocated), dec_str(allowed_outstanding)
+                ),
+                frappe.ValidationError,
+            )
 
 
 def _lock_settlement_documents(
@@ -2798,6 +2808,14 @@ def _validate_posted_payment_entry_update(doc, contexts, user, *, current=False)
 
         posting_date = _posted_allocation_effective_date(doc, invoice_name, doc.get("company"))
         reference = references_by_invoice.get(invoice_name)
+        # A posted voucher re-validation carries its already-posted allocation against this
+        # invoice; the invoice outstanding is net of that amount, so allow it back exactly like
+        # the cash/deduction path below.
+        old_posted = _posted_invoice_state(
+            invoice_name,
+            doc.get("company"),
+            current=current,
+        )["allocated_by_voucher"].get(("Payment Entry", doc.get("name")), ZERO)
         if _document_allocation_basis(
             doc=doc,
             voucher_type="Payment Entry",
@@ -2820,16 +2838,12 @@ def _validate_posted_payment_entry_update(doc, contexts, user, *, current=False)
                 voucher_type="Payment Entry",
                 voucher_name=doc.get("name"),
                 current=current,
+                outstanding_allowance=old_posted,
             )
             continue
 
         # A posted cash/deduction voucher being reallocated.  Its old posted allocation is
         # excluded, so allow it back while evaluating the replacement.
-        old_posted = _posted_invoice_state(
-            invoice_name,
-            doc.get("company"),
-            current=current,
-        )["allocated_by_voucher"].get(("Payment Entry", doc.get("name")), ZERO)
         deductions = []
         for invoice, component, raw_amount, _row in _converted_pe_deductions(doc):
             if invoice and invoice != invoice_name:
@@ -3521,6 +3535,12 @@ def _validate_posted_journal_entry_update(doc, contexts, user, *, current=False)
             continue
         posting_date = _posted_allocation_effective_date(doc, invoice_name, doc.get("company"))
         account = accounts_by_invoice.get(invoice_name)
+        # A posted voucher re-validation carries its already-posted allocation against this
+        # invoice; the invoice outstanding is net of that amount, so allow it back for the
+        # advance path as well.
+        old_posted = _posted_invoice_state(invoice_name, doc.get("company"), current=current)[
+            "allocated_by_voucher"
+        ].get(("Journal Entry", doc.get("name")), ZERO)
         if _document_allocation_basis(
             doc=doc,
             voucher_type="Journal Entry",
@@ -3543,11 +3563,9 @@ def _validate_posted_journal_entry_update(doc, contexts, user, *, current=False)
                 voucher_type="Journal Entry",
                 voucher_name=doc.get("name"),
                 current=current,
+                outstanding_allowance=old_posted,
             )
             continue
-        old_posted = _posted_invoice_state(invoice_name, doc.get("company"), current=current)[
-            "allocated_by_voucher"
-        ].get(("Journal Entry", doc.get("name")), ZERO)
         cash, deductions = _je_cash_and_deductions(doc, ctx)
         _validate_invoice_allocation(
             ctx=ctx,
