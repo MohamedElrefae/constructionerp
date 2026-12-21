@@ -15,7 +15,9 @@ from decimal import Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-_spec = importlib.util.spec_from_file_location("slice2c_advance_reallocation_harness", HERE / "test_ipc_slice_2c_offline.py")
+_spec = importlib.util.spec_from_file_location(
+    "slice2c_advance_reallocation_harness", HERE / "test_ipc_slice_2c_offline.py"
+)
 slice2c = importlib.util.module_from_spec(_spec)
 assert _spec.loader is not None
 _spec.loader.exec_module(slice2c)
@@ -592,9 +594,7 @@ class TestIPCAdvanceReallocationOffline(unittest.TestCase):
             settlement.validate_payment_reconciliation(
                 _recon_doc(si1, pe["name"], "PR-FD11-1", si1.name, "14700.00")
             )
-            _simulate_native_reference(
-                rt, pe["name"], si1.name, "ACC-PAY-2026-00001-REF-1", "14700.00"
-            )
+            _simulate_native_reference(rt, pe["name"], si1.name, "ACC-PAY-2026-00001-REF-1", "14700.00")
             rt.env.tables["Payment Entry"][pe["name"]]["unallocated_amount"] = "24900"
             rt.env.tables["Sales Invoice"][si1.name]["outstanding_amount"] = 152880.0
             settlement.before_update_after_submit_payment_entry(
@@ -633,9 +633,7 @@ class TestIPCAdvanceReallocationOffline(unittest.TestCase):
             settlement.validate_payment_reconciliation(
                 _recon_doc(si2, pe["name"], "PR-FD11-2", si2.name, "15000.00")
             )
-            _simulate_native_reference(
-                rt, pe["name"], si2.name, "ACC-PAY-2026-00001-REF-2", "15000.00"
-            )
+            _simulate_native_reference(rt, pe["name"], si2.name, "ACC-PAY-2026-00001-REF-2", "15000.00")
             rt.env.tables["Payment Entry"][pe["name"]]["unallocated_amount"] = "9900"
             rt.env.tables["Sales Invoice"][si2.name]["outstanding_amount"] = 0.0
 
@@ -666,7 +664,9 @@ class TestIPCAdvanceReallocationOffline(unittest.TestCase):
                 [(si1.name, Decimal("14700")), (si2.name, Decimal("15000"))],
             )
             self.assertEqual(
-                Decimal(str(rt.env.tables["Advance Recovery Policy"]["ADV-FD11"]["remaining_advance_balance"])),
+                Decimal(
+                    str(rt.env.tables["Advance Recovery Policy"]["ADV-FD11"]["remaining_advance_balance"])
+                ),
                 Decimal("9900.00"),
             )
 
